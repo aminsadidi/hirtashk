@@ -48,4 +48,4 @@ func test_end_turn_button_emits_signal() -> void:
 	assert_str(button.text).is_equal("پایان نوبت")
 	monitor_signals(board)
 	button.pressed.emit()
-	assert_signal(board).is_emitted("end_turn_pressed")
+	await assert_signal(board).wait_until(500).is_emitted("end_turn_pressed")
