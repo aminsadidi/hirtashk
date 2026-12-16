@@ -6,6 +6,7 @@ extends RefCounted
 const CARDS_DIR: String = "res://data/cards"
 const LOCATIONS_DIR: String = "res://data/locations"
 const COMMANDERS_DIR: String = "res://data/commanders"
+const LETTERS_DIR: String = "res://data/letters"
 const TRIGGERS: Array[String] = ["on_reveal", "ongoing", "bond"]
 const LOCATION_TRIGGERS: Array[String] = ["ongoing", "on_reveal", "end_of_turn"]
 const ID_PATTERN: String = "^[a-z][a-z0-9_]*$"
@@ -13,14 +14,16 @@ const ID_PATTERN: String = "^[a-z][a-z0-9_]*$"
 var cards: Dictionary = {}       # id -> CardDef
 var locations: Dictionary = {}   # id -> LocationDef
 var commanders: Dictionary = {}  # id -> CommanderDef
+var letters: Dictionary = {}     # id -> LetterDef
 var errors: Array[String] = []
 
 
 ## همه‌ی داده را بارگذاری می‌کند و فهرست خطاها را برمی‌گرداند (خالی = سالم).
-func load_all(cards_dir: String = CARDS_DIR, locations_dir: String = LOCATIONS_DIR, commanders_dir: String = COMMANDERS_DIR) -> Array[String]:
+func load_all(cards_dir: String = CARDS_DIR, locations_dir: String = LOCATIONS_DIR, commanders_dir: String = COMMANDERS_DIR, letters_dir: String = LETTERS_DIR) -> Array[String]:
 	cards.clear()
 	locations.clear()
 	commanders.clear()
+	letters.clear()
 	errors.clear()
 	for entry: Dictionary in _read_dir(cards_dir):
 		_add_card(entry)
@@ -28,6 +31,8 @@ func load_all(cards_dir: String = CARDS_DIR, locations_dir: String = LOCATIONS_D
 		_add_location(entry)
 	for entry: Dictionary in _read_dir(commanders_dir):
 		_add_commander(entry)
+	for entry: Dictionary in _read_dir(letters_dir):
+		_add_letter(entry)
 	return errors
 
 
@@ -98,6 +103,15 @@ func _add_commander(d: Dictionary) -> void:
 		return
 	if errs.is_empty():
 		commanders[d["id"]] = CommanderDef.from_dict(d)
+	errors.append_array(_prefix(errs, d))
+
+
+func _add_letter(d: Dictionary) -> void:
+	var errs: Array[String] = validate_commander(d)
+	if _check_dup(errs, d, letters):
+		return
+	if errs.is_empty():
+		letters[d["id"]] = LetterDef.from_dict(d)
 	errors.append_array(_prefix(errs, d))
 
 

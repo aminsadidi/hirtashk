@@ -30,7 +30,9 @@ static func make_session() -> MatchSession:
 	var deck: Array[String] = []
 	deck.assign(k["deck"])
 	taunts = k.get("taunts", {}) if k.get("taunts") is Dictionary else {}
-	return MatchSession.start(seed_value, PlayerData.player_deck(save_path), deck, ["hirtashk", str(k["commander"])], story.make_bot(current_khan, seed_value), pool)
+	var save: SaveData = SaveStore.load_from(save_path)
+	return MatchSession.start(seed_value, PlayerData.player_deck(save_path), deck, [Unlocks.effective_commander(save), str(k["commander"])],
+		story.make_bot(current_khan, seed_value), pool, [Unlocks.effective_letter(save), ""])
 
 
 ## نتیجه را روی save اعمال می‌کند: برد/باخت و باز شدن خوان بعدی (فقط بردِ خوانِ بعدیِ باز نشده).

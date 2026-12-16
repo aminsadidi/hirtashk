@@ -43,3 +43,9 @@ func test_tapping_unlocked_khan_opens_intro() -> void:
 	assert_str((runner.find_child("IntroText") as Label).text).is_not_empty()
 	runner.scene().call("go_back") # ابتدا فقط معرفی بسته می‌شود
 	assert_bool(overlay.visible).is_false()
+
+
+func test_age_label_follows_progress() -> void:
+	assert_str((_map(0).find_child("Age") as Label).text).is_equal("سن هیرتاشک: نوزاد")
+	assert_str((_map(3).find_child("Age") as Label).text).is_equal("سن هیرتاشک: نوجوان")
+	assert_str((_map(7).find_child("Age") as Label).text).is_equal("سن هیرتاشک: جوان")
