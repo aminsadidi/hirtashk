@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/board/content_card_factory.gd" id="script"]
+
+[node name="ContentCardFactory" type="Node"]
+script = ExtResource("script")
