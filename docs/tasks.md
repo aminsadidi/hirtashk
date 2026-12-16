@@ -20,7 +20,7 @@ Mark a task `[x]` in the same PR that finishes it.
 - [x] **03 Turn start + action validation**: draw (max hand 7), farr = turn, location reveal schedule, `PlayAction` (card uid, location index), validation (in hand, total cost <= farr, free slot, location allows play). Invalid actions are rejected with a reason, never applied partially.
   - Accept: tests for over-budget, full location, card not in hand, full hand draw skip, hidden location play allowed.
 
-- [ ] **04 Reveal + on_reveal effects + events**: reveal order (leader first, tie by rng), play order per player, effect registry in `src/core/effects/` with `add_power`, `draw`, `destroy`, `cost_mod`. `resolve_turn()` returns `TurnResult` with `GameEvent` list (card_revealed, power_changed, card_destroyed, card_drawn...).
+- [x] **04 Reveal + on_reveal effects + events**: reveal order (leader first, tie by rng), play order per player, effect registry in `src/core/effects/` with `add_power`, `draw`, `destroy`, `cost_mod`. `resolve_turn()` returns `TurnResult` with `GameEvent` list (card_revealed, power_changed, card_destroyed, card_drawn...).
   - Accept: per-effect unit tests; reveal order test; events list matches expected sequence.
 
 - [ ] **05 Ongoing, bond, power recompute**: recompute power from base + mods each resolution; ongoing effects (incl. "power can't be reduced", "enemy gets no bonus here"); card bond conditions; era bond +3.

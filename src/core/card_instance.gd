@@ -7,6 +7,8 @@ var def_id: String = ""
 var owner: int = 0
 var power_base: int = 0
 var power_mods: int = 0
+## تغییر هزینه (مثلاً از cost_mod)؛ هزینه‌ی نهایی هیچ‌وقت زیر ۰ نمی‌رود.
+var cost_mod: int = 0
 
 
 func power() -> int:
@@ -14,7 +16,7 @@ func power() -> int:
 
 
 func to_dict() -> Dictionary:
-	return {"uid": uid, "def_id": def_id, "owner": owner, "power_base": power_base, "power_mods": power_mods}
+	return {"uid": uid, "def_id": def_id, "owner": owner, "power_base": power_base, "power_mods": power_mods, "cost_mod": cost_mod}
 
 
 static func from_dict(d: Dictionary) -> CardInstance:
@@ -24,6 +26,7 @@ static func from_dict(d: Dictionary) -> CardInstance:
 	c.owner = int(d["owner"])
 	c.power_base = int(d["power_base"])
 	c.power_mods = int(d["power_mods"])
+	c.cost_mod = int(d["cost_mod"])
 	return c
 
 

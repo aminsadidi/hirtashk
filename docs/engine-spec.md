@@ -11,7 +11,8 @@ for the same seed + actions. This file fixes every order that matters. If code a
   1. `new_match`: shuffle deck of player 0, then shuffle deck of player 1 (each `range_int` call for i = 11..1).
   2. `new_match`: shuffle the **whole** location candidate list (`config.location_pool`, or all location ids sorted
      ascending when empty) — `n-1` calls even though only the first 3 are used. Locations = first 3 after shuffle.
-  3. (Task 04) further calls are listed in "Resolve turn".
+  3. `resolve_turn`: one `range_int(0, 1)` **only** when total powers tie (reveal order).
+  4. `resolve_turn`: one `range_int(0, n-1)` per `random_*` target **only** when it has `n >= 1` candidates.
 
 ## Setup (`new_match`)
 
@@ -26,7 +27,7 @@ Allowed when `phase` is `setup` or `resolved` and `turn < 6`, else error `wrong_
 2. If `turn <= 3`: location `turn-1` becomes revealed. Event `location_revealed {location, def_id}`.
 3. Player 0 draws, then player 1: hand size >= 7 -> `draw_skipped {player, reason: "hand_full"}`;
    empty deck -> `draw_skipped {player, reason: "deck_empty"}`; else top card to the end of the hand, `card_drawn {player, uid}`.
-4. Each player's `farr = turn`.
+4. Each player's `farr = turn + farr_next`, then `farr_next = 0` (`add_farr` with `delay_turns`, e.g. Amir Kabir).
 
 ## Action validation (`validate_actions(state, player, actions)`)
 
@@ -37,3 +38,48 @@ After all actions: `over_budget` (sum of card costs > farr). Phase must be `acti
 
 A hidden location has no rule effect: playing there is always allowed. A revealed location whose rule is
 `forbid_play` blocks plays when the current turn is in `rule.condition.turns`.
+
+## Resolve turn (`resolve_turn(state, actions_p0, actions_p1)`)
+
+1. Validate player 0's actions, then player 1's (`validate_actions`). The first error fails the whole turn:
+   `TurnResult.error` = code, `error_player` = that player, `state` = the untouched input. Nothing is applied.
+2. Reveal order, decided **before** this turn's cards are placed: the player with the higher total power
+   (sum of `power()` of all their cards on all locations) reveals first; on a tie `first = rng.range_int(0, 1)`.
+   Event `reveal_order {first}`.
+3. Place all cards face down: player 0's actions in order, then player 1's. Each card leaves the hand and is
+   appended to `locations[loc].cards[p]`. Face-down cards are not targets of any effect.
+4. Reveal: all actions of `first` in their order, then all actions of the other player. For each card:
+   1. Event `card_revealed {player, uid, location}`.
+   2. Pending "next card" buffs of this player on this location (`next_card_buffs`, oldest first) are applied
+      to the card and removed (Kaveh). Buffs of the other player stay.
+   3. Its `on_reveal` abilities run in array order through `EffectRegistry`. Unknown effects do nothing.
+5. `phase = "resolved"`.
+
+### Targets (`Targets.cards`)
+
+Candidates are revealed cards only, in placement order; player 0 before player 1 where both sides are used.
+
+| target | candidates |
+|---|---|
+| `self` | the source card |
+| `cards_mine_this_location` / `other_cards_mine_this_location` | own cards here (the second without the source) |
+| `enemy_cards_this_location` | enemy cards here |
+| `cards_this_location` | all cards here |
+| `cards_mine` / `cards_enemy` | all own / enemy cards, location 0 to 2 |
+| `cards_in_hand_mine` | own hand, in hand order |
+| `random_enemy_this_location` | one random enemy card here |
+| `random_enemy_adjacent_location` | one random enemy card at location-1 then location+1 (the pool is built in that order) |
+| `next_card_mine_this_location` | (add_power only) stored as a buff for the next own card revealed here |
+
+`condition` filters candidates by card definition: `era`, `kind`, `card_id`, `cost` (base cost equal), `cost_max`.
+Player targets (`draw`, `add_farr`): `player_mine` (default) or `player_enemy`.
+
+### Effects (task 04)
+
+| effect | result | events |
+|---|---|---|
+| `add_power` | `power_mods += amount` per target (power may go below 0) | `power_changed {uid, delta, power}` (none when amount is 0) |
+| `draw` | `amount` (default 1) draws, same rules as turn start | `card_drawn` / `draw_skipped` |
+| `destroy` | target leaves its location, `power_mods = cost_mod = 0`, goes to its owner's graveyard | `card_destroyed {player, uid, location}` |
+| `cost_mod` | `cost_mod += amount`; effective cost = `max(0, base cost + cost_mod)` | `cost_changed {uid, delta, cost}` |
+| `add_farr` | `farr += amount`, or `farr_next += amount` when `delay_turns >= 1` | `farr_added {player, amount, next_turn}` |
