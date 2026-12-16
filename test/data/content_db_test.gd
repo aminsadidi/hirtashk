@@ -4,7 +4,6 @@ const TMP: String = "user://content_test"
 
 
 func before_test() -> void:
-	DirAccess.remove_absolute(TMP) # در صورت وجود پوشه‌ی خالی
 	for sub: String in ["cards", "locations", "commanders"]:
 		DirAccess.make_dir_recursive_absolute("%s/%s" % [TMP, sub])
 		for f: String in DirAccess.get_files_at("%s/%s" % [TMP, sub]):
@@ -58,7 +57,7 @@ func test_card_dict_roundtrip() -> void:
 	var db: ContentDb = ContentDb.new()
 	db.load_all()
 	for c: CardDef in db.cards.values():
-		var again: CardDef = CardDef.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+		var again: CardDef = CardDef.from_dict(ContentDb.normalize(JSON.parse_string(JSON.stringify(c.to_dict()))))
 		assert_dict(again.to_dict()).is_equal(c.to_dict())
 
 
@@ -66,9 +65,9 @@ func test_location_and_commander_roundtrip() -> void:
 	var db: ContentDb = ContentDb.new()
 	db.load_all()
 	for l: LocationDef in db.locations.values():
-		assert_dict(LocationDef.from_dict(JSON.parse_string(JSON.stringify(l.to_dict()))).to_dict()).is_equal(l.to_dict())
+		assert_dict(LocationDef.from_dict(ContentDb.normalize(JSON.parse_string(JSON.stringify(l.to_dict())))).to_dict()).is_equal(l.to_dict())
 	for c: CommanderDef in db.commanders.values():
-		assert_dict(CommanderDef.from_dict(JSON.parse_string(JSON.stringify(c.to_dict()))).to_dict()).is_equal(c.to_dict())
+		assert_dict(CommanderDef.from_dict(ContentDb.normalize(JSON.parse_string(JSON.stringify(c.to_dict())))).to_dict()).is_equal(c.to_dict())
 
 
 func test_valid_temp_card_loads() -> void:
@@ -132,3 +131,37 @@ func test_missing_directory_reports_error() -> void:
 	var db: ContentDb = ContentDb.new()
 	db.load_all("res://nope", "res://nope", "res://nope")
 	assert_int(db.errors.size()).is_equal(3)
+
+
+func test_ability_numbers_are_ints_and_serialize_without_decimals() -> void:
+	var db: ContentDb = ContentDb.new()
+	db.load_all()
+	var kaveh: CardDef = db.cards["kaveh"]
+	assert_bool(kaveh.abilities[0]["amount"] is int).is_true()
+	assert_bool("2.0" in JSON.stringify(kaveh.to_dict())).is_false()
+
+
+func test_bad_ability_amount_and_target() -> void:
+	var c: Dictionary = _good_card("a")
+	c["abilities"] = [{"trigger": "on_reveal", "effect": "add_power", "target": 5, "amount": 1.5}]
+	_write("cards", "a.json", c)
+	var db: ContentDb = _load_tmp()
+	assert_bool(_has_error(db, "amount")).is_true()
+	assert_bool(_has_error(db, "target")).is_true()
+
+
+func test_bad_location_trigger() -> void:
+	_write("locations", "l.json", {"id": "l", "name_fa": "ل", "slots": 4, "rule": {"trigger": "bond", "effect": "x"}})
+	assert_bool(_has_error(_load_tmp(), "trigger")).is_true()
+
+
+func test_broken_card_gives_exactly_expected_errors() -> void:
+	var c: Dictionary = _good_card("a")
+	c["era"] = "future"
+	_write("cards", "a.json", c)
+	var db: ContentDb = _load_tmp()
+	var card_errors: int = 0
+	for e: String in db.errors:
+		if "a.json" in e:
+			card_errors += 1
+	assert_int(card_errors).is_equal(1)

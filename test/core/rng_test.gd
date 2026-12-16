@@ -61,3 +61,20 @@ func test_dict_roundtrip_continues_sequence() -> void:
 	var b: Pcg32 = Pcg32.from_dict(JSON.parse_string(JSON.stringify(a.to_dict())))
 	for i: int in 20:
 		assert_int(b.next_u32()).is_equal(a.next_u32())
+
+
+func test_high_bit_seed_and_custom_stream_match_reference() -> void:
+	# مقادیر از پیاده‌سازی مرجع مستقل (پایتون با mask ۶۴ بیتی)؛ seed=-1 یعنی 2^64-1.
+	var a: Pcg32 = Pcg32.new(-1, 54)
+	for expected: int in [0x11526277, 0xe6d82672, 0xaf1798ba, 0xd0751021]:
+		assert_int(a.next_u32()).is_equal(expected)
+	var b: Pcg32 = Pcg32.new(12345, 1234567890123)
+	for expected: int in [0x510ef2fd, 0xf1996fc6, 0xef1e8376, 0x564e97db]:
+		assert_int(b.next_u32()).is_equal(expected)
+
+
+func test_to_dict_is_unsigned_hex_even_with_high_bit() -> void:
+	var rng: Pcg32 = Pcg32.new(-1, 54)
+	rng.state = -1
+	assert_str(rng.to_dict()["state"]).is_equal("ffffffffffffffff")
+	assert_int(Pcg32.from_dict(rng.to_dict()).state).is_equal(-1)

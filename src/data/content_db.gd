@@ -7,6 +7,7 @@ const CARDS_DIR: String = "res://data/cards"
 const LOCATIONS_DIR: String = "res://data/locations"
 const COMMANDERS_DIR: String = "res://data/commanders"
 const TRIGGERS: Array[String] = ["on_reveal", "ongoing", "bond"]
+const LOCATION_TRIGGERS: Array[String] = ["ongoing", "on_reveal", "end_of_turn"]
 const ID_PATTERN: String = "^[a-z][a-z0-9_]*$"
 
 var cards: Dictionary = {}       # id -> CardDef
@@ -50,10 +51,27 @@ func _read_dir(dir_path: String) -> Array[Dictionary]:
 		if json.parse(file.get_as_text()) != OK or not json.data is Dictionary:
 			errors.append("%s: JSON نامعتبر یا غیر از شیء" % path)
 			continue
-		var d: Dictionary = json.data
+		var d: Dictionary = normalize(json.data)
 		d["_file"] = path
 		out.append(d)
 	return out
+
+
+## JSON.parse همه‌ی اعداد را float می‌کند؛ اعداد صحیح را (تو در تو) به int برمی‌گرداند.
+static func normalize(v: Variant) -> Variant:
+	if v is float and float(v) == floorf(float(v)) and absf(float(v)) < 9.0e15:
+		return int(v)
+	if v is Array:
+		var a: Array = []
+		for x: Variant in v:
+			a.append(normalize(x))
+		return a
+	if v is Dictionary:
+		var d: Dictionary = {}
+		for k: Variant in v:
+			d[k] = normalize(v[k])
+		return d
+	return v
 
 
 func _add_card(d: Dictionary) -> void:
@@ -120,7 +138,7 @@ static func validate_card(d: Dictionary) -> Array[String]:
 				continue
 			var ab: Dictionary = a
 			_req_enum(ab, "trigger", TRIGGERS, e)
-			_req_str(ab, "effect", e)
+			_validate_effect(ab, e)
 	return e
 
 
@@ -131,8 +149,11 @@ static func validate_location(d: Dictionary) -> Array[String]:
 	_req_int(d, "slots", 1, 8, e)
 	if not d.has("rule") or not d["rule"] is Dictionary:
 		e.append("فیلد rule (شیء) لازم است")
-	elif not (d["rule"] as Dictionary).has("effect"):
-		e.append("rule باید effect داشته باشد")
+	else:
+		var rule: Dictionary = d["rule"]
+		if rule.has("trigger"):
+			_req_enum(rule, "trigger", LOCATION_TRIGGERS, e)
+		_validate_effect(rule, e)
 	return e
 
 
@@ -142,9 +163,18 @@ static func validate_commander(d: Dictionary) -> Array[String]:
 	_req_str(d, "name_fa", e)
 	if not d.has("farman") or not d["farman"] is Dictionary:
 		e.append("فیلد farman (شیء) لازم است")
-	elif not (d["farman"] as Dictionary).has("effect"):
-		e.append("farman باید effect داشته باشد")
+	else:
+		_validate_effect(d["farman"], e)
 	return e
+
+
+## effect غیرخالی؛ target (اگر هست) رشته؛ amount (اگر هست) عدد صحیح.
+static func _validate_effect(ab: Dictionary, e: Array[String]) -> void:
+	_req_str(ab, "effect", e)
+	if ab.has("target") and not ab["target"] is String:
+		e.append("فیلد target باید رشته باشد")
+	if ab.has("amount") and not ab["amount"] is int:
+		e.append("فیلد amount باید عدد صحیح باشد")
 
 
 static func _req_id(d: Dictionary, e: Array[String]) -> void:

@@ -6,6 +6,7 @@
 		"desert"
 	],
 	"rule": {
+		"trigger": "ongoing",
 		"effect": "forbid_play",
 		"target": "this_location",
 		"condition": {

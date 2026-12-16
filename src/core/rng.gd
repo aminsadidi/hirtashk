@@ -10,11 +10,11 @@ var state: int = 0
 var inc: int = 0
 
 
-func _init(seed: int = 0, stream: int = 54) -> void:
+func _init(seed_value: int = 0, stream: int = 54) -> void:
 	inc = (stream << 1) | 1
 	state = 0
 	next_u32()
-	state += seed
+	state += seed_value
 	next_u32()
 
 
@@ -55,12 +55,21 @@ func shuffle(arr: Array) -> void:
 
 
 func to_dict() -> Dictionary:
-	# اعداد به‌صورت رشته ذخیره می‌شوند تا در JSON (float) دقت از بین نرود.
-	return {"state": str(state), "inc": str(inc)}
+	# هگز ۱۶ رقمی بدون علامت: در JSON (float) دقت از بین نمی‌رود و در TypeScript با BigInt قابل خواندن است.
+	return {"state": _to_hex(state), "inc": _to_hex(inc)}
 
 
 static func from_dict(d: Dictionary) -> Pcg32:
 	var rng: Pcg32 = Pcg32.new()
-	rng.state = String(d["state"]).to_int()
-	rng.inc = String(d["inc"]).to_int()
+	assert(d["state"] is String and d["inc"] is String, "Pcg32.from_dict: state/inc must be hex strings")
+	rng.state = _from_hex(d["state"])
+	rng.inc = _from_hex(d["inc"])
 	return rng
+
+
+static func _to_hex(value: int) -> String:
+	return "%08x%08x" % [_lsr(value, 32), value & MASK32]
+
+
+static func _from_hex(text: String) -> int:
+	return (text.substr(0, 8).hex_to_int() << 32) | text.substr(8, 8).hex_to_int()

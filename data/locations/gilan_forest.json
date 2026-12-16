@@ -6,6 +6,7 @@
 		"forest"
 	],
 	"rule": {
+		"trigger": "ongoing",
 		"effect": "lock_cards",
 		"target": "all_cards_this_location"
 	}
