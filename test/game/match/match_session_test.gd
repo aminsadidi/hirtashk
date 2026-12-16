@@ -108,3 +108,16 @@ func test_bot_calls_rajaz_when_far_ahead() -> void:
 		if e.type == "rajaz" and int(e.data["player"]) == 1:
 			count[0] += 1
 	assert_int(count[0]).is_equal(1)
+
+
+func test_preview_returns_three_pairs_and_reflects_pending() -> void:
+	var s: MatchSession = _session()
+	var initial: Array = s.preview()
+	assert_int(initial.size()).is_equal(3)
+	assert_int(initial[0][0]).is_equal(0)
+	var c: CardInstance = _cheap_card(s)
+	assert_bool(s.play(c.uid, 0)).is_true()
+	var planned: Array = s.preview()
+	assert_int(planned.size()).is_equal(3)
+	assert_int(planned[0][0]).is_equal(c.power())
+	assert_int(planned[0][1]).is_equal(0)

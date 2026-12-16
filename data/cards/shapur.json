@@ -12,5 +12,6 @@
 			"effect": "return_to_hand",
 			"target": "random_enemy_this_location"
 		}
-	]
+	],
+	"text_fa": "ورود: یک کارت حریف در این سنگر به دستش برمی‌گردد"
 }

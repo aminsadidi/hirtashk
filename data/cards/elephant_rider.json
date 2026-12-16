@@ -6,5 +6,6 @@
 	"era": "kings",
 	"cost": 5,
 	"power": 8,
-	"abilities": []
+	"abilities": [],
+	"text_fa": ""
 }

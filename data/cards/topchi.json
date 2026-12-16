@@ -13,5 +13,6 @@
 			"target": "random_enemy_adjacent_location",
 			"amount": -2
 		}
-	]
+	],
+	"text_fa": "ورود: یک کارت حریف در سنگر کناری −۲"
 }

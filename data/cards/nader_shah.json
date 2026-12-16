@@ -13,5 +13,6 @@
 			"target": "random_enemy_this_location",
 			"to": "random_other_location"
 		}
-	]
+	],
+	"text_fa": "ورود: یک کارت حریف را به سنگر دیگر ببر"
 }
