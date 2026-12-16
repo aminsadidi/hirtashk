@@ -1,0 +1,51 @@
+class_name SettingsStore
+extends RefCounted
+## تنظیمات بازیکن (فعلاً بلندی صدا) که در یک فایل ConfigFile روی گوشی ذخیره می‌شود.
+
+const DEFAULT_PATH: String = "user://settings.cfg"
+const MAX_VOLUME: int = 100
+const _SECTION: String = "audio"
+
+## بلندی موسیقی، ۰ تا ۱۰۰.
+var music_volume: int = 80
+## بلندی صداهای بازی، ۰ تا ۱۰۰.
+var sfx_volume: int = 80
+
+
+## تنظیمات را از فایل می‌خواند؛ اگر فایل نبود یا خراب بود، مقدارهای پیش‌فرض برمی‌گردد.
+static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
+	var store: SettingsStore = SettingsStore.new()
+	var file: ConfigFile = ConfigFile.new()
+	if file.load(path) == OK:
+		store.music_volume = _read_volume(file, "music_volume", store.music_volume)
+		store.sfx_volume = _read_volume(file, "sfx_volume", store.sfx_volume)
+	return store
+
+
+func save_to(path: String = DEFAULT_PATH) -> Error:
+	var file: ConfigFile = ConfigFile.new()
+	file.set_value(_SECTION, "music_volume", music_volume)
+	file.set_value(_SECTION, "sfx_volume", sfx_volume)
+	return file.save(path)
+
+
+## بلندی صدا را روی باس‌های Music و SFX اعمال می‌کند.
+func apply() -> void:
+	_apply_bus("Music", music_volume)
+	_apply_bus("SFX", sfx_volume)
+
+
+static func _read_volume(file: ConfigFile, key: String, fallback: int) -> int:
+	var value: Variant = file.get_value(_SECTION, key, fallback)
+	if typeof(value) != TYPE_INT:
+		return fallback
+	return clampi(value, 0, MAX_VOLUME)
+
+
+static func _apply_bus(bus_name: String, volume: int) -> void:
+	var index: int = AudioServer.get_bus_index(bus_name)
+	if index < 0:
+		return
+	AudioServer.set_bus_mute(index, volume == 0)
+	if volume > 0:
+		AudioServer.set_bus_volume_db(index, linear_to_db(float(volume) / MAX_VOLUME))

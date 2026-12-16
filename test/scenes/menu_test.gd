@@ -1,0 +1,74 @@
+extends GdUnitTestSuite
+## صحنه‌های منو بار می‌شوند، راست‌به‌چپ هستند و صفحه‌ها به هم راه دارند.
+
+const MAIN_MENU: String = "res://scenes/menu/main_menu.tscn"
+const SETTINGS: String = "res://scenes/menu/settings_menu.tscn"
+const CONTACT: String = "res://scenes/menu/contact_screen.tscn"
+const SETTINGS_PATH: String = "user://menu_test_settings.cfg"
+
+
+func after_test() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_PATH))
+
+
+func test_main_menu_is_the_start_scene() -> void:
+	assert_str(ProjectSettings.get_setting("application/run/main_scene")).is_equal(MAIN_MENU)
+	assert_bool(ProjectSettings.get_setting("application/config/quit_on_go_back")).is_false()
+
+
+func test_all_screens_are_rtl() -> void:
+	for path: String in [MAIN_MENU, SETTINGS, CONTACT]:
+		var scene: PackedScene = load(path)
+		assert_object(scene).is_not_null()
+		var root: Control = auto_free(scene.instantiate())
+		assert_int(root.layout_direction).is_equal(Control.LAYOUT_DIRECTION_RTL)
+
+
+func test_main_menu_links_point_to_real_scenes() -> void:
+	var menu_script: GDScript = load("res://scenes/menu/main_menu.gd")
+	var constants: Dictionary = menu_script.get_script_constant_map()
+	assert_bool(ResourceLoader.exists(constants["SETTINGS_SCENE"])).is_true()
+	assert_bool(ResourceLoader.exists(constants["CONTACT_SCENE"])).is_true()
+	assert_bool(ResourceLoader.exists(SubScreen.MAIN_MENU_SCENE)).is_true()
+
+
+func test_main_menu_buttons() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(MAIN_MENU)
+	var play: Button = runner.find_child("PlayButton")
+	assert_bool(play.disabled).is_true()
+	for button_name: String in ["SettingsButton", "ContactButton", "QuitButton"]:
+		var button: Button = runner.find_child(button_name)
+		assert_bool(button.disabled).is_false()
+		assert_int(button.pressed.get_connections().size()).is_equal(1)
+
+
+func test_contact_screen_shows_pending_without_network() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(CONTACT)
+	var email: Label = runner.find_child("EmailValue")
+	var phone: Label = runner.find_child("PhoneValue")
+	assert_str(email.text).is_equal(SupportInfo.display(SupportInfo.EMAIL))
+	assert_str(phone.text).is_equal(SupportInfo.display(SupportInfo.PHONE))
+
+
+func test_settings_slider_saves_value() -> void:
+	var screen: Control = auto_free(load(SETTINGS).instantiate())
+	screen.set("settings_path", SETTINGS_PATH)
+	var runner: GdUnitSceneRunner = scene_runner(screen)
+	var slider: HSlider = runner.find_child("MusicSlider")
+	var label: Label = runner.find_child("MusicValue")
+	assert_float(slider.value).is_equal(80.0)
+	slider.value = 42
+	assert_str(label.text).is_equal("۴۲")
+	assert_int(SettingsStore.load_from(SETTINGS_PATH).music_volume).is_equal(42)
+	SettingsStore.new().apply()
+
+
+func test_persian_fonts_load() -> void:
+	for path: String in [
+		"res://assets/fonts/vazirmatn/Vazirmatn-Regular.ttf",
+		"res://assets/fonts/lalezar/Lalezar-Regular.ttf",
+		"res://assets/fonts/estedad/Estedad-Regular.ttf",
+	]:
+		var font: FontFile = load(path)
+		assert_object(font).is_not_null()
+		assert_bool(font.has_char("ه".unicode_at(0))).is_true()
