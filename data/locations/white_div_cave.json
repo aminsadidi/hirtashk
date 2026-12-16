@@ -1,0 +1,18 @@
+{
+	"id": "white_div_cave",
+	"name_fa": "غار دیو سپید",
+	"slots": 4,
+	"tags": [
+		"cave"
+	],
+	"story_only": true,
+	"rule": {
+		"trigger": "ongoing",
+		"effect": "add_power",
+		"target": "cards_this_location",
+		"amount": -1,
+		"condition": {
+			"era": "myth"
+		}
+	}
+}

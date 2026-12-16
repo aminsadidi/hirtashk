@@ -7,6 +7,8 @@ const MAP_SCENE: String = "res://scenes/story/story_map.tscn"
 ## خوان در حال بازی (۱ تا ۷)؛ ۱- یعنی بازی سریع.
 static var current_khan: int = -1
 static var save_path: String = SaveStore.DEFAULT_PATH
+## تیکه‌های حریف خوان جاری (start / losing / winning)؛ make_session پرش می‌کند.
+static var taunts: Dictionary = {}
 
 
 static func active() -> bool:
@@ -27,6 +29,7 @@ static func make_session() -> MatchSession:
 	pool.assign(k["locations"])
 	var deck: Array[String] = []
 	deck.assign(k["deck"])
+	taunts = k.get("taunts", {}) if k.get("taunts") is Dictionary else {}
 	return MatchSession.start(seed_value, PlayerData.player_deck(save_path), deck, ["hirtashk", str(k["commander"])], story.make_bot(current_khan, seed_value), pool)
 
 

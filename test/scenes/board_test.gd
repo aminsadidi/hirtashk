@@ -2,6 +2,21 @@ extends GdUnitTestSuite
 ## صحنه‌ی تخته: ساختار، رندر جلسه، برچسب‌ها و سیگنال پایان نوبت.
 
 const BOARD: String = "res://scenes/board/board.tscn"
+const SAVE: String = "user://board_test_save.json"
+
+var _old_path: String
+
+
+func before_test() -> void:
+	_old_path = StoryRun.save_path
+	StoryRun.save_path = SAVE # تست هرگز ذخیره‌ی واقعی را نمی‌خواند و نمی‌نویسد
+
+
+func after_test() -> void:
+	StoryRun.save_path = _old_path
+	for p: String in [SAVE, SAVE + ".bak", SAVE + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
 
 
 func _board(runner: GdUnitSceneRunner) -> Board:
@@ -64,3 +79,84 @@ func test_end_turn_button_emits_signal() -> void:
 	board.end_turn_pressed.connect(func() -> void: hits[0] += 1)
 	button.pressed.emit()
 	assert_int(hits[0]).is_equal(1)
+
+
+func test_refresh_keeps_nodes_of_unchanged_cards() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var board: Board = _board(runner)
+	var session: MatchSession = MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
+	board.attach(session)
+	await await_millis(100)
+	var old_cards: Dictionary = board._renderer.cards.duplicate()
+	board.refresh()
+	assert_int(board._renderer.cards.size()).is_equal(old_cards.size())
+	for uid: int in old_cards:
+		assert_object(board._renderer.cards[uid]).is_same(old_cards[uid])
+	assert_int(board.hand.get_card_count()).is_equal(session.state.players[0].hand.size())
+
+
+func test_end_turn_keeps_unplayed_hand_cards_and_adds_new_ones() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var board: Board = _board(runner)
+	var session: MatchSession = MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
+	board.attach(session)
+	await await_millis(100)
+	var old_cards: Dictionary = board._renderer.cards.duplicate()
+	(runner.find_child("EndTurnButton") as Button).pressed.emit()
+	await await_millis(1500)
+	assert_int(session.state.turn).is_equal(2)
+	for ci: CardInstance in session.state.players[0].hand:
+		if old_cards.has(ci.uid):
+			assert_object(board._renderer.cards[ci.uid]).is_same(old_cards[ci.uid])
+		else:
+			assert_bool(is_instance_valid(board._renderer.cards[ci.uid])).is_true()
+	assert_int(board.hand.get_card_count()).is_equal(session.state.players[0].hand.size())
+
+
+func test_incremental_render_moves_and_removes_cards() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var board: Board = _board(runner)
+	var session: MatchSession = MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
+	board.attach(session)
+	await await_millis(100)
+	var ci: CardInstance = session.state.players[0].hand[0]
+	var node: BoardCard = board._renderer.cards[ci.uid]
+	session.state.players[0].hand.erase(ci)
+	session.state.locations[0].cards[0].append(ci)
+	board.refresh()
+	assert_object(board._renderer.cards[ci.uid]).is_same(node)
+	assert_bool((board.locations[0] as LocationColumn).player_side.has_card(node)).is_true()
+	assert_bool(board.hand.has_card(node)).is_false()
+	session.state.locations[0].cards[0].erase(ci)
+	board.refresh()
+	assert_bool(board._renderer.cards.has(ci.uid)).is_false()
+	assert_bool((board.locations[0] as LocationColumn).player_side.has_card(node)).is_false()
+
+
+func test_story_taunt_shows_at_start_and_hides() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var board: Board = _board(runner)
+	var session: MatchSession = MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
+	var bubble: TauntBubble = runner.find_child("TauntBubble")
+	assert_bool(bubble.visible).is_false()
+	board.attach(session, {"start": "سلام پهلوان", "losing": "آخ", "winning": "هه"})
+	await await_millis(200)
+	assert_bool(bubble.visible).is_true()
+	assert_str((runner.find_child("TauntLabel") as Label).text).is_equal("سلام پهلوان")
+	await await_millis(int(TauntBubble.SHOW_SECONDS * 1000) + 400)
+	assert_bool(bubble.visible).is_false()
+
+
+func test_match_end_rewards_chest_once_on_temp_save() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var board: Board = _board(runner)
+	var session: MatchSession = MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
+	board.attach(session)
+	await await_millis(100)
+	session.state.phase = MatchState.PHASE_ENDED
+	session.state.winner = 0
+	session.state.end_reason = "locations"
+	board._show_result()
+	var chest: Label = board.find_child("ChestLabel", true, false)
+	assert_str(chest.text).is_equal("صندوق چوبی گرفتی!")
+	assert_int(PlayerData.load().player.chests.slots.filter(func(x: Variant) -> bool: return x != null).size()).is_equal(1)

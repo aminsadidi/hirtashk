@@ -4,7 +4,10 @@ extends RefCounted
 
 const CHAPTER_1: String = "res://data/story/chapter_1.json"
 const KHAN_COUNT: int = 7
-const BOTS: Array[String] = ["random", "greedy"]
+const BOTS: Array[String] = ["random", "greedy", "hard"]
+const TAUNT_KEYS: Array[String] = ["start", "losing", "winning"]
+## از این خوان به بعد تیکه‌ی حریف الزامی است.
+const FIRST_TAUNT_KHAN: int = 5
 const TEXT_KEYS: Array[String] = ["id", "title_fa", "intro_fa", "win_fa"]
 
 var id: String = ""
@@ -62,6 +65,21 @@ static func _check_khan(n: int, k: Dictionary, db: ContentDb) -> Array[String]:
 	for l: Variant in locs:
 		if not db.locations.has(str(l)):
 			errs.append("%s: سنگر ناشناس %s" % [tag, str(l)])
+	errs.append_array(_check_taunts(n, k))
+	return errs
+
+
+## taunts اختیاری است (جز خوان ۵ تا ۷)؛ اگر باشد باید هر سه خط پر باشد.
+static func _check_taunts(n: int, k: Dictionary) -> Array[String]:
+	var errs: Array[String] = []
+	if not k.has("taunts"):
+		if n >= FIRST_TAUNT_KHAN:
+			errs.append("خوان %d: taunts لازم است" % n)
+		return errs
+	var t: Variant = k["taunts"]
+	for key: String in TAUNT_KEYS:
+		if not t is Dictionary or str((t as Dictionary).get(key, "")).is_empty():
+			errs.append("خوان %d: taunts.%s خالی است" % [n, key])
 	return errs
 
 
@@ -76,7 +94,15 @@ static func _unique(items: Array) -> int:
 func make_bot(n: int, seed_value: int) -> Bot:
 	if str(khans[n - 1]["bot"]) == "random":
 		return RandomBot.new(seed_value)
+	if str(khans[n - 1]["bot"]) == "hard":
+		return HardBot.new(seed_value)
 	return GreedyBot.new()
+
+
+## تیکه‌ی حریف خوان n برای key = start / losing / winning؛ "" اگر نباشد.
+func taunt(n: int, key: String) -> String:
+	var t: Variant = khans[n - 1].get("taunts")
+	return str((t as Dictionary).get(key, "")) if t is Dictionary else ""
 
 
 ## خوان n (۱ تا ۷) باز است اگر بازیکن تا خوان قبلی رسیده باشد.

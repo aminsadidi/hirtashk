@@ -1,0 +1,156 @@
+extends GdUnitTestSuite
+## صحنه‌های آموزش و مأموریت‌ها و دکمه‌های تازه‌ی منو؛ همه با مسیر ذخیره‌ی موقت.
+
+const TUTORIAL: String = "res://scenes/tutorial/tutorial.tscn"
+const MISSIONS: String = "res://scenes/missions/missions_screen.tscn"
+const MENU: String = "res://scenes/menu/main_menu.tscn"
+const PATH: String = "user://tutorial_missions_test.json"
+const NOW: int = 20000 * 86400 + 5 * 3600
+
+
+func after_test() -> void:
+	for p: String in [PATH, PATH + ".bak", PATH + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+
+
+func _save(data: SaveData) -> void:
+	PlayerData.save(data, PATH)
+
+
+func _tutorial() -> Control:
+	var t: Control = auto_free(load(TUTORIAL).instantiate())
+	t.set("save_path", PATH)
+	return t
+
+
+func test_screens_are_rtl() -> void:
+	for path: String in [TUTORIAL, MISSIONS]:
+		var root: Control = auto_free(load(path).instantiate())
+		assert_int(root.layout_direction).is_equal(Control.LAYOUT_DIRECTION_RTL)
+
+
+func test_tutorial_first_step_and_play_advances() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(_tutorial())
+	await await_millis(300)
+	var screen: Control = runner.scene()
+	var session: MatchSession = screen.get("session")
+	assert_str((runner.find_child("CoachText") as Label).text).is_equal("این کارت را روی یک سنگر بکش")
+	assert_bool((runner.find_child("NextButton") as Button).visible).is_false()
+	var uid: int = -1
+	for c: CardInstance in session.state.players[0].hand:
+		if RulesEngine.card_cost(session.state, c) <= session.state.players[0].farr:
+			uid = c.uid
+	assert_bool(session.play(uid, 0)).is_true()
+	await await_millis(100)
+	assert_str((runner.find_child("CoachText") as Label).text).is_equal(TutorialFlow.TEXTS[TutorialFlow.END_TURN])
+
+
+func test_tutorial_skip_marks_done() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(_tutorial())
+	await await_millis(200)
+	assert_bool(SaveStore.load_from(PATH).tutorial_done).is_false()
+	(runner.find_child("SkipButton") as Button).pressed.emit()
+	assert_bool(SaveStore.load_from(PATH).tutorial_done).is_true()
+
+
+func test_tutorial_info_steps_finish_and_mark_done() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(_tutorial())
+	await await_millis(200)
+	var screen: Control = runner.scene()
+	var flow: TutorialFlow = screen.get("flow")
+	flow.step = TutorialFlow.RAJAZ
+	screen.call("_on_next")
+	assert_bool(flow.finished()).is_true()
+	assert_bool(SaveStore.load_from(PATH).tutorial_done).is_true()
+	assert_str((runner.find_child("CoachText") as Label).text).is_equal("حالا خودت ادامه بده!")
+
+
+func test_missions_screen_shows_three_rows_and_countdown() -> void:
+	var data: SaveData = PlayerData.load(PATH)
+	var screen: Control = auto_free(load(MISSIONS).instantiate())
+	screen.set("save", data)
+	screen.set("save_path", PATH)
+	screen.set("now", NOW)
+	var runner: GdUnitSceneRunner = scene_runner(screen)
+	await await_millis(100)
+	var rows: Array = screen.get("rows")
+	assert_int(rows.size()).is_equal(3)
+	assert_str((runner.find_child("RefreshLabel") as Label).text).is_equal("تازه شدن در ۱۹:۰۰:۰۰")
+	for row: Dictionary in rows:
+		assert_bool((row["button"] as Button).disabled).is_true()
+	assert_int(data.missions["list"].size()).is_equal(3)
+	assert_bool(SaveStore.load_from(PATH).missions.has("list")).is_true()
+
+
+func test_missions_claim_button_gives_coins_once() -> void:
+	var data: SaveData = PlayerData.load(PATH)
+	Missions.ensure(data.missions, NOW, 1)
+	data.missions["list"][0]["progress"] = 99
+	var reward: int = Missions.def_of(data.missions["list"][0]["id"])["reward"]
+	var coins: int = data.player.collection.coins
+	_save(data)
+	var screen: Control = auto_free(load(MISSIONS).instantiate())
+	screen.set("save_path", PATH)
+	screen.set("now", NOW)
+	var runner: GdUnitSceneRunner = scene_runner(screen)
+	await await_millis(100)
+	var button: Button = (screen.get("rows") as Array)[0]["button"]
+	assert_bool(button.disabled).is_false()
+	button.pressed.emit()
+	assert_bool(button.disabled).is_true()
+	button.pressed.emit()
+	var saved: SaveData = PlayerData.load(PATH)
+	assert_int(saved.player.collection.coins).is_equal(coins + reward)
+	assert_bool(saved.missions["list"][0]["claimed"]).is_true()
+	assert_object(runner).is_not_null()
+
+
+func test_record_missions_persists() -> void:
+	PlayerData.record_missions({"won": true, "rajaz_used": false, "cards_played_by_era": {"myth": 2, "kings": 0, "modern": 0},
+		"max_location_power_won": 0, "kings_in_one_location": 0}, PATH, NOW)
+	var data: SaveData = PlayerData.load(PATH)
+	assert_int(data.missions["list"].size()).is_equal(3)
+	assert_int(int(data.missions["day"])).is_equal(Missions.day_of(NOW))
+
+
+func test_save_data_fields_round_trip_and_lenient() -> void:
+	var d: SaveData = SaveData.new()
+	d.tutorial_done = true
+	d.missions = {"day": 5}
+	var back: SaveData = SaveData.from_dict(JSON.parse_string(JSON.stringify(d.to_dict())))
+	assert_bool(back.tutorial_done).is_true()
+	assert_int(int(back.missions["day"])).is_equal(5)
+	var bad: SaveData = SaveData.from_dict({"tutorial_done": "yes", "missions": 3})
+	assert_bool(bad.tutorial_done).is_false()
+	assert_dict(bad.missions).is_empty()
+
+
+func test_menu_new_buttons_and_banner() -> void:
+	var menu: Control = auto_free(load(MENU).instantiate())
+	menu.set("save_path", PATH)
+	menu.set("now", NOW)
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	for n: String in ["MissionsButton", "TutorialButton"]:
+		var b: Button = runner.find_child(n)
+		assert_bool(b.disabled).is_false()
+		assert_int(b.pressed.get_connections().size()).is_equal(1)
+	var db: ContentDb = PlayerData.content()
+	var name_fa: String = db.locations[WeeklyEvent.location_for(NOW, db)].name_fa
+	assert_str((runner.find_child("EventLabel") as Label).text).is_equal("رویداد هفته: %s — جایزه‌ی برد ۲۰ سکه" % name_fa)
+	for key: String in ["MISSIONS_SCENE", "TUTORIAL_SCENE"]:
+		assert_bool(ResourceLoader.exists(menu.get_script().get_script_constant_map()[key])).is_true()
+
+
+func test_story_button_opens_tutorial_until_done() -> void:
+	var menu: Control = auto_free(load(MENU).instantiate())
+	menu.set("save_path", PATH)
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	assert_bool(SaveStore.load_from(PATH).tutorial_done).is_false()
+	# منطق انتخاب: بدون ذخیره = آموزش، با tutorial_done = نقشه
+	assert_str(menu.call("_story_target")).is_equal(menu.get("TUTORIAL_SCENE"))
+	var d: SaveData = SaveData.new()
+	d.tutorial_done = true
+	SaveStore.save(d, PATH)
+	assert_str(menu.call("_story_target")).is_equal(menu.get("STORY_SCENE"))
+	assert_object(runner).is_not_null()

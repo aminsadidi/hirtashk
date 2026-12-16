@@ -117,3 +117,34 @@ func test_arg_bam_power_is_not_reduced_here() -> void:
 func _again(s: MatchState) -> MatchState:
 	s.phase = MatchState.PHASE_ACTION
 	return s
+
+
+func test_white_div_cave_weakens_myth_both_sides() -> void:
+	var s: MatchState = _board(3, "white_div_cave")
+	var myth: CardInstance = TestFixture.to_hand(s, 0, "rakhsh")
+	var foe_myth: CardInstance = TestFixture.to_hand(s, 1, "kaveh")
+	var kings: CardInstance = TestFixture.to_hand(s, 1, "javidan")
+	var p1: Array[PlayAction] = [PlayAction.make(kings.uid, 0), PlayAction.make(foe_myth.uid, 0)]
+	var r: TurnResult = RulesEngine.resolve_turn(s, _play(myth.uid, 0), p1)
+	assert_int(_power(r.state, 0, 0, myth.uid)).is_equal(2)
+	assert_int(_power(r.state, 0, 1, foe_myth.uid)).is_equal(0)
+	assert_int(_power(r.state, 0, 1, kings.uid)).is_equal(3)
+
+
+func test_story_only_location_needs_explicit_pool() -> void:
+	var cfg: MatchConfig = MatchConfig.new()
+	cfg.db = ContentDb.new()
+	cfg.db.load_all()
+	assert_bool((cfg.db.locations["white_div_cave"] as LocationDef).story_only).is_true()
+	assert_bool(RulesEngine._location_candidates(cfg).has("white_div_cave")).is_false()
+	assert_int(RulesEngine._location_candidates(cfg).size()).is_equal(8)
+	cfg.location_pool = ["white_div_cave", "damavand", "arg_bam"]
+	assert_bool(RulesEngine._location_candidates(cfg).has("white_div_cave")).is_true()
+	cfg.decks = [BotSim.DECK.duplicate(), BotSim.DECK.duplicate()]
+	cfg.commanders = ["hirtashk", "hirtashk"]
+	var s: MatchState = RulesEngine.new_match(cfg, 1)
+	assert_object(s).is_not_null()
+	var ids: Array[String] = []
+	for l: LocationState in s.locations:
+		ids.append(l.def_id)
+	assert_bool(ids.has("white_div_cave")).is_true()

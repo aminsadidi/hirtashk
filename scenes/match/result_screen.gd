@@ -14,18 +14,21 @@ const REASONS: Dictionary = {
 	"draw": "مساوی در سنگرها و قدرت کل",
 	"retreat": "با عقب‌نشینی",
 }
+const CHEST_NAMES: Dictionary = {"wood": "چوبی", "silver": "نقره‌ای", "gold": "طلایی"}
 const HIDDEN_NAME: String = "؟"
 
 @onready var _title: Label = %TitleLabel
 @onready var _reason: Label = %ReasonLabel
 @onready var _stake: Label = %StakeLabel
 @onready var _rows: VBoxContainer = %Rows
+@onready var _chest: Label = %ChestLabel
 @onready var _again: Button = %AgainButton
 @onready var _menu: Button = %MenuButton
 
 
 func _ready() -> void:
 	z_index = 100 # روی کارت‌های دست
+	_chest.resized.connect(func() -> void: _chest.pivot_offset = _chest.size / 2.0)
 	_again.pressed.connect(again_pressed.emit)
 	_menu.pressed.connect(menu_pressed.emit)
 	UiMotion.add_press_bounce(_again)
@@ -62,6 +65,18 @@ func show_result(state: MatchState) -> void:
 	show()
 	var items: Array[Control] = [_title, _reason, _stake, _rows, _again, _menu]
 	UiMotion.play_intro(items)
+
+
+## اگر صندوقی افتاده (type = wood / silver / gold) پیامش با یک جهش کوچک نشان داده می‌شود؛ "" یعنی هیچ.
+func show_chest(type: String) -> void:
+	if not CHEST_NAMES.has(type):
+		_chest.hide()
+		return
+	_chest.text = "صندوق %s گرفتی!" % CHEST_NAMES[type]
+	_chest.show()
+	_chest.scale = Vector2(0.4, 0.4)
+	_chest.create_tween().tween_property(_chest, "scale", Vector2.ONE, 0.5) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.4)
 
 
 func _make_row(state: MatchState, loc: int) -> Label:

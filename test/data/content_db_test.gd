@@ -38,7 +38,7 @@ func test_shipped_data_loads_without_errors() -> void:
 	var errs: Array[String] = db.load_all()
 	assert_array(errs).is_empty()
 	assert_int(db.cards.size()).is_equal(39)
-	assert_int(db.locations.size()).is_equal(8)
+	assert_int(db.locations.size()).is_equal(9)
 	assert_int(db.commanders.size()).is_equal(5)
 
 
@@ -165,3 +165,10 @@ func test_broken_card_gives_exactly_expected_errors() -> void:
 		if "a.json" in e:
 			card_errors += 1
 	assert_int(card_errors).is_equal(1)
+
+
+func test_story_only_must_be_bool() -> void:
+	var ok: Dictionary = {"id": "l", "name_fa": "ل", "slots": 4, "story_only": true, "rule": {"effect": "x"}}
+	assert_array(ContentDb.validate_location(ok)).is_empty()
+	ok["story_only"] = "yes"
+	assert_array(ContentDb.validate_location(ok)).is_not_empty()

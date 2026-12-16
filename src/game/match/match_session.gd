@@ -6,6 +6,8 @@ var state: MatchState
 var bot: Bot
 ## حرکت‌های بازیکن ۰ در این نوبت، به ترتیب گذاشتن.
 var pending: Array[PlayAction] = []
+## بازیکن در این مسابقه دست‌کم یک بار رجز خوانده (برای مأموریت‌ها).
+var rajaz_called: bool = false
 
 const BOT_RAJAZ_LEAD: int = 5
 
@@ -37,7 +39,8 @@ static func start(seed_value: int, deck: Array[String], bot_deck: Array[String],
 ## بازی پیش‌فرض: دسته‌ی ذخیره‌شده‌ی بازیکن (یا دسته‌ی شروع) در برابر GreedyBot با بذر تصادفی.
 static func start_default() -> MatchSession:
 	var seed_value: int = int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec()
-	return start(seed_value, PlayerData.player_deck(), BotSim.DECK, ["hirtashk", "hirtashk"])
+	var pool: Array[String] = WeeklyEvent.event_pool(int(Time.get_unix_time_from_system()), PlayerData.content())
+	return start(seed_value, PlayerData.player_deck(), BotSim.DECK, ["hirtashk", "hirtashk"], null, pool)
 
 
 func can_play(uid: int, loc: int) -> bool:
@@ -105,6 +108,7 @@ func rajaz() -> bool:
 	if not r.ok():
 		return false
 	state = r.state
+	rajaz_called = true
 	return true
 
 

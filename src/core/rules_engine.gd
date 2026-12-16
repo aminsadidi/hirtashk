@@ -372,7 +372,8 @@ static func _location_candidates(config: MatchConfig) -> Array[String]:
 		var keys: Array = config.db.locations.keys()
 		keys.sort()
 		for k: String in keys:
-			out.append(k)
+			if not (config.db.locations[k] as LocationDef).story_only:
+				out.append(k)
 	else:
 		out.assign(config.location_pool)
 	return out

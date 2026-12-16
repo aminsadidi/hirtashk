@@ -12,6 +12,7 @@ const TURN_SECONDS: float = 30.0
 const MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
 const RESULT_SCENE: PackedScene = preload("res://scenes/match/result_screen.tscn")
 const HIDDEN_NAME: String = "؟"
+const MATCH_END_BUZZ_MS: int = 80
 
 @onready var card_manager: CardManager = %CardManager
 @onready var hand: Hand = %Hand
@@ -21,14 +22,18 @@ const HIDDEN_NAME: String = "؟"
 @onready var _timer_label: Label = %TimerLabel
 @onready var _stake_bar: StakeBar = %StakeBar
 @onready var _end_turn_button: Button = %EndTurnButton
+@onready var _top_bar: Control = %TopBar
+@onready var _bubble: TauntBubble = %TauntBubble
 
 var session: MatchSession
-var _cards: Dictionary = {} ## uid -> BoardCard
+var _renderer: BoardRenderer
+var _taunts: TauntTracker
 var _busy: bool = false
 var _time_left: float = TURN_SECONDS
 
 
 func _ready() -> void:
+	_renderer = BoardRenderer.new(card_manager, hand, locations)
 	_end_turn_button.pressed.connect(end_turn_pressed.emit)
 	_end_turn_button.pressed.connect(_end_turn)
 	_stake_bar.rajaz_pressed.connect(_on_rajaz)
@@ -42,13 +47,25 @@ func _ready() -> void:
 	await get_tree().process_frame # صبر برای چیدمان کامل ظرف‌ها
 	if session == null:
 		var story_session: MatchSession = StoryRun.make_session()
-		attach(story_session if story_session != null else MatchSession.start_default())
+		attach(story_session if story_session != null else MatchSession.start_default(), StoryRun.taunts if story_session != null else {})
 
 
-## جلسه را وصل و وضعیتش را کامل نمایش می‌دهد.
-func attach(new_session: MatchSession) -> void:
+## جلسه را وصل و وضعیتش را کامل نمایش می‌دهد؛ taunts (اختیاری) تیکه‌های حریف در بازی داستانی.
+func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 	session = new_session
+	_renderer.clear()
 	_render()
+	_taunts = TauntTracker.new(taunts) if not taunts.is_empty() else null
+	_say(_taunts.start_line() if _taunts != null else "")
+
+
+## نمایش دوباره‌ی افزایشی: کارت‌های بدون تغییر همان گره‌ها می‌مانند.
+func refresh() -> void:
+	_render()
+
+
+func _say(line: String) -> void:
+	_bubble.say(line, _top_bar)
 
 
 func set_farr(current: int, maximum: int) -> void:
@@ -75,7 +92,7 @@ func _can_drop(card: Card, loc: int) -> bool:
 func _on_card_played(card: Card, loc: int) -> void:
 	var uid: int = int(card.card_info["uid"])
 	if session.play(uid, loc):
-		_cards[uid] = card
+		Sfx.play("card_place")
 		_show_farr()
 		PowerPreview.show(locations, session.preview())
 	else:
@@ -87,9 +104,10 @@ func _end_turn() -> void:
 		return
 	_set_busy(true)
 	var events: Array[GameEvent] = session.end_turn()
-	_stage_opponent_cards(events)
-	await EventAnimator.play(self, _cards, events)
+	_renderer.stage_opponent(session, events)
+	await EventAnimator.play(self, _renderer.cards, events)
 	_render()
+	_say(_taunts.check(session.state) if _taunts != null else "")
 	_set_busy(false)
 	_time_left = TURN_SECONDS
 	if session.state.phase == MatchState.PHASE_ENDED:
@@ -105,6 +123,8 @@ func _set_busy(busy: bool) -> void:
 
 func _on_rajaz() -> void:
 	if not _busy and session.rajaz():
+		Sfx.play("rajaz")
+		Haptics.buzz(EventAnimator.BUZZ_RAJAZ_MS)
 		_stake_bar.refresh(session, _busy)
 
 
@@ -115,62 +135,23 @@ func _on_retreat() -> void:
 	_show_result()
 
 
-## کارت‌هایی که حریف این نوبت رو کرد، شفاف و کوچک کنار سنگر می‌آیند تا انیمیشن ظاهرشان کند.
-func _stage_opponent_cards(events: Array[GameEvent]) -> void:
-	var state: MatchState = session.state
-	for e: GameEvent in events:
-		if e.type != "card_revealed" or int(e.data["player"]) != 1:
-			continue
-		var ci: CardInstance = RulesEngine.board_card(state, 1, int(e.data["uid"]))
-		var loc: int = RulesEngine.location_of_uid(state, 1, int(e.data["uid"]))
-		if ci == null or loc < 0:
-			continue
-		var card: BoardCard = _make_card(ci, (locations[loc] as LocationColumn).opponent_side)
-		if card != null:
-			card.modulate.a = 0.0
-			card.scale = Vector2(0.6, 0.6)
-			card.pivot_offset = card.size / 2.0
-
-
 func _render() -> void:
-	var state: MatchState = session.state
-	hand.clear_cards()
-	for i: int in locations.size():
-		var column: LocationColumn = locations[i]
-		column.player_side.clear_cards()
-		column.opponent_side.clear_cards()
-	_cards.clear()
-	for ci: CardInstance in state.players[0].hand:
-		_make_card(ci, hand)
-	for i: int in locations.size():
-		var column: LocationColumn = locations[i]
-		var loc: LocationState = state.locations[i]
-		column.set_location_name((state.db.locations[loc.def_id] as LocationDef).name_fa if loc.revealed else HIDDEN_NAME)
-		for ci: CardInstance in loc.cards[0]:
-			_make_card(ci, column.player_side)
-		for ci: CardInstance in loc.cards[1]:
-			_make_card(ci, column.opponent_side)
-		column.show_totals(RulesEngine.location_power(state, i, 0), RulesEngine.location_power(state, i, 1))
-	set_turn(state.turn)
+	_renderer.render(session)
+	set_turn(session.state.turn)
 	_show_farr()
 	_stake_bar.refresh(session, _busy)
+	_settle()
+
+
+## یک فریم بعد، وقتی چیدمان نهایی شد، کارت‌ها را روی خانه‌ها می‌نشاند.
+func _settle() -> void:
+	await get_tree().process_frame
+	if is_inside_tree():
+		_renderer.relayout()
 
 
 func _show_farr() -> void:
 	set_farr(session.farr_left(), session.state.players[0].farr)
-
-
-func _make_card(ci: CardInstance, target: CardContainer) -> BoardCard:
-	var card: BoardCard = card_manager.card_factory.create_card(ci.def_id, target) as BoardCard
-	if card == null:
-		return null
-	card.card_info["uid"] = ci.uid
-	card.card_info["cost"] = RulesEngine.card_cost(session.state, ci)
-	card.card_info["power"] = ci.power()
-	card.show_info()
-	target.update_card_ui() # مجموع قدرت سمت با اطلاعات نهایی
-	_cards[ci.uid] = card
-	return card
 
 
 func _show_result() -> void:
@@ -178,6 +159,9 @@ func _show_result() -> void:
 	var screen: ResultScreen = RESULT_SCENE.instantiate() as ResultScreen
 	add_child(screen)
 	screen.show_result(session.state)
+	screen.show_chest(MatchRewards.apply(session, StoryRun.active()))
+	Sfx.play("win" if session.state.winner == 0 else "lose")
+	Haptics.buzz(MATCH_END_BUZZ_MS)
 	screen.again_pressed.connect(_play_again)
 	if StoryRun.active():
 		StoryRun.record(session.state.winner)
