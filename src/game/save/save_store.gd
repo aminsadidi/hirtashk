@@ -48,6 +48,8 @@ static func migrate(d: Dictionary) -> Dictionary:
 	var out: Dictionary = d.duplicate()
 	if version == 0:
 		version = 1
+	if version == 1:  # v2: profile و deck اضافه شد؛ نبودنشان در from_dict پیش‌فرض می‌گیرد
+		version = 2
 	out["version"] = version
 	return out
 

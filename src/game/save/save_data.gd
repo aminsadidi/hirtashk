@@ -2,17 +2,25 @@ class_name SaveData
 extends RefCounted
 ## Local player progress. Serialized by SaveStore as versioned JSON.
 
-const VERSION: int = 1
+const VERSION: int = 2
+const DECK_SIZE: int = 12
 const MAX_KHAN: int = 7
 
 ## Highest completed khan of story chapter 1 (0..7).
 var story_khan: int = 0
 var wins: int = 0
 var losses: int = 0
+## Profile.to_dict() (کلکسیون، صندوق‌ها، ...)؛ خالی یعنی هنوز ساخته نشده.
+var profile: Dictionary = {}
+## دسته‌ی ذخیره‌شده‌ی بازیکن (۱۲ شناسه).
+var deck: Array[String] = Profile.STARTER.duplicate()
+## نسخه‌ی زنده‌ی پروفایل؛ ذخیره نمی‌شود و PlayerData آن را می‌سازد و پیش از نوشتن به profile برمی‌گرداند.
+var player: Profile
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "story_khan": story_khan, "wins": wins, "losses": losses}
+	return {"version": VERSION, "story_khan": story_khan, "wins": wins, "losses": losses,
+		"profile": profile.duplicate(true), "deck": deck.duplicate()}
 
 
 ## Reads a dictionary leniently: wrong types fall back to defaults, values are clamped.
@@ -21,7 +29,22 @@ static func from_dict(d: Dictionary) -> SaveData:
 	s.story_khan = clampi(_int_or(d.get("story_khan"), 0), 0, MAX_KHAN)
 	s.wins = maxi(_int_or(d.get("wins"), 0), 0)
 	s.losses = maxi(_int_or(d.get("losses"), 0), 0)
+	if d.get("profile") is Dictionary:
+		s.profile = (d["profile"] as Dictionary).duplicate(true)
+	s.deck = _deck_or_default(d.get("deck"))
 	return s
+
+
+## دسته‌ی نامعتبر (نه آرایه‌ی ۱۲ رشته‌ای) به دسته‌ی شروع برمی‌گردد.
+static func _deck_or_default(value: Variant) -> Array[String]:
+	var out: Array[String] = []
+	if value is Array and (value as Array).size() == DECK_SIZE:
+		for id: Variant in value:
+			if not id is String:
+				return Profile.STARTER.duplicate()
+			out.append(id)
+		return out
+	return Profile.STARTER.duplicate()
 
 
 ## JSON numbers parse as float, so accept an int or a whole-number float.
