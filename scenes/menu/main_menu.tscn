@@ -87,11 +87,23 @@ custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 text = "MENU_COLLECTION"
 
-[node name="ChestsButton" type="Button" parent="Column"]
+[node name="Economy" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ChestsButton" type="Button" parent="Column/Economy"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "MENU_CHESTS"
+
+[node name="ShopButton" type="Button" parent="Column/Economy"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MENU_SHOP"
 
 [node name="Daily" type="HBoxContainer" parent="Column"]
 layout_mode = 2

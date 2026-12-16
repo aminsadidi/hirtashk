@@ -1,0 +1,93 @@
+extends GdUnitTestSuite
+## صفحه‌ی فروشگاه با درگاه آزمایشی: کارت‌ها، خرید موفق، لغو و بازیابی.
+
+const SCREEN: String = "res://scenes/shop/shop_screen.tscn"
+const SAVE: String = "user://shop_screen_test_save.json"
+const LEDGER: String = "user://shop_screen_test_purchases.json"
+
+var fake: FakeBackend
+
+
+func before_test() -> void:
+	_clean()
+
+
+func after_test() -> void:
+	_clean()
+
+
+func _clean() -> void:
+	for base: String in [SAVE, LEDGER]:
+		for suffix: String in ["", ".bak", ".tmp"]:
+			if FileAccess.file_exists(base + suffix):
+				DirAccess.remove_absolute(base + suffix)
+
+
+func _runner(available: bool = true) -> GdUnitSceneRunner:
+	fake = FakeBackend.new()
+	var backend: StoreBackend = fake if available else StoreBackend.new()
+	var screen: Control = auto_free(load(SCREEN).instantiate())
+	screen.set("store", Store.new(backend, SAVE, LEDGER))
+	screen.set("save_path", SAVE)
+	return scene_runner(screen)
+
+
+func _status(runner: GdUnitSceneRunner) -> String:
+	return (runner.find_child("StatusLabel") as Label).text
+
+
+func _button(runner: GdUnitSceneRunner, sku: String) -> Button:
+	return (runner.scene().get("rows") as Dictionary)[sku]["button"]
+
+
+func test_renders_all_products() -> void:
+	var runner: GdUnitSceneRunner = _runner()
+	var rows: Dictionary = runner.scene().get("rows")
+	assert_int(rows.size()).is_equal(4)
+	assert_int((runner.find_child("Products") as Control).get_child_count()).is_equal(4)
+	assert_str(_button(runner, Store.STARTER_PACK).text).is_equal("TEST")
+	assert_str(_button(runner, Store.COINS_SMALL).text).is_equal("TEST")
+	assert_bool(_button(runner, Store.COINS_SMALL).disabled).is_false()
+	assert_str(tr((runner.find_child("RestoreButton") as Button).text)).is_equal("بازیابی خریدها")
+
+
+func test_unavailable_shows_dash_and_message() -> void:
+	var runner: GdUnitSceneRunner = _runner(false)
+	assert_str(_button(runner, Store.COINS_SMALL).text).is_equal("—")
+	assert_bool(_button(runner, Store.COINS_SMALL).disabled).is_true()
+	assert_bool((runner.find_child("RestoreButton") as Button).disabled).is_true()
+	assert_str(_status(runner)).is_equal("فروشگاه در دسترس نیست — مایکت نصب نیست")
+
+
+func test_successful_purchase_updates_coins() -> void:
+	var runner: GdUnitSceneRunner = _runner()
+	_button(runner, Store.COINS_LARGE).pressed.emit()
+	assert_str(_status(runner)).is_equal("خرید موفق")
+	assert_str((runner.find_child("CoinsLabel") as Label).text).is_equal("سکه‌ها: ۶۰۰")
+	assert_int(PlayerData.load(SAVE).player.collection.coins).is_equal(600)
+
+
+func test_cancelled_purchase() -> void:
+	var runner: GdUnitSceneRunner = _runner()
+	fake.mode = "cancel"
+	_button(runner, Store.COINS_SMALL).pressed.emit()
+	assert_str(_status(runner)).is_equal("لغو شد")
+	assert_int(PlayerData.load(SAVE).player.collection.coins).is_equal(0)
+
+
+func test_starter_pack_button_turns_into_owned() -> void:
+	var runner: GdUnitSceneRunner = _runner()
+	_button(runner, Store.STARTER_PACK).pressed.emit()
+	assert_str(_button(runner, Store.STARTER_PACK).text).is_equal("خریداری شد")
+	assert_bool(_button(runner, Store.STARTER_PACK).disabled).is_true()
+
+
+func test_restore_button() -> void:
+	var runner: GdUnitSceneRunner = _runner()
+	var restore: Button = runner.find_child("RestoreButton")
+	restore.pressed.emit()
+	assert_str(_status(runner)).is_equal("خریدی برای بازیابی پیدا نشد")
+	fake.owned = [{"sku": Store.STARTER_PACK, "token": "t"}]
+	restore.pressed.emit()
+	assert_str(_status(runner)).is_equal("خریدها بازیابی شد")
+	assert_str(_button(runner, Store.STARTER_PACK).text).is_equal("خریداری شد")

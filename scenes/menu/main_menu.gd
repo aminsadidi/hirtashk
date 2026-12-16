@@ -4,6 +4,7 @@ extends Control
 const STORY_SCENE: String = "res://scenes/story/story_map.tscn"
 const COLLECTION_SCENE: String = "res://scenes/collection/collection_screen.tscn"
 const CHESTS_SCENE: String = "res://scenes/chests/chests_screen.tscn"
+const SHOP_SCENE: String = "res://scenes/shop/shop_screen.tscn"
 const BOARD_SCENE: String = "res://scenes/board/board.tscn"
 const MISSIONS_SCENE: String = "res://scenes/missions/missions_screen.tscn"
 const TUTORIAL_SCENE: String = "res://scenes/tutorial/tutorial.tscn"
@@ -16,6 +17,7 @@ const CONTACT_SCENE: String = "res://scenes/menu/contact_screen.tscn"
 @onready var _play_button: Button = %PlayButton
 @onready var _collection_button: Button = %CollectionButton
 @onready var _chests_button: Button = %ChestsButton
+@onready var _shop_button: Button = %ShopButton
 @onready var _missions_button: Button = %MissionsButton
 @onready var _tutorial_button: Button = %TutorialButton
 @onready var _event_label: Label = %EventLabel
@@ -35,15 +37,16 @@ func _ready() -> void:
 	_play_button.pressed.connect(_quick_match)
 	_collection_button.pressed.connect(_open.bind(COLLECTION_SCENE))
 	_chests_button.pressed.connect(_open.bind(CHESTS_SCENE))
+	_shop_button.pressed.connect(_open.bind(SHOP_SCENE))
 	_missions_button.pressed.connect(_open.bind(MISSIONS_SCENE))
 	_tutorial_button.pressed.connect(_open.bind(TUTORIAL_SCENE))
 	_settings_button.pressed.connect(_open.bind(SETTINGS_SCENE))
 	_contact_button.pressed.connect(_open.bind(CONTACT_SCENE))
 	_quit_button.pressed.connect(_quit)
-	for button: Button in [_story_button, _play_button, _collection_button, _chests_button, _missions_button, _tutorial_button, _settings_button, _contact_button, _quit_button]:
+	for button: Button in [_story_button, _play_button, _collection_button, _chests_button, _shop_button, _missions_button, _tutorial_button, _settings_button, _contact_button, _quit_button]:
 		UiMotion.add_press_bounce(button)
 	_event_label.text = event_text()
-	UiMotion.play_intro([_title, _subtitle, _story_button, _play_button, _collection_button, _chests_button, _missions_button, _tutorial_button, _settings_button, _contact_button, _quit_button])
+	UiMotion.play_intro([_title, _subtitle, _story_button, _play_button, _collection_button, _chests_button, _shop_button, _missions_button, _tutorial_button, _settings_button, _contact_button, _quit_button])
 	UiMotion.breathe.call_deferred(_title)
 
 

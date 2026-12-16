@@ -89,6 +89,7 @@ MENU_MISSIONS,مأموریت‌ها
 MENU_PLAY,بازی سریع
 MENU_QUIT,خروج
 MENU_SETTINGS,تنظیمات
+MENU_SHOP,فروشگاه
 MENU_STORY,داستان
 MENU_SUBTITLE,نگهبان فرّ ایرانی
 MENU_TITLE,هیرتاشک
@@ -114,6 +115,28 @@ SETTINGS_HAPTICS,لرزش
 SETTINGS_MUSIC,موسیقی
 SETTINGS_SFX,صداها
 SETTINGS_TITLE,تنظیمات
+SHOP_COINS_FMT,سکه‌ها: %s
+SHOP_CONTENT_CHEST_FMT,صندوق %s
+SHOP_CONTENT_COINS_FMT,%s سکه
+SHOP_NAME_COINS_LARGE,۶۰۰ سکه
+SHOP_NAME_COINS_SMALL,۱۰۰ سکه
+SHOP_NAME_GOLD_CHEST,صندوق طلایی
+SHOP_NAME_STARTER_PACK,بسته‌ی شروع
+SHOP_NO_PRICE,—
+SHOP_ONCE,فقط یک‌بار
+SHOP_OWNED,خریداری شد
+SHOP_RESTORE,بازیابی خریدها
+SHOP_STATUS_CANCELLED,لغو شد
+SHOP_STATUS_FAILED,خرید انجام نشد
+SHOP_STATUS_FULL,جای خالی برای صندوق نداری؛ اول یکی را باز کن
+SHOP_STATUS_NOTHING_TO_RESTORE,خریدی برای بازیابی پیدا نشد
+SHOP_STATUS_OWNED,این بسته را قبلاً خریده‌ای
+SHOP_STATUS_PURCHASING,در حال خرید…
+SHOP_STATUS_RESTORED,خریدها بازیابی شد
+SHOP_STATUS_SUCCESS,خرید موفق
+SHOP_STATUS_UNAVAILABLE,فروشگاه در دسترس نیست — مایکت نصب نیست
+SHOP_STATUS_UNAVAILABLE_GENERIC,فروشگاه در دسترس نیست
+SHOP_TITLE,فروشگاه
 STORY_BATTLE,نبرد
 STORY_KHAN_FMT,خوان %s: %s
 TUTORIAL_DONE,آموزش تمام شد
