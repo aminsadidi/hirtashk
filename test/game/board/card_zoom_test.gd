@@ -1,0 +1,33 @@
+extends GdUnitTestSuite
+## CardZoom: فیلدهای پنل بزرگ از روی CardDef پر می‌شوند.
+
+const SCENE: PackedScene = preload("res://scenes/board/card_zoom.tscn")
+
+
+func test_zoom_fills_fields_from_def() -> void:
+	var def: CardDef = CardDef.new()
+	def.name_fa = "سهراب"
+	def.kind = "hero"
+	def.era = "myth"
+	def.rarity = "epic"
+	def.cost = 4
+	def.power = 7
+	def.text_fa = "متن کامل توانایی"
+	var zoom: CardZoom = auto_free(SCENE.instantiate())
+	add_child(zoom)
+	zoom.show_def(def)
+	assert_str((zoom.find_child("NameLabel") as Label).text).is_equal("سهراب")
+	assert_str((zoom.find_child("MetaLabel") as Label).text).is_equal("اسطوره · قهرمان · حماسی")
+	assert_str((zoom.find_child("CostLabel") as Label).text).is_equal("فرّ: ۴")
+	assert_str((zoom.find_child("PowerLabel") as Label).text).is_equal("قدرت: ۷")
+	assert_str((zoom.find_child("TextLabel") as Label).text).is_equal("متن کامل توانایی")
+
+
+func test_tap_closes_zoom() -> void:
+	var zoom: CardZoom = SCENE.instantiate()
+	add_child(zoom)
+	var click: InputEventMouseButton = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	zoom.gui_input.emit(click)
+	assert_bool(zoom.is_queued_for_deletion()).is_true()

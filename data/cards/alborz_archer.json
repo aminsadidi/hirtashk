@@ -13,5 +13,6 @@
 			"target": "random_enemy_this_location",
 			"amount": -1
 		}
-	]
+	],
+	"text_fa": "ورود: یک کارت حریف در این سنگر −۱"
 }
