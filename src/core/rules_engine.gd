@@ -89,7 +89,8 @@ static func begin_turn(state: MatchState) -> TurnResult:
 		r.events.append(GameEvent.make("location_revealed", {"location": s.turn - 1, "def_id": l.def_id}))
 	for p: int in 2:
 		draw_card(s, p, r.events)
-		s.players[p].farr = s.turn
+		s.players[p].farr = s.turn + s.players[p].farr_next
+		s.players[p].farr_next = 0
 	return r
 
 
@@ -134,6 +135,77 @@ static func validate_actions(s: MatchState, p: int, actions: Array[PlayAction]) 
 	return ""
 
 
+## حل نوبت: اعتبارسنجی هر دو، گذاشتن کارت‌ها، رو کردن به ترتیب و اجرای on_reveal. ترتیب دقیق: docs/engine-spec.md.
+static func resolve_turn(state: MatchState, actions_p0: Array[PlayAction], actions_p1: Array[PlayAction]) -> TurnResult:
+	var actions: Array = [actions_p0, actions_p1]
+	for p: int in 2:
+		var err: String = validate_actions(state, p, actions[p])
+		if not err.is_empty():
+			return TurnResult.fail(state, err, p)
+	var r: TurnResult = TurnResult.new()
+	var s: MatchState = state.copy()
+	r.state = s
+	var first: int = reveal_first(s)
+	r.events.append(GameEvent.make("reveal_order", {"first": first}))
+	var ctx: EffectContext = EffectContext.new()
+	ctx.state = s
+	ctx.events = r.events
+	for p: int in 2:
+		for a: PlayAction in actions[p]:
+			var c: CardInstance = find_in(s.players[p].hand, a.card_uid)
+			s.players[p].hand.erase(c)
+			s.locations[a.location].cards[p].append(c)
+			ctx.unrevealed[c.uid] = true
+	for p: int in [first, 1 - first]:
+		for a: PlayAction in actions[p]:
+			_reveal(ctx, p, a)
+	s.phase = MatchState.PHASE_RESOLVED
+	return r
+
+
+## بازیکنی که اول رو می‌کند: جلوتر در مجموع قدرت (پیش از گذاشتن کارت‌های این نوبت)؛ تساوی = rng.range_int(0, 1).
+static func reveal_first(s: MatchState) -> int:
+	var t0: int = total_power(s, 0)
+	var t1: int = total_power(s, 1)
+	if t0 != t1:
+		return 0 if t0 > t1 else 1
+	return s.rng.range_int(0, 1)
+
+
+static func total_power(s: MatchState, p: int) -> int:
+	var total: int = 0
+	for loc: int in s.locations.size():
+		total += location_power(s, loc, p)
+	return total
+
+
+static func location_power(s: MatchState, loc: int, p: int) -> int:
+	var total: int = 0
+	for c: CardInstance in s.locations[loc].cards[p]:
+		total += c.power()
+	return total
+
+
+static func _reveal(ctx: EffectContext, p: int, a: PlayAction) -> void:
+	var c: CardInstance = find_in(ctx.state.locations[a.location].cards[p], a.card_uid)
+	ctx.unrevealed.erase(c.uid)
+	ctx.source = c
+	ctx.owner = p
+	ctx.location = a.location
+	ctx.events.append(GameEvent.make("card_revealed", {"player": p, "uid": c.uid, "location": a.location}))
+	var l: LocationState = ctx.state.locations[a.location]
+	var kept: Array[Dictionary] = []
+	for b: Dictionary in l.next_card_buffs:
+		if b["owner"] == p:
+			AddPowerEffect.change(ctx, c, b["amount"])
+		else:
+			kept.append(b)
+	l.next_card_buffs = kept
+	for ab: Dictionary in (ctx.state.db.cards[c.def_id] as CardDef).abilities:
+		if ab["trigger"] == "on_reveal":
+			EffectRegistry.apply(ctx, ab)
+
+
 static func find_in(cards: Array[CardInstance], uid: int) -> CardInstance:
 	for c: CardInstance in cards:
 		if c.uid == uid:
@@ -142,7 +214,7 @@ static func find_in(cards: Array[CardInstance], uid: int) -> CardInstance:
 
 
 static func card_cost(s: MatchState, c: CardInstance) -> int:
-	return (s.db.cards[c.def_id] as CardDef).cost
+	return maxi(0, (s.db.cards[c.def_id] as CardDef).cost + c.cost_mod)
 
 
 ## تعداد خانه‌ی بازیکن p در سنگر loc (slots سنگر + خانه‌های اضافه‌ی او).

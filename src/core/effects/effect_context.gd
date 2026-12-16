@@ -1,0 +1,12 @@
+class_name EffectContext
+extends RefCounted
+## ورودی مشترک همه‌ی اثرها هنگام حل نوبت.
+
+var state: MatchState
+var events: Array[GameEvent] = []
+## کارتی که اثر از آن است، صاحبش و سنگرش.
+var source: CardInstance
+var owner: int = 0
+var location: int = 0
+## uid کارت‌هایی که این نوبت گذاشته شده‌اند ولی هنوز رو نشده‌اند (هدف هیچ اثری نیستند).
+var unrevealed: Dictionary = {}
