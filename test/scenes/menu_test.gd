@@ -34,7 +34,7 @@ func test_main_menu_links_point_to_real_scenes() -> void:
 
 func test_main_menu_buttons() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(MAIN_MENU)
-	for button_name: String in ["PlayButton", "SettingsButton", "ContactButton", "QuitButton"]:
+	for button_name: String in ["StoryButton", "PlayButton", "SettingsButton", "ContactButton", "QuitButton"]:
 		var button: Button = runner.find_child(button_name)
 		assert_bool(button.disabled).is_false()
 		assert_int(button.pressed.get_connections().size()).is_equal(1)

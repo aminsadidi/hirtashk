@@ -13,7 +13,7 @@ static var _db: ContentDb
 
 
 ## مسابقه‌ی تازه می‌سازد و نوبت ۱ را شروع می‌کند؛ اگر پیکربندی نامعتبر باشد null.
-static func start(seed_value: int, deck: Array[String], bot_deck: Array[String], commanders: Array[String], opponent: Bot = null) -> MatchSession:
+static func start(seed_value: int, deck: Array[String], bot_deck: Array[String], commanders: Array[String], opponent: Bot = null, location_pool: Array[String] = []) -> MatchSession:
 	if _db == null:
 		_db = ContentDb.new()
 		_db.load_all()
@@ -21,6 +21,7 @@ static func start(seed_value: int, deck: Array[String], bot_deck: Array[String],
 	cfg.db = _db
 	cfg.decks = [deck.duplicate(), bot_deck.duplicate()]
 	cfg.commanders = commanders.duplicate()
+	cfg.location_pool = location_pool.duplicate()
 	var s: MatchState = RulesEngine.new_match(cfg, seed_value)
 	if s == null:
 		return null

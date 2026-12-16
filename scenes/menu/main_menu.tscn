@@ -56,12 +56,18 @@ script = ExtResource("ornament")
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="PlayButton" type="Button" parent="Column"]
+[node name="StoryButton" type="Button" parent="Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 128)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
-text = "بازی"
+text = "داستان"
+
+[node name="PlayButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 2
+text = "بازی سریع"
 
 [node name="Gap" type="Control" parent="Column"]
 custom_minimum_size = Vector2(0, 8)

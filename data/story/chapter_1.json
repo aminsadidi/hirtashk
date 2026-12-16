@@ -1,0 +1,76 @@
+{
+	"id": "chapter_1",
+	"title_fa": "هفت‌خوان رستم",
+	"khans": [
+		{
+			"id": "khan_1",
+			"title_fa": "نبرد رخش با شیر",
+			"intro_fa": "رستم در چمنزار خوابیده است. ناگهان شیری به رخش حمله می‌کند. رخش باید خودش از جانش دفاع کند!",
+			"bot": "random",
+			"commander": "hirtashk",
+			"deck": ["chapar", "ayyar", "alborz_archer", "parsi_archer", "jangali_fighter", "qaem_magham", "kaveh", "zurkhaneh_pahlavan", "mashruteh_fadai", "tangestani_rifleman", "bagher_khan", "takhti"],
+			"locations": ["damavand", "takht_jamshid", "tange_pars", "bisotun"],
+			"win_fa": "رخش شیر را شکست داد و رستم از خواب بیدار شد."
+		},
+		{
+			"id": "khan_2",
+			"title_fa": "بیابان بی‌آب",
+			"intro_fa": "آفتاب داغ است و آبی در دسترس نیست. با قدم‌های آهسته و دل گرم باید از کویر بگذری.",
+			"bot": "random",
+			"commander": "pourya_vali",
+			"deck": ["chapar", "ayyar", "alborz_archer", "parsi_archer", "jangali_fighter", "qaem_magham", "takhti", "zurkhaneh_pahlavan", "mashruteh_fadai", "javidan", "tahmineh", "sasanian_rider"],
+			"locations": ["kavir_lut", "arg_bam", "persian_gulf", "damavand"],
+			"win_fa": "قوچی راه را به چشمه نشان داد و رستم سیراب شد."
+		},
+		{
+			"id": "khan_3",
+			"title_fa": "اژدها",
+			"intro_fa": "شبانگاه اژدهایی بزرگ سر راه می‌آید. رخش رستم را بیدار می‌کند تا با هم بجنگند.",
+			"bot": "random",
+			"commander": "gordafarid",
+			"deck": ["ayyar", "kaveh", "javidan", "yaqub_leys", "shapur", "divband", "bagher_khan", "sattar_khan", "takhti", "sasanian_rider", "mashruteh_fadai", "tangestani_rifleman"],
+			"locations": ["damavand", "tange_pars", "bisotun", "takht_jamshid"],
+			"win_fa": "رستم اژدها را از پا درآورد و راه باز شد."
+		},
+		{
+			"id": "khan_4",
+			"title_fa": "زن جادو",
+			"intro_fa": "کنار سفره‌ای رنگین، زنی زیبا می‌نشیند اما در دلش فریب است. چشم‌هایت را باز نگه دار!",
+			"bot": "greedy",
+			"commander": "artemisia",
+			"deck": ["kaveh", "rakhsh", "yaqub_leys", "shapur", "anushirvan", "divband", "sattar_khan", "bagher_khan", "amir_kabir", "javidan", "raisali_delvari", "mirza_kuchak_khan"],
+			"locations": ["gilan_forest", "damavand", "tange_pars", "bisotun"],
+			"win_fa": "نام خدا که آمد، جادو از هم پاشید."
+		},
+		{
+			"id": "khan_5",
+			"title_fa": "اولاد",
+			"intro_fa": "اولاد در کوهستان کمین کرده است. رستم باید راه گنج و راه رفتن را از او بپرسد.",
+			"bot": "greedy",
+			"commander": "zal",
+			"deck": ["rakhsh", "esfandiyar", "shah_abbas", "nader_shah", "yaqub_leys", "divband", "sasanian_rider", "topchi", "amir_kabir", "bibi_maryam", "javidan", "sattar_khan"],
+			"locations": ["takht_jamshid", "bisotun", "tange_pars", "damavand"],
+			"win_fa": "اولاد به دام افتاد و راه ارژنگ دیو پیدا شد."
+		},
+		{
+			"id": "khan_6",
+			"title_fa": "ارژنگ دیو",
+			"intro_fa": "ارژنگ دیو سپاهی بزرگ دارد. رستم با دلاوری به میان آنها می‌تازد.",
+			"bot": "greedy",
+			"commander": "pourya_vali",
+			"deck": ["esfandiyar", "fereydun", "shah_abbas", "nader_shah", "kourosh", "divband", "elephant_rider", "topchi", "simorgh", "sasanian_rider", "rakhsh", "bibi_maryam"],
+			"locations": ["arg_bam", "damavand", "kavir_lut", "bisotun"],
+			"win_fa": "ارژنگ دیو شکست خورد و سپاهش پراکنده شد."
+		},
+		{
+			"id": "khan_7",
+			"title_fa": "دیو سپید",
+			"intro_fa": "به غار تاریک دیو سپید رسیده‌ای. این آخرین خوان است و سخت‌ترین. همه‌ی دلیری‌ات را جمع کن!",
+			"bot": "greedy",
+			"commander": "hirtashk",
+			"deck": ["elephant_rider", "dariush", "fereydun", "sohrab", "esfandiyar", "kourosh", "nader_shah", "topchi", "simorgh", "shah_abbas", "yaqub_leys", "divband"],
+			"locations": ["damavand", "arg_bam", "bisotun", "takht_jamshid"],
+			"win_fa": "دیو سپید افتاد و هفت‌خوان به پایان رسید. آفرین، پهلوان!"
+		}
+	]
+}

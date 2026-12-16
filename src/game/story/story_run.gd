@@ -1,0 +1,49 @@
+class_name StoryRun
+extends RefCounted
+## وضعیت مسابقه‌ی داستانی جاری (بین صحنه‌ها) و ثبت نتیجه در ذخیره.
+
+const MAP_SCENE: String = "res://scenes/story/story_map.tscn"
+
+## خوان در حال بازی (۱ تا ۷)؛ ۱- یعنی بازی سریع.
+static var current_khan: int = -1
+static var save_path: String = SaveStore.DEFAULT_PATH
+
+
+static func active() -> bool:
+	return current_khan > 0
+
+
+## جلسه‌ی خوان جاری؛ null اگر بازی داستانی نیست یا داده نامعتبر است.
+static func make_session() -> MatchSession:
+	if not active():
+		return null
+	var story: StoryData = StoryData.load_chapter()
+	if not story.errors.is_empty():
+		push_error("StoryRun: " + story.errors[0])
+		return null
+	var k: Dictionary = story.khans[current_khan - 1]
+	var seed_value: int = int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec()
+	var pool: Array[String] = []
+	pool.assign(k["locations"])
+	var deck: Array[String] = []
+	deck.assign(k["deck"])
+	return MatchSession.start(seed_value, BotSim.DECK, deck, ["hirtashk", str(k["commander"])], story.make_bot(current_khan, seed_value), pool)
+
+
+## نتیجه را روی save اعمال می‌کند: برد/باخت و باز شدن خوان بعدی (فقط بردِ خوانِ بعدیِ باز نشده).
+static func apply_result(save: SaveData, khan: int, won: bool) -> void:
+	if won:
+		save.wins += 1
+		if khan == save.story_khan + 1:
+			save.story_khan = mini(khan, SaveData.MAX_KHAN)
+	else:
+		save.losses += 1
+
+
+## نتیجه‌ی مسابقه‌ی داستانی جاری را در فایل ذخیره می‌نویسد.
+static func record(winner: int) -> void:
+	if not active() or winner == MatchState.DRAW:
+		return
+	var save: SaveData = SaveStore.load_from(save_path)
+	apply_result(save, current_khan, winner == 0)
+	SaveStore.save(save, save_path)
