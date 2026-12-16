@@ -1,0 +1,516 @@
+{
+	"commanders": [
+		"zal",
+		"gordafarid"
+	],
+	"decks": [
+		[
+			"arash",
+			"esfandiyar",
+			"mirza_kuchak_khan",
+			"simorgh",
+			"kourosh",
+			"sattar_khan",
+			"chapar",
+			"qaem_magham",
+			"kaveh",
+			"amir_kabir",
+			"rostam",
+			"yaqub_leys"
+		],
+		[
+			"ariobarzan",
+			"shah_abbas",
+			"raisali_delvari",
+			"amir_kabir",
+			"fereydun",
+			"takhti",
+			"elephant_rider",
+			"divband",
+			"shapur",
+			"sattar_khan",
+			"javidan",
+			"alborz_archer"
+		]
+	],
+	"final": {
+		"end_reason": "locations",
+		"locations": [
+			{
+				"cards": [
+					[
+						{
+							"cost_mod": 0,
+							"def_id": "chapar",
+							"hidden_until": 4,
+							"owner": 0,
+							"power_base": 1,
+							"power_mods": 0,
+							"power_ongoing": 0,
+							"uid": 7,
+							"used": false
+						},
+						{
+							"cost_mod": 0,
+							"def_id": "mirza_kuchak_khan",
+							"hidden_until": 0,
+							"owner": 0,
+							"power_base": 4,
+							"power_mods": 0,
+							"power_ongoing": 0,
+							"uid": 3,
+							"used": false
+						}
+					],
+					[
+						{
+							"cost_mod": 0,
+							"def_id": "javidan",
+							"hidden_until": 0,
+							"owner": 1,
+							"power_base": 3,
+							"power_mods": 1,
+							"power_ongoing": 0,
+							"uid": 23,
+							"used": false
+						},
+						{
+							"cost_mod": 0,
+							"def_id": "sattar_khan",
+							"hidden_until": 0,
+							"owner": 1,
+							"power_base": 3,
+							"power_mods": 0,
+							"power_ongoing": 0,
+							"uid": 22,
+							"used": false
+						}
+					]
+				],
+				"def_id": "tange_pars",
+				"extra_slots": [
+					0,
+					0
+				],
+				"next_card_buffs": [],
+				"played": [
+					2,
+					2
+				],
+				"revealed": true
+			},
+			{
+				"cards": [
+					[
+						{
+							"cost_mod": 0,
+							"def_id": "yaqub_leys",
+							"hidden_until": 0,
+							"owner": 0,
+							"power_base": 4,
+							"power_mods": 3,
+							"power_ongoing": 0,
+							"uid": 12,
+							"used": false
+						}
+					],
+					[
+						{
+							"cost_mod": 0,
+							"def_id": "alborz_archer",
+							"hidden_until": 0,
+							"owner": 1,
+							"power_base": 1,
+							"power_mods": 1,
+							"power_ongoing": 2,
+							"uid": 24,
+							"used": false
+						},
+						{
+							"cost_mod": 0,
+							"def_id": "shapur",
+							"hidden_until": 0,
+							"owner": 1,
+							"power_base": 4,
+							"power_mods": 0,
+							"power_ongoing": 0,
+							"uid": 21,
+							"used": false
+						},
+						{
+							"cost_mod": 0,
+							"def_id": "divband",
+							"hidden_until": 0,
+							"owner": 1,
+							"power_base": 4,
+							"power_mods": 0,
+							"power_ongoing": 2,
+							"uid": 20,
+							"used": false
+						},
+						{
+							"cost_mod": 0,
+							"def_id": "shah_abbas",
+							"hidden_until": 0,
+							"owner": 1,
+							"power_base": 4,
+							"power_mods": 0,
+							"power_ongoing": 0,
+							"uid": 14,
+							"used": false
+						}
+					]
+				],
+				"def_id": "damavand",
+				"extra_slots": [
+					0,
+					0
+				],
+				"next_card_buffs": [],
+				"played": [
+					3,
+					4
+				],
+				"revealed": true
+			},
+			{
+				"cards": [
+					[
+						{
+							"cost_mod": 0,
+							"def_id": "sattar_khan",
+							"hidden_until": 0,
+							"owner": 0,
+							"power_base": 3,
+							"power_mods": 0,
+							"power_ongoing": 0,
+							"uid": 6,
+							"used": false
+						},
+						{
+							"cost_mod": 0,
+							"def_id": "rostam",
+							"hidden_until": 0,
+							"owner": 0,
+							"power_base": 10,
+							"power_mods": 0,
+							"power_ongoing": 0,
+							"uid": 11,
+							"used": false
+						}
+					],
+					[
+						{
+							"cost_mod": 0,
+							"def_id": "takhti",
+							"hidden_until": 0,
+							"owner": 1,
+							"power_base": 2,
+							"power_mods": 1,
+							"power_ongoing": 0,
+							"uid": 18,
+							"used": false
+						}
+					]
+				],
+				"def_id": "gilan_forest",
+				"extra_slots": [
+					0,
+					0
+				],
+				"next_card_buffs": [],
+				"played": [
+					2,
+					1
+				],
+				"revealed": true
+			}
+		],
+		"next_uid": 25,
+		"pending": [],
+		"phase": "ended",
+		"players": [
+			{
+				"commander_id": "zal",
+				"deck": [
+					{
+						"cost_mod": 0,
+						"def_id": "amir_kabir",
+						"hidden_until": 0,
+						"owner": 0,
+						"power_base": 3,
+						"power_mods": 0,
+						"power_ongoing": 0,
+						"uid": 10,
+						"used": false
+					},
+					{
+						"cost_mod": 0,
+						"def_id": "simorgh",
+						"hidden_until": 0,
+						"owner": 0,
+						"power_base": 2,
+						"power_mods": 0,
+						"power_ongoing": 0,
+						"uid": 4,
+						"used": false
+					}
+				],
+				"discount": 0,
+				"farman_used": false,
+				"farr": 6,
+				"farr_next": 0,
+				"graveyard": [
+					{
+						"cost_mod": 0,
+						"def_id": "qaem_magham",
+						"hidden_until": 0,
+						"owner": 0,
+						"power_base": 1,
+						"power_mods": 0,
+						"power_ongoing": 0,
+						"uid": 8,
+						"used": false
+					}
+				],
+				"hand": [
+					{
+						"cost_mod": 0,
+						"def_id": "esfandiyar",
+						"hidden_until": 0,
+						"owner": 0,
+						"power_base": 5,
+						"power_mods": 0,
+						"power_ongoing": 0,
+						"uid": 2,
+						"used": false
+					},
+					{
+						"cost_mod": 0,
+						"def_id": "arash",
+						"hidden_until": 0,
+						"owner": 0,
+						"power_base": 3,
+						"power_mods": 0,
+						"power_ongoing": 0,
+						"uid": 1,
+						"used": false
+					},
+					{
+						"cost_mod": 0,
+						"def_id": "kourosh",
+						"hidden_until": 0,
+						"owner": 0,
+						"power_base": 5,
+						"power_mods": 0,
+						"power_ongoing": 0,
+						"uid": 5,
+						"used": false
+					},
+					{
+						"cost_mod": 0,
+						"def_id": "kaveh",
+						"hidden_until": 0,
+						"owner": 0,
+						"power_base": 1,
+						"power_mods": 0,
+						"power_ongoing": 0,
+						"uid": 9,
+						"used": false
+					}
+				]
+			},
+			{
+				"commander_id": "gordafarid",
+				"deck": [
+					{
+						"cost_mod": 0,
+						"def_id": "raisali_delvari",
+						"hidden_until": 0,
+						"owner": 1,
+						"power_base": 4,
+						"power_mods": 0,
+						"power_ongoing": 0,
+						"uid": 15,
+						"used": false
+					},
+					{
+						"cost_mod": 0,
+						"def_id": "fereydun",
+						"hidden_until": 0,
+						"owner": 1,
+						"power_base": 6,
+						"power_mods": 0,
+						"power_ongoing": 0,
+						"uid": 17,
+						"used": false
+					}
+				],
+				"discount": 0,
+				"farman_used": true,
+				"farr": 6,
+				"farr_next": 0,
+				"graveyard": [],
+				"hand": [
+					{
+						"cost_mod": 0,
+						"def_id": "elephant_rider",
+						"hidden_until": 0,
+						"owner": 1,
+						"power_base": 8,
+						"power_mods": 0,
+						"power_ongoing": 0,
+						"uid": 19,
+						"used": false
+					},
+					{
+						"cost_mod": 0,
+						"def_id": "ariobarzan",
+						"hidden_until": 0,
+						"owner": 1,
+						"power_base": 3,
+						"power_mods": 0,
+						"power_ongoing": 0,
+						"uid": 13,
+						"used": false
+					},
+					{
+						"cost_mod": 0,
+						"def_id": "amir_kabir",
+						"hidden_until": 0,
+						"owner": 1,
+						"power_base": 3,
+						"power_mods": 0,
+						"power_ongoing": 0,
+						"uid": 16,
+						"used": false
+					}
+				]
+			}
+		],
+		"rajaz_used": [
+			false,
+			false
+		],
+		"rng": {
+			"inc": "000000000000006d",
+			"state": "c8c6f98253b98bd3"
+		},
+		"seed": "000000000000019b",
+		"stake": 8,
+		"stake_doubles": 0,
+		"turn": 6,
+		"winner": 1
+	},
+	"seed": 411,
+	"turns": [
+		{
+			"p0": [
+				{
+					"card_uid": 7,
+					"location": 0
+				}
+			],
+			"p1": [
+				{
+					"card_uid": 24,
+					"location": 1
+				}
+			],
+			"rajaz": []
+		},
+		{
+			"p0": [
+				{
+					"card_uid": 6,
+					"location": 2
+				}
+			],
+			"p1": [
+				{
+					"card_uid": 23,
+					"location": 0
+				}
+			],
+			"rajaz": [
+				0
+			]
+		},
+		{
+			"p0": [
+				{
+					"card_uid": 3,
+					"location": 0
+				}
+			],
+			"p1": [
+				{
+					"card_uid": 22,
+					"location": 0
+				},
+				{
+					"card_uid": 7,
+					"farman": true,
+					"location": 0
+				}
+			],
+			"rajaz": []
+		},
+		{
+			"p0": [
+				{
+					"card_uid": 8,
+					"location": 1
+				},
+				{
+					"card_uid": 12,
+					"location": 1
+				}
+			],
+			"p1": [
+				{
+					"card_uid": 21,
+					"location": 1
+				}
+			],
+			"rajaz": []
+		},
+		{
+			"p0": [
+				{
+					"card_uid": 12,
+					"location": 1
+				}
+			],
+			"p1": [
+				{
+					"card_uid": 20,
+					"location": 1
+				},
+				{
+					"card_uid": 18,
+					"location": 2
+				}
+			],
+			"rajaz": [
+				1
+			]
+		},
+		{
+			"p0": [
+				{
+					"card_uid": 11,
+					"location": 2
+				}
+			],
+			"p1": [
+				{
+					"card_uid": 14,
+					"location": 1
+				}
+			],
+			"rajaz": []
+		}
+	],
+	"winner": 1
+}
