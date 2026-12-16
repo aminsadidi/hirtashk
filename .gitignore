@@ -1,0 +1,12 @@
+# Godot
+.godot/
+/android/
+*.tmp
+# Build output
+/build/
+/reports/
+# Secrets: never commit signing keys
+*.keystore
+*.jks
+export_credentials.cfg
+.env

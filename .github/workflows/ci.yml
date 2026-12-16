@@ -1,0 +1,64 @@
+name: CI
+
+# روی هر PR و هر push به main: تست‌ها اجرا می‌شوند و یک APK آزمایشی ساخته می‌شود.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  test:
+    name: تست‌ها (gdUnit4)
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import project
+        run: godot --headless --import || true
+      - name: Run tests
+        run: >-
+          godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0
+          res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://test --ignoreHeadlessMode
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: reports/
+          if-no-files-found: ignore
+
+  android:
+    name: APK آزمایشی
+    needs: test
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Godot paths
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/ ~/.config/
+          [ -d ~/.config/godot ] || mv /root/.config/godot ~/.config/godot
+          [ -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable ] || \
+            mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+      - name: Install Android SDK parts the Gradle build needs
+        run: yes | sdkmanager --licenses > /dev/null; sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: Import project
+        run: godot --headless --import || true
+      - name: Export debug APK
+        run: |
+          mkdir -p build
+          godot --headless --verbose --install-android-build-template --export-debug "Android" build/hirtashk-debug.apk
+          ls -la build
+          test -s build/hirtashk-debug.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: hirtashk-debug-apk
+          path: build/hirtashk-debug.apk
+          if-no-files-found: error
