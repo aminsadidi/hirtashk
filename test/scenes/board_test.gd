@@ -46,6 +46,7 @@ func test_end_turn_button_emits_signal() -> void:
 	var board: Board = _board(runner)
 	var button: Button = runner.find_child("EndTurnButton")
 	assert_str(button.text).is_equal("پایان نوبت")
-	monitor_signals(board)
+	var hits: Array[int] = [0]
+	board.end_turn_pressed.connect(func() -> void: hits[0] += 1)
 	button.pressed.emit()
-	await assert_signal(board).wait_until(500).is_emitted("end_turn_pressed")
+	assert_int(hits[0]).is_equal(1)
