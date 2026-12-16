@@ -41,7 +41,7 @@ Mark a task `[x]` in the same PR that finishes it.
 - [x] **10 Golden matches**: `test/golden/` runner + 5 recorded full matches (seed, decks, actions, expected final `to_dict()` and winner). These are the contract for the future TypeScript server.
   - Accept: runner replays all and matches exactly.
 
-- [ ] **11 Bots**: `src/ai/random_bot.gd` (random legal actions) and `greedy_bot.gd` (maximise location wins by simple scoring). Headless sim: 1000 bot-vs-bot matches without errors.
+- [x] **11 Bots**: `src/ai/random_bot.gd` (random legal actions) and `greedy_bot.gd` (maximise location wins by simple scoring). Headless sim: 1000 bot-vs-bot matches without errors.
   - Accept: sim test (smaller count in CI), greedy beats random > 70%.
 
 ## M2 — Playable vs bot on phone
