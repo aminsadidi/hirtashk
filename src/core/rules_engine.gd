@@ -154,11 +154,16 @@ static func resolve_turn(state: MatchState, actions_p0: Array[PlayAction], actio
 		for a: PlayAction in actions[p]:
 			var c: CardInstance = find_in(s.players[p].hand, a.card_uid)
 			s.players[p].hand.erase(c)
-			s.locations[a.location].cards[p].append(c)
+			var l: LocationState = s.locations[a.location]
+			l.cards[p].append(c)
+			l.played[p] += 1
+			if l.played[p] == 1:
+				ctx.first_here[c.uid] = true
 			ctx.unrevealed[c.uid] = true
 	for p: int in [first, 1 - first]:
 		for a: PlayAction in actions[p]:
 			_reveal(ctx, p, a)
+	_end_of_turn(ctx)
 	Ongoing.recompute(ctx)
 	s.phase = MatchState.PHASE_RESOLVED
 	return r
@@ -199,9 +204,23 @@ static func _reveal(ctx: EffectContext, p: int, a: PlayAction) -> void:
 		else:
 			kept.append(b)
 	l.next_card_buffs = kept
+	var rule: Dictionary = active_rule(ctx.state, a.location)
+	if rule.get("target", "") == "first_card_each_side" and ctx.first_here.has(c.uid):
+		AddPowerEffect.change(ctx, c, int(rule.get("amount", 0)))
 	for ab: Dictionary in (ctx.state.db.cards[c.def_id] as CardDef).abilities:
 		if ab["trigger"] == "on_reveal":
 			EffectRegistry.apply(ctx, ab)
+
+
+## قانون‌های end_of_turn سنگرهای رو‌شده، سنگر ۰..۲ (مثل خلیج فارس).
+static func _end_of_turn(ctx: EffectContext) -> void:
+	for loc: int in ctx.state.locations.size():
+		var rule: Dictionary = active_rule(ctx.state, loc)
+		if rule.get("trigger", "") == "end_of_turn":
+			ctx.source = null
+			ctx.owner = 0
+			ctx.location = loc
+			EffectRegistry.apply(ctx, rule)
 
 
 static func find_in(cards: Array[CardInstance], uid: int) -> CardInstance:
@@ -226,10 +245,16 @@ static func location_allows_play(s: MatchState, loc: int) -> bool:
 	var l: LocationState = s.locations[loc]
 	if not l.revealed:
 		return true
-	var rule: Dictionary = (s.db.locations[l.def_id] as LocationDef).rule
+	var rule: Dictionary = active_rule(s, loc)
 	if rule.get("effect", "") != "forbid_play":
 		return true
 	return not (rule.get("condition", {}) as Dictionary).get("turns", []).has(s.turn)
+
+
+## قانون سنگر loc اگر رو شده باشد، وگرنه {} (سنگر پنهان هیچ قانونی ندارد).
+static func active_rule(s: MatchState, loc: int) -> Dictionary:
+	var l: LocationState = s.locations[loc]
+	return (s.db.locations[l.def_id] as LocationDef).rule if l.revealed else {}
 
 
 static func _location_candidates(config: MatchConfig) -> Array[String]:

@@ -22,7 +22,7 @@ func _ctx(s: MatchState, source: CardInstance, player: int, loc: int) -> EffectC
 
 
 func test_kaveh_buffs_next_own_card_same_turn() -> void:
-	var s: MatchState = TestFixture.empty_board(3)
+	var s: MatchState = TestFixture.plain_board(3)
 	var kaveh: CardInstance = TestFixture.to_hand(s, 0, "kaveh")
 	var rakhsh: CardInstance = TestFixture.to_hand(s, 0, "rakhsh")
 	var p0: Array[PlayAction] = [PlayAction.make(kaveh.uid, 0), PlayAction.make(rakhsh.uid, 0)]
@@ -34,7 +34,7 @@ func test_kaveh_buffs_next_own_card_same_turn() -> void:
 
 
 func test_kaveh_buff_waits_for_next_turn_and_ignores_enemy() -> void:
-	var s: MatchState = TestFixture.empty_board(1)
+	var s: MatchState = TestFixture.plain_board(1)
 	var kaveh: CardInstance = TestFixture.to_hand(s, 0, "kaveh")
 	var s1: MatchState = RulesEngine.resolve_turn(s, _play(kaveh.uid, 0), _none()).state
 	assert_int(s1.locations[0].next_card_buffs.size()).is_equal(1)
@@ -48,7 +48,7 @@ func test_kaveh_buff_waits_for_next_turn_and_ignores_enemy() -> void:
 
 
 func test_parsi_archer_hits_one_enemy_here() -> void:
-	var s: MatchState = TestFixture.empty_board(3)
+	var s: MatchState = TestFixture.plain_board(3)
 	var foe: CardInstance = TestFixture.to_board(s, 1, "rakhsh", 0)
 	var far: CardInstance = TestFixture.to_board(s, 1, "javidan", 1)
 	var archer: CardInstance = TestFixture.to_hand(s, 0, "parsi_archer")
@@ -58,7 +58,7 @@ func test_parsi_archer_hits_one_enemy_here() -> void:
 
 
 func test_random_target_without_candidates_uses_no_rng() -> void:
-	var s: MatchState = TestFixture.empty_board(3)
+	var s: MatchState = TestFixture.plain_board(3)
 	TestFixture.to_board(s, 1, "rostam", 2)
 	var archer: CardInstance = TestFixture.to_hand(s, 0, "parsi_archer")
 	var snapshot: Dictionary = s.rng.to_dict()
@@ -67,7 +67,7 @@ func test_random_target_without_candidates_uses_no_rng() -> void:
 
 
 func test_topchi_hits_adjacent_location_only() -> void:
-	var s: MatchState = TestFixture.empty_board(4)
+	var s: MatchState = TestFixture.plain_board(4)
 	var same: CardInstance = TestFixture.to_board(s, 1, "rakhsh", 0)
 	var next: CardInstance = TestFixture.to_board(s, 1, "javidan", 1)
 	var topchi: CardInstance = TestFixture.to_hand(s, 0, "topchi")
@@ -77,11 +77,11 @@ func test_topchi_hits_adjacent_location_only() -> void:
 
 
 func test_draw_and_full_hand() -> void:
-	var s: MatchState = TestFixture.empty_board(1)
+	var s: MatchState = TestFixture.plain_board(1)
 	var chapar: CardInstance = TestFixture.to_hand(s, 0, "chapar")
 	var r: TurnResult = RulesEngine.resolve_turn(s, _play(chapar.uid, 0), _none())
 	assert_int(r.state.players[0].hand.size()).is_equal(1)
-	var full: MatchState = TestFixture.empty_board(1)
+	var full: MatchState = TestFixture.plain_board(1)
 	var c2: CardInstance = TestFixture.to_hand(full, 0, "chapar")
 	for id: String in ["rakhsh", "javidan", "rostam", "dariush", "topchi", "kaveh", "esfandiyar"]:
 		TestFixture.to_hand(full, 0, id)
@@ -91,7 +91,7 @@ func test_draw_and_full_hand() -> void:
 
 
 func test_amir_kabir_adds_farr_next_turn() -> void:
-	var s: MatchState = TestFixture.empty_board(3)
+	var s: MatchState = TestFixture.plain_board(3)
 	var amir: CardInstance = TestFixture.to_hand(s, 0, "amir_kabir")
 	var s1: MatchState = RulesEngine.resolve_turn(s, _play(amir.uid, 0), _none()).state
 	assert_int(s1.players[0].farr_next).is_equal(1)
@@ -102,7 +102,7 @@ func test_amir_kabir_adds_farr_next_turn() -> void:
 
 
 func test_destroy_moves_card_to_graveyard() -> void:
-	var s: MatchState = TestFixture.empty_board(3)
+	var s: MatchState = TestFixture.plain_board(3)
 	var foe: CardInstance = TestFixture.to_board(s, 1, "rakhsh", 0)
 	foe.power_mods = 2
 	var src: CardInstance = TestFixture.to_board(s, 0, "javidan", 0)
@@ -115,7 +115,7 @@ func test_destroy_moves_card_to_graveyard() -> void:
 
 
 func test_cost_mod_lowers_cost_in_hand_but_not_below_zero() -> void:
-	var s: MatchState = TestFixture.empty_board(3)
+	var s: MatchState = TestFixture.plain_board(3)
 	var rostam: CardInstance = TestFixture.to_hand(s, 0, "rostam")
 	var chapar: CardInstance = TestFixture.to_hand(s, 0, "chapar")
 	var src: CardInstance = TestFixture.to_board(s, 0, "javidan", 0)
@@ -130,6 +130,6 @@ func test_cost_mod_lowers_cost_in_hand_but_not_below_zero() -> void:
 
 
 func test_unknown_effect_is_ignored() -> void:
-	var s: MatchState = TestFixture.empty_board(3)
+	var s: MatchState = TestFixture.plain_board(3)
 	var src: CardInstance = TestFixture.to_board(s, 0, "javidan", 0)
 	assert_bool(EffectRegistry.apply(_ctx(s, src, 0, 0), {"effect": "move", "target": "self"})).is_false()

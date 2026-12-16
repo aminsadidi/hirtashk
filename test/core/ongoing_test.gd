@@ -29,7 +29,7 @@ func _ensure_kourosh() -> void:
 
 
 func test_dariush_buffs_other_kings_cards() -> void:
-	var s: MatchState = TestFixture.empty_board(6)
+	var s: MatchState = TestFixture.plain_board(6)
 	TestFixture.to_board(s, 0, "dariush", 0)
 	var javidan: CardInstance = TestFixture.to_hand(s, 0, "javidan")
 	var rakhsh: CardInstance = TestFixture.to_hand(s, 0, "rakhsh")
@@ -41,7 +41,7 @@ func test_dariush_buffs_other_kings_cards() -> void:
 
 
 func test_rostam_blocks_enemy_gains_here() -> void:
-	var s: MatchState = TestFixture.empty_board(6)
+	var s: MatchState = TestFixture.plain_board(6)
 	TestFixture.to_board(s, 0, "rostam", 0)
 	TestFixture.to_board(s, 1, "dariush", 0)
 	TestFixture.to_board(s, 1, "kaveh", 0)
@@ -53,7 +53,7 @@ func test_rostam_blocks_enemy_gains_here() -> void:
 
 
 func test_rostam_does_not_block_own_or_other_locations() -> void:
-	var s: MatchState = TestFixture.empty_board(6)
+	var s: MatchState = TestFixture.plain_board(6)
 	TestFixture.to_board(s, 0, "rostam", 0)
 	TestFixture.to_board(s, 1, "dariush", 1)
 	var javidan: CardInstance = TestFixture.to_hand(s, 1, "javidan")
@@ -62,7 +62,7 @@ func test_rostam_does_not_block_own_or_other_locations() -> void:
 
 
 func test_esfandiyar_power_is_never_reduced() -> void:
-	var s: MatchState = TestFixture.empty_board(3)
+	var s: MatchState = TestFixture.plain_board(3)
 	var esf: CardInstance = TestFixture.to_board(s, 1, "esfandiyar", 0)
 	var archer: CardInstance = TestFixture.to_hand(s, 0, "parsi_archer")
 	var r: TurnResult = RulesEngine.resolve_turn(s, _play(archer.uid, 0), _none())
@@ -72,13 +72,13 @@ func test_esfandiyar_power_is_never_reduced() -> void:
 
 
 func test_rakhsh_bond_with_own_rostam_only_here() -> void:
-	var s: MatchState = TestFixture.empty_board(6)
+	var s: MatchState = TestFixture.plain_board(6)
 	TestFixture.to_board(s, 0, "rostam", 1)
 	TestFixture.to_board(s, 1, "rostam", 0)
 	var here: CardInstance = TestFixture.to_hand(s, 0, "rakhsh")
 	var r: TurnResult = RulesEngine.resolve_turn(s, _play(here.uid, 1), _none())
 	assert_int(_power(r.state, 1, 0, here.uid)).is_equal(6)
-	var s2: MatchState = TestFixture.empty_board(6)
+	var s2: MatchState = TestFixture.plain_board(6)
 	TestFixture.to_board(s2, 1, "rostam", 0)
 	var there: CardInstance = TestFixture.to_hand(s2, 0, "rakhsh")
 	var r2: TurnResult = RulesEngine.resolve_turn(s2, _play(there.uid, 0), _none())
@@ -86,7 +86,7 @@ func test_rakhsh_bond_with_own_rostam_only_here() -> void:
 
 
 func test_sattar_khan_only_when_alone() -> void:
-	var s: MatchState = TestFixture.empty_board(6)
+	var s: MatchState = TestFixture.plain_board(6)
 	var sattar: CardInstance = TestFixture.to_hand(s, 0, "sattar_khan")
 	var s1: MatchState = RulesEngine.resolve_turn(s, _play(sattar.uid, 2), _none()).state
 	assert_int(_power(s1, 2, 0, sattar.uid)).is_equal(7)
@@ -100,7 +100,7 @@ func test_sattar_khan_only_when_alone() -> void:
 
 func test_kourosh_buffs_all_own_cards_here() -> void:
 	_ensure_kourosh()
-	var s: MatchState = TestFixture.empty_board(6)
+	var s: MatchState = TestFixture.plain_board(6)
 	var kourosh: CardInstance = CardInstance.new()
 	kourosh.uid = 99
 	kourosh.def_id = "kourosh"
@@ -114,7 +114,7 @@ func test_kourosh_buffs_all_own_cards_here() -> void:
 
 
 func test_era_bond_needs_three_cards_of_one_era() -> void:
-	var s: MatchState = TestFixture.empty_board(6)
+	var s: MatchState = TestFixture.plain_board(6)
 	TestFixture.to_board(s, 0, "javidan", 0)
 	TestFixture.to_board(s, 0, "parsi_archer", 0)
 	TestFixture.to_board(s, 0, "chapar", 0)
@@ -125,7 +125,7 @@ func test_era_bond_needs_three_cards_of_one_era() -> void:
 
 
 func test_power_ongoing_survives_round_trip() -> void:
-	var s: MatchState = TestFixture.empty_board(6)
+	var s: MatchState = TestFixture.plain_board(6)
 	TestFixture.to_board(s, 0, "dariush", 0)
 	var javidan: CardInstance = TestFixture.to_hand(s, 0, "javidan")
 	var s1: MatchState = RulesEngine.resolve_turn(s, _play(javidan.uid, 0), _none()).state

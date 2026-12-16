@@ -6,28 +6,26 @@ extends RefCounted
 
 const ERA_BOND_SIZE: int = 3
 const ERA_BOND_POWER: int = 3
+## فقط این اثرها در محاسبه‌ی قدرت پایدار شرکت دارند (بقیه مثل forbid_play یا revive_once جای دیگری اجرا می‌شوند).
+const POWER_EFFECTS: Array[String] = ["add_power", "block_power_gain", "prevent_power_loss"]
 
 
 ## power_ongoing همه‌ی کارت‌های روی زمین را از نو می‌سازد و برای هر تغییر رویداد power_changed می‌دهد.
 static func recompute(ctx: EffectContext) -> void:
-	var s: MatchState = ctx.state
 	var bonus: Dictionary = {}       # uid -> int
 	var no_gain: Dictionary = {}     # uid -> true
 	var no_loss: Dictionary = {}     # uid -> true
-	for src: Array in _sources(ctx):
-		var c: CardInstance = src[0]
-		var sub: EffectContext = _sub(ctx, c, src[1])
-		for ab: Dictionary in _passive(s, c):
-			for t: CardInstance in Targets.cards(sub, ab):
-				match ab["effect"]:
-					"add_power":
-						bonus[t.uid] = bonus.get(t.uid, 0) + int(ab.get("amount", 0))
-					"block_power_gain":
-						no_gain[t.uid] = true
-					"prevent_power_loss":
-						no_loss[t.uid] = true
-	for src: Array in _sources(ctx):
-		var c: CardInstance = src[0]
+	for item: Array in _abilities(ctx):
+		var ab: Dictionary = item[1]
+		for t: CardInstance in Targets.cards(item[0], ab):
+			match ab["effect"]:
+				"add_power":
+					bonus[t.uid] = bonus.get(t.uid, 0) + int(ab.get("amount", 0)) * int(item[2])
+				"block_power_gain":
+					no_gain[t.uid] = true
+				"prevent_power_loss":
+					no_loss[t.uid] = true
+	for c: CardInstance in _cards(ctx):
 		var value: int = bonus.get(c.uid, 0)
 		if value > 0 and no_gain.has(c.uid):
 			value = 0
@@ -42,10 +40,9 @@ static func recompute(ctx: EffectContext) -> void:
 ## آیا تغییر delta (از on_reveal) روی کارت c مجاز است؟ «قدرت اضافه نمی‌گیرد» / «قدرتش کم نمی‌شود».
 static func allows(ctx: EffectContext, c: CardInstance, delta: int) -> bool:
 	var effect: String = "block_power_gain" if delta > 0 else "prevent_power_loss"
-	for src: Array in _sources(ctx):
-		for ab: Dictionary in _passive(ctx.state, src[0]):
-			if ab["effect"] == effect and Targets.cards(_sub(ctx, src[0], src[1]), ab).has(c):
-				return false
+	for item: Array in _abilities(ctx):
+		if item[1]["effect"] == effect and Targets.cards(item[0], item[1]).has(c):
+			return false
 	return true
 
 
@@ -63,14 +60,33 @@ static func location_power(s: MatchState, loc: int, p: int) -> int:
 	return total
 
 
-## کارت‌های رو‌شده روی زمین به ترتیب قطعی: سنگر ۰..۲، بازیکن ۰ سپس ۱، ترتیب گذاشتن. هر عضو [card, loc].
-static func _sources(ctx: EffectContext) -> Array[Array]:
+## همه‌ی توانایی‌های پایدار فعال به ترتیب قطعی: برای هر سنگر ۰..۲ اول قانون سنگرِ رو‌شده، بعد کارت‌های
+## رو‌شده‌ی بازیکن ۰ سپس ۱ به ترتیب گذاشتن. هر عضو [context, ability, ضریب]؛ ضریب ۲ = بیستون برای «پایدار» کارت‌ها.
+static func _abilities(ctx: EffectContext) -> Array[Array]:
 	var out: Array[Array] = []
+	for loc: int in ctx.state.locations.size():
+		var rule: Dictionary = RulesEngine.active_rule(ctx.state, loc)
+		if rule.get("trigger", "") == "ongoing" and POWER_EFFECTS.has(rule.get("effect", "")):
+			out.append([_sub(ctx, null, loc), rule, 1])
+		var times: int = 2 if rule.get("effect", "") == "double_ongoing" else 1
+		for p: int in 2:
+			for c: CardInstance in ctx.state.locations[loc].cards[p]:
+				if ctx.unrevealed.has(c.uid):
+					continue
+				for ab: Dictionary in _passive(ctx.state, c):
+					if POWER_EFFECTS.has(ab["effect"]):
+						out.append([_sub(ctx, c, loc), ab, times if ab["trigger"] == "ongoing" else 1])
+	return out
+
+
+## کارت‌های رو‌شده روی زمین با همان ترتیب.
+static func _cards(ctx: EffectContext) -> Array[CardInstance]:
+	var out: Array[CardInstance] = []
 	for loc: int in ctx.state.locations.size():
 		for p: int in 2:
 			for c: CardInstance in ctx.state.locations[loc].cards[p]:
 				if not ctx.unrevealed.has(c.uid):
-					out.append([c, loc])
+					out.append(c)
 	return out
 
 
@@ -82,12 +98,13 @@ static func _passive(s: MatchState, c: CardInstance) -> Array[Dictionary]:
 	return out
 
 
+## context برای منبع c در سنگر loc؛ c = null یعنی قانون خود سنگر (owner = 0، هدف‌هایش دوطرفه‌اند).
 static func _sub(ctx: EffectContext, c: CardInstance, loc: int) -> EffectContext:
 	var sub: EffectContext = EffectContext.new()
 	sub.state = ctx.state
 	sub.events = ctx.events
 	sub.unrevealed = ctx.unrevealed
 	sub.source = c
-	sub.owner = c.owner
+	sub.owner = c.owner if c != null else 0
 	sub.location = loc
 	return sub

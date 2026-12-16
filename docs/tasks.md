@@ -26,7 +26,7 @@ Mark a task `[x]` in the same PR that finishes it.
 - [x] **05 Ongoing, bond, power recompute**: recompute power from base + mods each resolution; ongoing effects (incl. "power can't be reduced", "enemy gets no bonus here"); card bond conditions; era bond +3.
   - Accept: tests with Rostam, Esfandiar, Rakhsh+Rostam, Kourosh, era bond with exactly 2 vs 3 cards.
 
-- [ ] **06 Location rules**: the 8 sample locations (Damavand, Takht-e Jamshid, Gilan forest, Tange-ye Pars, Bisotun, Kavir-e Lut, Persian Gulf, Arg-e Bam).
+- [x] **06 Location rules**: the 8 sample locations (Damavand, Takht-e Jamshid, Gilan forest, Tange-ye Pars, Bisotun, Kavir-e Lut, Persian Gulf, Arg-e Bam).
   - Accept: one test per location.
 
 - [ ] **07 Match end + rajaz + retreat**: winner by locations, tiebreak by total, draw; stake doubling (once per player per turn, applies next turn, last turn auto x2); retreat.
