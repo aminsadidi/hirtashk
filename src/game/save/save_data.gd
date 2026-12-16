@@ -18,6 +18,9 @@ var deck: Array[String] = Profile.STARTER.duplicate()
 var tutorial_done: bool = false
 ## مأموریت‌های روزانه (Missions)؛ خالی = هنوز ساخته نشده.
 var missions: Dictionary = {}
+## فرمانده‌ی انتخاب‌شده و نامه‌ی هیرتاشک (باز بودنشان را Unlocks از story_khan می‌سنجد).
+var commander: String = Unlocks.DEFAULT_COMMANDER
+var letter: String = Unlocks.DEFAULT_LETTER
 ## نسخه‌ی زنده‌ی پروفایل؛ ذخیره نمی‌شود و PlayerData آن را می‌سازد و پیش از نوشتن به profile برمی‌گرداند.
 var player: Profile
 
@@ -25,7 +28,8 @@ var player: Profile
 func to_dict() -> Dictionary:
 	return {"version": VERSION, "story_khan": story_khan, "wins": wins, "losses": losses,
 		"profile": profile.duplicate(true), "deck": deck.duplicate(),
-		"tutorial_done": tutorial_done, "missions": missions.duplicate(true)}
+		"tutorial_done": tutorial_done, "missions": missions.duplicate(true),
+		"commander": commander, "letter": letter}
 
 
 ## Reads a dictionary leniently: wrong types fall back to defaults, values are clamped.
@@ -40,6 +44,10 @@ static func from_dict(d: Dictionary) -> SaveData:
 	s.tutorial_done = d.get("tutorial_done") is bool and d["tutorial_done"]
 	if d.get("missions") is Dictionary:
 		s.missions = (d["missions"] as Dictionary).duplicate(true)
+	if d.get("commander") is String and d["commander"] != "":
+		s.commander = d["commander"]
+	if d.get("letter") is String and d["letter"] != "":
+		s.letter = d["letter"]
 	return s
 
 

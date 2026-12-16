@@ -97,3 +97,25 @@ func test_whole_floats_accepted() -> void:
 	var d: SaveData = SaveStore.load_from(PATH)
 	assert_int(d.story_khan).is_equal(3)
 	assert_int(d.wins).is_equal(0)
+
+
+func test_commander_and_letter_defaults_and_roundtrip() -> void:
+	var d: SaveData = SaveData.from_dict({"version": 2, "story_khan": 5})
+	assert_str(d.commander).is_equal("hirtashk")
+	assert_str(d.letter).is_equal("simorgh_letter")
+	d.commander = "gordafarid"
+	d.letter = "kaveh_letter"
+	assert_int(SaveStore.save(d, PATH)).is_equal(OK)
+	var back: SaveData = SaveStore.load_from(PATH)
+	assert_str(back.commander).is_equal("gordafarid")
+	assert_str(back.letter).is_equal("kaveh_letter")
+
+
+func test_old_save_without_commander_migrates_and_bad_types_default() -> void:
+	_write(PATH, '{"version": 2, "story_khan": 3, "wins": 4}')
+	var d: SaveData = SaveStore.load_from(PATH)
+	assert_str(d.commander).is_equal("hirtashk")
+	assert_str(d.letter).is_equal("simorgh_letter")
+	var bad: SaveData = SaveData.from_dict({"commander": 5, "letter": ""})
+	assert_str(bad.commander).is_equal("hirtashk")
+	assert_str(bad.letter).is_equal("simorgh_letter")

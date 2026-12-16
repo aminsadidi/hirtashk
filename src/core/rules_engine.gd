@@ -12,8 +12,8 @@ static func validate_config(config: MatchConfig) -> Array[String]:
 	if config.db == null:
 		errors.append("db تعیین نشده")
 		return errors
-	if config.decks.size() != 2 or config.commanders.size() != 2:
-		errors.append("decks و commanders باید دقیقاً ۲ عضو داشته باشند")
+	if config.decks.size() != 2 or config.commanders.size() != 2 or config.letters.size() != 2:
+		errors.append("decks و commanders و letters باید دقیقاً ۲ عضو داشته باشند")
 		return errors
 	if config.start_hand < 0 or config.start_hand > MatchConfig.DECK_SIZE:
 		errors.append("start_hand باید بین ۰ و %d باشد" % MatchConfig.DECK_SIZE)
@@ -31,6 +31,8 @@ static func validate_config(config: MatchConfig) -> Array[String]:
 				seen[id] = true
 		if not config.db.commanders.has(config.commanders[p]):
 			errors.append("فرمانده ناشناخته «%s»" % config.commanders[p])
+		if config.letters[p] != "" and not config.db.letters.has(config.letters[p]):
+			errors.append("نامه‌ی ناشناخته «%s»" % config.letters[p])
 	for id: String in config.location_pool:
 		if not config.db.locations.has(id):
 			errors.append("سنگر ناشناخته «%s»" % id)
@@ -50,6 +52,7 @@ static func new_match(config: MatchConfig, seed_value: int) -> MatchState:
 	for p: int in 2:
 		var ps: PlayerState = PlayerState.new()
 		ps.commander_id = config.commanders[p]
+		ps.letter_id = config.letters[p]
 		for id: String in config.decks[p]:
 			var c: CardInstance = CardInstance.new()
 			c.uid = s.next_uid

@@ -62,3 +62,4 @@ Main menu (Maaack template), save system, story chapter 1 (7 khan, bot fights + 
 - [x] **Progression UI: collection, deck, chests**
 - [x] **Tutorial, daily missions, weekly event**
 - [x] **Hard bot** (opponent model)
+- [x] **Commander choice, Hirtashk letters and age**

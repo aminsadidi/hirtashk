@@ -152,6 +152,13 @@ Only `add_power`, `block_power_gain` and `prevent_power_loss` take part in recom
 - Timing: after all cards of the turn are revealed and before end-of-turn location rules, in reveal order (first player's farman first). Event `farman {player, commander, target}`. If the target is gone by then (or a move is blocked), event `farman_fizzled {player}` and the farman is still used.
 - Effects: hirtashk `add_power` +3 on the chosen card (permanent, via `AddPowerEffect.change`). pourya_vali `add_power` +1 on all my board cards with base cost ≤ 2 (normal `Targets`). artemisia `move` (`MoveEffect`: no move out of or into a `lock_cards` location or into a full one; event `card_moved {player, uid, from, to}`). gordafarid `hide_card`: `CardInstance.hidden_until = turn + duration_turns`; while `turn <= hidden_until` the card's power is not counted (nor for era bond), its abilities are off and it is not a target; event `card_hidden {uid, until_turn}`. zal `return_destroyed`: the card leaves the graveyard and goes to hand (its power/cost mods were already reset on destroy); event `card_returned {player, uid}`.
 
+## Letters (Hirtashk's farman)
+
+- `data/letters/*.json` (`id`, `name_fa`, `farman`; loaded and validated by `ContentDb` into `db.letters`, same farman format as commanders): `simorgh_letter` (add_power +3 on a chosen card of mine = the old default), `kaveh_letter` (add_power +1 on all my board cards with base cost <= 3), `rostam_letter` (add_power +2 on all my board heroes). Only existing effects are used; no new engine branch.
+- `MatchConfig.letters: Array[String]` (default `["", ""]`) -> `PlayerState.letter_id`. `""` means the commander's own farman. Unknown ids are a config error.
+- `Farman.ability(s, p)`: if the commander is `hirtashk` and `letter_id` names a known letter, the letter's farman is used; otherwise the commander's. Letters are ignored for every other commander. Validation and timing are unchanged.
+- `PlayerState.to_dict` adds `"letter_id"` only when non-empty, so states (and golden matches) of default configs are byte-identical.
+
 ## Remaining starter content (task 09)
 
 All 39 cards are in `data/cards/`. New pieces:

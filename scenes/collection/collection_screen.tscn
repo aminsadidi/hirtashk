@@ -46,6 +46,13 @@ theme_type_variation = &"AccentLabel"
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 1
 
+[node name="Age" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+
 [node name="Tabs" type="HBoxContainer" parent="Column"]
 layout_mode = 2
 theme_override_constants/separation = 12
@@ -65,6 +72,14 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 38
 text = "COLLECTION_TAB_DECK"
+
+[node name="CommanderTab" type="Button" parent="Column/Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 38
+text = "COLLECTION_TAB_COMMANDER"
 
 [node name="EraRow" type="HBoxContainer" parent="Column"]
 unique_name_in_owner = true
@@ -103,7 +118,21 @@ theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 columns = 4
 
+[node name="CommanderScroll" type="ScrollContainer" parent="Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="CommanderBox" type="VBoxContainer" parent="Column/CommanderScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
 [node name="Scroll" type="ScrollContainer" parent="Column"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0

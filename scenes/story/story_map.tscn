@@ -39,6 +39,13 @@ theme_type_variation = &"HeadingLabel"
 theme_override_font_sizes/font_size = 64
 horizontal_alignment = 1
 
+[node name="Age" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+
 [node name="Ornament" type="Control" parent="Column"]
 custom_minimum_size = Vector2(360, 24)
 layout_mode = 2

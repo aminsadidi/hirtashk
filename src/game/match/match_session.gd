@@ -15,7 +15,7 @@ static var _db: ContentDb
 
 
 ## مسابقه‌ی تازه می‌سازد و نوبت ۱ را شروع می‌کند؛ اگر پیکربندی نامعتبر باشد null.
-static func start(seed_value: int, deck: Array[String], bot_deck: Array[String], commanders: Array[String], opponent: Bot = null, location_pool: Array[String] = []) -> MatchSession:
+static func start(seed_value: int, deck: Array[String], bot_deck: Array[String], commanders: Array[String], opponent: Bot = null, location_pool: Array[String] = [], letters: Array[String] = ["", ""]) -> MatchSession:
 	if _db == null:
 		_db = ContentDb.new()
 		_db.load_all()
@@ -24,6 +24,7 @@ static func start(seed_value: int, deck: Array[String], bot_deck: Array[String],
 	cfg.decks = [deck.duplicate(), bot_deck.duplicate()]
 	cfg.commanders = commanders.duplicate()
 	cfg.location_pool = location_pool.duplicate()
+	cfg.letters = letters.duplicate()
 	var s: MatchState = RulesEngine.new_match(cfg, seed_value)
 	if s == null:
 		return null
@@ -40,7 +41,8 @@ static func start(seed_value: int, deck: Array[String], bot_deck: Array[String],
 static func start_default() -> MatchSession:
 	var seed_value: int = int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec()
 	var pool: Array[String] = WeeklyEvent.event_pool(int(Time.get_unix_time_from_system()), PlayerData.content())
-	return start(seed_value, PlayerData.player_deck(), BotSim.DECK, ["hirtashk", "hirtashk"], null, pool)
+	var save: SaveData = SaveStore.load_from(StoryRun.save_path)
+	return start(seed_value, PlayerData.player_deck(), BotSim.DECK, [Unlocks.effective_commander(save), "hirtashk"], null, pool, [Unlocks.effective_letter(save), ""])
 
 
 func can_play(uid: int, loc: int) -> bool:

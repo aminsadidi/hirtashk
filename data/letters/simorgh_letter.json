@@ -1,0 +1,9 @@
+{
+	"id": "simorgh_letter",
+	"name_fa": "نامه‌ی سیمرغ",
+	"farman": {
+		"effect": "add_power",
+		"target": "chosen_card_mine",
+		"amount": 3
+	}
+}

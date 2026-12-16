@@ -4,7 +4,7 @@ const TMP: String = "user://content_test"
 
 
 func before_test() -> void:
-	for sub: String in ["cards", "locations", "commanders"]:
+	for sub: String in ["cards", "locations", "commanders", "letters"]:
 		DirAccess.make_dir_recursive_absolute("%s/%s" % [TMP, sub])
 		for f: String in DirAccess.get_files_at("%s/%s" % [TMP, sub]):
 			DirAccess.remove_absolute("%s/%s/%s" % [TMP, sub, f])
@@ -40,6 +40,33 @@ func test_shipped_data_loads_without_errors() -> void:
 	assert_int(db.cards.size()).is_equal(39)
 	assert_int(db.locations.size()).is_equal(9)
 	assert_int(db.commanders.size()).is_equal(5)
+
+
+func test_shipped_letters_load() -> void:
+	var db: ContentDb = ContentDb.new()
+	assert_array(db.load_all()).is_empty()
+	assert_array(db.letters.keys()).contains_exactly_in_any_order(["simorgh_letter", "kaveh_letter", "rostam_letter"])
+	assert_str((db.letters["kaveh_letter"] as LetterDef).name_fa).is_equal("نامه‌ی کاوه")
+	var simorgh: Dictionary = (db.letters["simorgh_letter"] as LetterDef).farman
+	assert_str(simorgh["effect"]).is_equal("add_power")
+	assert_int(simorgh["amount"]).is_equal(3)
+	for l: LetterDef in db.letters.values():
+		assert_dict(LetterDef.from_dict(ContentDb.normalize(JSON.parse_string(JSON.stringify(l.to_dict())))).to_dict()).is_equal(l.to_dict())
+
+
+func test_bad_and_duplicate_letters_are_reported() -> void:
+	_write("letters", "a.json", {"id": "Bad Id", "name_fa": "ن", "farman": {"effect": "x"}})
+	_write("letters", "b.json", {"id": "ok_letter", "name_fa": "", "farman": {"effect": "x"}})
+	_write("letters", "c.json", {"id": "dup_letter", "name_fa": "ن", "farman": {"effect": "x"}})
+	_write("letters", "d.json", {"id": "dup_letter", "name_fa": "ن", "farman": {"effect": "x"}})
+	_write("letters", "e.json", {"id": "no_farman", "name_fa": "ن"})
+	var db: ContentDb = ContentDb.new()
+	db.load_all(ContentDb.CARDS_DIR, ContentDb.LOCATIONS_DIR, ContentDb.COMMANDERS_DIR, TMP + "/letters")
+	assert_bool(_has_error(db, "snake_case")).is_true()
+	assert_bool(_has_error(db, "name_fa")).is_true()
+	assert_bool(_has_error(db, "id تکراری")).is_true()
+	assert_bool(_has_error(db, "farman")).is_true()
+	assert_array(db.letters.keys()).contains_exactly(["dup_letter"])
 
 
 func test_shipped_values_match_content_md() -> void:

@@ -127,3 +127,22 @@ TUTORIAL_SKIP,رد کردن
 TUTORIAL_START,شروع بازی!
 TUTORIAL_STEP_FMT,آموزش · گام %s از %s
 TUTORIAL_WIN,بعد از نوبت ۶، هرکس سنگر بیشتری ببرد برنده است؛ دو سنگر از سه تا کافی است.
+COLLECTION_TAB_COMMANDER,فرمانده
+COLLECTION_AGE_FMT,سن هیرتاشک: %s
+COLLECTION_LOCKED_FMT,پس از خوان %s
+COLLECTION_EQUIPPED,مجهز
+COLLECTION_COMMANDERS_HEAD,فرمانده‌ها
+COLLECTION_LETTERS_HEAD,نامه‌های هیرتاشک
+STORY_AGE_FMT,سن هیرتاشک: %s
+HIRTASHK_AGE_NEWBORN,نوزاد
+HIRTASHK_AGE_TEEN,نوجوان
+HIRTASHK_AGE_YOUNG,جوان
+HIRTASHK_AGE_SAGE,خردمند
+COMMANDER_DESC_HIRTASHK,فرمانش از نامه‌ی مجهز می‌آید
+COMMANDER_DESC_GORDAFARID,یک کارت رو‌شده‌ی حریف را یک نوبت از کار می‌اندازد
+COMMANDER_DESC_POURYA_VALI,یک قدرت به همه‌ی کارت‌های تو با هزینه‌ی ۲ یا کمتر می‌دهد
+COMMANDER_DESC_ARTEMISIA,یکی از کارت‌هایت را به سنگر دیگر می‌برد
+COMMANDER_DESC_ZAL,یک کارت نابودشده‌ات را به دست برمی‌گرداند
+LETTER_DESC_SIMORGH_LETTER,سه قدرت به یک کارت دلخواه تو می‌دهد
+LETTER_DESC_KAVEH_LETTER,یک قدرت به همه‌ی کارت‌های تو با هزینه‌ی ۳ یا کمتر می‌دهد
+LETTER_DESC_ROSTAM_LETTER,دو قدرت به همه‌ی قهرمان‌های تو می‌دهد

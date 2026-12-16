@@ -19,12 +19,21 @@ var deck_cells: Array[Button] = []
 var deck: Array[String] = []
 var _era: String = ""
 var _deck_mode: bool = false
+var _commander_mode: bool = false
+## تب «فرمانده»: id -> Button (فرمانده‌ها و نامه‌ها، با آخرین ساخت).
+var commander_buttons: Dictionary = {}
+var letter_buttons: Dictionary = {}
 var _selected: String = ""
 var _era_buttons: Array[Button] = []
 
 @onready var _coins: Label = %Coins
 @onready var _cards_tab: Button = %CardsTab
 @onready var _deck_tab: Button = %DeckTab
+@onready var _commander_tab: Button = %CommanderTab
+@onready var _age: Label = %Age
+@onready var _scroll: ScrollContainer = %Scroll
+@onready var _commander_scroll: ScrollContainer = %CommanderScroll
+@onready var _commander_box: VBoxContainer = %CommanderBox
 @onready var _era_row: HBoxContainer = %EraRow
 @onready var _deck_box: VBoxContainer = %DeckBox
 @onready var _deck_grid: GridContainer = %DeckGrid
@@ -51,11 +60,12 @@ func _ready() -> void:
 	_build_cells()
 	_cards_tab.pressed.connect(_set_mode.bind(false))
 	_deck_tab.pressed.connect(_set_mode.bind(true))
+	_commander_tab.pressed.connect(_set_commander_mode)
 	_save_button.pressed.connect(_save_deck)
 	_level_up.pressed.connect(_do_level_up)
 	_back.pressed.connect(go_back)
 	_close.pressed.connect(_overlay.hide)
-	for b: Button in [_cards_tab, _deck_tab, _save_button, _level_up, _back, _close]:
+	for b: Button in [_cards_tab, _deck_tab, _commander_tab, _save_button, _level_up, _back, _close]:
 		UiMotion.add_press_bounce(b)
 	_refresh()
 	UiMotion.play_intro([%Title, _coins, _back])
@@ -99,6 +109,14 @@ func _build_cells() -> void:
 
 func _set_mode(deck_mode: bool) -> void:
 	_deck_mode = deck_mode
+	_commander_mode = false
+	_overlay.hide()
+	_refresh()
+
+
+func _set_commander_mode() -> void:
+	_deck_mode = false
+	_commander_mode = true
 	_overlay.hide()
 	_refresh()
 
@@ -165,9 +183,16 @@ func _refresh_detail() -> void:
 func _refresh() -> void:
 	var col: Collection = save.player.collection
 	_coins.text = tr("COLLECTION_COINS_FMT") % Fa.digits(col.coins)
-	_cards_tab.theme_type_variation = &"" if _deck_mode else &"PrimaryButton"
+	_age.text = tr("COLLECTION_AGE_FMT") % tr(HirtashkAge.key(save.wins, save.story_khan))
+	_cards_tab.theme_type_variation = &"PrimaryButton" if not _deck_mode and not _commander_mode else &""
 	_deck_tab.theme_type_variation = &"PrimaryButton" if _deck_mode else &""
+	_commander_tab.theme_type_variation = &"PrimaryButton" if _commander_mode else &""
 	_deck_box.visible = _deck_mode
+	_era_row.visible = not _commander_mode
+	_scroll.visible = not _commander_mode
+	_commander_scroll.visible = _commander_mode
+	if _commander_mode:
+		_build_commanders()
 	for i: int in _era_buttons.size():
 		_era_buttons[i].theme_type_variation = &"PrimaryButton" if ERAS[i][0] == _era else &""
 	for id: String in cells:
@@ -198,6 +223,78 @@ func _refresh_cell(id: String, col: Collection) -> void:
 	b.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
 	b.disabled = _deck_mode and deck.has(id)
 	b.modulate = DIM if b.disabled else (GREEN if col.can_level_up(id) and not _deck_mode else Color.WHITE)
+
+
+## فهرست فرمانده‌ها و (برای هیرتاشک) نامه‌ها را از نو می‌سازد.
+func _build_commanders() -> void:
+	for child: Node in _commander_box.get_children():
+		_commander_box.remove_child(child)
+		child.queue_free()
+	commander_buttons.clear()
+	letter_buttons.clear()
+	_add_head("COLLECTION_COMMANDERS_HEAD")
+	var chosen: String = Unlocks.effective_commander(save)
+	for row: Array in Unlocks.COMMANDERS:
+		var id: String = row[0]
+		var def: CommanderDef = db.commanders[id]
+		var b: Button = _choice_button(def.name_fa, tr("COMMANDER_DESC_" + id.to_upper()), row[1], id == chosen)
+		b.disabled = not Unlocks.commander_unlocked(id, save.story_khan)
+		b.pressed.connect(_pick_commander.bind(id))
+		commander_buttons[id] = b
+	if chosen != "hirtashk":
+		return
+	_add_head("COLLECTION_LETTERS_HEAD")
+	var equipped: String = Unlocks.effective_letter(save)
+	for row: Array in Unlocks.LETTERS:
+		var id: String = row[0]
+		var def: LetterDef = db.letters[id]
+		var b: Button = _choice_button(def.name_fa, tr("LETTER_DESC_" + id.to_upper()), row[1], id == equipped)
+		b.disabled = not Unlocks.letter_unlocked(id, save.story_khan)
+		b.pressed.connect(_pick_letter.bind(id))
+		letter_buttons[id] = b
+
+
+func _add_head(key: String) -> void:
+	var l: Label = Label.new()
+	l.text = tr(key)
+	l.theme_type_variation = &"AccentLabel"
+	l.add_theme_font_size_override("font_size", 36)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_commander_box.add_child(l)
+
+
+## دکمه‌ی یک گزینه: نام، توضیح فرمان، و «پس از خوان N» اگر قفل است. قفل‌شده کم‌رنگ می‌شود.
+func _choice_button(title: String, desc: String, need_khan: int, equipped: bool) -> Button:
+	var b: Button = Button.new()
+	var unlocked: bool = save.story_khan >= need_khan
+	var tag: String = tr("COLLECTION_EQUIPPED") if equipped else ("" if unlocked else tr("COLLECTION_LOCKED_FMT") % Fa.digits(need_khan))
+	b.text = "%s%s\n%s" % [title, "  ·  " + tag if tag != "" else "", desc]
+	b.custom_minimum_size = Vector2(0, 104)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_theme_font_size_override("font_size", 28)
+	b.add_theme_font_override("font", get_theme_default_font())
+	b.theme_type_variation = &"PrimaryButton" if equipped else &""
+	b.modulate = Color.WHITE if unlocked else DIM
+	_commander_box.add_child(b)
+	return b
+
+
+func _pick_commander(id: String) -> void:
+	if Unlocks.commander_unlocked(id, save.story_khan):
+		save.commander = id
+		_save_choice()
+
+
+func _pick_letter(id: String) -> void:
+	if Unlocks.letter_unlocked(id, save.story_khan):
+		save.letter = id
+		_save_choice()
+
+
+func _save_choice() -> void:
+	PlayerData.save(save, save_path)
+	_refresh()
 
 
 ## وقتی جزئیات باز است، برگشت فقط آن را می‌بندد.

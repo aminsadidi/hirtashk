@@ -3,8 +3,12 @@ extends RefCounted
 ## فرمان فرمانده: یک بار در هر مسابقه، رایگان، بعد از رو شدن همه‌ی کارت‌های نوبت. ترتیب: docs/engine-spec.md.
 
 
+## فرمان هیرتاشک از نامه‌ی مجهز می‌آید (letter_id خالی = فرمان پیش‌فرض در data/commanders).
 static func ability(s: MatchState, p: int) -> Dictionary:
-	return (s.db.commanders[s.players[p].commander_id] as CommanderDef).farman
+	var ps: PlayerState = s.players[p]
+	if ps.commander_id == "hirtashk" and s.db.letters.has(ps.letter_id):
+		return (s.db.letters[ps.letter_id] as LetterDef).farman
+	return (s.db.commanders[ps.commander_id] as CommanderDef).farman
 
 
 ## کد خطا یا "". played = uid -> سنگرِ کارت‌هایی که بازیکن همین نوبت می‌گذارد.
