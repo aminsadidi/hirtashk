@@ -1,6 +1,9 @@
 class_name RulesEngine
 extends RefCounted
-## نقطه‌ی ورود موتور قوانین (خالص و قطعی).
+## نقطه‌ی ورود موتور قوانین (خالص و قطعی). ترتیب دقیق هر مرحله: docs/engine-spec.md.
+
+const MAX_HAND: int = 7
+const LAST_TURN: int = 6
 
 
 ## فهرست خطاهای config؛ خالی = معتبر.
@@ -41,6 +44,7 @@ static func new_match(config: MatchConfig, seed_value: int) -> MatchState:
 	if not validate_config(config).is_empty():
 		return null
 	var s: MatchState = MatchState.new()
+	s.db = config.db
 	s.seed_value = seed_value
 	s.rng = Pcg32.new(seed_value)
 	for p: int in 2:
@@ -65,6 +69,97 @@ static func new_match(config: MatchConfig, seed_value: int) -> MatchState:
 		l.def_id = pool[i]
 		s.locations.append(l)
 	return s
+
+
+## شروع نوبت بعد: turn+1، رو شدن سنگرِ این نوبت، کشیدن یک کارت برای هر بازیکن، farr = turn.
+static func begin_turn(state: MatchState) -> TurnResult:
+	if state.phase == MatchState.PHASE_ACTION:
+		return TurnResult.fail(state, "wrong_phase")
+	if state.turn >= LAST_TURN:
+		return TurnResult.fail(state, "match_over")
+	var r: TurnResult = TurnResult.new()
+	var s: MatchState = state.copy()
+	r.state = s
+	s.turn += 1
+	s.phase = MatchState.PHASE_ACTION
+	r.events.append(GameEvent.make("turn_started", {"turn": s.turn}))
+	if s.turn <= s.locations.size():
+		var l: LocationState = s.locations[s.turn - 1]
+		l.revealed = true
+		r.events.append(GameEvent.make("location_revealed", {"location": s.turn - 1, "def_id": l.def_id}))
+	for p: int in 2:
+		draw_card(s, p, r.events)
+		s.players[p].farr = s.turn
+	return r
+
+
+## یک کارت از بالای deck به دست؛ اگر دست پر یا deck خالی باشد رد می‌شود (رویداد draw_skipped).
+static func draw_card(s: MatchState, p: int, events: Array[GameEvent]) -> void:
+	var ps: PlayerState = s.players[p]
+	if ps.hand.size() >= MAX_HAND:
+		events.append(GameEvent.make("draw_skipped", {"player": p, "reason": "hand_full"}))
+	elif ps.deck.is_empty():
+		events.append(GameEvent.make("draw_skipped", {"player": p, "reason": "deck_empty"}))
+	else:
+		var c: CardInstance = ps.deck.pop_front()
+		ps.hand.append(c)
+		events.append(GameEvent.make("card_drawn", {"player": p, "uid": c.uid}))
+
+
+## کد خطای اولین حرکت نامعتبر بازیکن p، یا "" اگر همه معتبرند. state تغییر نمی‌کند.
+static func validate_actions(s: MatchState, p: int, actions: Array[PlayAction]) -> String:
+	if s.phase != MatchState.PHASE_ACTION:
+		return "wrong_phase"
+	var ps: PlayerState = s.players[p]
+	var seen: Dictionary = {}
+	var per_loc: Array[int] = [0, 0, 0]
+	var total_cost: int = 0
+	for a: PlayAction in actions:
+		if a.location < 0 or a.location >= s.locations.size():
+			return "bad_location"
+		if seen.has(a.card_uid):
+			return "duplicate_card"
+		seen[a.card_uid] = true
+		var card: CardInstance = find_in(ps.hand, a.card_uid)
+		if card == null:
+			return "not_in_hand"
+		if not location_allows_play(s, a.location):
+			return "location_forbidden"
+		per_loc[a.location] += 1
+		if s.locations[a.location].cards[p].size() + per_loc[a.location] > location_capacity(s, a.location, p):
+			return "location_full"
+		total_cost += card_cost(s, card)
+	if total_cost > ps.farr:
+		return "over_budget"
+	return ""
+
+
+static func find_in(cards: Array[CardInstance], uid: int) -> CardInstance:
+	for c: CardInstance in cards:
+		if c.uid == uid:
+			return c
+	return null
+
+
+static func card_cost(s: MatchState, c: CardInstance) -> int:
+	return (s.db.cards[c.def_id] as CardDef).cost
+
+
+## تعداد خانه‌ی بازیکن p در سنگر loc (slots سنگر + خانه‌های اضافه‌ی او).
+static func location_capacity(s: MatchState, loc: int, p: int) -> int:
+	var l: LocationState = s.locations[loc]
+	return (s.db.locations[l.def_id] as LocationDef).slots + l.extra_slots[p]
+
+
+## سنگر پنهان هیچ قانونی ندارد؛ سنگر رو‌شده با forbid_play در نوبت‌های condition.turns بسته است.
+static func location_allows_play(s: MatchState, loc: int) -> bool:
+	var l: LocationState = s.locations[loc]
+	if not l.revealed:
+		return true
+	var rule: Dictionary = (s.db.locations[l.def_id] as LocationDef).rule
+	if rule.get("effect", "") != "forbid_play":
+		return true
+	return not (rule.get("condition", {}) as Dictionary).get("turns", []).has(s.turn)
 
 
 static func _location_candidates(config: MatchConfig) -> Array[String]:

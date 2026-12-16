@@ -7,13 +7,15 @@ var hand: Array[CardInstance] = []
 var graveyard: Array[CardInstance] = []
 var commander_id: String = ""
 var farman_used: bool = false
+## فرّ قابل خرج در نوبت جاری (begin_turn تنظیمش می‌کند).
+var farr: int = 0
 
 
 func to_dict() -> Dictionary:
 	return {
 		"deck": CardInstance.list_to_dicts(deck), "hand": CardInstance.list_to_dicts(hand),
 		"graveyard": CardInstance.list_to_dicts(graveyard),
-		"commander_id": commander_id, "farman_used": farman_used,
+		"commander_id": commander_id, "farman_used": farman_used, "farr": farr,
 	}
 
 
@@ -24,4 +26,5 @@ static func from_dict(d: Dictionary) -> PlayerState:
 	p.graveyard = CardInstance.list_from_dicts(d["graveyard"])
 	p.commander_id = d["commander_id"]
 	p.farman_used = d["farman_used"]
+	p.farr = int(d["farr"])
 	return p
