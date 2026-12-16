@@ -1,0 +1,27 @@
+class_name PlayerState
+extends RefCounted
+## وضعیت یک بازیکن. بالای deck = اندیس ۰.
+
+var deck: Array[CardInstance] = []
+var hand: Array[CardInstance] = []
+var graveyard: Array[CardInstance] = []
+var commander_id: String = ""
+var farman_used: bool = false
+
+
+func to_dict() -> Dictionary:
+	return {
+		"deck": CardInstance.list_to_dicts(deck), "hand": CardInstance.list_to_dicts(hand),
+		"graveyard": CardInstance.list_to_dicts(graveyard),
+		"commander_id": commander_id, "farman_used": farman_used,
+	}
+
+
+static func from_dict(d: Dictionary) -> PlayerState:
+	var p: PlayerState = PlayerState.new()
+	p.deck = CardInstance.list_from_dicts(d["deck"])
+	p.hand = CardInstance.list_from_dicts(d["hand"])
+	p.graveyard = CardInstance.list_from_dicts(d["graveyard"])
+	p.commander_id = d["commander_id"]
+	p.farman_used = d["farman_used"]
+	return p

@@ -14,7 +14,7 @@ Mark a task `[x]` in the same PR that finishes it.
   - Ability format: `{"trigger": "on_reveal|ongoing|bond", "effect": "add_power", "target": "self|this_location_mine|...", "amount": 2, "condition": {...}}`. Write the full format in `docs/effects.md`.
   - Accept: tests prove (a) `Pcg32.new(42, 54)` gives exactly `0xa15c02b7, 0x7b47f409, 0xba1d3330, 0x83d2f293, 0xbfa4784b, 0xcbed606e` (official pcg32-demo output) and same seed -> same sequence; (b) `range_int` stays in bounds over 10k draws; (c) shuffle is deterministic; (d) all shipped JSON loads with zero errors; (e) a broken JSON (missing field, duplicate id, bad era) yields the right errors.
 
-- [ ] **02 Match state + setup**: `MatchConfig`, `MatchState`, `PlayerState`, `CardInstance` (uid, def_id, owner, power_base, power_mods), `LocationState`. `RulesEngine.new_match()` shuffles decks with Pcg32, draws 3, picks 3 random locations, turn = 0. Full `to_dict/from_dict` round-trip.
+- [x] **02 Match state + setup**: `MatchConfig`, `MatchState`, `PlayerState`, `CardInstance` (uid, def_id, owner, power_base, power_mods), `LocationState`. `RulesEngine.new_match()` shuffles decks with Pcg32, draws 3, picks 3 random locations, turn = 0. Full `to_dict/from_dict` round-trip.
   - Accept: same seed -> identical `to_dict()`; deck of 11 or duplicate card is rejected; round-trip equality test.
 
 - [ ] **03 Turn start + action validation**: draw (max hand 7), farr = turn, location reveal schedule, `PlayAction` (card uid, location index), validation (in hand, total cost <= farr, free slot, location allows play). Invalid actions are rejected with a reason, never applied partially.
