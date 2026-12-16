@@ -53,4 +53,6 @@ Mark a task `[x]` in the same PR that finishes it.
 
 ## M3 — Later (split into tasks when we get there)
 
+- [x] **M3-b Save system** (#20)
+
 Main menu (Maaack template), save system, story chapter 1 (7 khan, bot fights + boss), offline chests and card levels, Hirtashk aging and letters, Myket purchase sandbox + restore, settings, contact screen (email + phone, Myket rule), online server (separate private repo).
