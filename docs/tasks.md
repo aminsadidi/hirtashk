@@ -38,7 +38,7 @@ Mark a task `[x]` in the same PR that finishes it.
 - [x] **09 Remaining starter content**: all 39 cards from `docs/content.md` in JSON; new effects only where needed (`move`, `return_to_hand`, `extra_slot`, ...).
   - Accept: every card has at least one test; content validation passes.
 
-- [ ] **10 Golden matches**: `test/golden/` runner + 5 recorded full matches (seed, decks, actions, expected final `to_dict()` and winner). These are the contract for the future TypeScript server.
+- [x] **10 Golden matches**: `test/golden/` runner + 5 recorded full matches (seed, decks, actions, expected final `to_dict()` and winner). These are the contract for the future TypeScript server.
   - Accept: runner replays all and matches exactly.
 
 - [ ] **11 Bots**: `src/ai/random_bot.gd` (random legal actions) and `greedy_bot.gd` (maximise location wins by simple scoring). Headless sim: 1000 bot-vs-bot matches without errors.
