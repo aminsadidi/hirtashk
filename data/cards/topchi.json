@@ -1,0 +1,17 @@
+{
+	"id": "topchi",
+	"name_fa": "توپچی",
+	"kind": "soldier",
+	"rarity": "rare",
+	"era": "modern",
+	"cost": 4,
+	"power": 6,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "add_power",
+			"target": "random_enemy_adjacent_location",
+			"amount": -2
+		}
+	]
+}

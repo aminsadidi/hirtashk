@@ -37,8 +37,9 @@ Engine API shape (keep it this simple):
 
 ```gdscript
 var state: MatchState = RulesEngine.new_match(config: MatchConfig, seed: int)
-var result: TurnResult = RulesEngine.resolve_turn(state, actions_p0: Array[PlayAction], actions_p1: Array[PlayAction])
-# result.state = new state, result.events = Array[GameEvent] for the UI to animate
+var start: TurnResult = RulesEngine.begin_turn(state)   # draw, farr, reveal location; then players choose
+var result: TurnResult = RulesEngine.resolve_turn(start.state, actions_p0: Array[PlayAction], actions_p1: Array[PlayAction])
+# result.state = new state (input untouched), result.events = Array[GameEvent] for the UI, result.error = code or ""
 ```
 
 Why this matters: the same engine will be re-written in TypeScript for the online server. Both must give **identical results** for the same seed + actions. So:
@@ -91,7 +92,7 @@ godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
 
 ## 7. Workflow
 
-- Tasks: `docs/tasks.md`. Content: `docs/content.md`. Effect format: `docs/effects.md`.
+- Tasks: `docs/tasks.md`. Content: `docs/content.md`. Effect format: `docs/effects.md`. Exact engine order (RNG, events): `docs/engine-spec.md` — update it with every engine change.
 - One task from `docs/tasks.md` per branch: `task/<NN>-<short-name>`. Do only that task; list anything else you noticed under "Follow-ups" in the PR.
 - Before finishing: all tests pass, no new warnings, `git diff` reviewed for leftovers/debug prints.
 - PR description: what changed, how it was tested (paste test summary), any rule you had to interpret.

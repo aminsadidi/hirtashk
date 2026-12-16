@@ -1,0 +1,17 @@
+{
+	"id": "javidan",
+	"name_fa": "جاویدان",
+	"kind": "soldier",
+	"rarity": "common",
+	"era": "kings",
+	"cost": 2,
+	"power": 3,
+	"abilities": [
+		{
+			"trigger": "ongoing",
+			"effect": "revive_once",
+			"target": "self",
+			"amount": 1
+		}
+	]
+}

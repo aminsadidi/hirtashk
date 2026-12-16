@@ -1,0 +1,17 @@
+{
+	"id": "damavand",
+	"name_fa": "دماوند",
+	"slots": 4,
+	"tags": [
+		"mountain"
+	],
+	"rule": {
+		"trigger": "ongoing",
+		"effect": "add_power",
+		"target": "all_cards_this_location",
+		"amount": 2,
+		"condition": {
+			"era": "myth"
+		}
+	}
+}

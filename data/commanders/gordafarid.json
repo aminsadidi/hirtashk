@@ -1,0 +1,9 @@
+{
+	"id": "gordafarid",
+	"name_fa": "گردآفرید",
+	"farman": {
+		"effect": "hide_card",
+		"target": "chosen_card_enemy",
+		"duration_turns": 1
+	}
+}

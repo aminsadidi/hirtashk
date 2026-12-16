@@ -1,0 +1,41 @@
+class_name CardInstance
+extends RefCounted
+## یک کارت مشخص در مسابقه. uid در هر مسابقه یکتاست.
+
+var uid: int = 0
+var def_id: String = ""
+var owner: int = 0
+var power_base: int = 0
+var power_mods: int = 0
+
+
+func power() -> int:
+	return power_base + power_mods
+
+
+func to_dict() -> Dictionary:
+	return {"uid": uid, "def_id": def_id, "owner": owner, "power_base": power_base, "power_mods": power_mods}
+
+
+static func from_dict(d: Dictionary) -> CardInstance:
+	var c: CardInstance = CardInstance.new()
+	c.uid = int(d["uid"])
+	c.def_id = d["def_id"]
+	c.owner = int(d["owner"])
+	c.power_base = int(d["power_base"])
+	c.power_mods = int(d["power_mods"])
+	return c
+
+
+static func list_to_dicts(cards: Array[CardInstance]) -> Array:
+	var out: Array = []
+	for c: CardInstance in cards:
+		out.append(c.to_dict())
+	return out
+
+
+static func list_from_dicts(items: Array) -> Array[CardInstance]:
+	var out: Array[CardInstance] = []
+	for d: Variant in items:
+		out.append(CardInstance.from_dict(d))
+	return out

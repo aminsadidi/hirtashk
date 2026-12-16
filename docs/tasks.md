@@ -5,7 +5,7 @@ Mark a task `[x]` in the same PR that finishes it.
 
 ## M1 — Rules engine (offline, no UI)
 
-- [ ] **01 Core foundation: RNG + data model + loader**
+- [x] **01 Core foundation: RNG + data model + loader**
   - `src/core/rng.gd` `class_name Pcg32`: PCG32 XSH RR, same as the reference `pcg32_srandom_r(seed, seq)` / `pcg32_random_r` (multiplier 6364136223846793005, inc = (seq << 1) | 1; seeding: state=0, step, state += seed, step). API: `_init(seed: int, stream: int = 54)`, `next_u32() -> int`, `range_int(min_inclusive, max_inclusive) -> int` (unbiased, rejection sampling), `shuffle(arr: Array) -> void` (Fisher–Yates using `range_int`), `to_dict()/from_dict()`.
   - Note: GDScript `int` is signed 64-bit; do 64-bit math with wrap-around carefully and mask to 32 bits (`& 0xFFFFFFFF`) where needed; use unsigned right shift emulation for the 64-bit state.
   - `src/core/card_def.gd` (`CardDef`: id, name_fa, kind hero/soldier, rarity, era myth/kings/modern, cost, power, abilities: Array[Dictionary]), `location_def.gd` (`LocationDef`: id, name_fa, slots, rule: Dictionary), `commander_def.gd` (`CommanderDef`: id, name_fa, farman: Dictionary).
@@ -14,10 +14,10 @@ Mark a task `[x]` in the same PR that finishes it.
   - Ability format: `{"trigger": "on_reveal|ongoing|bond", "effect": "add_power", "target": "self|this_location_mine|...", "amount": 2, "condition": {...}}`. Write the full format in `docs/effects.md`.
   - Accept: tests prove (a) `Pcg32.new(42, 54)` gives exactly `0xa15c02b7, 0x7b47f409, 0xba1d3330, 0x83d2f293, 0xbfa4784b, 0xcbed606e` (official pcg32-demo output) and same seed -> same sequence; (b) `range_int` stays in bounds over 10k draws; (c) shuffle is deterministic; (d) all shipped JSON loads with zero errors; (e) a broken JSON (missing field, duplicate id, bad era) yields the right errors.
 
-- [ ] **02 Match state + setup**: `MatchConfig`, `MatchState`, `PlayerState`, `CardInstance` (uid, def_id, owner, power_base, power_mods), `LocationState`. `RulesEngine.new_match()` shuffles decks with Pcg32, draws 3, picks 3 random locations, turn = 0. Full `to_dict/from_dict` round-trip.
+- [x] **02 Match state + setup**: `MatchConfig`, `MatchState`, `PlayerState`, `CardInstance` (uid, def_id, owner, power_base, power_mods), `LocationState`. `RulesEngine.new_match()` shuffles decks with Pcg32, draws 3, picks 3 random locations, turn = 0. Full `to_dict/from_dict` round-trip.
   - Accept: same seed -> identical `to_dict()`; deck of 11 or duplicate card is rejected; round-trip equality test.
 
-- [ ] **03 Turn start + action validation**: draw (max hand 7), farr = turn, location reveal schedule, `PlayAction` (card uid, location index), validation (in hand, total cost <= farr, free slot, location allows play). Invalid actions are rejected with a reason, never applied partially.
+- [x] **03 Turn start + action validation**: draw (max hand 7), farr = turn, location reveal schedule, `PlayAction` (card uid, location index), validation (in hand, total cost <= farr, free slot, location allows play). Invalid actions are rejected with a reason, never applied partially.
   - Accept: tests for over-budget, full location, card not in hand, full hand draw skip, hidden location play allowed.
 
 - [ ] **04 Reveal + on_reveal effects + events**: reveal order (leader first, tie by rng), play order per player, effect registry in `src/core/effects/` with `add_power`, `draw`, `destroy`, `cost_mod`. `resolve_turn()` returns `TurnResult` with `GameEvent` list (card_revealed, power_changed, card_destroyed, card_drawn...).

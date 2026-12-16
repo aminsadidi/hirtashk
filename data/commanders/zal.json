@@ -1,0 +1,8 @@
+{
+	"id": "zal",
+	"name_fa": "زال",
+	"farman": {
+		"effect": "return_destroyed",
+		"target": "chosen_destroyed_card_mine"
+	}
+}
