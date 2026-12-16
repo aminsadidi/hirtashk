@@ -5,6 +5,8 @@ extends CardContainer
 
 ## وقتی مجموع قدرت کارت‌های این سمت عوض شد.
 signal power_changed(total: int)
+## وقتی بازیکن کارتی را روی این سمت رها کرد و پذیرفته شد.
+signal card_played(card: Card)
 
 const MAX_CARDS: int = 4
 const SLOT_SIZE: Vector2 = Vector2(100, 140)
@@ -12,6 +14,8 @@ const SLOT_GAP: float = 8.0
 
 ## سمت حریف نباید از بازیکن کارت بپذیرد.
 @export var accepts_player_drops: bool = true
+## (کارت) -> bool؛ اگر تنظیم باشد، رها کردن فقط وقتی true بدهد پذیرفته می‌شود.
+var can_drop: Callable
 
 
 func _ready() -> void:
@@ -35,9 +39,25 @@ func update_card_ui() -> void:
 	power_changed.emit(get_total_power())
 
 
-func _card_can_be_added(cards: Array) -> bool:
-	if not accepts_player_drops:
+## رها کردن بازیکن؛ اعتبارسنجی موتور از راه can_drop.
+func check_card_can_be_dropped(cards: Array) -> bool:
+	if not accepts_player_drops or cards.size() != 1:
 		return false
+	if can_drop.is_valid() and not can_drop.call(cards[0]):
+		return false
+	return super.check_card_can_be_dropped(cards)
+
+
+## بعد از رهاشدن موفق، Board حرکت را به جلسه می‌دهد.
+func move_cards(cards: Array, index: int = -1, with_history: bool = true) -> bool:
+	var fresh: bool = cards.any(func(c: Card) -> bool: return not _held_cards.has(c))
+	var moved: bool = super.move_cards(cards, index, with_history)
+	if moved and fresh:
+		card_played.emit(cards[0])
+	return moved
+
+
+func _card_can_be_added(cards: Array) -> bool:
 	var new_count: int = 0
 	for card: Card in cards:
 		if not _held_cards.has(card):
