@@ -12,5 +12,6 @@
 			"effect": "block_power_gain",
 			"target": "enemy_cards_this_location"
 		}
-	]
+	],
+	"text_fa": "پایدار: کارت‌های حریف در این سنگر قدرت اضافه نمی‌گیرند"
 }

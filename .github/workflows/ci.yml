@@ -48,12 +48,25 @@ jobs:
             mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
       - name: Install Android SDK parts the Gradle build needs
         run: yes | sdkmanager --licenses > /dev/null; sdkmanager "platforms;android-36" "build-tools;36.1.0" > /dev/null
+      # کش Gradle: ساخت سریع‌تر و کمتر وابسته به دانلود پلاگین‌ها (خطای گاه‌به‌گاه Kotlin plugin not found).
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-${{ hashFiles('export_presets.cfg') }}
+          restore-keys: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-
       - name: Import project
         run: godot --headless --import || true
       - name: Export debug APK
         run: |
           mkdir -p build
-          godot --headless --verbose --install-android-build-template --export-debug "Android" build/hirtashk-debug.apk
+          # یک بار تکرار در صورت خطای شبکه‌ی گذرا هنگام دانلود وابستگی‌های Gradle
+          for attempt in 1 2; do
+            godot --headless --verbose --install-android-build-template --export-debug "Android" build/hirtashk-debug.apk && break
+            echo "export failed (attempt $attempt), retrying"; sleep 20
+          done
           ls -la build
           test -s build/hirtashk-debug.apk
       - name: Upload APK

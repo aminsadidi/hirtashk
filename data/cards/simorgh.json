@@ -12,5 +12,6 @@
 			"effect": "return_first_destroyed",
 			"target": "cards_mine"
 		}
-	]
+	],
+	"text_fa": "پایدار: اولین کارت نابودشده‌ات به دستت برمی‌گردد"
 }

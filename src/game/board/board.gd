@@ -77,6 +77,7 @@ func _on_card_played(card: Card, loc: int) -> void:
 	if session.play(uid, loc):
 		_cards[uid] = card
 		_show_farr()
+		PowerPreview.show(locations, session.preview())
 	else:
 		_render()
 

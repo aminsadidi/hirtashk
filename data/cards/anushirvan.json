@@ -12,5 +12,6 @@
 			"effect": "prevent_power_loss",
 			"target": "cards_mine_this_location"
 		}
-	]
+	],
+	"text_fa": "پایدار: قدرت کارت‌های تو در این سنگر کم نمی‌شود"
 }

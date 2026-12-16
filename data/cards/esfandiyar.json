@@ -12,5 +12,6 @@
 			"effect": "prevent_power_loss",
 			"target": "self"
 		}
-	]
+	],
+	"text_fa": "پایدار: قدرتش کم نمی‌شود"
 }

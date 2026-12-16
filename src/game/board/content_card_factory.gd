@@ -24,7 +24,10 @@ func create_card(card_name: String, target: CardContainer) -> Card:
 	if not target._card_can_be_added([card]):
 		card.free()
 		return null
-	card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power}
+	card.card_info = {
+		"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power,
+		"text_fa": def.text_fa, "rarity": def.rarity, "def": def,
+	}
 	card.card_name = card_name
 	card.card_size = card_size
 	target.cards_node.add_child(card)

@@ -72,6 +72,16 @@ func farr_left() -> int:
 	return maxi(0, left)
 
 
+## قدرت پیش‌بینی‌شده‌ی هر سنگر [من، حریف] اگر حرکت‌های pending رو شوند (حریف را بدون حرکت فرض می‌کند).
+func preview() -> Array:
+	var r: TurnResult = RulesEngine.resolve_turn(state, pending, [])
+	var s: MatchState = r.state if r.ok() else state
+	var pairs: Array = []
+	for loc: int in s.locations.size():
+		pairs.append([RulesEngine.location_power(s, loc, 0), RulesEngine.location_power(s, loc, 1)])
+	return pairs
+
+
 ## گروی نوبت جاری.
 func stake_now() -> int:
 	return state.stake
