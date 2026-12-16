@@ -155,6 +155,34 @@ unique_name_in_owner = true
 title = "BOARD_RETREAT"
 dialog_text = "BOARD_RETREAT_CONFIRM"
 
+[node name="StakeBar" type="HBoxContainer" parent="CardManager/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+script = ExtResource("stake_script")
+
+[node name="StakeLabel" type="Label" parent="CardManager/Layout/StakeBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RajazButton" type="Button" parent="CardManager/Layout/StakeBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "رجز"
+
+[node name="RetreatButton" type="Button" parent="CardManager/Layout/StakeBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "عقب‌نشینی"
+
+[node name="RetreatDialog" type="ConfirmationDialog" parent="CardManager/Layout/StakeBar"]
+unique_name_in_owner = true
+title = "عقب‌نشینی"
+dialog_text = "عقب‌نشینی کنی؟ با گروی فعلی می‌بازی."
+
 [node name="HandArea" type="Control" parent="CardManager/Layout"]
 custom_minimum_size = Vector2(0, 260)
 layout_mode = 2
