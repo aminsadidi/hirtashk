@@ -1,0 +1,99 @@
+extends GdUnitTestSuite
+
+const PATH: String = "user://save_store_test.json"
+
+
+func after_test() -> void:
+	for p: String in [PATH, PATH + ".bak", PATH + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+
+
+func _write(path: String, text: String) -> void:
+	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+
+
+func _make(khan: int, wins: int, losses: int) -> SaveData:
+	var d: SaveData = SaveData.new()
+	d.story_khan = khan
+	d.wins = wins
+	d.losses = losses
+	return d
+
+
+func test_defaults_when_no_file() -> void:
+	var d: SaveData = SaveStore.load_from(PATH)
+	assert_int(d.story_khan).is_equal(0)
+	assert_int(d.wins).is_equal(0)
+	assert_int(d.losses).is_equal(0)
+
+
+func test_round_trip() -> void:
+	assert_int(SaveStore.save(_make(3, 10, 4), PATH)).is_equal(OK)
+	var d: SaveData = SaveStore.load_from(PATH)
+	assert_int(d.story_khan).is_equal(3)
+	assert_int(d.wins).is_equal(10)
+	assert_int(d.losses).is_equal(4)
+	assert_bool(FileAccess.file_exists(PATH + ".tmp")).is_false()
+
+
+func test_second_save_creates_backup() -> void:
+	SaveStore.save(_make(1, 1, 1), PATH)
+	assert_bool(FileAccess.file_exists(PATH + ".bak")).is_false()
+	SaveStore.save(_make(2, 2, 2), PATH)
+	assert_bool(FileAccess.file_exists(PATH + ".bak")).is_true()
+	assert_int(SaveStore.load_from(PATH).story_khan).is_equal(2)
+
+
+func test_corrupt_main_loads_backup() -> void:
+	SaveStore.save(_make(1, 5, 0), PATH)
+	SaveStore.save(_make(2, 6, 0), PATH)
+	_write(PATH, "{not json")
+	var d: SaveData = SaveStore.load_from(PATH)
+	assert_int(d.story_khan).is_equal(1)
+	assert_int(d.wins).is_equal(5)
+
+
+func test_corrupt_main_and_backup_gives_defaults() -> void:
+	_write(PATH, "garbage")
+	_write(PATH + ".bak", "more garbage")
+	assert_int(SaveStore.load_from(PATH).wins).is_equal(0)
+	DirAccess.remove_absolute(PATH + ".bak")
+	assert_int(SaveStore.load_from(PATH).wins).is_equal(0)
+
+
+func test_non_dictionary_json_gives_defaults() -> void:
+	_write(PATH, "[1, 2, 3]")
+	assert_int(SaveStore.load_from(PATH).story_khan).is_equal(0)
+
+
+func test_wrong_types_and_clamping() -> void:
+	_write(PATH, '{"version": 1, "story_khan": 99, "wins": "many", "losses": -4}')
+	var d: SaveData = SaveStore.load_from(PATH)
+	assert_int(d.story_khan).is_equal(7)
+	assert_int(d.wins).is_equal(0)
+	assert_int(d.losses).is_equal(0)
+
+
+func test_missing_version_migrates() -> void:
+	_write(PATH, '{"story_khan": 2, "wins": 3}')
+	assert_int(SaveStore.load_from(PATH).story_khan).is_equal(2)
+	var m: Dictionary = SaveStore.migrate({"wins": 3})
+	assert_int(int(m["version"])).is_equal(SaveData.VERSION)
+
+
+func test_future_version_falls_back_to_backup() -> void:
+	_write(PATH + ".bak", '{"version": 1, "story_khan": 4}')
+	_write(PATH, '{"version": 99, "story_khan": 6}')
+	assert_int(SaveStore.load_from(PATH).story_khan).is_equal(4)
+	DirAccess.remove_absolute(PATH + ".bak")
+	assert_int(SaveStore.load_from(PATH).story_khan).is_equal(0)
+
+
+func test_whole_floats_accepted() -> void:
+	_write(PATH, '{"version": 1, "story_khan": 3.0, "wins": 2.5}')
+	var d: SaveData = SaveStore.load_from(PATH)
+	assert_int(d.story_khan).is_equal(3)
+	assert_int(d.wins).is_equal(0)
