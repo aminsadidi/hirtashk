@@ -42,3 +42,23 @@ Pure logic in `src/core/progress/`, no nodes, no `Time`/`OS` calls: the current 
 - `ChestSlots.start_unlock` also returns `empty` for an empty slot. A chest whose `ready_at` has passed does not count as busy. `status()` lazily flips `unlocking` to `ready`.
 - Rarity roll always consumes one rng draw per pick (even when pity forces the first pick legendary) so streams stay simple. Order of draws: coins, then per pick rarity then card index.
 - A chest whose type picks end with a legendary in any pick resets pity (forced or natural).
+
+
+## Daily missions (`Missions`, `src/core/progress/missions.gd`)
+
+- 3 missions per day, picked from `Missions.POOL` (8 entries: win 2/3, 3 kings cards in a location + win, rajaz + win, 5 myth cards, 5 modern cards, win a location with 10+ power, play 12 cards). Rewards 20-50 coins. Day = `now / 86400` (UTC). Pick = `Pcg32(seed + day).shuffle(pool indices)`, first 3; `seed` is stored in the missions dict on first use (player-specific, stable).
+- State (`SaveData.missions`): `{"day", "seed", "list": [{"id", "progress", "claimed"}]}`. `Missions.ensure(d, now, seed)` regenerates on a new day or a broken dict (JSON floats are coerced to int). `seconds_left(now)` drives the «تازه شدن در ۰۵:۱۲:۳۰» countdown.
+- `Missions.record(d, summary, now)` applies a match summary `{won, rajaz_used, cards_played_by_era, max_location_power_won, kings_in_one_location}`; progress is clamped to the goal. `Missions.claim(d, i, collection)` adds coins once (returns coins or 0).
+- `Missions.summarize(state, player, rajaz_used)` builds the summary from a final `MatchState`. Cards played = cards still on the board at the end; `rajaz_used` must come from the match events (`rajaz` with `player == 0`) because `MatchState.rajaz_used` only covers the current turn.
+- Wiring after a match: `PlayerData.record_missions(Missions.summarize(state, 0, rajaz_flag))`.
+- `SaveData.tutorial_done: bool` is the tutorial flag (lenient load).
+
+## Weekly event (`WeeklyEvent`, `src/core/progress/weekly_event.gd`)
+
+- Week index = `(now / 86400 + 3) / 7`; event location = sorted non-story location ids (`story_only` true is skipped when the field exists) at `week % count`. `title_fa` = «هفته‌ی دماوند».
+- `event_pool(now, db)` = event location + the next two ids (cyclic): a 3-location pool, so the event location is always in the match (`MatchSession.start(..., location_pool)`).
+- Bonus: `bonus_for(state, won, now, db)` = +20 coins for a win in a match that has the event location. The main menu banner shows «رویداد هفته: دماوند — +۲۰ سکه برای برد».
+
+## Tutorial (khan 0)
+
+`scenes/tutorial/tutorial.tscn`: the real board with fixed seed, starter deck and `PassiveBot`, plus a coach panel driven by `TutorialFlow` (pure step machine, `src/game/tutorial/`). Action steps (play a card, end turn) advance by polling `session.pending` / `session.state.turn`; explanation steps use «بعدی». «رد کردن» or finishing sets `tutorial_done`; the first Story tap opens the tutorial until it is set.

@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/tutorial/tutorial.gd" id="script"]
+[ext_resource type="Theme" path="res://assets/theme/game_theme.tres" id="theme"]
+
+[node name="Tutorial" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+layout_direction = 3
+script = ExtResource("script")
+
+[node name="Coach" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+theme = ExtResource("theme")
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 24.0
+offset_top = 40.0
+offset_right = -24.0
+offset_bottom = 40.0
+grow_horizontal = 2
+
+[node name="Box" type="VBoxContainer" parent="Coach"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Coach/Box"]
+layout_mode = 2
+
+[node name="StepLabel" type="Label" parent="Coach/Box/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AccentLabel"
+theme_override_font_sizes/font_size = 26
+
+[node name="SkipButton" type="Button" parent="Coach/Box/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "رد کردن"
+
+[node name="CoachText" type="Label" parent="Coach/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="NextButton" type="Button" parent="Coach/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 40
+text = "بعدی"

@@ -71,3 +71,12 @@ static func on_match_end(won: bool, path: String = "") -> String:
 	var chest: String = Profile.on_win(data.player)
 	save(data, path)
 	return chest
+
+
+## نتیجه‌ی مسابقه را روی مأموریت‌های روزانه اعمال و ذخیره می‌کند (summary از Missions.summarize).
+static func record_missions(summary: Dictionary, path: String = "", now: int = -1) -> void:
+	var data: SaveData = PlayerData.load(path)
+	var t: int = now if now >= 0 else int(Time.get_unix_time_from_system())
+	Missions.ensure(data.missions, t, int(data.player.rng.state))
+	Missions.record(data.missions, summary, t)
+	save(data, path)
