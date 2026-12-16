@@ -47,7 +47,7 @@ jobs:
           [ -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable ] || \
             mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
       - name: Install Android SDK parts the Gradle build needs
-        run: yes | sdkmanager --licenses > /dev/null; sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null
+        run: yes | sdkmanager --licenses > /dev/null; sdkmanager "platforms;android-36" "build-tools;36.1.0" > /dev/null
       - name: Import project
         run: godot --headless --import || true
       - name: Export debug APK
