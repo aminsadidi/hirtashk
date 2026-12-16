@@ -11,6 +11,8 @@ var _store: SettingsStore
 @onready var _sfx_slider: HSlider = %SfxSlider
 @onready var _sfx_value: Label = %SfxValue
 @onready var _back_button: Button = %BackButton
+@onready var _title: Label = %Title
+@onready var _panel: PanelContainer = $Column/Panel
 
 
 func _ready() -> void:
@@ -23,6 +25,8 @@ func _ready() -> void:
 	_music_slider.value_changed.connect(_on_music_changed)
 	_sfx_slider.value_changed.connect(_on_sfx_changed)
 	_back_button.pressed.connect(go_back)
+	UiMotion.add_press_bounce(_back_button)
+	UiMotion.play_intro([_title, _panel, _back_button])
 
 
 func _on_music_changed(value: float) -> void:
