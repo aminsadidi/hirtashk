@@ -90,6 +90,6 @@ func test_wrong_phase() -> void:
 func test_validation_does_not_change_state() -> void:
 	var s: MatchState = TestFixture.empty_board(1)
 	var a: CardInstance = TestFixture.to_hand(s, 0, "rostam")
-	var before: Dictionary = s.to_dict()
+	var snapshot: Dictionary = s.to_dict()
 	assert_str(_v(s, 0, [PlayAction.make(a.uid, 0)])).is_equal("over_budget")
-	assert_dict(s.to_dict()).is_equal(before)
+	assert_dict(s.to_dict()).is_equal(snapshot)
