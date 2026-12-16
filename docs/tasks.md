@@ -17,7 +17,7 @@ Mark a task `[x]` in the same PR that finishes it.
 - [x] **02 Match state + setup**: `MatchConfig`, `MatchState`, `PlayerState`, `CardInstance` (uid, def_id, owner, power_base, power_mods), `LocationState`. `RulesEngine.new_match()` shuffles decks with Pcg32, draws 3, picks 3 random locations, turn = 0. Full `to_dict/from_dict` round-trip.
   - Accept: same seed -> identical `to_dict()`; deck of 11 or duplicate card is rejected; round-trip equality test.
 
-- [ ] **03 Turn start + action validation**: draw (max hand 7), farr = turn, location reveal schedule, `PlayAction` (card uid, location index), validation (in hand, total cost <= farr, free slot, location allows play). Invalid actions are rejected with a reason, never applied partially.
+- [x] **03 Turn start + action validation**: draw (max hand 7), farr = turn, location reveal schedule, `PlayAction` (card uid, location index), validation (in hand, total cost <= farr, free slot, location allows play). Invalid actions are rejected with a reason, never applied partially.
   - Accept: tests for over-budget, full location, card not in hand, full hand draw skip, hidden location play allowed.
 
 - [ ] **04 Reveal + on_reveal effects + events**: reveal order (leader first, tie by rng), play order per player, effect registry in `src/core/effects/` with `add_power`, `draw`, `destroy`, `cost_mod`. `resolve_turn()` returns `TurnResult` with `GameEvent` list (card_revealed, power_changed, card_destroyed, card_drawn...).
