@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/menu/settings_menu.gd" id="script"]
+[ext_resource type="Theme" path="res://assets/theme/menu_theme.tres" id="theme"]
+[ext_resource type="FontFile" path="res://assets/fonts/lalezar/Lalezar-Regular.ttf" id="font"]
+
+[node name="SettingsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+layout_direction = 3
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.12, 0.23, 0.34, 1)
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 160.0
+offset_right = -48.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="Title" type="Label" parent="Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.64, 0.23, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 72
+text = "تنظیمات"
+horizontal_alignment = 1
+
+[node name="MusicRow" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="MusicLabel" type="Label" parent="Column/MusicRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "موسیقی"
+
+[node name="MusicSlider" type="HSlider" parent="Column/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+rounded = true
+
+[node name="MusicValue" type="Label" parent="Column/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "۰"
+horizontal_alignment = 1
+
+[node name="SfxRow" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="SfxLabel" type="Label" parent="Column/SfxRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "صداها"
+
+[node name="SfxSlider" type="HSlider" parent="Column/SfxRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+rounded = true
+
+[node name="SfxValue" type="Label" parent="Column/SfxRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "۰"
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+text = "بازگشت"

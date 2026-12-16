@@ -1,0 +1,46 @@
+extends SubScreen
+## صفحه‌ی تنظیمات: بلندی موسیقی و صداها. هر تغییر فوراً اعمال و ذخیره می‌شود.
+
+## مسیر فایل تنظیمات؛ تست‌ها پیش از افزودن صحنه آن را عوض می‌کنند.
+var settings_path: String = SettingsStore.DEFAULT_PATH
+
+var _store: SettingsStore
+
+@onready var _music_slider: HSlider = %MusicSlider
+@onready var _music_value: Label = %MusicValue
+@onready var _sfx_slider: HSlider = %SfxSlider
+@onready var _sfx_value: Label = %SfxValue
+@onready var _back_button: Button = %BackButton
+
+
+func _ready() -> void:
+	_store = SettingsStore.load_from(settings_path)
+	_music_slider.max_value = SettingsStore.MAX_VOLUME
+	_sfx_slider.max_value = SettingsStore.MAX_VOLUME
+	_music_slider.set_value_no_signal(_store.music_volume)
+	_sfx_slider.set_value_no_signal(_store.sfx_volume)
+	_refresh_labels()
+	_music_slider.value_changed.connect(_on_music_changed)
+	_sfx_slider.value_changed.connect(_on_sfx_changed)
+	_back_button.pressed.connect(go_back)
+
+
+func _on_music_changed(value: float) -> void:
+	_store.music_volume = roundi(value)
+	_commit()
+
+
+func _on_sfx_changed(value: float) -> void:
+	_store.sfx_volume = roundi(value)
+	_commit()
+
+
+func _commit() -> void:
+	_refresh_labels()
+	_store.apply()
+	_store.save_to(settings_path)
+
+
+func _refresh_labels() -> void:
+	_music_value.text = Fa.digits(_store.music_volume)
+	_sfx_value.text = Fa.digits(_store.sfx_volume)
