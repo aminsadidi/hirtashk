@@ -66,6 +66,21 @@ CONTACT_INTRO,پرسش، پیشنهاد یا مشکلی داری؟ از این �
 CONTACT_PENDING,به‌زودی
 CONTACT_PHONE,تلفن پشتیبانی
 CONTACT_TITLE,تماس با ما
+FARMAN_BANNER_FMT,فرمان %s!
+FARMAN_BTN_FMT,فرمان: %s
+FARMAN_CANCEL,لغو فرمان
+FARMAN_DESC_ARTEMISIA,یک کارت خودت را به سنگر دیگر ببر
+FARMAN_DESC_GORDAFARID,یک کارت حریف تا نوبت بعد پنهان می‌شود
+FARMAN_DESC_HIRTASHK,یک کارت خودت +۳
+FARMAN_DESC_POURYA_VALI,همه‌ی کارت‌های ۱ و ۲ فرّی‌ات +۱
+FARMAN_DESC_ZAL,یک کارت نابودشده‌ات به دستت برمی‌گردد
+FARMAN_FIZZLED,فرمان بی‌اثر شد
+FARMAN_GRAVE_ITEM_FMT,%s · قدرت %s
+FARMAN_HINT_CARD,یک کارت را انتخاب کن
+FARMAN_HINT_GRAVE,یک کارت نابودشده را انتخاب کن
+FARMAN_HINT_LOCATION,سنگر مقصد را انتخاب کن
+FARMAN_READY,فرمان آماده
+FARMAN_USED,فرمان استفاده شد
 MENU_CHESTS,صندوق‌ها
 MENU_COLLECTION,مجموعه
 MENU_CONTACT,تماس با ما
