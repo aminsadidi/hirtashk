@@ -52,7 +52,7 @@ static func player(ctx: EffectContext, ab: Dictionary) -> int:
 static func _at(ctx: EffectContext, loc: int, p: int) -> Array[CardInstance]:
 	var out: Array[CardInstance] = []
 	for c: CardInstance in ctx.state.locations[loc].cards[p]:
-		if not ctx.unrevealed.has(c.uid):
+		if not ctx.unrevealed.has(c.uid) and not c.is_hidden(ctx.state.turn):
 			out.append(c)
 	return out
 

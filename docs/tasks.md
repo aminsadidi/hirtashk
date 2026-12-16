@@ -32,7 +32,7 @@ Mark a task `[x]` in the same PR that finishes it.
 - [x] **07 Match end + rajaz + retreat**: winner by locations, tiebreak by total, draw; stake doubling (once per player per turn, applies next turn, last turn auto x2); retreat.
   - Accept: tests for each tiebreak branch, stake 1→2→4→8, retreat stake.
 
-- [ ] **08 Commanders + farman**: 5 commanders, one farman per match, as `PlayAction` variant.
+- [x] **08 Commanders + farman**: 5 commanders, one farman per match, as `PlayAction` variant.
   - Accept: one test per commander; second farman rejected.
 
 - [ ] **09 Remaining starter content**: all 39 cards from `docs/content.md` in JSON; new effects only where needed (`move`, `return_to_hand`, `extra_slot`, ...).

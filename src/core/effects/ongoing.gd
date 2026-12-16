@@ -51,6 +51,8 @@ static func location_power(s: MatchState, loc: int, p: int) -> int:
 	var total: int = 0
 	var eras: Dictionary = {}
 	for c: CardInstance in s.locations[loc].cards[p]:
+		if c.is_hidden(s.turn):
+			continue
 		total += c.power()
 		var era: String = (s.db.cards[c.def_id] as CardDef).era
 		eras[era] = eras.get(era, 0) + 1
@@ -71,7 +73,7 @@ static func _abilities(ctx: EffectContext) -> Array[Array]:
 		var times: int = 2 if rule.get("effect", "") == "double_ongoing" else 1
 		for p: int in 2:
 			for c: CardInstance in ctx.state.locations[loc].cards[p]:
-				if ctx.unrevealed.has(c.uid):
+				if ctx.unrevealed.has(c.uid) or c.is_hidden(ctx.state.turn):
 					continue
 				for ab: Dictionary in _passive(ctx.state, c):
 					if POWER_EFFECTS.has(ab["effect"]):
@@ -85,7 +87,7 @@ static func _cards(ctx: EffectContext) -> Array[CardInstance]:
 	for loc: int in ctx.state.locations.size():
 		for p: int in 2:
 			for c: CardInstance in ctx.state.locations[loc].cards[p]:
-				if not ctx.unrevealed.has(c.uid):
+				if not ctx.unrevealed.has(c.uid) and not c.is_hidden(ctx.state.turn):
 					out.append(c)
 	return out
 
