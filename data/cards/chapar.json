@@ -1,0 +1,17 @@
+{
+	"id": "chapar",
+	"name_fa": "چاپار",
+	"kind": "soldier",
+	"rarity": "common",
+	"era": "modern",
+	"cost": 1,
+	"power": 1,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "draw",
+			"target": "player_mine",
+			"amount": 1
+		}
+	]
+}

@@ -1,0 +1,11 @@
+{
+	"id": "bisotun",
+	"name_fa": "بیستون",
+	"slots": 4,
+	"tags": [],
+	"rule": {
+		"trigger": "ongoing",
+		"effect": "double_ongoing",
+		"target": "all_cards_this_location"
+	}
+}

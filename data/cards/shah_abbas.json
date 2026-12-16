@@ -1,0 +1,17 @@
+{
+	"id": "shah_abbas",
+	"name_fa": "شاه‌عباس",
+	"kind": "hero",
+	"rarity": "epic",
+	"era": "kings",
+	"cost": 4,
+	"power": 4,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "draw",
+			"target": "player_mine",
+			"amount": 1
+		}
+	]
+}

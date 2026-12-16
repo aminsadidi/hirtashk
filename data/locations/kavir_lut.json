@@ -1,0 +1,19 @@
+{
+	"id": "kavir_lut",
+	"name_fa": "کویر لوت",
+	"slots": 4,
+	"tags": [
+		"desert"
+	],
+	"rule": {
+		"trigger": "ongoing",
+		"effect": "forbid_play",
+		"target": "this_location",
+		"condition": {
+			"turns": [
+				4,
+				5
+			]
+		}
+	}
+}

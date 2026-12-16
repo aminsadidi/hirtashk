@@ -1,0 +1,9 @@
+{
+	"id": "tange_pars",
+	"name_fa": "تنگه‌ی پارس",
+	"slots": 3,
+	"tags": [],
+	"rule": {
+		"effect": "none"
+	}
+}

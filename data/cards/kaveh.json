@@ -1,0 +1,17 @@
+{
+	"id": "kaveh",
+	"name_fa": "کاوه‌ی آهنگر",
+	"kind": "hero",
+	"rarity": "epic",
+	"era": "myth",
+	"cost": 1,
+	"power": 1,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "add_power",
+			"target": "next_card_mine_this_location",
+			"amount": 2
+		}
+	]
+}
