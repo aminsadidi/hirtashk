@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/board/location_column.gd" id="script"]
+[ext_resource type="Script" path="res://src/game/board/location_side.gd" id="side_script"]
+
+[node name="LocationColumn" type="PanelContainer"]
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"LocationPanel"
+script = ExtResource("script")
+
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="NameLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LocationNameLabel"
+horizontal_alignment = 1
+
+[node name="OpponentPower" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PowerTotalLabel"
+horizontal_alignment = 1
+
+[node name="OpponentArea" type="Control" parent="Content"]
+custom_minimum_size = Vector2(208, 288)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="OpponentSide" type="Control" parent="Content/OpponentArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+layout_direction = 2
+mouse_filter = 2
+script = ExtResource("side_script")
+sensor_size = Vector2(208, 288)
+accepts_player_drops = false
+
+[node name="Slots" type="Control" parent="Content/OpponentArea/OpponentSide"]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Slot0" type="Panel" parent="Content/OpponentArea/OpponentSide/Slots"]
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="Slot1" type="Panel" parent="Content/OpponentArea/OpponentSide/Slots"]
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="Slot2" type="Panel" parent="Content/OpponentArea/OpponentSide/Slots"]
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="Slot3" type="Panel" parent="Content/OpponentArea/OpponentSide/Slots"]
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="PlayerArea" type="Control" parent="Content"]
+custom_minimum_size = Vector2(208, 288)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="PlayerSide" type="Control" parent="Content/PlayerArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+layout_direction = 2
+mouse_filter = 2
+script = ExtResource("side_script")
+sensor_size = Vector2(208, 288)
+
+[node name="Slots" type="Control" parent="Content/PlayerArea/PlayerSide"]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Slot0" type="Panel" parent="Content/PlayerArea/PlayerSide/Slots"]
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="Slot1" type="Panel" parent="Content/PlayerArea/PlayerSide/Slots"]
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="Slot2" type="Panel" parent="Content/PlayerArea/PlayerSide/Slots"]
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="Slot3" type="Panel" parent="Content/PlayerArea/PlayerSide/Slots"]
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"SlotPanel"
+
+[node name="PlayerPower" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PowerTotalLabel"
+horizontal_alignment = 1

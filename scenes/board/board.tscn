@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/board/board.gd" id="script"]
+[ext_resource type="Theme" path="res://assets/theme/board_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://addons/card-framework/card_manager.gd" id="manager_script"]
+[ext_resource type="PackedScene" path="res://scenes/board/content_card_factory.tscn" id="factory"]
+[ext_resource type="PackedScene" path="res://scenes/board/location_column.tscn" id="column"]
+[ext_resource type="PackedScene" path="res://addons/card-framework/hand.tscn" id="hand"]
+
+[node name="Board" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+layout_direction = 3
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Background" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"BackgroundPanel"
+
+[node name="CardManager" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("manager_script")
+card_size = Vector2(100, 140)
+card_factory_scene = ExtResource("factory")
+
+[node name="Layout" type="VBoxContainer" parent="CardManager"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TopBar" type="PanelContainer" parent="CardManager/Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TopBarPanel"
+
+[node name="OpponentLabel" type="Label" parent="CardManager/Layout/TopBar"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "حریف"
+horizontal_alignment = 1
+
+[node name="Locations" type="HBoxContainer" parent="CardManager/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Damavand" parent="CardManager/Layout/Locations" instance=ExtResource("column")]
+layout_mode = 2
+location_id = "damavand"
+
+[node name="TakhtJamshid" parent="CardManager/Layout/Locations" instance=ExtResource("column")]
+layout_mode = 2
+location_id = "takht_jamshid"
+
+[node name="PersianGulf" parent="CardManager/Layout/Locations" instance=ExtResource("column")]
+layout_mode = 2
+location_id = "persian_gulf"
+
+[node name="InfoBar" type="HBoxContainer" parent="CardManager/Layout"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TurnLabel" type="Label" parent="CardManager/Layout/InfoBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="FarrLabel" type="Label" parent="CardManager/Layout/InfoBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="EndTurnButton" type="Button" parent="CardManager/Layout/InfoBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "پایان نوبت"
+
+[node name="HandArea" type="Control" parent="CardManager/Layout"]
+custom_minimum_size = Vector2(0, 260)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Hand" parent="CardManager/Layout/HandArea" instance=ExtResource("hand")]
+unique_name_in_owner = true
+layout_mode = 0
+layout_direction = 2
+offset_left = 348.0
+offset_top = 100.0
+offset_right = 348.0
+offset_bottom = 100.0
+max_hand_size = 7
+max_hand_spread = 400
