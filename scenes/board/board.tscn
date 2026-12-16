@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://addons/card-framework/hand.tscn" id="hand"]
 [ext_resource type="Script" path="res://src/game/board/stake_bar.gd" id="stake_script"]
 [ext_resource type="Script" path="res://src/game/board/taunt_bubble.gd" id="taunt_script"]
+[ext_resource type="Script" path="res://src/game/board/farman_bar.gd" id="farman_script"]
 
 [sub_resource type="StyleBoxFlat" id="bubble_style"]
 bg_color = Color(0.1, 0.1, 0.2, 0.94)
@@ -138,15 +139,23 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="FarmanButton" type="Button" parent="CardManager/Layout/StakeBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "FARMAN_BTN_FMT"
+script = ExtResource("farman_script")
+
 [node name="RajazButton" type="Button" parent="CardManager/Layout/StakeBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 text = "BOARD_RAJAZ"
 
 [node name="RetreatButton" type="Button" parent="CardManager/Layout/StakeBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 text = "BOARD_RETREAT"
 
@@ -154,34 +163,6 @@ text = "BOARD_RETREAT"
 unique_name_in_owner = true
 title = "BOARD_RETREAT"
 dialog_text = "BOARD_RETREAT_CONFIRM"
-
-[node name="StakeBar" type="HBoxContainer" parent="CardManager/Layout"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 8
-script = ExtResource("stake_script")
-
-[node name="StakeLabel" type="Label" parent="CardManager/Layout/StakeBar"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="RajazButton" type="Button" parent="CardManager/Layout/StakeBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-text = "رجز"
-
-[node name="RetreatButton" type="Button" parent="CardManager/Layout/StakeBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-text = "عقب‌نشینی"
-
-[node name="RetreatDialog" type="ConfirmationDialog" parent="CardManager/Layout/StakeBar"]
-unique_name_in_owner = true
-title = "عقب‌نشینی"
-dialog_text = "عقب‌نشینی کنی؟ با گروی فعلی می‌بازی."
 
 [node name="HandArea" type="Control" parent="CardManager/Layout"]
 custom_minimum_size = Vector2(0, 260)
