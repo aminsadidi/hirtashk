@@ -1,0 +1,62 @@
+extends GdUnitTestSuite
+## صفحه‌ی نتیجه: عنوان، دلیل، گرو، ردیف سنگرها و دکمه‌ها.
+
+const SCREEN: String = "res://scenes/match/result_screen.tscn"
+
+
+func _state(winner: int, reason: String) -> MatchState:
+	var s: MatchState = MatchSession.start(5, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"]).state
+	s.phase = MatchState.PHASE_ENDED
+	s.winner = winner
+	s.end_reason = reason
+	s.stake = 4
+	return s
+
+
+func _show(winner: int, reason: String) -> ResultScreen:
+	var screen: ResultScreen = auto_free(load(SCREEN).instantiate()) as ResultScreen
+	add_child(screen)
+	screen.show_result(_state(winner, reason))
+	return screen
+
+
+func test_win_by_locations() -> void:
+	var screen: ResultScreen = _show(0, "locations")
+	assert_str((screen.find_child("TitleLabel") as Label).text).is_equal("پیروزی!")
+	assert_str((screen.find_child("ReasonLabel") as Label).text).is_equal("با سنگرهای بیشتر")
+
+
+func test_loss_by_total() -> void:
+	var screen: ResultScreen = _show(1, "total")
+	assert_str((screen.find_child("TitleLabel") as Label).text).is_equal("شکست")
+	assert_str((screen.find_child("ReasonLabel") as Label).text).is_equal("با قدرت کل بیشتر")
+
+
+func test_draw() -> void:
+	var screen: ResultScreen = _show(MatchState.DRAW, "draw")
+	assert_str((screen.find_child("TitleLabel") as Label).text).is_equal("مساوی")
+
+
+func test_retreat_texts() -> void:
+	var lost: ResultScreen = _show(1, "retreat")
+	assert_str((lost.find_child("ReasonLabel") as Label).text).contains("عقب‌نشینی")
+	var won: ResultScreen = _show(0, "retreat")
+	assert_str((won.find_child("TitleLabel") as Label).text).is_equal("پیروزی!")
+
+
+func test_stake_rows_and_buttons() -> void:
+	var screen: ResultScreen = _show(0, "locations")
+	assert_str((screen.find_child("StakeLabel") as Label).text).is_equal("گرو: ×۴")
+	assert_int((screen.find_child("Rows") as VBoxContainer).get_child_count()).is_equal(3)
+	assert_object(screen.find_child("AgainButton")).is_not_null()
+	assert_object(screen.find_child("MenuButton")).is_not_null()
+
+
+func test_buttons_emit_signals() -> void:
+	var screen: ResultScreen = _show(0, "locations")
+	var counts: Array[int] = [0, 0]
+	screen.again_pressed.connect(func() -> void: counts[0] += 1)
+	screen.menu_pressed.connect(func() -> void: counts[1] += 1)
+	(screen.find_child("AgainButton") as Button).pressed.emit()
+	(screen.find_child("MenuButton") as Button).pressed.emit()
+	assert_array(counts).is_equal([1, 1])

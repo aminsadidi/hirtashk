@@ -73,3 +73,38 @@ func test_full_match_without_plays_ends() -> void:
 	assert_str(s.state.phase).is_equal(MatchState.PHASE_ENDED)
 	assert_int(s.state.winner).is_not_equal(-1)
 	assert_int(s.end_turn().size()).is_equal(0)
+
+
+func test_rajaz_doubles_next_stake_only_once_per_turn() -> void:
+	var s: MatchSession = _session()
+	assert_bool(s.can_rajaz()).is_true()
+	assert_bool(s.rajaz()).is_true()
+	assert_int(s.stake_now()).is_equal(1)
+	assert_int(s.stake_next()).is_equal(2)
+	assert_bool(s.can_rajaz()).is_false()
+	assert_bool(s.rajaz()).is_false()
+	assert_int(s.stake_next()).is_equal(2)
+	s.end_turn()
+	assert_int(s.stake_now()).is_greater_equal(2)
+
+
+func test_retreat_ends_match_with_bot_winning() -> void:
+	var s: MatchSession = _session()
+	s.retreat()
+	assert_int(s.state.winner).is_equal(1)
+	assert_str(s.state.end_reason).is_equal("retreat")
+	assert_str(s.state.phase).is_equal(MatchState.PHASE_ENDED)
+	assert_bool(s.can_rajaz()).is_false()
+
+
+func test_bot_calls_rajaz_when_far_ahead() -> void:
+	var s: MatchSession = _session()
+	var big: CardInstance = s.state.players[1].hand.pop_back()
+	big.power_base = 9
+	var strong: Array[CardInstance] = [big]
+	s.state.locations[0].cards[1] = strong
+	var count: Array[int] = [0]
+	for e: GameEvent in s.end_turn():
+		if e.type == "rajaz" and int(e.data["player"]) == 1:
+			count[0] += 1
+	assert_int(count[0]).is_equal(1)
