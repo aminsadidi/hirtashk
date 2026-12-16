@@ -73,16 +73,22 @@ static func new_match(config: MatchConfig, seed_value: int) -> MatchState:
 
 ## شروع نوبت بعد: turn+1، رو شدن سنگرِ این نوبت، کشیدن یک کارت برای هر بازیکن، farr = turn.
 static func begin_turn(state: MatchState) -> TurnResult:
+	if state.turn >= LAST_TURN or state.phase == MatchState.PHASE_ENDED:
+		return TurnResult.fail(state, "match_over")
 	if state.phase == MatchState.PHASE_ACTION:
 		return TurnResult.fail(state, "wrong_phase")
-	if state.turn >= LAST_TURN:
-		return TurnResult.fail(state, "match_over")
 	var r: TurnResult = TurnResult.new()
 	var s: MatchState = state.copy()
 	r.state = s
 	s.turn += 1
 	s.phase = MatchState.PHASE_ACTION
 	r.events.append(GameEvent.make("turn_started", {"turn": s.turn}))
+	var doubles: int = s.stake_doubles + (1 if s.turn == LAST_TURN else 0)
+	if doubles > 0:
+		s.stake <<= doubles
+		r.events.append(GameEvent.make("stake_changed", {"stake": s.stake}))
+	s.stake_doubles = 0
+	s.rajaz_used = [false, false]
 	if s.turn <= s.locations.size():
 		var l: LocationState = s.locations[s.turn - 1]
 		l.revealed = true
@@ -166,7 +172,61 @@ static func resolve_turn(state: MatchState, actions_p0: Array[PlayAction], actio
 	_end_of_turn(ctx)
 	Ongoing.recompute(ctx)
 	s.phase = MatchState.PHASE_RESOLVED
+	if s.turn == LAST_TURN:
+		_finish(s, r.events)
 	return r
+
+
+## رجز: بازیکن p گرو را از نوبت بعد دو برابر می‌کند؛ هر بازیکن یک بار در هر نوبت، نه در نوبت آخر.
+static func rajaz(state: MatchState, p: int) -> TurnResult:
+	if state.phase != MatchState.PHASE_ACTION:
+		return TurnResult.fail(state, "wrong_phase", p)
+	if state.turn >= LAST_TURN:
+		return TurnResult.fail(state, "last_turn", p)
+	if state.rajaz_used[p]:
+		return TurnResult.fail(state, "rajaz_used", p)
+	var r: TurnResult = TurnResult.new()
+	r.state = state.copy()
+	r.state.rajaz_used[p] = true
+	r.state.stake_doubles += 1
+	r.events.append(GameEvent.make("rajaz", {"player": p, "stake_next": r.state.stake << r.state.stake_doubles}))
+	return r
+
+
+## عقب‌نشینی: بازیکن p هر وقت مسابقه تمام نشده می‌بازد و فقط گرو فعلی را می‌پردازد.
+static func retreat(state: MatchState, p: int) -> TurnResult:
+	if state.phase == MatchState.PHASE_ENDED:
+		return TurnResult.fail(state, "match_over", p)
+	var r: TurnResult = TurnResult.new()
+	r.state = state.copy()
+	_end(r.state, 1 - p, "retreat", r.events)
+	return r
+
+
+## پایان بعد از نوبت ۶: بیشتر سنگر برده، وگرنه مجموع قدرت بیشتر، وگرنه مساوی. سنگر مساوی مال هیچ‌کس نیست.
+static func _finish(s: MatchState, events: Array[GameEvent]) -> void:
+	var won: Array[int] = [0, 0]
+	for loc: int in s.locations.size():
+		var a: int = location_power(s, loc, 0)
+		var b: int = location_power(s, loc, 1)
+		if a != b:
+			won[0 if a > b else 1] += 1
+	if won[0] != won[1]:
+		_end(s, 0 if won[0] > won[1] else 1, "locations", events)
+		return
+	var t0: int = total_power(s, 0)
+	var t1: int = total_power(s, 1)
+	if t0 != t1:
+		_end(s, 0 if t0 > t1 else 1, "total", events)
+	else:
+		_end(s, MatchState.DRAW, "draw", events)
+
+
+static func _end(s: MatchState, winner: int, reason: String, events: Array[GameEvent]) -> void:
+	s.winner = winner
+	s.end_reason = reason
+	s.phase = MatchState.PHASE_ENDED
+	events.append(GameEvent.make("match_ended", {"winner": winner, "reason": reason, "stake": s.stake}))
 
 
 ## بازیکنی که اول رو می‌کند: جلوتر در مجموع قدرت (پیش از گذاشتن کارت‌های این نوبت)؛ تساوی = rng.range_int(0, 1).

@@ -37,7 +37,8 @@ func test_dariush_buffs_other_kings_cards() -> void:
 	var r: TurnResult = RulesEngine.resolve_turn(s, p0, _none())
 	assert_int(_power(r.state, 0, 0, javidan.uid)).is_equal(4)
 	assert_int(_power(r.state, 0, 0, rakhsh.uid)).is_equal(3)
-	assert_dict(r.events[r.events.size() - 1].data).is_equal({"uid": javidan.uid, "delta": 1, "power": 4})
+	assert_dict(r.events[r.events.size() - 2].data).is_equal({"uid": javidan.uid, "delta": 1, "power": 4})
+	assert_str(r.events[r.events.size() - 1].type).is_equal("match_ended")
 
 
 func test_rostam_blocks_enemy_gains_here() -> void:
@@ -94,7 +95,7 @@ func test_sattar_khan_only_when_alone() -> void:
 	var chapar: CardInstance = TestFixture.to_hand(s1, 0, "chapar")
 	var r: TurnResult = RulesEngine.resolve_turn(s1, _play(chapar.uid, 2), _none())
 	assert_int(_power(r.state, 2, 0, sattar.uid)).is_equal(3)
-	var last: GameEvent = r.events[r.events.size() - 1]
+	var last: GameEvent = r.events[r.events.size() - 2]
 	assert_dict(last.data).is_equal({"uid": sattar.uid, "delta": -4, "power": 3})
 
 

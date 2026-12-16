@@ -131,3 +131,11 @@ A rule is applied like an ability whose source is the location itself (`source =
 
 In recompute, for each location 0..2 the location's ongoing power rule comes first, then its cards.
 Only `add_power`, `block_power_gain` and `prevent_power_loss` take part in recompute.
+
+## Match end, rajaz and retreat (task 07)
+
+- State fields: `stake` (starts 1), `stake_doubles`, `rajaz_used[2]`, `winner` (-1 = running, 0/1, `DRAW` = 2), `end_reason` (`locations` | `total` | `draw` | `retreat`). Phase `ended` after the match ends.
+- `begin_turn`: fails with `match_over` if phase is ended or turn is already 6. Otherwise `stake <<= stake_doubles`; if the new turn is 6, `stake <<= 1` (last turn is automatically x2). A `stake_changed {stake}` event is emitted when it changes. `stake_doubles` and `rajaz_used` reset to 0/false.
+- `rajaz(state, p)`: only in the action phase, not on turn 6, once per player per turn. Sets `rajaz_used[p]`, `stake_doubles += 1`; event `rajaz {player, stake_next}`. The doubling applies from the next turn.
+- `retreat(state, p)`: any time before the end. Other player wins with reason `retreat` at the current stake.
+- After `resolve_turn` on turn 6: the player who wins more locations wins (a tied location counts for nobody); else higher total power; else draw. Event `match_ended {winner, reason, stake}`.

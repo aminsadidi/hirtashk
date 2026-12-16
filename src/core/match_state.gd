@@ -5,17 +5,30 @@ extends RefCounted
 const PHASE_SETUP: String = "setup"
 const PHASE_ACTION: String = "action"
 const PHASE_RESOLVED: String = "resolved"
+const PHASE_ENDED: String = "ended"
+## winner برای مساوی.
+const DRAW: int = 2
 
 ## مرجع محتوا؛ سریال نمی‌شود. بعد از from_dict باید دوباره تنظیم شود.
 var db: ContentDb
 var seed_value: int = 0
 var turn: int = 0
-## setup (بعد از new_match) -> action (بعد از begin_turn) -> resolved (بعد از resolve_turn).
+## setup (بعد از new_match) -> action (بعد از begin_turn) -> resolved (بعد از resolve_turn) -> ... -> ended.
 var phase: String = PHASE_SETUP
 var next_uid: int = 1
 var rng: Pcg32
 var players: Array[PlayerState] = []
 var locations: Array[LocationState] = []
+## گرو (رجز) فعلی؛ بازنده این مقدار را می‌پردازد.
+var stake: int = 1
+## تعداد رجزهای این نوبت؛ گرو در شروع نوبت بعد به همین تعداد دو برابر می‌شود.
+var stake_doubles: int = 0
+## آیا هر بازیکن در این نوبت رجز خوانده؟
+var rajaz_used: Array[bool] = [false, false]
+## -1 = تمام نشده، 0/1 = برنده، DRAW = مساوی.
+var winner: int = -1
+## "" / locations / total / draw / retreat
+var end_reason: String = ""
 
 
 func to_dict() -> Dictionary:
@@ -25,7 +38,9 @@ func to_dict() -> Dictionary:
 	var ls: Array = []
 	for l: LocationState in locations:
 		ls.append(l.to_dict())
-	return {"seed": Pcg32.to_hex(seed_value), "turn": turn, "phase": phase, "next_uid": next_uid, "rng": rng.to_dict(), "players": ps, "locations": ls}
+	return {"seed": Pcg32.to_hex(seed_value), "turn": turn, "phase": phase, "next_uid": next_uid, "rng": rng.to_dict(), "players": ps, "locations": ls,
+		"stake": stake, "stake_doubles": stake_doubles, "rajaz_used": rajaz_used.duplicate(),
+		"winner": winner, "end_reason": end_reason}
 
 
 static func from_dict(d: Dictionary) -> MatchState:
@@ -39,6 +54,11 @@ static func from_dict(d: Dictionary) -> MatchState:
 		s.players.append(PlayerState.from_dict(p))
 	for l: Variant in d["locations"]:
 		s.locations.append(LocationState.from_dict(l))
+	s.stake = int(d["stake"])
+	s.stake_doubles = int(d["stake_doubles"])
+	s.rajaz_used = [bool(d["rajaz_used"][0]), bool(d["rajaz_used"][1])]
+	s.winner = int(d["winner"])
+	s.end_reason = d["end_reason"]
 	return s
 
 
