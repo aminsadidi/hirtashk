@@ -15,7 +15,7 @@ static var _db: ContentDb
 
 
 ## مسابقه‌ی تازه می‌سازد و نوبت ۱ را شروع می‌کند؛ اگر پیکربندی نامعتبر باشد null.
-static func start(seed_value: int, deck: Array[String], bot_deck: Array[String], commanders: Array[String], opponent: Bot = null, location_pool: Array[String] = []) -> MatchSession:
+static func start(seed_value: int, deck: Array[String], bot_deck: Array[String], commanders: Array[String], opponent: Bot = null, location_pool: Array[String] = [], letters: Array[String] = ["", ""]) -> MatchSession:
 	if _db == null:
 		_db = ContentDb.new()
 		_db.load_all()
@@ -24,6 +24,7 @@ static func start(seed_value: int, deck: Array[String], bot_deck: Array[String],
 	cfg.decks = [deck.duplicate(), bot_deck.duplicate()]
 	cfg.commanders = commanders.duplicate()
 	cfg.location_pool = location_pool.duplicate()
+	cfg.letters = letters.duplicate()
 	var s: MatchState = RulesEngine.new_match(cfg, seed_value)
 	if s == null:
 		return null
@@ -40,7 +41,8 @@ static func start(seed_value: int, deck: Array[String], bot_deck: Array[String],
 static func start_default() -> MatchSession:
 	var seed_value: int = int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec()
 	var pool: Array[String] = WeeklyEvent.event_pool(int(Time.get_unix_time_from_system()), PlayerData.content())
-	return start(seed_value, PlayerData.player_deck(), BotSim.DECK, ["hirtashk", "hirtashk"], null, pool)
+	var save: SaveData = SaveStore.load_from(StoryRun.save_path)
+	return start(seed_value, PlayerData.player_deck(), BotSim.DECK, [Unlocks.effective_commander(save), "hirtashk"], null, pool, [Unlocks.effective_letter(save), ""])
 
 
 func can_play(uid: int, loc: int) -> bool:
@@ -59,17 +61,118 @@ func play(uid: int, loc: int) -> bool:
 ## بازگرداندن کارت به دست؛ false اگر در حرکت‌های این نوبت نبود.
 func unplay(uid: int) -> bool:
 	for i: int in pending.size():
-		if pending[i].card_uid == uid:
+		if pending[i].card_uid == uid and not pending[i].farman:
 			pending.remove_at(i)
+			_drop_invalid_farman()
 			return true
 	return false
+
+
+## فرمان بازیکن در pending هست؟
+func farman_pending() -> bool:
+	return pending.any(func(a: PlayAction) -> bool: return a.farman)
+
+
+## شناسه‌ی فرمانده‌ی بازیکن.
+func farman_commander() -> String:
+	return state.players[0].commander_id
+
+
+## نوع هدف فرمان: "" (بی‌هدف)، "chosen_card_mine"، "chosen_card_enemy" یا "chosen_destroyed_card_mine".
+func farman_target_kind() -> String:
+	var target: String = String(Farman.ability(state, 0).get("target", ""))
+	return target if target.begins_with("chosen_") else ""
+
+
+## آیا فرمان یک سنگر مقصد هم می‌خواهد (جابه‌جایی)؟
+func farman_needs_location() -> bool:
+	return farman_target_kind() == "chosen_card_mine" and Farman.ability(state, 0).get("effect", "") == "move"
+
+
+## فرمان مصرف نشده و هنوز در انتظار نیست؟
+func can_farman() -> bool:
+	return state.phase == MatchState.PHASE_ACTION and not state.players[0].farman_used and not farman_pending()
+
+
+## سنگرهای مقصد معتبر برای هدف uid (فقط فرمان جابه‌جایی).
+func farman_locations(target_uid: int) -> Array[int]:
+	var out: Array[int] = []
+	if not can_farman():
+		return out
+	for loc: int in state.locations.size():
+		if _farman_valid(target_uid, loc):
+			out.append(loc)
+	return out
+
+
+## uid هدف‌هایی که با pending فعلی معتبرند.
+func farman_candidates() -> Array[int]:
+	var out: Array[int] = []
+	if not can_farman():
+		return out
+	var kind: String = farman_target_kind()
+	if kind.is_empty():
+		return out
+	for uid: int in _farman_pool(kind):
+		var ok: bool = not farman_locations(uid).is_empty() if farman_needs_location() else _farman_valid(uid, 0)
+		if ok:
+			out.append(uid)
+	return out
+
+
+## فرمان را (با هدف و سنگر مقصد) به pending اضافه می‌کند؛ false اگر نامعتبر بود.
+func set_farman(target_uid: int, to_location: int) -> bool:
+	clear_farman()
+	if not can_farman() or not _farman_valid(target_uid, to_location):
+		return false
+	pending.append(PlayAction.make_farman(target_uid, to_location))
+	return true
+
+
+func clear_farman() -> void:
+	for i: int in range(pending.size() - 1, -1, -1):
+		if pending[i].farman:
+			pending.remove_at(i)
+
+
+func _farman_valid(target_uid: int, to_location: int) -> bool:
+	var trial: Array[PlayAction] = pending.duplicate()
+	trial.append(PlayAction.make_farman(target_uid, to_location))
+	return RulesEngine.validate_actions(state, 0, trial).is_empty()
+
+
+func _farman_pool(kind: String) -> Array[int]:
+	var uids: Array[int] = []
+	var me: PlayerState = state.players[0]
+	match kind:
+		"chosen_card_mine":
+			for loc: LocationState in state.locations:
+				for c: CardInstance in loc.cards[0]:
+					uids.append(c.uid)
+			for a: PlayAction in pending:
+				if not a.farman:
+					uids.append(a.card_uid)
+		"chosen_card_enemy":
+			for loc: LocationState in state.locations:
+				for c: CardInstance in loc.cards[1]:
+					uids.append(c.uid)
+		"chosen_destroyed_card_mine":
+			for c: CardInstance in me.graveyard:
+				uids.append(c.uid)
+	return uids
+
+
+## اگر برداشتن کارت فرمان را بی‌اعتبار کرد، فرمان هم برداشته می‌شود.
+func _drop_invalid_farman() -> void:
+	if farman_pending() and not RulesEngine.validate_actions(state, 0, pending).is_empty():
+		clear_farman()
 
 
 ## فرّ باقی‌مانده‌ی بازیکن در این نوبت پس از حرکت‌های pending.
 func farr_left() -> int:
 	var left: int = state.players[0].farr
 	for a: PlayAction in pending:
-		var c: CardInstance = RulesEngine.find_in(state.players[0].hand, a.card_uid)
+		var c: CardInstance = RulesEngine.find_in(state.players[0].hand, a.card_uid) if not a.farman else null
 		if c != null:
 			left -= RulesEngine.card_cost(state, c)
 	return maxi(0, left)

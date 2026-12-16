@@ -1,0 +1,12 @@
+{
+	"id": "rostam_letter",
+	"name_fa": "نامه‌ی رستم",
+	"farman": {
+		"effect": "add_power",
+		"target": "cards_mine",
+		"amount": 2,
+		"condition": {
+			"kind": "hero"
+		}
+	}
+}

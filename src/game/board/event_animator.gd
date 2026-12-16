@@ -8,8 +8,14 @@ const BUZZ_RAJAZ_MS: int = 60
 
 
 ## cards: uid -> BoardCard. تا پایان همه‌ی رویدادها منتظر می‌ماند. host باید Control باشد (لرزش و عدد شناور).
-static func play(host: Control, cards: Dictionary, events: Array[GameEvent]) -> void:
+## db (اختیاری): برای نام فرمانده در بنر فرمان.
+static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db: ContentDb = null) -> void:
 	for e: GameEvent in events:
+		if db != null and (e.type == "farman" or e.type == "farman_fizzled"):
+			Sfx.play("rajaz") # جایگزین تا افکت اختصاصی بیاید
+			FarmanBanner.show(host, FarmanBanner.text_for(e, db))
+			await host.get_tree().create_timer(STEP).timeout
+			continue
 		if e.type == "rajaz":
 			Sfx.play("rajaz")
 			Haptics.buzz(BUZZ_RAJAZ_MS)

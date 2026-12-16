@@ -62,3 +62,38 @@ Pure logic in `src/core/progress/`, no nodes, no `Time`/`OS` calls: the current 
 ## Tutorial (khan 0)
 
 `scenes/tutorial/tutorial.tscn`: the real board with fixed seed, starter deck and `PassiveBot`, plus a coach panel driven by `TutorialFlow` (pure step machine, `src/game/tutorial/`). Action steps (play a card, end turn) advance by polling `session.pending` / `session.state.turn`; explanation steps use «بعدی». «رد کردن» or finishing sets `tutorial_done`; the first Story tap opens the tutorial until it is set.
+
+## Commanders, letters and Hirtashk's age
+
+Hirtashk is the player's guardian spirit (Simorgh-like). His farman comes from the equipped **letter** («نامه»); engine side in `docs/engine-spec.md` ("Letters").
+
+**Save fields** (`SaveData`, lenient load, no version bump): `commander: String = "hirtashk"`, `letter: String = "simorgh_letter"`. Wrong types or empty strings fall back to the defaults. Nothing about unlocks is stored; it is derived from `story_khan` by `Unlocks` (`src/core/progress/unlocks.gd`). A saved choice that is locked or unknown is treated as the default (`Unlocks.effective_commander/effective_letter`).
+
+| Commander | Unlocked after khan |
+|---|---|
+| hirtashk | start |
+| gordafarid | 2 |
+| pourya_vali | 4 |
+| artemisia | 5 |
+| zal | 6 |
+
+| Letter | Effect | After khan |
+|---|---|---|
+| simorgh_letter «نامه‌ی سیمرغ» | +3 power to one chosen card of mine | start |
+| kaveh_letter «نامه‌ی کاوه» | +1 power to all my cards with cost <= 3 | 3 |
+| rostam_letter «نامه‌ی رستم» | +2 power to all my heroes | 7 |
+
+The player side of quick play (`MatchSession.start_default`) and of story fights (`StoryRun.make_session`) uses the effective commander and letter; the opponent is unchanged.
+
+**Hirtashk's age** («سن هیرتاشک») is cosmetic: `HirtashkAge.stage(wins, story_khan)` (`src/core/progress/hirtashk_age.gd`), the highest stage that applies:
+
+| Stage | Name | Condition |
+|---|---|---|
+| 0 | نوزاد | default |
+| 1 | نوجوان | khan >= 3 or wins >= 10 |
+| 2 | جوان | khan >= 7 or wins >= 30 |
+| 3 | خردمند | wins >= 100 |
+
+Shown in the collection screen header and on the story map.
+
+**UI**: the collection screen has a third tab «فرمانده» listing the 5 commanders (locked ones dimmed, with «پس از خوان N») and each farman's description; tapping an unlocked one saves it. While Hirtashk is selected, his letters are listed below (locked dimmed) and tapping an unlocked one equips it. Texts are in `assets/i18n/strings.csv` (`COMMANDER_DESC_*`, `LETTER_DESC_*`, `HIRTASHK_AGE_*`); names come from `name_fa` in the data.

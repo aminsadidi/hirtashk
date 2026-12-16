@@ -12,6 +12,7 @@ var khan_buttons: Array[Button] = []
 var _selected: int = 0
 
 @onready var _title: Label = %Title
+@onready var _age: Label = %Age
 @onready var _path: VBoxContainer = %Path
 @onready var _back: Button = %BackButton
 @onready var _overlay: Control = %Overlay
@@ -28,6 +29,7 @@ func _ready() -> void:
 		save = SaveStore.load_from(StoryRun.save_path)
 	story = StoryData.load_chapter()
 	_title.text = story.title_fa
+	_age.text = tr("STORY_AGE_FMT") % tr(HirtashkAge.key(save.wins, save.story_khan))
 	_build_path()
 	_back.pressed.connect(go_back)
 	_fight.pressed.connect(_start_khan)

@@ -1,0 +1,12 @@
+{
+	"id": "kaveh_letter",
+	"name_fa": "نامه‌ی کاوه",
+	"farman": {
+		"effect": "add_power",
+		"target": "cards_mine",
+		"amount": 1,
+		"condition": {
+			"cost_max": 3
+		}
+	}
+}

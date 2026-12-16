@@ -21,12 +21,14 @@ const MATCH_END_BUZZ_MS: int = 80
 @onready var _turn_label: Label = %TurnLabel
 @onready var _timer_label: Label = %TimerLabel
 @onready var _stake_bar: StakeBar = %StakeBar
+@onready var _farman_button: FarmanBar = %FarmanButton
 @onready var _end_turn_button: Button = %EndTurnButton
 @onready var _top_bar: Control = %TopBar
 @onready var _bubble: TauntBubble = %TauntBubble
 
 var session: MatchSession
 var _renderer: BoardRenderer
+var _farman: FarmanUi
 var _taunts: TauntTracker
 var _busy: bool = false
 var _time_left: float = TURN_SECONDS
@@ -34,6 +36,9 @@ var _time_left: float = TURN_SECONDS
 
 func _ready() -> void:
 	_renderer = BoardRenderer.new(card_manager, hand, locations)
+	_farman = FarmanUi.new()
+	add_child(_farman)
+	_farman.setup(_farman_button, _renderer, locations)
 	_end_turn_button.pressed.connect(end_turn_pressed.emit)
 	_end_turn_button.pressed.connect(_end_turn)
 	_stake_bar.rajaz_pressed.connect(_on_rajaz)
@@ -95,6 +100,7 @@ func _on_card_played(card: Card, loc: int) -> void:
 		Sfx.play("card_place")
 		_show_farr()
 		PowerPreview.show(locations, session.preview())
+		_farman.refresh(session, _busy)
 	else:
 		_render()
 
@@ -105,7 +111,7 @@ func _end_turn() -> void:
 	_set_busy(true)
 	var events: Array[GameEvent] = session.end_turn()
 	_renderer.stage_opponent(session, events)
-	await EventAnimator.play(self, _renderer.cards, events)
+	await EventAnimator.play(self, _renderer.cards, events, session.state.db)
 	_render()
 	_say(_taunts.check(session.state) if _taunts != null else "")
 	_set_busy(false)
@@ -119,6 +125,7 @@ func _set_busy(busy: bool) -> void:
 	_end_turn_button.disabled = busy
 	if session != null:
 		_stake_bar.refresh(session, busy)
+		_farman.refresh(session, busy)
 
 
 func _on_rajaz() -> void:
@@ -140,6 +147,7 @@ func _render() -> void:
 	set_turn(session.state.turn)
 	_show_farr()
 	_stake_bar.refresh(session, _busy)
+	_farman.refresh(session, _busy)
 	_settle()
 
 
@@ -180,5 +188,5 @@ func _play_again() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not _farman.cancel_targeting():
 		_leave()
