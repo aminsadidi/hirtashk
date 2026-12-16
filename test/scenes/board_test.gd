@@ -45,8 +45,8 @@ func test_attach_renders_hand_and_location_names() -> void:
 	await await_millis(100)
 	assert_int(board.hand.get_card_count()).is_equal(session.state.players[0].hand.size())
 	var first_name: String = (board.locations[0] as LocationColumn).find_child("NameLabel").text
-	assert_str(first_name).is_not_equal(Board.HIDDEN_NAME)
-	assert_str((board.locations[2] as LocationColumn).find_child("NameLabel").text).is_equal(Board.HIDDEN_NAME)
+	assert_str(first_name).is_not_equal(tr(Board.HIDDEN_NAME_KEY))
+	assert_str((board.locations[2] as LocationColumn).find_child("NameLabel").text).is_equal(tr(Board.HIDDEN_NAME_KEY))
 
 
 func test_end_turn_button_advances_session() -> void:
@@ -74,7 +74,7 @@ func test_end_turn_button_emits_signal() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(BOARD)
 	var board: Board = _board(runner)
 	var button: Button = runner.find_child("EndTurnButton")
-	assert_str(button.text).is_equal("پایان نوبت")
+	assert_str(tr(button.text)).is_equal("پایان نوبت")
 	var hits: Array[int] = [0]
 	board.end_turn_pressed.connect(func() -> void: hits[0] += 1)
 	button.pressed.emit()

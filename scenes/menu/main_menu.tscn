@@ -36,14 +36,14 @@ theme_override_constants/separation = 10
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-text = "هیرتاشک"
+text = "MENU_TITLE"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Column"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
-text = "نگهبان فرّ ایرانی"
+text = "MENU_SUBTITLE"
 horizontal_alignment = 1
 
 [node name="Ornament" type="Control" parent="Column"]
@@ -73,25 +73,25 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 92)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
-text = "داستان"
+text = "MENU_STORY"
 
 [node name="PlayButton" type="Button" parent="Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-text = "بازی سریع"
+text = "MENU_PLAY"
 
 [node name="CollectionButton" type="Button" parent="Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-text = "مجموعه"
+text = "MENU_COLLECTION"
 
 [node name="ChestsButton" type="Button" parent="Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-text = "صندوق‌ها"
+text = "MENU_CHESTS"
 
 [node name="Daily" type="HBoxContainer" parent="Column"]
 layout_mode = 2
@@ -102,14 +102,14 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "مأموریت‌ها"
+text = "MENU_MISSIONS"
 
 [node name="TutorialButton" type="Button" parent="Column/Daily"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "آموزش"
+text = "MENU_TUTORIAL"
 
 [node name="Gap" type="Control" parent="Column"]
 custom_minimum_size = Vector2(0, 8)
@@ -124,17 +124,17 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "تنظیمات"
+text = "MENU_SETTINGS"
 
 [node name="ContactButton" type="Button" parent="Column/Secondary"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "تماس با ما"
+text = "MENU_CONTACT"
 
 [node name="QuitButton" type="Button" parent="Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-text = "خروج"
+text = "MENU_QUIT"

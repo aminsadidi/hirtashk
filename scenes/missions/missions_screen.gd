@@ -92,7 +92,7 @@ func _refresh() -> void:
 	var t: int = _now()
 	if int(save.missions.get("day", -1)) != Missions.day_of(t):  # نیمه‌شب گذشته
 		_ensure_today()
-	_timer_label.text = "تازه شدن در " + format_time(Missions.seconds_left(t))
+	_timer_label.text = tr("MISSIONS_REFRESH_FMT") % format_time(Missions.seconds_left(t))
 	for i: int in Missions.COUNT:
 		_refresh_row(i)
 
@@ -108,7 +108,7 @@ func _refresh_row(i: int) -> void:
 	(row["bar"] as ProgressBar).value = m["progress"]
 	(row["count"] as Label).text = "%s/%s" % [Fa.digits(m["progress"]), Fa.digits(def["goal"])]
 	(row["count"] as Label).add_theme_color_override("font_color", DONE_COLOR if done else Color.WHITE)
-	button.text = "گرفته شد ✓" if m["claimed"] else "بگیر: %s سکه" % Fa.digits(def["reward"])
+	button.text = tr("MISSIONS_CLAIMED") if m["claimed"] else tr("MISSIONS_CLAIM_FMT") % Fa.digits(def["reward"])
 	button.disabled = not done or m["claimed"]
 	button.theme_type_variation = &"PrimaryButton" if done and not m["claimed"] else &""
 	button.add_theme_color_override("font_disabled_color", COIN_COLOR if m["claimed"] else Color(1, 1, 1, 0.45))

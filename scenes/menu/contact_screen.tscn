@@ -36,7 +36,7 @@ theme_override_constants/separation = 30
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
-text = "تماس با ما"
+text = "CONTACT_TITLE"
 horizontal_alignment = 1
 
 [node name="Ornament" type="Control" parent="Column"]
@@ -58,14 +58,14 @@ theme_override_constants/separation = 22
 
 [node name="Intro" type="Label" parent="Column/Panel/Body"]
 layout_mode = 2
-text = "پرسش، پیشنهاد یا مشکلی داری؟ از این راه‌ها با ما در تماس باش:"
+text = "CONTACT_INTRO"
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="EmailLabel" type="Label" parent="Column/Panel/Body"]
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
-text = "ایمیل پشتیبانی"
+text = "CONTACT_EMAIL"
 horizontal_alignment = 1
 
 [node name="EmailValue" type="Label" parent="Column/Panel/Body"]
@@ -79,7 +79,7 @@ autowrap_mode = 3
 [node name="PhoneLabel" type="Label" parent="Column/Panel/Body"]
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
-text = "تلفن پشتیبانی"
+text = "CONTACT_PHONE"
 horizontal_alignment = 1
 
 [node name="PhoneValue" type="Label" parent="Column/Panel/Body"]
@@ -98,4 +98,4 @@ size_flags_vertical = 3
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
-text = "بازگشت"
+text = "COMMON_BACK"

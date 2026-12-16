@@ -82,7 +82,7 @@ theme_type_variation = &"TopBarPanel"
 [node name="OpponentLabel" type="Label" parent="CardManager/Layout/TopBar"]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-text = "حریف"
+text = "BOARD_OPPONENT"
 horizontal_alignment = 1
 
 [node name="Locations" type="HBoxContainer" parent="CardManager/Layout"]
@@ -125,7 +125,7 @@ size_flags_horizontal = 3
 [node name="EndTurnButton" type="Button" parent="CardManager/Layout/InfoBar"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "پایان نوبت"
+text = "BOARD_END_TURN"
 
 [node name="StakeBar" type="HBoxContainer" parent="CardManager/Layout"]
 unique_name_in_owner = true
@@ -142,18 +142,18 @@ size_flags_horizontal = 3
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
-text = "رجز"
+text = "BOARD_RAJAZ"
 
 [node name="RetreatButton" type="Button" parent="CardManager/Layout/StakeBar"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
-text = "عقب‌نشینی"
+text = "BOARD_RETREAT"
 
 [node name="RetreatDialog" type="ConfirmationDialog" parent="CardManager/Layout/StakeBar"]
 unique_name_in_owner = true
-title = "عقب‌نشینی"
-dialog_text = "عقب‌نشینی کنی؟ با گروی فعلی می‌بازی."
+title = "BOARD_RETREAT"
+dialog_text = "BOARD_RETREAT_CONFIRM"
 
 [node name="HandArea" type="Control" parent="CardManager/Layout"]
 custom_minimum_size = Vector2(0, 260)

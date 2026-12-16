@@ -48,6 +48,7 @@ func test_info_steps_run_to_the_end() -> void:
 
 
 func test_every_step_has_text() -> void:
-	assert_int(TutorialFlow.TEXTS.size()).is_equal(TutorialFlow.DONE)
-	for t: String in TutorialFlow.TEXTS:
-		assert_str(t).is_not_empty()
+	assert_int(TutorialFlow.TEXT_KEYS.size()).is_equal(TutorialFlow.DONE)
+	for t: String in TutorialFlow.TEXT_KEYS:
+		assert_str(tr(t)).is_not_empty()
+		assert_str(tr(t)).is_not_equal(t)

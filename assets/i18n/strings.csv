@@ -1,0 +1,114 @@
+keys,fa
+BOARD_END_TURN,پایان نوبت
+BOARD_FARR_FMT,فرّ: %s/%s
+BOARD_FARR_ONE,فرّ: %s
+BOARD_MAP,نقشه
+BOARD_OPPONENT,حریف
+BOARD_RAJAZ,رجز
+BOARD_RETREAT,عقب‌نشینی
+BOARD_RETREAT_CONFIRM,عقب‌نشینی کنی؟ با گروی فعلی می‌بازی.
+BOARD_STAKE_FMT,گرو: ×%s
+BOARD_TIME_FMT,زمان: %s
+BOARD_TURN_FMT,نوبت %s از %s
+CARD_ERA_KINGS,شاهان
+CARD_ERA_MODERN,معاصر
+CARD_ERA_MYTH,اسطوره
+CARD_KIND_HERO,قهرمان
+CARD_KIND_SOLDIER,سرباز
+CARD_POWER_FMT,قدرت: %s
+CARD_RARITY_COMMON,معمولی
+CARD_RARITY_EPIC,حماسی
+CARD_RARITY_LEGENDARY,افسانه‌ای
+CARD_RARITY_RARE,کمیاب
+CHESTS_COINS_FMT,%s سکه
+CHESTS_EMPTY,خالی
+CHESTS_EMPTY_HINT,با برد در بازی صندوق می‌گیری
+CHESTS_GREAT,عالی!
+CHESTS_LOCKED,قفل
+CHESTS_NAME_FMT,صندوق %s
+CHESTS_NEW,جدید!
+CHESTS_OPEN,باز کن
+CHESTS_OPENING_FMT,در حال باز شدن %s
+CHESTS_READY,آماده
+CHESTS_REWARDS,جایزه‌ها
+CHESTS_START_OPEN,شروع باز کردن
+CHESTS_TITLE,صندوق‌ها
+CHEST_GOLD,طلایی
+CHEST_SILVER,نقره‌ای
+CHEST_WOOD,چوبی
+COLLECTION_CELL_FMT,"%s
+سطح %s
+%s"
+COLLECTION_COINS_FMT,سکه: %s
+COLLECTION_ERA_ALL,همه
+COLLECTION_INFO_FMT,%s · %s · هزینه %s · قدرت %s
+COLLECTION_LEVEL_UP,ارتقا
+COLLECTION_MAX_COPIES,حداکثر
+COLLECTION_MAX_LEVEL,سطح نهایی
+COLLECTION_NAME_FMT,%s  (سطح %s)
+COLLECTION_PROGRESS_FMT,کارت: %s/%s   بها: %s سکه
+COLLECTION_REASON_COINS,سکه کافی نیست
+COLLECTION_REASON_COPIES,کارت کافی نیست
+COLLECTION_REASON_MAX,به بالاترین سطح رسیده
+COLLECTION_SAVE,ذخیره
+COLLECTION_SAVED,✓ ذخیره شد
+COLLECTION_TAB_CARDS,کارت‌ها
+COLLECTION_TAB_DECK,دسته
+COLLECTION_TITLE,مجموعه
+COMMON_BACK,بازگشت
+COMMON_CLOSE,بستن
+COMMON_HIDDEN_NAME,؟
+COMMON_NEXT,بعدی
+COMMON_NO,نه
+COMMON_YES,بله
+CONTACT_EMAIL,ایمیل پشتیبانی
+CONTACT_INTRO,پرسش، پیشنهاد یا مشکلی داری؟ از این راه‌ها با ما در تماس باش:
+CONTACT_PENDING,به‌زودی
+CONTACT_PHONE,تلفن پشتیبانی
+CONTACT_TITLE,تماس با ما
+MENU_CHESTS,صندوق‌ها
+MENU_COLLECTION,مجموعه
+MENU_CONTACT,تماس با ما
+MENU_EVENT_FMT,رویداد هفته: %s — جایزه‌ی برد %s سکه
+MENU_MISSIONS,مأموریت‌ها
+MENU_PLAY,بازی سریع
+MENU_QUIT,خروج
+MENU_SETTINGS,تنظیمات
+MENU_STORY,داستان
+MENU_SUBTITLE,نگهبان فرّ ایرانی
+MENU_TITLE,هیرتاشک
+MENU_TUTORIAL,آموزش
+MISSIONS_CLAIMED,گرفته شد ✓
+MISSIONS_CLAIM_FMT,بگیر: %s سکه
+MISSIONS_REFRESH_FMT,تازه شدن در %s
+MISSIONS_TITLE,مأموریت‌های روزانه
+RESULT_AGAIN,دوباره
+RESULT_CHEST_FMT,صندوق %s گرفتی!
+RESULT_DRAW,مساوی
+RESULT_LOSS,شکست
+RESULT_MENU,منوی اصلی
+RESULT_REASON_DRAW,مساوی در سنگرها و قدرت کل
+RESULT_REASON_LOCATIONS,با سنگرهای بیشتر
+RESULT_REASON_RETREAT,با عقب‌نشینی
+RESULT_REASON_RETREAT_ME,با عقب‌نشینی تو
+RESULT_REASON_RETREAT_OPP,با عقب‌نشینی حریف
+RESULT_REASON_TOTAL,با قدرت کل بیشتر
+RESULT_ROW_FMT,%s: تو %s، حریف %s
+RESULT_WIN,پیروزی!
+SETTINGS_HAPTICS,لرزش
+SETTINGS_MUSIC,موسیقی
+SETTINGS_SFX,صداها
+SETTINGS_TITLE,تنظیمات
+STORY_BATTLE,نبرد
+STORY_KHAN_FMT,خوان %s: %s
+TUTORIAL_DONE,آموزش تمام شد
+TUTORIAL_END_TURN,فرّ هر نوبت یکی بیشتر می‌شود؛ پایان نوبت را بزن
+TUTORIAL_FINISH,حالا خودت ادامه بده!
+TUTORIAL_LOCATIONS,هر سنگر قانون مخصوص خودش را دارد و بعد از باز شدن اجرا می‌شود؛ نام سنگرها را بخوان.
+TUTORIAL_PLAY,این کارت را روی یک سنگر بکش
+TUTORIAL_RAJAZ,رجز یعنی گرو را دو برابر کنی: اگر مطمئنی جلویی رجز بخوان، وگرنه عقب‌نشینی کم‌ضرر است.
+TUTORIAL_REVEAL,کارت‌ها هم‌زمان رو می‌شوند: هرکس قدرتش بیشتر است اول رو می‌کند و قدرت ویژه‌ی کارت‌ها همان لحظه کار می‌کند.
+TUTORIAL_SKIP,رد کردن
+TUTORIAL_START,شروع بازی!
+TUTORIAL_STEP_FMT,آموزش · گام %s از %s
+TUTORIAL_WIN,بعد از نوبت ۶، هرکس سنگر بیشتری ببرد برنده است؛ دو سنگر از سه تا کافی است.

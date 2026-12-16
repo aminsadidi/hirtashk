@@ -49,5 +49,5 @@ func test_apply_sets_buses() -> void:
 
 
 func test_support_info_display() -> void:
-	assert_str(SupportInfo.display("")).is_equal(SupportInfo.PENDING_TEXT)
+	assert_str(SupportInfo.display("")).is_equal(tr(SupportInfo.PENDING_KEY))
 	assert_str(SupportInfo.display("021 123")).is_equal("۰۲۱ ۱۲۳")

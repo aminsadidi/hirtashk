@@ -7,15 +7,14 @@ signal again_pressed
 ## بازیکن «منوی اصلی» را زد.
 signal menu_pressed
 
-const TITLES: Dictionary = {"win": "پیروزی!", "loss": "شکست", "draw": "مساوی"}
+const TITLES: Dictionary = {"win": "RESULT_WIN", "loss": "RESULT_LOSS", "draw": "RESULT_DRAW"}
 const REASONS: Dictionary = {
-	"locations": "با سنگرهای بیشتر",
-	"total": "با قدرت کل بیشتر",
-	"draw": "مساوی در سنگرها و قدرت کل",
-	"retreat": "با عقب‌نشینی",
+	"locations": "RESULT_REASON_LOCATIONS",
+	"total": "RESULT_REASON_TOTAL",
+	"draw": "RESULT_REASON_DRAW",
+	"retreat": "RESULT_REASON_RETREAT",
 }
-const CHEST_NAMES: Dictionary = {"wood": "چوبی", "silver": "نقره‌ای", "gold": "طلایی"}
-const HIDDEN_NAME: String = "؟"
+const CHEST_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER", "gold": "CHEST_GOLD"}
 
 @onready var _title: Label = %TitleLabel
 @onready var _reason: Label = %ReasonLabel
@@ -50,14 +49,14 @@ func set_menu_label(text: String) -> void:
 ## عنوان، دلیل (برای عقب‌نشینی هم‌جهت با برنده) و خلاصه‌ی سنگرها را از وضعیت پایانی می‌چیند.
 func show_result(state: MatchState) -> void:
 	var kind: String = outcome(state)
-	_title.text = TITLES[kind]
-	var reason: String = REASONS.get(state.end_reason, "")
+	_title.text = tr(TITLES[kind])
+	var reason: String = tr(REASONS.get(state.end_reason, ""))
 	if state.end_reason == "retreat" and kind == "win":
-		reason = "با عقب‌نشینی حریف"
+		reason = tr("RESULT_REASON_RETREAT_OPP")
 	elif state.end_reason == "retreat":
-		reason = "با عقب‌نشینی تو"
+		reason = tr("RESULT_REASON_RETREAT_ME")
 	_reason.text = reason
-	_stake.text = "گرو: ×" + Fa.digits(state.stake)
+	_stake.text = tr("BOARD_STAKE_FMT") % Fa.digits(state.stake)
 	for child: Node in _rows.get_children():
 		child.queue_free()
 	for i: int in state.locations.size():
@@ -72,7 +71,7 @@ func show_chest(type: String) -> void:
 	if not CHEST_NAMES.has(type):
 		_chest.hide()
 		return
-	_chest.text = "صندوق %s گرفتی!" % CHEST_NAMES[type]
+	_chest.text = tr("RESULT_CHEST_FMT") % tr(CHEST_NAMES[type])
 	_chest.show()
 	_chest.scale = Vector2(0.4, 0.4)
 	_chest.create_tween().tween_property(_chest, "scale", Vector2.ONE, 0.5) \
@@ -81,11 +80,11 @@ func show_chest(type: String) -> void:
 
 func _make_row(state: MatchState, loc: int) -> Label:
 	var def_id: String = state.locations[loc].def_id
-	var loc_name: String = (state.db.locations[def_id] as LocationDef).name_fa if state.locations[loc].revealed else HIDDEN_NAME
+	var loc_name: String = (state.db.locations[def_id] as LocationDef).name_fa if state.locations[loc].revealed else tr("COMMON_HIDDEN_NAME")
 	var mine: int = RulesEngine.location_power(state, loc, 0)
 	var theirs: int = RulesEngine.location_power(state, loc, 1)
 	var label: Label = Label.new()
 	label.theme_type_variation = &"ValueLabel"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.text = "%s: تو %s، حریف %s" % [loc_name, Fa.digits(mine), Fa.digits(theirs)]
+	label.text = tr("RESULT_ROW_FMT") % [loc_name, Fa.digits(mine), Fa.digits(theirs)]
 	return label

@@ -8,9 +8,9 @@ const RARITY_COLORS: Dictionary = {
 	"epic": Color(0.58, 0.3, 0.78),
 	"legendary": Color(0.92, 0.7, 0.12),
 }
-const ERA_FA: Dictionary = {"myth": "اسطوره", "kings": "شاهان", "modern": "معاصر"}
-const KIND_FA: Dictionary = {"hero": "قهرمان", "soldier": "سرباز"}
-const RARITY_FA: Dictionary = {"common": "معمولی", "rare": "کمیاب", "epic": "حماسی", "legendary": "افسانه‌ای"}
+const ERA_KEYS: Dictionary = {"myth": "CARD_ERA_MYTH", "kings": "CARD_ERA_KINGS", "modern": "CARD_ERA_MODERN"}
+const KIND_KEYS: Dictionary = {"hero": "CARD_KIND_HERO", "soldier": "CARD_KIND_SOLDIER"}
+const RARITY_KEYS: Dictionary = {"common": "CARD_RARITY_COMMON", "rare": "CARD_RARITY_RARE", "epic": "CARD_RARITY_EPIC", "legendary": "CARD_RARITY_LEGENDARY"}
 
 
 ## نسخه‌ای از قاب پایه با رنگ لبه‌ی کمیابی (قاب پایه دست نمی‌خورد).

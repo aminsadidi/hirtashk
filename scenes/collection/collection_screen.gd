@@ -1,12 +1,12 @@
 extends SubScreen
 ## «مجموعه»: شبکه‌ی همه‌ی کارت‌ها با ارتقا، و در تب «دسته» ویرایش دسته‌ی ۱۲ کارتی.
 
-const ERAS: Array = [["", "همه"], ["myth", "اسطوره"], ["kings", "شاهان"], ["modern", "معاصر"]]
-const ERA_NAMES: Dictionary = {"myth": "اسطوره", "kings": "شاهان", "modern": "معاصر"}
-const RARITY_NAMES: Dictionary = {"common": "معمولی", "rare": "کمیاب", "epic": "حماسی", "legendary": "افسانه‌ای"}
+const ERAS: Array = [["", "COLLECTION_ERA_ALL"], ["myth", "CARD_ERA_MYTH"], ["kings", "CARD_ERA_KINGS"], ["modern", "CARD_ERA_MODERN"]]
+const ERA_NAMES: Dictionary = CardLook.ERA_KEYS
+const RARITY_NAMES: Dictionary = CardLook.RARITY_KEYS
 const RARITY_COLORS: Dictionary = {"common": Color(1, 0.96, 0.86), "rare": Color(0.55, 0.78, 1.0),
 	"epic": Color(0.85, 0.65, 1.0), "legendary": Color(1, 0.8, 0.3)}
-const REASONS: Dictionary = {"not_enough_copies": "کارت کافی نیست", "not_enough_coins": "سکه کافی نیست", "max_level": "به بالاترین سطح رسیده"}
+const REASONS: Dictionary = {"not_enough_copies": "COLLECTION_REASON_COPIES", "not_enough_coins": "COLLECTION_REASON_COINS", "max_level": "COLLECTION_REASON_MAX"}
 const DIM: Color = Color(1, 1, 1, 0.55)
 const GREEN: Color = Color(0.6, 1.0, 0.8)
 
@@ -64,7 +64,7 @@ func _ready() -> void:
 func _build_eras() -> void:
 	for i: int in ERAS.size():
 		var b: Button = Button.new()
-		b.text = ERAS[i][1]
+		b.text = tr(ERAS[i][1])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 30)
 		b.pressed.connect(_set_era.bind(ERAS[i][0]))
@@ -128,7 +128,7 @@ func _save_deck() -> void:
 	save.deck = deck.duplicate()
 	PlayerData.save(save, save_path)
 	_refresh()
-	_deck_count.text += "  ✓ ذخیره شد"
+	_deck_count.text += "  " + tr("COLLECTION_SAVED")
 
 
 func _open_detail(id: String) -> void:
@@ -149,22 +149,22 @@ func _refresh_detail() -> void:
 	var col: Collection = save.player.collection
 	var def: CardDef = db.cards[_selected]
 	var lv: int = col.level_of(_selected)
-	_name.text = "%s  (سطح %s)" % [def.name_fa, Fa.digits(lv)]
+	_name.text = tr("COLLECTION_NAME_FMT") % [def.name_fa, Fa.digits(lv)]
 	_name.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
-	_info.text = "%s · %s · هزینه %s · قدرت %s" % [RARITY_NAMES[def.rarity], ERA_NAMES[def.era], Fa.digits(def.cost), Fa.digits(def.power)]
+	_info.text = tr("COLLECTION_INFO_FMT") % [tr(RARITY_NAMES[def.rarity]), tr(ERA_NAMES[def.era]), Fa.digits(def.cost), Fa.digits(def.power)]
 	var err: String = col.check_level_up(_selected)
 	if err == "max_level":
-		_progress.text = "سطح نهایی"
+		_progress.text = tr("COLLECTION_MAX_LEVEL")
 	else:
-		_progress.text = "کارت: %s/%s   بها: %s سکه" % [Fa.digits(col.cards[_selected]["copies"]),
+		_progress.text = tr("COLLECTION_PROGRESS_FMT") % [Fa.digits(col.cards[_selected]["copies"]),
 			Fa.digits(Collection.COPIES[lv]), Fa.digits(Collection.COINS[lv])]
-	_reason.text = REASONS.get(err, "")
+	_reason.text = tr(REASONS.get(err, ""))
 	_level_up.disabled = err != ""
 
 
 func _refresh() -> void:
 	var col: Collection = save.player.collection
-	_coins.text = "سکه: %s" % Fa.digits(col.coins)
+	_coins.text = tr("COLLECTION_COINS_FMT") % Fa.digits(col.coins)
 	_cards_tab.theme_type_variation = &"" if _deck_mode else &"PrimaryButton"
 	_deck_tab.theme_type_variation = &"PrimaryButton" if _deck_mode else &""
 	_deck_box.visible = _deck_mode
@@ -186,15 +186,15 @@ func _refresh_cell(id: String, col: Collection) -> void:
 	var def: CardDef = db.cards[id]
 	b.visible = _era == "" or def.era == _era
 	if not col.owns(id):
-		b.text = "؟"
+		b.text = tr("COMMON_HIDDEN_NAME")
 		b.add_theme_font_size_override("font_size", 64)
 		b.disabled = true
 		b.modulate = DIM
 		return
 	b.add_theme_font_size_override("font_size", 27)
 	var lv: int = col.level_of(id)
-	var copies: String = "حداکثر" if lv >= Collection.MAX_LEVEL else "%s/%s" % [Fa.digits(col.cards[id]["copies"]), Fa.digits(Collection.COPIES[lv])]
-	b.text = "%s\nسطح %s\n%s" % [def.name_fa, Fa.digits(lv), copies]
+	var copies: String = tr("COLLECTION_MAX_COPIES") if lv >= Collection.MAX_LEVEL else "%s/%s" % [Fa.digits(col.cards[id]["copies"]), Fa.digits(Collection.COPIES[lv])]
+	b.text = tr("COLLECTION_CELL_FMT") % [def.name_fa, Fa.digits(lv), copies]
 	b.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
 	b.disabled = _deck_mode and deck.has(id)
 	b.modulate = DIM if b.disabled else (GREEN if col.can_level_up(id) and not _deck_mode else Color.WHITE)

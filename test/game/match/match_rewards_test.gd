@@ -5,11 +5,17 @@ const PATH: String = "user://test_match_rewards.json"
 
 
 func before_test() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	_clean()
 
 
 func after_test() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	_clean()
+
+
+## فایل پشتیبان (.bak) را هم پاک می‌کنیم؛ SaveStore وقتی فایل اصلی نیست از آن می‌خواند.
+func _clean() -> void:
+	for p: String in [PATH, PATH + ".bak"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
 
 func _finished(won: bool) -> MatchSession:
