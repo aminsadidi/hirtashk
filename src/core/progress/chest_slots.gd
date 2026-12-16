@@ -1,0 +1,71 @@
+class_name ChestSlots
+extends RefCounted
+## چهار جایگاه صندوق؛ همزمان فقط یکی در حال باز شدن است. زمان از بیرون (ثانیه‌ی یونیکس) می‌آید.
+
+const SIZE: int = 4
+const UNLOCK_SECONDS: Dictionary = {"wood": 900, "silver": 10800, "gold": 28800}
+
+var slots: Array = []  # عضو خالی = null، وگرنه {"type","state","ready_at"}
+
+
+func _init() -> void:
+	slots.resize(SIZE)
+
+
+func add(type: String) -> bool:
+	for i: int in SIZE:
+		if slots[i] == null:
+			slots[i] = {"type": type, "state": "locked", "ready_at": 0}
+			return true
+	return false
+
+
+func is_full() -> bool:
+	return not slots.has(null)
+
+
+## "" یا یکی از: empty، busy، not_locked.
+func start_unlock(slot: int, now: int) -> String:
+	if slots[slot] == null:
+		return "empty"
+	for i: int in SIZE:
+		if slots[i] != null and slots[i]["state"] == "unlocking" and now < slots[i]["ready_at"]:
+			return "busy"
+	if slots[slot]["state"] != "locked":
+		return "not_locked"
+	slots[slot]["state"] = "unlocking"
+	slots[slot]["ready_at"] = now + int(UNLOCK_SECONDS[slots[slot]["type"]])
+	return ""
+
+
+## "empty" | "locked" | "unlocking" | "ready"
+func status(slot: int, now: int) -> String:
+	if slots[slot] == null:
+		return "empty"
+	var s: Dictionary = slots[slot]
+	if s["state"] == "unlocking" and now >= s["ready_at"]:
+		s["state"] = "ready"
+	return s["state"]
+
+
+func seconds_left(slot: int, now: int) -> int:
+	if slots[slot] == null or slots[slot]["state"] == "locked":
+		return 0
+	return maxi(0, int(slots[slot]["ready_at"]) - now)
+
+
+func take(slot: int) -> void:
+	slots[slot] = null
+
+
+func to_dict() -> Dictionary:
+	return {"slots": slots.duplicate(true)}
+
+
+static func from_dict(d: Dictionary) -> ChestSlots:
+	var c: ChestSlots = ChestSlots.new()
+	for i: int in SIZE:
+		var s: Variant = d["slots"][i]
+		if s != null:
+			c.slots[i] = {"type": String(s["type"]), "state": String(s["state"]), "ready_at": int(s["ready_at"])}
+	return c

@@ -1,0 +1,57 @@
+class_name Profile
+extends RefCounted
+## پروفایل بازیکن: کلکسیون، صندوق‌ها، چرخه‌ی دراپ، pity و وضعیت rng (یک‌بار با seed ساخته می‌شود).
+
+const STARTER: Array[String] = ["kaveh", "rakhsh", "esfandiyar", "rostam", "parsi_archer", "javidan",
+	"shah_abbas", "dariush", "chapar", "sattar_khan", "amir_kabir", "topchi"]
+const CYCLE: Array[String] = ["wood", "wood", "silver", "wood", "wood", "silver", "wood", "gold", "wood", "silver", "wood", "silver"]
+
+var db: ContentDb  # داده‌ی بازی؛ ذخیره نمی‌شود
+var collection: Collection = Collection.new()
+var chests: ChestSlots = ChestSlots.new()
+var cycle_pos: int = 0
+var pity: int = 0
+var rng: Pcg32 = Pcg32.new()
+
+
+static func new_profile(seed_value: int, content: ContentDb) -> Profile:
+	var p: Profile = Profile.new()
+	p.db = content
+	p.rng = Pcg32.new(seed_value)
+	for id: String in STARTER:
+		p.collection.add_card(id)
+	return p
+
+
+## نوع صندوق افتاده یا "" (جا نبود: چرخه جلو نمی‌رود).
+static func on_win(p: Profile) -> String:
+	var type: String = CYCLE[p.cycle_pos]
+	if not p.chests.add(type):
+		return ""
+	p.cycle_pos = (p.cycle_pos + 1) % CYCLE.size()
+	return type
+
+
+## جایزه‌ها یا {} اگر صندوق آماده نیست.
+static func open_ready(p: Profile, slot: int, now: int) -> Dictionary:
+	if p.chests.status(slot, now) != "ready":
+		return {}
+	var type: String = p.chests.slots[slot]["type"]
+	p.chests.take(slot)
+	return ChestRoll.open(p, type, p.rng)
+
+
+func to_dict() -> Dictionary:
+	return {"collection": collection.to_dict(), "chests": chests.to_dict(), "cycle_pos": cycle_pos,
+		"pity": pity, "rng": rng.to_dict()}
+
+
+static func from_dict(d: Dictionary, content: ContentDb) -> Profile:
+	var p: Profile = Profile.new()
+	p.db = content
+	p.collection = Collection.from_dict(d["collection"])
+	p.chests = ChestSlots.from_dict(d["chests"])
+	p.cycle_pos = int(d["cycle_pos"])
+	p.pity = int(d["pity"])
+	p.rng = Pcg32.from_dict(d["rng"])
+	return p
