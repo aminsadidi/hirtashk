@@ -41,7 +41,8 @@ func _ready() -> void:
 	set_farr(0, 0)
 	await get_tree().process_frame # صبر برای چیدمان کامل ظرف‌ها
 	if session == null:
-		attach(MatchSession.start_default())
+		var story_session: MatchSession = StoryRun.make_session()
+		attach(story_session if story_session != null else MatchSession.start_default())
 
 
 ## جلسه را وصل و وضعیتش را کامل نمایش می‌دهد.
@@ -177,8 +178,16 @@ func _show_result() -> void:
 	add_child(screen)
 	screen.show_result(session.state)
 	screen.again_pressed.connect(_play_again)
-	screen.menu_pressed.connect(get_tree().change_scene_to_file.bind(MENU_SCENE))
+	if StoryRun.active():
+		StoryRun.record(session.state.winner)
+		screen.set_menu_label("نقشه")
+	screen.menu_pressed.connect(_leave)
 	match_finished.emit(session.state.winner)
+
+
+## بازی داستانی به نقشه برمی‌گردد، بازی سریع به منو.
+func _leave() -> void:
+	get_tree().change_scene_to_file(StoryRun.MAP_SCENE if StoryRun.active() else MENU_SCENE)
 
 
 func _play_again() -> void:
@@ -187,4 +196,4 @@ func _play_again() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		get_tree().change_scene_to_file(MENU_SCENE)
+		_leave()

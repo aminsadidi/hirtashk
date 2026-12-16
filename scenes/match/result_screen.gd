@@ -39,6 +39,11 @@ static func outcome(state: MatchState) -> String:
 	return "win" if state.winner == 0 else "loss"
 
 
+## برچسب دکمه‌ی دوم (مثلاً «نقشه» در بازی داستانی).
+func set_menu_label(text: String) -> void:
+	_menu.text = text
+
+
 ## عنوان، دلیل (برای عقب‌نشینی هم‌جهت با برنده) و خلاصه‌ی سنگرها را از وضعیت پایانی می‌چیند.
 func show_result(state: MatchState) -> void:
 	var kind: String = outcome(state)
