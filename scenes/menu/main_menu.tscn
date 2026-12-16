@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/menu/main_menu.gd" id="script"]
+[ext_resource type="Theme" path="res://assets/theme/game_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="background"]
+[ext_resource type="Script" path="res://src/game/ui/ornament.gd" id="ornament"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+layout_direction = 3
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Background" parent="." instance=ExtResource("background")]
+layout_mode = 1
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 56.0
+offset_top = 150.0
+offset_right = -56.0
+offset_bottom = -110.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 22
+
+[node name="Title" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "هیرتاشک"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+text = "نگهبان فرّ ایرانی"
+horizontal_alignment = 1
+
+[node name="Ornament" type="Control" parent="Column"]
+custom_minimum_size = Vector2(360, 28)
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("ornament")
+
+[node name="Spacer" type="Control" parent="Column"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PlayButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 128)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "بازی (به‌زودی)"
+disabled = true
+
+[node name="Gap" type="Control" parent="Column"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="SettingsButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 2
+text = "تنظیمات"
+
+[node name="ContactButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 2
+text = "تماس با ما"
+
+[node name="QuitButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 2
+text = "خروج"

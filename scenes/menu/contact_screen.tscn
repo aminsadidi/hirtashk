@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/menu/contact_screen.gd" id="script"]
+[ext_resource type="Theme" path="res://assets/theme/game_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="background"]
+[ext_resource type="Script" path="res://src/game/ui/ornament.gd" id="ornament"]
+
+[node name="ContactScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+layout_direction = 3
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Background" parent="." instance=ExtResource("background")]
+layout_mode = 1
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 56.0
+offset_top = 170.0
+offset_right = -56.0
+offset_bottom = -110.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 30
+
+[node name="Title" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "تماس با ما"
+horizontal_alignment = 1
+
+[node name="Ornament" type="Control" parent="Column"]
+custom_minimum_size = Vector2(360, 28)
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("ornament")
+
+[node name="Spacer" type="Control" parent="Column"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+
+[node name="Panel" type="PanelContainer" parent="Column"]
+layout_mode = 2
+
+[node name="Body" type="VBoxContainer" parent="Column/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Intro" type="Label" parent="Column/Panel/Body"]
+layout_mode = 2
+text = "پرسش، پیشنهاد یا مشکلی داری؟ از این راه‌ها با ما در تماس باش:"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="EmailLabel" type="Label" parent="Column/Panel/Body"]
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+text = "ایمیل پشتیبانی"
+horizontal_alignment = 1
+
+[node name="EmailValue" type="Label" parent="Column/Panel/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "-"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="PhoneLabel" type="Label" parent="Column/Panel/Body"]
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+text = "تلفن پشتیبانی"
+horizontal_alignment = 1
+
+[node name="PhoneValue" type="Label" parent="Column/Panel/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "-"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Fill" type="Control" parent="Column"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BackButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 2
+text = "بازگشت"
