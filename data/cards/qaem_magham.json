@@ -1,0 +1,17 @@
+{
+	"id": "qaem_magham",
+	"name_fa": "قائم‌مقام فراهانی",
+	"kind": "hero",
+	"rarity": "epic",
+	"era": "modern",
+	"cost": 1,
+	"power": 1,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "next_card_discount",
+			"target": "player_mine",
+			"amount": 1
+		}
+	]
+}

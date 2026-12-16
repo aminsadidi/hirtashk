@@ -1,0 +1,17 @@
+{
+	"id": "kourosh",
+	"name_fa": "کوروش",
+	"kind": "hero",
+	"rarity": "legendary",
+	"era": "kings",
+	"cost": 5,
+	"power": 5,
+	"abilities": [
+		{
+			"trigger": "ongoing",
+			"effect": "add_power",
+			"target": "cards_mine_this_location",
+			"amount": 1
+		}
+	]
+}

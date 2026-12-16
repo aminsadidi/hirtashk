@@ -132,4 +132,4 @@ func test_cost_mod_lowers_cost_in_hand_but_not_below_zero() -> void:
 func test_unknown_effect_is_ignored() -> void:
 	var s: MatchState = TestFixture.plain_board(3)
 	var src: CardInstance = TestFixture.to_board(s, 0, "javidan", 0)
-	assert_bool(EffectRegistry.apply(_ctx(s, src, 0, 0), {"effect": "move", "target": "self"})).is_false()
+	assert_bool(EffectRegistry.apply(_ctx(s, src, 0, 0), {"effect": "no_such_effect", "target": "self"})).is_false()

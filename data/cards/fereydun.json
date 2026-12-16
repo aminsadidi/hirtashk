@@ -1,0 +1,17 @@
+{
+	"id": "fereydun",
+	"name_fa": "فریدون",
+	"kind": "hero",
+	"rarity": "epic",
+	"era": "myth",
+	"cost": 5,
+	"power": 6,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "add_power",
+			"target": "strongest_enemy_this_location",
+			"amount": -3
+		}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"id": "anushirvan",
+	"name_fa": "انوشیروان",
+	"kind": "hero",
+	"rarity": "epic",
+	"era": "kings",
+	"cost": 3,
+	"power": 3,
+	"abilities": [
+		{
+			"trigger": "ongoing",
+			"effect": "prevent_power_loss",
+			"target": "cards_mine_this_location"
+		}
+	]
+}

@@ -1,0 +1,17 @@
+{
+	"id": "nader_shah",
+	"name_fa": "نادرشاه",
+	"kind": "hero",
+	"rarity": "legendary",
+	"era": "kings",
+	"cost": 4,
+	"power": 5,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "move",
+			"target": "random_enemy_this_location",
+			"to": "random_other_location"
+		}
+	]
+}
