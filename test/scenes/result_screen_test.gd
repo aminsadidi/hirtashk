@@ -60,3 +60,14 @@ func test_buttons_emit_signals() -> void:
 	(screen.find_child("AgainButton") as Button).pressed.emit()
 	(screen.find_child("MenuButton") as Button).pressed.emit()
 	assert_array(counts).is_equal([1, 1])
+
+
+func test_chest_notice() -> void:
+	var screen: ResultScreen = _show(0, "locations")
+	var label: Label = screen.find_child("ChestLabel")
+	assert_bool(label.visible).is_false()
+	screen.show_chest("wood")
+	assert_bool(label.visible).is_true()
+	assert_str(label.text).is_equal("صندوق چوبی گرفتی!")
+	screen.show_chest("")
+	assert_bool(label.visible).is_false()

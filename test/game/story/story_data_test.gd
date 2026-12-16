@@ -32,6 +32,28 @@ func test_every_khan_makes_a_valid_session() -> void:
 			assert_bool(pool.has(loc.def_id)).is_true()
 
 
+func test_late_khans_have_taunts() -> void:
+	var story: StoryData = StoryData.load_chapter()
+	for n: int in range(StoryData.FIRST_TAUNT_KHAN, 8):
+		for key: String in StoryData.TAUNT_KEYS:
+			assert_str(story.taunt(n, key)).is_not_empty()
+	assert_str(story.taunt(1, "start")).is_equal("")
+
+
+func test_missing_or_partial_taunts_are_errors() -> void:
+	assert_array(StoryData._check_taunts(5, {})).has_size(1)
+	assert_array(StoryData._check_taunts(2, {})).is_empty()
+	assert_array(StoryData._check_taunts(2, {"taunts": {"start": "الف"}})).has_size(2)
+	assert_array(StoryData._check_taunts(6, {"taunts": {"start": "الف", "losing": "ب", "winning": "ج"}})).is_empty()
+
+
+func test_boss_always_fights_in_the_cave() -> void:
+	var story: StoryData = StoryData.load_chapter()
+	var pool: Array = story.khans[6]["locations"]
+	assert_int(pool.size()).is_equal(3)
+	assert_bool(pool.has("white_div_cave")).is_true()
+
+
 func test_bad_file_reports_readable_errors() -> void:
 	var path: String = "user://story_bad_test.json"
 	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
@@ -90,3 +112,14 @@ func test_record_writes_to_temp_save() -> void:
 	StoryRun.save_path = SaveStore.DEFAULT_PATH
 	for p: String in [path, path + ".bak", path + ".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+func test_story_session_exposes_taunts() -> void:
+	var old_khan: int = StoryRun.current_khan
+	var old_path: String = StoryRun.save_path
+	StoryRun.save_path = "user://story_taunt_test.json"
+	StoryRun.current_khan = 7
+	assert_object(StoryRun.make_session()).is_not_null()
+	assert_str(str(StoryRun.taunts.get("start", ""))).is_not_empty()
+	StoryRun.current_khan = old_khan
+	StoryRun.save_path = old_path

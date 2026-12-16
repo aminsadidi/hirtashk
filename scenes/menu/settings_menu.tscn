@@ -108,6 +108,12 @@ theme_type_variation = &"ValueLabel"
 text = "۰"
 horizontal_alignment = 1
 
+[node name="VibrationToggle" type="CheckButton" parent="Column/Panel/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+text = "لرزش"
+
 [node name="Fill" type="Control" parent="Column"]
 layout_mode = 2
 size_flags_vertical = 3

@@ -74,3 +74,14 @@ func test_persian_fonts_load() -> void:
 		var font: FontFile = load(path)
 		assert_object(font).is_not_null()
 		assert_bool(font.has_char("ه".unicode_at(0))).is_true()
+
+
+func test_vibration_toggle_saves() -> void:
+	var screen: Control = auto_free(load(SETTINGS).instantiate())
+	screen.set("settings_path", SETTINGS_PATH)
+	var runner: GdUnitSceneRunner = scene_runner(screen)
+	var toggle: CheckButton = runner.find_child("VibrationToggle")
+	assert_str(toggle.text).is_equal("لرزش")
+	assert_bool(toggle.button_pressed).is_true()
+	toggle.button_pressed = false
+	assert_bool(SettingsStore.load_from(SETTINGS_PATH).vibration).is_false()

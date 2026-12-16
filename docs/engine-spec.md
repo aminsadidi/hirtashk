@@ -128,6 +128,11 @@ A rule is applied like an ability whose source is the location itself (`source =
 | kavir_lut | `forbid_play` on turns 4 and 5 | validation (`location_forbidden`) |
 | persian_gulf | end of turn: cards here with **base** cost 1 get permanent +1 (both sides) | step 5 |
 | arg_bam | ongoing `prevent_power_loss` for all cards here | recompute and permanent changes |
+| white_div_cave | ongoing `add_power` -1, `cards_this_location` (both sides), era myth; `story_only` | recompute |
+
+`LocationDef.story_only` (optional bool, default false): a story-only location is **not** in the default candidate pool
+(`RulesEngine._location_candidates` skips it when `MatchConfig.location_pool` is empty), so default matches and the golden
+matches are unchanged. It can appear only when `location_pool` lists it explicitly (story khan 7 lists it, so it is always played).
 
 In recompute, for each location 0..2 the location's ongoing power rule comes first, then its cards.
 Only `add_power`, `block_power_gain` and `prevent_power_loss` take part in recompute.

@@ -3,26 +3,44 @@ extends RefCounted
 ## پخش کوتاه رویدادهای موتور روی کارت‌های تخته، به ترتیب (فقط نمایش؛ state را عوض نمی‌کند).
 
 const STEP: float = 0.25
+const BUZZ_DESTROY_MS: int = 40
+const BUZZ_RAJAZ_MS: int = 60
 
 
-## cards: uid -> BoardCard. تا پایان همه‌ی رویدادها منتظر می‌ماند.
-static func play(host: Node, cards: Dictionary, events: Array[GameEvent]) -> void:
+## cards: uid -> BoardCard. تا پایان همه‌ی رویدادها منتظر می‌ماند. host باید Control باشد (لرزش و عدد شناور).
+static func play(host: Control, cards: Dictionary, events: Array[GameEvent]) -> void:
 	for e: GameEvent in events:
+		if e.type == "rajaz":
+			Sfx.play("rajaz")
+			Haptics.buzz(BUZZ_RAJAZ_MS)
+			continue
 		var card: BoardCard = cards.get(int(e.data.get("uid", -1))) as BoardCard
 		if card == null or not is_instance_valid(card):
 			continue
 		var tween: Tween = null
 		match e.type:
 			"card_revealed":
+				Sfx.play("card_reveal")
 				tween = _reveal(host, card)
 			"power_changed":
-				card.set_power(int(e.data["power"]))
-				tween = _pulse(host, card)
+				tween = _change_power(host, card, int(e.data["power"]))
 			"card_destroyed":
+				Sfx.play("destroy")
+				Haptics.buzz(BUZZ_DESTROY_MS)
+				Juice.shake(host)
 				tween = host.create_tween()
 				tween.tween_property(card, "modulate:a", 0.0, STEP)
 		if tween != null:
 			await tween.finished
+
+
+static func _change_power(host: Control, card: BoardCard, power: int) -> Tween:
+	var delta: int = power - int(card.card_info.get("power", power))
+	card.set_power(power)
+	if delta != 0:
+		Sfx.play("power_up" if delta > 0 else "power_down")
+		Juice.float_number(host, card, delta)
+	return _pulse(host, card)
 
 
 ## کارت پنهان (شفاف) ظاهر می‌شود؛ کارت دیده‌شده فقط ضربان می‌زند.

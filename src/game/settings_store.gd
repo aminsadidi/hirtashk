@@ -1,15 +1,18 @@
 class_name SettingsStore
 extends RefCounted
-## تنظیمات بازیکن (فعلاً بلندی صدا) که در یک فایل ConfigFile روی گوشی ذخیره می‌شود.
+## تنظیمات بازیکن (بلندی صدا و لرزش) که در یک فایل ConfigFile روی گوشی ذخیره می‌شود.
 
 const DEFAULT_PATH: String = "user://settings.cfg"
 const MAX_VOLUME: int = 100
 const _SECTION: String = "audio"
+const _GAME: String = "game"
 
 ## بلندی موسیقی، ۰ تا ۱۰۰.
 var music_volume: int = 80
 ## بلندی صداهای بازی، ۰ تا ۱۰۰.
 var sfx_volume: int = 80
+## لرزش گوشی (فقط اندروید) هنگام نابودی، رجز و پایان مسابقه.
+var vibration: bool = true
 
 
 ## تنظیمات را از فایل می‌خواند؛ اگر فایل نبود یا خراب بود، مقدارهای پیش‌فرض برمی‌گردد.
@@ -19,6 +22,8 @@ static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
 	if file.load(path) == OK:
 		store.music_volume = _read_volume(file, "music_volume", store.music_volume)
 		store.sfx_volume = _read_volume(file, "sfx_volume", store.sfx_volume)
+		var vib: Variant = file.get_value(_GAME, "vibration", true)
+		store.vibration = vib if typeof(vib) == TYPE_BOOL else true
 	return store
 
 
@@ -26,6 +31,7 @@ func save_to(path: String = DEFAULT_PATH) -> Error:
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value(_SECTION, "music_volume", music_volume)
 	file.set_value(_SECTION, "sfx_volume", sfx_volume)
+	file.set_value(_GAME, "vibration", vibration)
 	return file.save(path)
 
 

@@ -147,6 +147,8 @@ static func validate_location(d: Dictionary) -> Array[String]:
 	_req_id(d, e)
 	_req_str(d, "name_fa", e)
 	_req_int(d, "slots", 1, 8, e)
+	if d.has("story_only") and not d["story_only"] is bool:
+		e.append("فیلد story_only باید بولی باشد")
 	if not d.has("rule") or not d["rule"] is Dictionary:
 		e.append("فیلد rule (شیء) لازم است")
 	else:

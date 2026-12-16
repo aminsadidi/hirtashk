@@ -50,7 +50,8 @@
 			"commander": "zal",
 			"deck": ["rakhsh", "esfandiyar", "shah_abbas", "nader_shah", "yaqub_leys", "divband", "sasanian_rider", "topchi", "amir_kabir", "bibi_maryam", "javidan", "sattar_khan"],
 			"locations": ["takht_jamshid", "bisotun", "tange_pars", "damavand"],
-			"win_fa": "اولاد به دام افتاد و راه ارژنگ دیو پیدا شد."
+			"win_fa": "اولاد به دام افتاد و راه ارژنگ دیو پیدا شد.",
+			"taunts": {"start": "راه گنج را از من نمی‌پرسی، رستم!", "losing": "دستم را خواندی، اما هنوز تمام نشده!", "winning": "حالا کجا فرار می‌کنی، پهلوان؟"}
 		},
 		{
 			"id": "khan_6",
@@ -60,7 +61,8 @@
 			"commander": "pourya_vali",
 			"deck": ["esfandiyar", "fereydun", "shah_abbas", "nader_shah", "kourosh", "divband", "elephant_rider", "topchi", "simorgh", "sasanian_rider", "rakhsh", "bibi_maryam"],
 			"locations": ["arg_bam", "damavand", "kavir_lut", "bisotun"],
-			"win_fa": "ارژنگ دیو شکست خورد و سپاهش پراکنده شد."
+			"win_fa": "ارژنگ دیو شکست خورد و سپاهش پراکنده شد.",
+			"taunts": {"start": "سپاه من بی‌شمار است، تنها آمده‌ای؟", "losing": "ای سپاه، پایداری کنید!", "winning": "بگریز پهلوان، هنوز دیر نیست!"}
 		},
 		{
 			"id": "khan_7",
@@ -69,8 +71,9 @@
 			"bot": "greedy",
 			"commander": "hirtashk",
 			"deck": ["elephant_rider", "dariush", "fereydun", "sohrab", "esfandiyar", "kourosh", "nader_shah", "topchi", "simorgh", "shah_abbas", "yaqub_leys", "divband"],
-			"locations": ["damavand", "arg_bam", "bisotun", "takht_jamshid"],
-			"win_fa": "دیو سپید افتاد و هفت‌خوان به پایان رسید. آفرین، پهلوان!"
+			"locations": ["white_div_cave", "arg_bam", "bisotun"],
+			"win_fa": "دیو سپید افتاد و هفت‌خوان به پایان رسید. آفرین، پهلوان!",
+			"taunts": {"start": "به غار من خوش آمدی، در تاریکی گم می‌شوی.", "losing": "نه! این دلاور از من قوی‌تر است...", "winning": "تاریکی تو را می‌بلعد، رستم!"}
 		}
 	]
 }

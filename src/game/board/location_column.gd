@@ -35,6 +35,11 @@ func show_totals(mine: int, theirs: int) -> void:
 	_show_power(theirs, opponent_power)
 
 
+## آخرین مجموع‌های موتور را دوباره نشان می‌دهد.
+func restore_totals() -> void:
+	show_totals(_mine, _theirs)
+
+
 ## پیش‌نمایش پس از کارت‌های در انتظار: «قدرت: ۳ ← ۷»؛ فقط وقتی عدد فرق کند.
 func show_preview(mine: int, theirs: int) -> void:
 	_show_power(mine, player_power, _mine)

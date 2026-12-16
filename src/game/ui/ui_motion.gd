@@ -11,6 +11,7 @@ const INTRO_STEP: float = 0.07
 static func add_press_bounce(button: Button) -> void:
 	_keep_pivot_centered(button)
 	button.button_down.connect(func() -> void:
+		Sfx.play("button")
 		button.create_tween().tween_property(button, "scale", PRESS_SCALE, 0.06))
 	button.button_up.connect(func() -> void:
 		button.create_tween().tween_property(button, "scale", Vector2.ONE, 0.25) \

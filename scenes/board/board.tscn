@@ -7,6 +7,23 @@
 [ext_resource type="PackedScene" path="res://scenes/board/location_column.tscn" id="column"]
 [ext_resource type="PackedScene" path="res://addons/card-framework/hand.tscn" id="hand"]
 [ext_resource type="Script" path="res://src/game/board/stake_bar.gd" id="stake_script"]
+[ext_resource type="Script" path="res://src/game/board/taunt_bubble.gd" id="taunt_script"]
+
+[sub_resource type="StyleBoxFlat" id="bubble_style"]
+bg_color = Color(0.1, 0.1, 0.2, 0.94)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.78, 0.35, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
 
 [node name="Board" type="Control"]
 layout_mode = 3
@@ -57,6 +74,7 @@ mouse_filter = 2
 theme_override_constants/separation = 8
 
 [node name="TopBar" type="PanelContainer" parent="CardManager/Layout"]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"TopBarPanel"
@@ -152,3 +170,22 @@ offset_right = 348.0
 offset_bottom = 100.0
 max_hand_size = 7
 max_hand_spread = 400
+
+[node name="TauntBubble" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+z_index = 40
+layout_mode = 0
+offset_left = 70.0
+offset_top = 90.0
+offset_right = 650.0
+offset_bottom = 140.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("bubble_style")
+script = ExtResource("taunt_script")
+
+[node name="TauntLabel" type="Label" parent="TauntBubble"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+mouse_filter = 2
