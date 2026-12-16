@@ -58,5 +58,6 @@ Mark a task `[x]` in the same PR that finishes it.
 - [x] **M3-d Offline chests + card levels logic** (#22)
 - [x] **M3-c Story chapter 1** (#21)
 - [x] **Progression UI: collection, deck, chests**
+- [x] **Hard bot** (opponent model)
 
 Main menu (Maaack template), save system, story chapter 1 (7 khan, bot fights + boss), offline chests and card levels, Hirtashk aging and letters, Myket purchase sandbox + restore, settings, contact screen (email + phone, Myket rule), online server (separate private repo).
