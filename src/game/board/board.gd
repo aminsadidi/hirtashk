@@ -10,6 +10,7 @@ signal match_finished(winner: int)
 const MAX_TURNS: int = 6
 const TURN_SECONDS: float = 30.0
 const MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
+const RESULT_SCENE: PackedScene = preload("res://scenes/match/result_screen.tscn")
 const HIDDEN_NAME: String = "؟"
 
 @onready var card_manager: CardManager = %CardManager
@@ -18,7 +19,7 @@ const HIDDEN_NAME: String = "؟"
 @onready var _farr_label: Label = %FarrLabel
 @onready var _turn_label: Label = %TurnLabel
 @onready var _timer_label: Label = %TimerLabel
-@onready var _result_label: Label = %ResultLabel
+@onready var _stake_bar: StakeBar = %StakeBar
 @onready var _end_turn_button: Button = %EndTurnButton
 
 var session: MatchSession
@@ -30,6 +31,8 @@ var _time_left: float = TURN_SECONDS
 func _ready() -> void:
 	_end_turn_button.pressed.connect(end_turn_pressed.emit)
 	_end_turn_button.pressed.connect(_end_turn)
+	_stake_bar.rajaz_pressed.connect(_on_rajaz)
+	_stake_bar.retreat_confirmed.connect(_on_retreat)
 	for i: int in locations.size():
 		var side: LocationSide = (locations[i] as LocationColumn).player_side
 		side.can_drop = _can_drop.bind(i)
@@ -44,7 +47,6 @@ func _ready() -> void:
 ## جلسه را وصل و وضعیتش را کامل نمایش می‌دهد.
 func attach(new_session: MatchSession) -> void:
 	session = new_session
-	_result_label.hide()
 	_render()
 
 
@@ -89,12 +91,26 @@ func _end_turn() -> void:
 	_set_busy(false)
 	_time_left = TURN_SECONDS
 	if session.state.phase == MatchState.PHASE_ENDED:
-		_show_result(session.state.winner)
+		_show_result()
 
 
 func _set_busy(busy: bool) -> void:
 	_busy = busy
 	_end_turn_button.disabled = busy
+	if session != null:
+		_stake_bar.refresh(session, busy)
+
+
+func _on_rajaz() -> void:
+	if not _busy and session.rajaz():
+		_stake_bar.refresh(session, _busy)
+
+
+func _on_retreat() -> void:
+	if _busy or session.state.phase != MatchState.PHASE_ACTION:
+		return
+	session.retreat()
+	_show_result()
 
 
 ## کارت‌هایی که حریف این نوبت رو کرد، شفاف و کوچک کنار سنگر می‌آیند تا انیمیشن ظاهرشان کند.
@@ -135,6 +151,7 @@ func _render() -> void:
 		column.show_totals(RulesEngine.location_power(state, i, 0), RulesEngine.location_power(state, i, 1))
 	set_turn(state.turn)
 	_show_farr()
+	_stake_bar.refresh(session, _busy)
 
 
 func _show_farr() -> void:
@@ -154,10 +171,18 @@ func _make_card(ci: CardInstance, target: CardContainer) -> BoardCard:
 	return card
 
 
-func _show_result(winner: int) -> void:
-	_result_label.text = "بردی!" if winner == 0 else ("مساوی" if winner == MatchState.DRAW else "باختی")
-	_result_label.show()
-	match_finished.emit(winner)
+func _show_result() -> void:
+	_set_busy(true)
+	var screen: ResultScreen = RESULT_SCENE.instantiate() as ResultScreen
+	add_child(screen)
+	screen.show_result(session.state)
+	screen.again_pressed.connect(_play_again)
+	screen.menu_pressed.connect(get_tree().change_scene_to_file.bind(MENU_SCENE))
+	match_finished.emit(session.state.winner)
+
+
+func _play_again() -> void:
+	get_tree().reload_current_scene()
 
 
 func _notification(what: int) -> void:

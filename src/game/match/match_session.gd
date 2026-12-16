@@ -7,6 +7,8 @@ var bot: Bot
 ## حرکت‌های بازیکن ۰ در این نوبت، به ترتیب گذاشتن.
 var pending: Array[PlayAction] = []
 
+const BOT_RAJAZ_LEAD: int = 5
+
 static var _db: ContentDb
 
 
@@ -69,11 +71,57 @@ func farr_left() -> int:
 	return maxi(0, left)
 
 
+## گروی نوبت جاری.
+func stake_now() -> int:
+	return state.stake
+
+
+## گروی نوبت بعد (با رجزهای همین نوبت).
+func stake_next() -> int:
+	return state.stake << state.stake_doubles
+
+
+## آیا بازیکن می‌تواند الان رجز بخواند؟
+func can_rajaz() -> bool:
+	return state.phase == MatchState.PHASE_ACTION and state.turn < RulesEngine.LAST_TURN and not state.rajaz_used[0]
+
+
+## رجز بازیکن: گرو از نوبت بعد دو برابر می‌شود.
+func rajaz() -> bool:
+	if not can_rajaz():
+		return false
+	var r: TurnResult = RulesEngine.rajaz(state, 0)
+	if not r.ok():
+		return false
+	state = r.state
+	return true
+
+
+## عقب‌نشینی بازیکن؛ مسابقه با برد بات تمام می‌شود.
+func retreat() -> void:
+	var r: TurnResult = RulesEngine.retreat(state, 0)
+	if r.ok():
+		state = r.state
+		pending = []
+
+
+## بات وقتی حداقل ۵ امتیاز در قدرت کل جلو است رجز می‌خواند.
+func _bot_rajaz() -> Array[GameEvent]:
+	if RulesEngine.total_power(state, 1) - RulesEngine.total_power(state, 0) < BOT_RAJAZ_LEAD:
+		return []
+	var r: TurnResult = RulesEngine.rajaz(state, 1)
+	if not r.ok():
+		return []
+	state = r.state
+	return r.events
+
+
 ## بات انتخاب می‌کند، نوبت حل می‌شود و (اگر مسابقه تمام نشده) نوبت بعد شروع می‌شود؛ رویدادهای هر دو برمی‌گردند.
 func end_turn() -> Array[GameEvent]:
 	var events: Array[GameEvent] = []
 	if state.phase != MatchState.PHASE_ACTION:
 		return events
+	events.append_array(_bot_rajaz())
 	var bot_actions: Array[PlayAction] = bot.choose(state, 1)
 	if not RulesEngine.validate_actions(state, 1, bot_actions).is_empty():
 		bot_actions = []

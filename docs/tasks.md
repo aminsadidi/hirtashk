@@ -48,7 +48,7 @@ Mark a task `[x]` in the same PR that finishes it.
 
 - [x] **12 Board scene**: portrait board, 3 locations x 4 slots per side, hand using card-framework, farr display, end-turn button, RTL Persian, placeholder card art (name, cost, power).
 - [x] **13 Turn loop UI**: drag card to location (validate via engine), end turn, bot plays, animate engine events (reveal, number change, destroy), 30 s turn timer.
-- [ ] **14 Result screen + rajaz/retreat buttons**, Persian digits, replay button.
+- [x] **14 Result screen + rajaz/retreat buttons**, Persian digits, replay button.
 - [ ] **15 Phone test**: debug APK from CI installs and a full match runs on a real Android phone; fix touch/size issues.
 
 ## M3 — Later (split into tasks when we get there)
