@@ -1,0 +1,23 @@
+{
+	"id": "mashruteh_fadai",
+	"name_fa": "فدایی مشروطه",
+	"kind": "soldier",
+	"rarity": "common",
+	"era": "modern",
+	"cost": 2,
+	"power": 2,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "add_power",
+			"target": "self",
+			"amount": 2,
+			"condition": {
+				"card_mine_on_board": [
+					"sattar_khan",
+					"bagher_khan"
+				]
+			}
+		}
+	]
+}

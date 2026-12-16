@@ -1,0 +1,16 @@
+{
+	"id": "persepolis_architect",
+	"name_fa": "معمار تخت جمشید",
+	"kind": "soldier",
+	"rarity": "rare",
+	"era": "kings",
+	"cost": 2,
+	"power": 1,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "extra_slot",
+			"amount": 1
+		}
+	]
+}

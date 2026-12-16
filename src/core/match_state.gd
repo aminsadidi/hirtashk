@@ -29,6 +29,8 @@ var rajaz_used: Array[bool] = [false, false]
 var winner: int = -1
 ## "" / locations / total / draw / retreat
 var end_reason: String = ""
+## اثرهای عقب‌افتاده که در پایان نوبت turn بررسی می‌شوند (عیار): Dictionary با کلیدهای turn, uid, owner, location, played, amount.
+var pending: Array[Dictionary] = []
 
 
 func to_dict() -> Dictionary:
@@ -40,7 +42,7 @@ func to_dict() -> Dictionary:
 		ls.append(l.to_dict())
 	return {"seed": Pcg32.to_hex(seed_value), "turn": turn, "phase": phase, "next_uid": next_uid, "rng": rng.to_dict(), "players": ps, "locations": ls,
 		"stake": stake, "stake_doubles": stake_doubles, "rajaz_used": rajaz_used.duplicate(),
-		"winner": winner, "end_reason": end_reason}
+		"winner": winner, "end_reason": end_reason, "pending": pending.duplicate(true)}
 
 
 static func from_dict(d: Dictionary) -> MatchState:
@@ -59,6 +61,11 @@ static func from_dict(d: Dictionary) -> MatchState:
 	s.rajaz_used = [bool(d["rajaz_used"][0]), bool(d["rajaz_used"][1])]
 	s.winner = int(d["winner"])
 	s.end_reason = d["end_reason"]
+	for e: Variant in d.get("pending", []):
+		var item: Dictionary = {}
+		for k: String in (e as Dictionary):
+			item[k] = int(e[k])
+		s.pending.append(item)
 	return s
 
 

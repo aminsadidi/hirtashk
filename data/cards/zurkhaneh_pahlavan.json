@@ -1,0 +1,23 @@
+{
+	"id": "zurkhaneh_pahlavan",
+	"name_fa": "پهلوان زورخانه",
+	"kind": "soldier",
+	"rarity": "common",
+	"era": "myth",
+	"cost": 2,
+	"power": 2,
+	"abilities": [
+		{
+			"trigger": "bond",
+			"effect": "add_power",
+			"target": "self",
+			"amount": 2,
+			"condition": {
+				"ally_here": {
+					"kind": "hero",
+					"era": "myth"
+				}
+			}
+		}
+	]
+}

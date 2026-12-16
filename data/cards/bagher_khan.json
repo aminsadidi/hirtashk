@@ -1,0 +1,30 @@
+{
+	"id": "bagher_khan",
+	"name_fa": "باقرخان",
+	"kind": "hero",
+	"rarity": "epic",
+	"era": "modern",
+	"cost": 2,
+	"power": 3,
+	"abilities": [
+		{
+			"trigger": "bond",
+			"effect": "add_power",
+			"target": "self",
+			"amount": 2,
+			"condition": {
+				"card_in_this_location": "sattar_khan",
+				"side": "mine"
+			}
+		},
+		{
+			"trigger": "bond",
+			"effect": "add_power",
+			"target": "other_cards_mine_this_location",
+			"amount": 2,
+			"condition": {
+				"card_id": "sattar_khan"
+			}
+		}
+	]
+}

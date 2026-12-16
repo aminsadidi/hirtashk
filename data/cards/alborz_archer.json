@@ -1,0 +1,17 @@
+{
+	"id": "alborz_archer",
+	"name_fa": "کمانگیر البرز",
+	"kind": "soldier",
+	"rarity": "common",
+	"era": "myth",
+	"cost": 1,
+	"power": 1,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "add_power",
+			"target": "random_enemy_this_location",
+			"amount": -1
+		}
+	]
+}

@@ -1,0 +1,20 @@
+{
+	"id": "tangestani_rifleman",
+	"name_fa": "تفنگچی تنگستانی",
+	"kind": "soldier",
+	"rarity": "common",
+	"era": "modern",
+	"cost": 2,
+	"power": 3,
+	"abilities": [
+		{
+			"trigger": "ongoing",
+			"effect": "add_power",
+			"target": "self",
+			"amount": 2,
+			"condition": {
+				"location_tag": "coastal"
+			}
+		}
+	]
+}
