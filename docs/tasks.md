@@ -5,7 +5,7 @@ Mark a task `[x]` in the same PR that finishes it.
 
 ## M1 — Rules engine (offline, no UI)
 
-- [ ] **01 Core foundation: RNG + data model + loader**
+- [x] **01 Core foundation: RNG + data model + loader**
   - `src/core/rng.gd` `class_name Pcg32`: PCG32 XSH RR, same as the reference `pcg32_srandom_r(seed, seq)` / `pcg32_random_r` (multiplier 6364136223846793005, inc = (seq << 1) | 1; seeding: state=0, step, state += seed, step). API: `_init(seed: int, stream: int = 54)`, `next_u32() -> int`, `range_int(min_inclusive, max_inclusive) -> int` (unbiased, rejection sampling), `shuffle(arr: Array) -> void` (Fisher–Yates using `range_int`), `to_dict()/from_dict()`.
   - Note: GDScript `int` is signed 64-bit; do 64-bit math with wrap-around carefully and mask to 32 bits (`& 0xFFFFFFFF`) where needed; use unsigned right shift emulation for the 64-bit state.
   - `src/core/card_def.gd` (`CardDef`: id, name_fa, kind hero/soldier, rarity, era myth/kings/modern, cost, power, abilities: Array[Dictionary]), `location_def.gd` (`LocationDef`: id, name_fa, slots, rule: Dictionary), `commander_def.gd` (`CommanderDef`: id, name_fa, farman: Dictionary).

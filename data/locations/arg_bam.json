@@ -1,0 +1,10 @@
+{
+	"id": "arg_bam",
+	"name_fa": "ارگ بم",
+	"slots": 4,
+	"tags": [],
+	"rule": {
+		"effect": "prevent_power_loss",
+		"target": "all_cards_this_location"
+	}
+}

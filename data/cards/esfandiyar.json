@@ -1,0 +1,16 @@
+{
+	"id": "esfandiyar",
+	"name_fa": "اسفندیار",
+	"kind": "hero",
+	"rarity": "epic",
+	"era": "myth",
+	"cost": 4,
+	"power": 5,
+	"abilities": [
+		{
+			"trigger": "ongoing",
+			"effect": "prevent_power_loss",
+			"target": "self"
+		}
+	]
+}

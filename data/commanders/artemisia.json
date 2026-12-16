@@ -1,0 +1,9 @@
+{
+	"id": "artemisia",
+	"name_fa": "آرتمیس",
+	"farman": {
+		"effect": "move",
+		"target": "chosen_card_mine",
+		"to": "other_location"
+	}
+}

@@ -1,0 +1,21 @@
+{
+	"id": "rakhsh",
+	"name_fa": "رخش",
+	"kind": "hero",
+	"rarity": "epic",
+	"era": "myth",
+	"cost": 2,
+	"power": 3,
+	"abilities": [
+		{
+			"trigger": "bond",
+			"effect": "add_power",
+			"target": "self",
+			"amount": 3,
+			"condition": {
+				"card_in_this_location": "rostam",
+				"side": "mine"
+			}
+		}
+	]
+}

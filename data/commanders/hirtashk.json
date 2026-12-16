@@ -1,0 +1,10 @@
+{
+	"id": "hirtashk",
+	"name_fa": "هیرتاشک",
+	"farman": {
+		"effect": "add_power",
+		"target": "chosen_card_mine",
+		"amount": 3,
+		"letter": "simorgh_letter"
+	}
+}

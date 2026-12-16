@@ -1,0 +1,12 @@
+{
+	"id": "pourya_vali",
+	"name_fa": "پوریای ولی",
+	"farman": {
+		"effect": "add_power",
+		"target": "cards_mine",
+		"amount": 1,
+		"condition": {
+			"cost_max": 2
+		}
+	}
+}

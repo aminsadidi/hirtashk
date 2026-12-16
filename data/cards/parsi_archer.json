@@ -1,0 +1,17 @@
+{
+	"id": "parsi_archer",
+	"name_fa": "کماندار پارسی",
+	"kind": "soldier",
+	"rarity": "common",
+	"era": "kings",
+	"cost": 1,
+	"power": 1,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "add_power",
+			"target": "random_enemy_this_location",
+			"amount": -1
+		}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"id": "rostam",
+	"name_fa": "رستم",
+	"kind": "hero",
+	"rarity": "legendary",
+	"era": "myth",
+	"cost": 6,
+	"power": 10,
+	"abilities": [
+		{
+			"trigger": "ongoing",
+			"effect": "block_power_gain",
+			"target": "enemy_cards_this_location"
+		}
+	]
+}

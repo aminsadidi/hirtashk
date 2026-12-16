@@ -1,0 +1,20 @@
+{
+	"id": "sattar_khan",
+	"name_fa": "ستارخان",
+	"kind": "hero",
+	"rarity": "epic",
+	"era": "modern",
+	"cost": 2,
+	"power": 3,
+	"abilities": [
+		{
+			"trigger": "ongoing",
+			"effect": "add_power",
+			"target": "self",
+			"amount": 4,
+			"condition": {
+				"only_card_mine_this_location": true
+			}
+		}
+	]
+}

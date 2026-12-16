@@ -1,0 +1,20 @@
+{
+	"id": "dariush",
+	"name_fa": "داریوش",
+	"kind": "hero",
+	"rarity": "legendary",
+	"era": "kings",
+	"cost": 6,
+	"power": 9,
+	"abilities": [
+		{
+			"trigger": "ongoing",
+			"effect": "add_power",
+			"target": "other_cards_mine_this_location",
+			"amount": 1,
+			"condition": {
+				"era": "kings"
+			}
+		}
+	]
+}

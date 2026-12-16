@@ -1,0 +1,12 @@
+{
+	"id": "takht_jamshid",
+	"name_fa": "تخت جمشید",
+	"slots": 4,
+	"tags": [],
+	"rule": {
+		"trigger": "on_reveal",
+		"effect": "add_power",
+		"target": "first_card_each_side",
+		"amount": 3
+	}
+}

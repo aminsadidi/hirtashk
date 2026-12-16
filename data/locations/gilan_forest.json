@@ -1,0 +1,12 @@
+{
+	"id": "gilan_forest",
+	"name_fa": "جنگل گیلان",
+	"slots": 4,
+	"tags": [
+		"forest"
+	],
+	"rule": {
+		"effect": "lock_cards",
+		"target": "all_cards_this_location"
+	}
+}

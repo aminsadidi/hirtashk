@@ -1,0 +1,17 @@
+{
+	"id": "persian_gulf",
+	"name_fa": "خلیج فارس",
+	"slots": 4,
+	"tags": [
+		"coastal"
+	],
+	"rule": {
+		"trigger": "end_of_turn",
+		"effect": "add_power",
+		"target": "cards_this_location",
+		"amount": 1,
+		"condition": {
+			"cost": 1
+		}
+	}
+}
