@@ -121,7 +121,14 @@ static func validate_actions(s: MatchState, p: int, actions: Array[PlayAction]) 
 	var seen: Dictionary = {}
 	var per_loc: Array[int] = [0, 0, 0]
 	var total_cost: int = 0
+	var played: Dictionary = {}
+	var farman: PlayAction = null
 	for a: PlayAction in actions:
+		if a.farman:
+			if farman != null:
+				return "farman_used"
+			farman = a
+			continue
 		if a.location < 0 or a.location >= s.locations.size():
 			return "bad_location"
 		if seen.has(a.card_uid):
@@ -136,8 +143,11 @@ static func validate_actions(s: MatchState, p: int, actions: Array[PlayAction]) 
 		if s.locations[a.location].cards[p].size() + per_loc[a.location] > location_capacity(s, a.location, p):
 			return "location_full"
 		total_cost += card_cost(s, card)
+		played[a.card_uid] = a.location
 	if total_cost > ps.farr:
 		return "over_budget"
+	if farman != null:
+		return Farman.validate(s, p, farman, played, per_loc, ps.hand.size() - played.size())
 	return ""
 
 
@@ -158,6 +168,8 @@ static func resolve_turn(state: MatchState, actions_p0: Array[PlayAction], actio
 	ctx.events = r.events
 	for p: int in 2:
 		for a: PlayAction in actions[p]:
+			if a.farman:
+				continue
 			var c: CardInstance = find_in(s.players[p].hand, a.card_uid)
 			s.players[p].hand.erase(c)
 			var l: LocationState = s.locations[a.location]
@@ -168,7 +180,12 @@ static func resolve_turn(state: MatchState, actions_p0: Array[PlayAction], actio
 			ctx.unrevealed[c.uid] = true
 	for p: int in [first, 1 - first]:
 		for a: PlayAction in actions[p]:
-			_reveal(ctx, p, a)
+			if not a.farman:
+				_reveal(ctx, p, a)
+	for p: int in [first, 1 - first]:
+		for a: PlayAction in actions[p]:
+			if a.farman:
+				Farman.apply(ctx, p, a)
 	_end_of_turn(ctx)
 	Ongoing.recompute(ctx)
 	s.phase = MatchState.PHASE_RESOLVED
@@ -286,6 +303,28 @@ static func _end_of_turn(ctx: EffectContext) -> void:
 static func find_in(cards: Array[CardInstance], uid: int) -> CardInstance:
 	for c: CardInstance in cards:
 		if c.uid == uid:
+			return c
+	return null
+
+
+## اندیس سنگری که کارت c در آن است، یا -1.
+static func location_of(s: MatchState, c: CardInstance) -> int:
+	for loc: int in s.locations.size():
+		if s.locations[loc].cards[c.owner].has(c):
+			return loc
+	return -1
+
+
+static func location_of_uid(s: MatchState, p: int, uid: int) -> int:
+	var c: CardInstance = board_card(s, p, uid)
+	return -1 if c == null else location_of(s, c)
+
+
+## کارت uid بازیکن p روی زمین، یا null.
+static func board_card(s: MatchState, p: int, uid: int) -> CardInstance:
+	for l: LocationState in s.locations:
+		var c: CardInstance = find_in(l.cards[p], uid)
+		if c != null:
 			return c
 	return null
 

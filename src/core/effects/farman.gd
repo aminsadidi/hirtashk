@@ -1,0 +1,80 @@
+class_name Farman
+extends RefCounted
+## فرمان فرمانده: یک بار در هر مسابقه، رایگان، بعد از رو شدن همه‌ی کارت‌های نوبت. ترتیب: docs/engine-spec.md.
+
+
+static func ability(s: MatchState, p: int) -> Dictionary:
+	return (s.db.commanders[s.players[p].commander_id] as CommanderDef).farman
+
+
+## کد خطا یا "". played = uid -> سنگرِ کارت‌هایی که بازیکن همین نوبت می‌گذارد.
+static func validate(s: MatchState, p: int, a: PlayAction, played: Dictionary, per_loc: Array[int], hand_after: int) -> String:
+	var ps: PlayerState = s.players[p]
+	if ps.farman_used:
+		return "farman_used"
+	var ab: Dictionary = ability(s, p)
+	var target: String = ab.get("target", "")
+	match target:
+		"chosen_card_mine":
+			var loc: int = played.get(a.card_uid, RulesEngine.location_of_uid(s, p, a.card_uid))
+			if loc < 0:
+				return "bad_target"
+			if ab["effect"] == "move":
+				if a.location < 0 or a.location >= s.locations.size() or a.location == loc:
+					return "bad_location"
+				if s.locations[a.location].cards[p].size() + per_loc[a.location] + 1 > RulesEngine.location_capacity(s, a.location, p):
+					return "location_full"
+		"chosen_card_enemy":
+			var c: CardInstance = RulesEngine.board_card(s, 1 - p, a.card_uid)
+			if c == null or c.is_hidden(s.turn):
+				return "bad_target"
+		"chosen_destroyed_card_mine":
+			if RulesEngine.find_in(ps.graveyard, a.card_uid) == null:
+				return "bad_target"
+			if hand_after >= RulesEngine.MAX_HAND:
+				return "hand_full"
+	return ""
+
+
+static func apply(ctx: EffectContext, p: int, a: PlayAction) -> void:
+	var s: MatchState = ctx.state
+	s.players[p].farman_used = true
+	var ab: Dictionary = ability(s, p)
+	ctx.owner = p
+	ctx.source = null
+	ctx.events.append(GameEvent.make("farman", {"player": p, "commander": s.players[p].commander_id, "target": a.card_uid}))
+	var target: String = ab.get("target", "")
+	if not target.begins_with("chosen_"):
+		EffectRegistry.apply(ctx, ab)
+		return
+	var side: int = 1 - p if target == "chosen_card_enemy" else p
+	var c: CardInstance = RulesEngine.board_card(s, side, a.card_uid)
+	var ok: bool = false
+	match ab["effect"]:
+		"add_power":
+			if c != null:
+				AddPowerEffect.change(ctx, c, int(ab.get("amount", 0)))
+				ok = true
+		"move":
+			ok = c != null and MoveEffect.move(ctx, c, a.location)
+		"hide_card":
+			if c != null:
+				c.hidden_until = s.turn + int(ab.get("duration_turns", 1))
+				ctx.events.append(GameEvent.make("card_hidden", {"uid": c.uid, "until_turn": c.hidden_until}))
+				ok = true
+		"return_destroyed":
+			ok = _return(ctx, p, a.card_uid)
+	if not ok:
+		ctx.events.append(GameEvent.make("farman_fizzled", {"player": p}))
+
+
+## کارت نابودشده با قدرت پایه به دست برمی‌گردد.
+static func _return(ctx: EffectContext, p: int, uid: int) -> bool:
+	var ps: PlayerState = ctx.state.players[p]
+	var c: CardInstance = RulesEngine.find_in(ps.graveyard, uid)
+	if c == null or ps.hand.size() >= RulesEngine.MAX_HAND:
+		return false
+	ps.graveyard.erase(c)
+	ps.hand.append(c)
+	ctx.events.append(GameEvent.make("card_returned", {"player": p, "uid": uid}))
+	return true
