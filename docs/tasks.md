@@ -29,7 +29,7 @@ Mark a task `[x]` in the same PR that finishes it.
 - [x] **06 Location rules**: the 8 sample locations (Damavand, Takht-e Jamshid, Gilan forest, Tange-ye Pars, Bisotun, Kavir-e Lut, Persian Gulf, Arg-e Bam).
   - Accept: one test per location.
 
-- [ ] **07 Match end + rajaz + retreat**: winner by locations, tiebreak by total, draw; stake doubling (once per player per turn, applies next turn, last turn auto x2); retreat.
+- [x] **07 Match end + rajaz + retreat**: winner by locations, tiebreak by total, draw; stake doubling (once per player per turn, applies next turn, last turn auto x2); retreat.
   - Accept: tests for each tiebreak branch, stake 1→2→4→8, retreat stake.
 
 - [ ] **08 Commanders + farman**: 5 commanders, one farman per match, as `PlayAction` variant.
