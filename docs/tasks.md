@@ -23,7 +23,7 @@ Mark a task `[x]` in the same PR that finishes it.
 - [x] **04 Reveal + on_reveal effects + events**: reveal order (leader first, tie by rng), play order per player, effect registry in `src/core/effects/` with `add_power`, `draw`, `destroy`, `cost_mod`. `resolve_turn()` returns `TurnResult` with `GameEvent` list (card_revealed, power_changed, card_destroyed, card_drawn...).
   - Accept: per-effect unit tests; reveal order test; events list matches expected sequence.
 
-- [ ] **05 Ongoing, bond, power recompute**: recompute power from base + mods each resolution; ongoing effects (incl. "power can't be reduced", "enemy gets no bonus here"); card bond conditions; era bond +3.
+- [x] **05 Ongoing, bond, power recompute**: recompute power from base + mods each resolution; ongoing effects (incl. "power can't be reduced", "enemy gets no bonus here"); card bond conditions; era bond +3.
   - Accept: tests with Rostam, Esfandiar, Rakhsh+Rostam, Kourosh, era bond with exactly 2 vs 3 cards.
 
 - [ ] **06 Location rules**: the 8 sample locations (Damavand, Takht-e Jamshid, Gilan forest, Tange-ye Pars, Bisotun, Kavir-e Lut, Persian Gulf, Arg-e Bam).

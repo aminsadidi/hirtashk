@@ -34,6 +34,8 @@ static func cards(ctx: EffectContext, ab: Dictionary) -> Array[CardInstance]:
 			pool = ctx.state.players[me].hand.duplicate()
 		_:
 			assert(false, "unknown target: " + target)
+	if not source_condition(ctx, ab.get("condition", {})):
+		return []
 	pool = _filter(ctx, pool, ab.get("condition", {}))
 	if target.begins_with("random_") and not pool.is_empty():
 		var pick: CardInstance = pool[ctx.state.rng.range_int(0, pool.size() - 1)]
@@ -60,6 +62,24 @@ static func _all(ctx: EffectContext, p: int) -> Array[CardInstance]:
 	for loc: int in ctx.state.locations.size():
 		out.append_array(_at(ctx, loc, p))
 	return out
+
+
+## شرط‌های وابسته به منبع (نه به هدف): only_card_mine_this_location، card_in_this_location (+ side: mine/enemy/any).
+static func source_condition(ctx: EffectContext, cond: Dictionary) -> bool:
+	if cond.get("only_card_mine_this_location", false) and _at(ctx, ctx.location, ctx.owner).size() != 1:
+		return false
+	if cond.has("card_in_this_location"):
+		var side: String = cond.get("side", "mine")
+		var pool: Array[CardInstance] = []
+		if side != "enemy":
+			pool.append_array(_at(ctx, ctx.location, ctx.owner))
+		if side != "mine":
+			pool.append_array(_at(ctx, ctx.location, 1 - ctx.owner))
+		for c: CardInstance in pool:
+			if c.def_id == cond["card_in_this_location"]:
+				return true
+		return false
+	return true
 
 
 ## شرط‌های پشتیبانی‌شده: era, kind, card_id, cost (هزینه‌ی پایه برابر), cost_max (هزینه‌ی پایه حداکثر).
