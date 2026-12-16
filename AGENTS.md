@@ -82,6 +82,10 @@ godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
 - Portrait 720x1280 base, touch first. Minimal animation (place, reveal, number change, small shake/glow).
 - Use `addons/card-framework` for hand/drag/drop. Do not edit files inside `addons/`; wrap them instead.
 
+### UI text
+
+All UI strings (everything under `src/game/` and `scenes/`) live in `assets/i18n/strings.csv` (columns `keys,fa`; add a column such as `en` for another language). In code use `tr("KEY")` (`TranslationServer.translate` in `RefCounted` classes), keeping `%s`/`%d` placeholders and `Fa.digits` for numbers; in `.tscn` set the node text to the key. Keys are UPPER_SNAKE with a screen prefix (`MENU_PLAY`, `RESULT_WIN`). Never hardcode Persian text in scripts or scenes; `test/game/strings_test.gd` checks that every used key exists. Card, location and commander text stays in `data/*.json` (`name_fa`, `text_fa`, `intro_fa`), not in the CSV. After editing the CSV run `godot --headless --import`.
+
 ## 6. Hard rules (never break)
 
 - **No secrets in the repo** (it is public): no API keys, keystores, Myket access tokens, passwords, `.env`. Server-side code (purchase verification, chest rolls, anti-cheat) lives in a separate private repo, not here.

@@ -1,7 +1,7 @@
 extends SubScreen
 ## «صندوق‌ها»: چهار جایگاه با شمارش معکوس، شروع باز کردن و نمایش جایزه.
 
-const TYPE_NAMES: Dictionary = {"wood": "چوبی", "silver": "نقره‌ای", "gold": "طلایی"}
+const TYPE_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER", "gold": "CHEST_GOLD"}
 const TYPE_COLORS: Dictionary = {"wood": Color(0.85, 0.6, 0.35), "silver": Color(0.8, 0.86, 0.95), "gold": Color(1, 0.8, 0.3)}
 
 ## پیشرفت بازیکن و مسیر ذخیره؛ now (ثانیه‌ی یونیکس) برای تست است و اگر منفی باشد ساعت سیستم خوانده می‌شود.
@@ -92,25 +92,25 @@ func _refresh_row(i: int, chests: ChestSlots, t: int, busy: bool) -> void:
 	var status: String = chests.status(i, t)
 	button.visible = status != "empty"
 	if status == "empty":
-		type_label.text = "خالی"
+		type_label.text = tr("CHESTS_EMPTY")
 		type_label.remove_theme_color_override("font_color")
-		state_label.text = "با برد در بازی صندوق می‌گیری"
+		state_label.text = tr("CHESTS_EMPTY_HINT")
 		return
 	var type: String = chests.slots[i]["type"]
-	type_label.text = "صندوق %s" % TYPE_NAMES[type]
+	type_label.text = tr("CHESTS_NAME_FMT") % tr(TYPE_NAMES[type])
 	type_label.add_theme_color_override("font_color", TYPE_COLORS[type])
 	match status:
 		"locked":
-			state_label.text = "قفل"
-			button.text = "شروع باز کردن"
+			state_label.text = tr("CHESTS_LOCKED")
+			button.text = tr("CHESTS_START_OPEN")
 			button.disabled = busy
 		"unlocking":
-			state_label.text = "در حال باز شدن " + format_time(chests.seconds_left(i, t))
-			button.text = "باز کن"
+			state_label.text = tr("CHESTS_OPENING_FMT") % format_time(chests.seconds_left(i, t))
+			button.text = tr("CHESTS_OPEN")
 			button.disabled = true
 		_:
-			state_label.text = "آماده"
-			button.text = "باز کن"
+			state_label.text = tr("CHESTS_READY")
+			button.text = tr("CHESTS_OPEN")
 			button.disabled = false
 	button.theme_type_variation = &"PrimaryButton" if status == "ready" else &""
 
@@ -132,11 +132,11 @@ func _show_rewards() -> void:
 	for child: Node in _lines.get_children():
 		child.free()
 	var items: Array[Control] = []
-	items.append(_line("%s سکه" % Fa.digits(last_rewards["coins"]), Color(1, 0.85, 0.35)))
+	items.append(_line(tr("CHESTS_COINS_FMT") % Fa.digits(last_rewards["coins"]), Color(1, 0.85, 0.35)))
 	for c: Dictionary in last_rewards["cards"]:
 		var text: String = "%s  ×%s" % [_db.cards[c["id"]].name_fa, Fa.digits(c["copies"])]
 		if c["new"]:
-			text += "   جدید!"
+			text += "   " + tr("CHESTS_NEW")
 		items.append(_line(text, Color(0.6, 1.0, 0.8) if c["new"] else Color(1, 0.96, 0.86)))
 	_overlay.show()
 	UiMotion.play_intro([_panel])

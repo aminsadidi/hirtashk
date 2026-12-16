@@ -11,13 +11,13 @@ const WIN: int = 4
 const RAJAZ: int = 5
 const DONE: int = 6
 
-const TEXTS: Array[String] = [
-	"این کارت را روی یک سنگر بکش",
-	"فرّ هر نوبت یکی بیشتر می‌شود؛ پایان نوبت را بزن",
-	"کارت‌ها هم‌زمان رو می‌شوند: هرکس قدرتش بیشتر است اول رو می‌کند و قدرت ویژه‌ی کارت‌ها همان لحظه کار می‌کند.",
-	"هر سنگر قانون مخصوص خودش را دارد و بعد از باز شدن اجرا می‌شود؛ نام سنگرها را بخوان.",
-	"بعد از نوبت ۶، هرکس سنگر بیشتری ببرد برنده است؛ دو سنگر از سه تا کافی است.",
-	"رجز یعنی گرو را دو برابر کنی: اگر مطمئنی جلویی رجز بخوان، وگرنه عقب‌نشینی کم‌ضرر است.",
+const TEXT_KEYS: Array[String] = [
+	"TUTORIAL_PLAY",
+	"TUTORIAL_END_TURN",
+	"TUTORIAL_REVEAL",
+	"TUTORIAL_LOCATIONS",
+	"TUTORIAL_WIN",
+	"TUTORIAL_RAJAZ",
 ]
 
 var step: int = PLAY
@@ -29,7 +29,7 @@ func finished() -> bool:
 
 
 func text() -> String:
-	return "حالا خودت ادامه بده!" if finished() else TEXTS[step]
+	return String(TranslationServer.translate("TUTORIAL_FINISH" if finished() else TEXT_KEYS[step]))
 
 
 ## گام‌های توضیحی دکمه دارند؛ گام‌های عملی با کنش بازیکن جلو می‌روند.
@@ -38,7 +38,7 @@ func is_action() -> bool:
 
 
 func button_label() -> String:
-	return "شروع بازی!" if step == RAJAZ else "بعدی"
+	return String(TranslationServer.translate("TUTORIAL_START" if step == RAJAZ else "COMMON_NEXT"))
 
 
 ## وضعیت جلسه را می‌بیند؛ true اگر گام عوض شد. pending = کارت‌های گذاشته‌شده‌ی نوبت جاری.

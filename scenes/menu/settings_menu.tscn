@@ -36,7 +36,7 @@ theme_override_constants/separation = 30
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
-text = "تنظیمات"
+text = "SETTINGS_TITLE"
 horizontal_alignment = 1
 
 [node name="Ornament" type="Control" parent="Column"]
@@ -63,7 +63,7 @@ theme_override_constants/separation = 18
 [node name="MusicLabel" type="Label" parent="Column/Panel/Body/MusicRow"]
 custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
-text = "موسیقی"
+text = "SETTINGS_MUSIC"
 
 [node name="MusicSlider" type="HSlider" parent="Column/Panel/Body/MusicRow"]
 unique_name_in_owner = true
@@ -89,7 +89,7 @@ theme_override_constants/separation = 18
 [node name="SfxLabel" type="Label" parent="Column/Panel/Body/SfxRow"]
 custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
-text = "صداها"
+text = "SETTINGS_SFX"
 
 [node name="SfxSlider" type="HSlider" parent="Column/Panel/Body/SfxRow"]
 unique_name_in_owner = true
@@ -112,7 +112,7 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
-text = "لرزش"
+text = "SETTINGS_HAPTICS"
 
 [node name="Fill" type="Control" parent="Column"]
 layout_mode = 2
@@ -122,4 +122,4 @@ size_flags_vertical = 3
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
-text = "بازگشت"
+text = "COMMON_BACK"

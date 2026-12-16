@@ -11,7 +11,7 @@ const MAX_TURNS: int = 6
 const TURN_SECONDS: float = 30.0
 const MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
 const RESULT_SCENE: PackedScene = preload("res://scenes/match/result_screen.tscn")
-const HIDDEN_NAME: String = "؟"
+const HIDDEN_NAME_KEY: String = "COMMON_HIDDEN_NAME"
 const MATCH_END_BUZZ_MS: int = 80
 
 @onready var card_manager: CardManager = %CardManager
@@ -69,18 +69,18 @@ func _say(line: String) -> void:
 
 
 func set_farr(current: int, maximum: int) -> void:
-	_farr_label.text = "فرّ: %s/%s" % [Fa.digits(current), Fa.digits(maximum)]
+	_farr_label.text = tr("BOARD_FARR_FMT") % [Fa.digits(current), Fa.digits(maximum)]
 
 
 func set_turn(turn: int) -> void:
-	_turn_label.text = "نوبت %s از %s" % [Fa.digits(turn), Fa.digits(MAX_TURNS)]
+	_turn_label.text = tr("BOARD_TURN_FMT") % [Fa.digits(turn), Fa.digits(MAX_TURNS)]
 
 
 func _process(delta: float) -> void:
 	if session == null or _busy or session.state.phase != MatchState.PHASE_ACTION:
 		return
 	_time_left -= delta
-	_timer_label.text = "زمان: " + Fa.digits(maxi(0, ceili(_time_left)))
+	_timer_label.text = tr("BOARD_TIME_FMT") % Fa.digits(maxi(0, ceili(_time_left)))
 	if _time_left <= 0.0:
 		_end_turn()
 
@@ -165,7 +165,7 @@ func _show_result() -> void:
 	screen.again_pressed.connect(_play_again)
 	if StoryRun.active():
 		StoryRun.record(session.state.winner)
-		screen.set_menu_label("نقشه")
+		screen.set_menu_label(tr("BOARD_MAP"))
 	screen.menu_pressed.connect(_leave)
 	match_finished.emit(session.state.winner)
 

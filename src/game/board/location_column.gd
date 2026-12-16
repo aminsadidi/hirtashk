@@ -48,4 +48,4 @@ func show_preview(mine: int, theirs: int) -> void:
 
 func _show_power(total: int, label: Label, now: int = -1) -> void:
 	var before: String = Fa.digits(now) + " ← " if now >= 0 and now != total else ""
-	label.text = "قدرت: " + before + Fa.digits(total)
+	label.text = tr("CARD_POWER_FMT") % (before + Fa.digits(total))

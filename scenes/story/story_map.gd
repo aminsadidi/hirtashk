@@ -74,7 +74,7 @@ func _style(b: Button, n: int) -> void:
 func _open_intro(n: int) -> void:
 	_selected = n
 	var k: Dictionary = story.khans[n - 1]
-	_intro_title.text = "خوان %s: %s" % [Fa.digits(n), str(k["title_fa"])]
+	_intro_title.text = tr("STORY_KHAN_FMT") % [Fa.digits(n), str(k["title_fa"])]
 	_intro_text.text = str(k["intro_fa"])
 	_win_text.text = str(k["win_fa"]) if n <= save.story_khan else ""
 	_win_text.visible = n <= save.story_khan

@@ -32,9 +32,9 @@ func _ready() -> void:
 func show_def(def: CardDef) -> void:
 	_name_label.text = def.name_fa
 	_meta_label.text = " · ".join([
-		CardLook.ERA_FA.get(def.era, ""), CardLook.KIND_FA.get(def.kind, ""), CardLook.RARITY_FA.get(def.rarity, "")])
-	_cost_label.text = "فرّ: " + Fa.digits(def.cost)
-	_power_label.text = "قدرت: " + Fa.digits(def.power)
+		tr(CardLook.ERA_KEYS.get(def.era, "")), tr(CardLook.KIND_KEYS.get(def.kind, "")), tr(CardLook.RARITY_KEYS.get(def.rarity, ""))])
+	_cost_label.text = tr("BOARD_FARR_ONE") % Fa.digits(def.cost)
+	_power_label.text = tr("CARD_POWER_FMT") % Fa.digits(def.power)
 	_text_label.text = def.text_fa
 	_panel.add_theme_stylebox_override("panel", CardLook.framed(_panel.get_theme_stylebox("panel"), def.rarity))
 

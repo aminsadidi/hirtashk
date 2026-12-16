@@ -36,7 +36,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 theme_override_font_sizes/font_size = 64
-text = "مجموعه"
+text = "COLLECTION_TITLE"
 horizontal_alignment = 1
 
 [node name="Coins" type="Label" parent="Column"]
@@ -56,7 +56,7 @@ custom_minimum_size = Vector2(0, 78)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 38
-text = "کارت‌ها"
+text = "COLLECTION_TAB_CARDS"
 
 [node name="DeckTab" type="Button" parent="Column/Tabs"]
 unique_name_in_owner = true
@@ -64,7 +64,7 @@ custom_minimum_size = Vector2(0, 78)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 38
-text = "دسته"
+text = "COLLECTION_TAB_DECK"
 
 [node name="EraRow" type="HBoxContainer" parent="Column"]
 unique_name_in_owner = true
@@ -94,7 +94,7 @@ custom_minimum_size = Vector2(240, 72)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 38
-text = "ذخیره"
+text = "COLLECTION_SAVE"
 
 [node name="DeckGrid" type="GridContainer" parent="Column/DeckBox"]
 unique_name_in_owner = true
@@ -120,7 +120,7 @@ columns = 3
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
-text = "بازگشت"
+text = "COMMON_BACK"
 
 [node name="Overlay" type="Control" parent="."]
 unique_name_in_owner = true
@@ -193,10 +193,10 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
-text = "ارتقا"
+text = "COLLECTION_LEVEL_UP"
 
 [node name="CloseButton" type="Button" parent="Overlay/Panel/Box"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
-text = "بستن"
+text = "COMMON_CLOSE"

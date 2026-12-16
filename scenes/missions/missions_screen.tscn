@@ -37,7 +37,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 theme_override_font_sizes/font_size = 56
-text = "مأموریت‌های روزانه"
+text = "MISSIONS_TITLE"
 horizontal_alignment = 1
 
 [node name="Ornament" type="Control" parent="Column"]
@@ -63,4 +63,4 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
-text = "بازگشت"
+text = "COMMON_BACK"

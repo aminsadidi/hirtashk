@@ -45,7 +45,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(170, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
-text = "رد کردن"
+text = "TUTORIAL_SKIP"
 
 [node name="CoachText" type="Label" parent="Coach/Box"]
 unique_name_in_owner = true
@@ -60,4 +60,4 @@ custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 40
-text = "بعدی"
+text = "COMMON_NEXT"

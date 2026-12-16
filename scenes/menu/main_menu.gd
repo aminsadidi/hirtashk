@@ -52,7 +52,7 @@ func event_text() -> String:
 	var t: int = now if now >= 0 else int(Time.get_unix_time_from_system())
 	var db: ContentDb = PlayerData.content()
 	var loc: LocationDef = db.locations[WeeklyEvent.location_for(t, db)]
-	return "رویداد هفته: %s — جایزه‌ی برد %s سکه" % [loc.name_fa, Fa.digits(WeeklyEvent.BONUS_COINS)]
+	return tr("MENU_EVENT_FMT") % [loc.name_fa, Fa.digits(WeeklyEvent.BONUS_COINS)]
 
 
 ## بار اول (آموزش دیده نشده) داستان با آموزش شروع می‌شود.

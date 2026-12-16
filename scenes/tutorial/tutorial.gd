@@ -52,7 +52,7 @@ func _on_next() -> void:
 
 func _refresh() -> void:
 	_text.text = flow.text()
-	_step_label.text = "آموزش · گام %s از %s" % [Fa.digits(flow.step + 1), Fa.digits(TutorialFlow.DONE)]
+	_step_label.text = tr("TUTORIAL_STEP_FMT") % [Fa.digits(flow.step + 1), Fa.digits(TutorialFlow.DONE)]
 	_next.visible = not flow.is_action()
 	_next.text = flow.button_label()
 	UiMotion.play_intro([_text])
@@ -67,7 +67,7 @@ func _finish(skipped: bool) -> void:
 		get_tree().change_scene_to_file(MENU_SCENE)
 		return
 	_text.text = flow.text()
-	_step_label.text = "آموزش تمام شد"
+	_step_label.text = tr("TUTORIAL_DONE")
 	_next.hide()
 	_skip.hide()
 	await get_tree().create_timer(FINAL_TEXT_SECONDS).timeout

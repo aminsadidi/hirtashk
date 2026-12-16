@@ -74,10 +74,10 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 128)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
-text = "دوباره"
+text = "RESULT_AGAIN"
 
 [node name="MenuButton" type="Button" parent="Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
-text = "منوی اصلی"
+text = "RESULT_MENU"

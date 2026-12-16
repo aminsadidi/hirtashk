@@ -43,7 +43,7 @@ func test_tutorial_first_step_and_play_advances() -> void:
 			uid = c.uid
 	assert_bool(session.play(uid, 0)).is_true()
 	await await_millis(100)
-	assert_str((runner.find_child("CoachText") as Label).text).is_equal(TutorialFlow.TEXTS[TutorialFlow.END_TURN])
+	assert_str((runner.find_child("CoachText") as Label).text).is_equal(tr(TutorialFlow.TEXT_KEYS[TutorialFlow.END_TURN]))
 
 
 func test_tutorial_skip_marks_done() -> void:

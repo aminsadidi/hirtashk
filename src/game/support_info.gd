@@ -5,9 +5,9 @@ extends RefCounted
 
 const EMAIL: String = ""
 const PHONE: String = ""
-const PENDING_TEXT: String = "به‌زودی"
+const PENDING_KEY: String = "CONTACT_PENDING"
 
 
 ## متن قابل نمایش: اگر مقدار خالی بود «به‌زودی»، وگرنه خود مقدار با رقم فارسی.
 static func display(value: String) -> String:
-	return PENDING_TEXT if value.is_empty() else Fa.digits(value)
+	return String(TranslationServer.translate(PENDING_KEY)) if value.is_empty() else Fa.digits(value)
