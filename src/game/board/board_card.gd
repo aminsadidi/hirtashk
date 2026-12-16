@@ -12,3 +12,9 @@ func show_info() -> void:
 	_name_label.text = card_info.get("name_fa", "")
 	_cost_label.text = Fa.digits(card_info.get("cost", 0))
 	_power_label.text = Fa.digits(card_info.get("power", 0))
+
+
+## قدرت نمایش‌داده‌شده را عوض می‌کند.
+func set_power(power: int) -> void:
+	card_info["power"] = power
+	_power_label.text = Fa.digits(power)

@@ -1,6 +1,7 @@
 extends Control
 ## منوی اصلی بازی.
 
+const BOARD_SCENE: String = "res://scenes/board/board.tscn"
 const SETTINGS_SCENE: String = "res://scenes/menu/settings_menu.tscn"
 const CONTACT_SCENE: String = "res://scenes/menu/contact_screen.tscn"
 
@@ -14,6 +15,7 @@ const CONTACT_SCENE: String = "res://scenes/menu/contact_screen.tscn"
 
 func _ready() -> void:
 	SettingsStore.load_from().apply()
+	_play_button.pressed.connect(_open.bind(BOARD_SCENE))
 	_settings_button.pressed.connect(_open.bind(SETTINGS_SCENE))
 	_contact_button.pressed.connect(_open.bind(CONTACT_SCENE))
 	_quit_button.pressed.connect(_quit)

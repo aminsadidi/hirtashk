@@ -1,0 +1,75 @@
+extends GdUnitTestSuite
+## MatchSession: بازی/پس‌گرفتن، اعتبارسنجی، پایان نوبت و مسابقه‌ی کامل.
+
+
+func _session(seed_value: int = 7) -> MatchSession:
+	return MatchSession.start(seed_value, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
+
+
+func _cheap_card(s: MatchSession) -> CardInstance:
+	for c: CardInstance in s.state.players[0].hand:
+		if RulesEngine.card_cost(s.state, c) <= s.state.players[0].farr:
+			return c
+	return null
+
+
+func test_start_begins_turn_one() -> void:
+	var s: MatchSession = _session()
+	assert_int(s.state.turn).is_equal(1)
+	assert_str(s.state.phase).is_equal(MatchState.PHASE_ACTION)
+	assert_int(s.farr_left()).is_equal(1)
+
+
+func test_invalid_config_returns_null() -> void:
+	var bad: Array[String] = ["kaveh"]
+	assert_object(MatchSession.start(1, bad, BotSim.DECK, ["hirtashk", "hirtashk"])).is_null()
+
+
+func test_play_and_unplay() -> void:
+	var s: MatchSession = _session()
+	var c: CardInstance = _cheap_card(s)
+	assert_object(c).is_not_null()
+	assert_bool(s.play(c.uid, 0)).is_true()
+	assert_int(s.pending.size()).is_equal(1)
+	assert_int(s.farr_left()).is_equal(1 - RulesEngine.card_cost(s.state, c))
+	assert_bool(s.can_play(c.uid, 1)).is_false() # قبلاً گذاشته شده
+	assert_bool(s.unplay(c.uid)).is_true()
+	assert_bool(s.unplay(c.uid)).is_false()
+	assert_int(s.farr_left()).is_equal(1)
+
+
+func test_rejects_bad_location_and_foreign_card() -> void:
+	var s: MatchSession = _session()
+	var c: CardInstance = _cheap_card(s)
+	assert_bool(s.can_play(c.uid, 5)).is_false()
+	assert_bool(s.play(s.state.players[1].hand[0].uid, 0)).is_false()
+
+
+func test_over_budget_refused() -> void:
+	var s: MatchSession = _session()
+	var costly: CardInstance = null
+	for c: CardInstance in s.state.players[0].hand:
+		if RulesEngine.card_cost(s.state, c) > s.state.players[0].farr:
+			costly = c
+	if costly != null:
+		assert_bool(s.can_play(costly.uid, 0)).is_false()
+
+
+func test_end_turn_advances_and_returns_events() -> void:
+	var s: MatchSession = _session()
+	var events: Array[GameEvent] = s.end_turn()
+	assert_int(s.state.turn).is_equal(2)
+	assert_str(s.state.phase).is_equal(MatchState.PHASE_ACTION)
+	assert_bool(events.any(func(e: GameEvent) -> bool: return e.type == "turn_started")).is_true()
+	assert_int(s.pending.size()).is_equal(0)
+
+
+func test_full_match_without_plays_ends() -> void:
+	var s: MatchSession = _session(11)
+	var guard: int = 0
+	while s.state.phase != MatchState.PHASE_ENDED and guard < 10:
+		s.end_turn()
+		guard += 1
+	assert_str(s.state.phase).is_equal(MatchState.PHASE_ENDED)
+	assert_int(s.state.winner).is_not_equal(-1)
+	assert_int(s.end_turn().size()).is_equal(0)

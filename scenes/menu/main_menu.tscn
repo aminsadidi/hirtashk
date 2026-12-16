@@ -61,8 +61,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 128)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
-text = "بازی (به‌زودی)"
-disabled = true
+text = "بازی"
 
 [node name="Gap" type="Control" parent="Column"]
 custom_minimum_size = Vector2(0, 8)

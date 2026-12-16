@@ -23,5 +23,11 @@ func set_location_name(name_fa: String) -> void:
 	_name_label.text = name_fa
 
 
+## مجموع قدرت از موتور (با پیوند دوره و کارت‌های پنهان)؛ جایگزین جمع ساده‌ی کارت‌ها.
+func show_totals(mine: int, theirs: int) -> void:
+	_show_power(mine, player_power)
+	_show_power(theirs, opponent_power)
+
+
 func _show_power(total: int, label: Label) -> void:
 	label.text = "قدرت: " + Fa.digits(total)

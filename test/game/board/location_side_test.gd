@@ -25,7 +25,7 @@ func test_opponent_side_rejects_player_drops() -> void:
 	var board: Board = runner.scene() as Board
 	var side: LocationSide = (board.locations[0] as LocationColumn).opponent_side
 	var card: BoardCard = auto_free(preload("res://scenes/board/board_card.tscn").instantiate())
-	assert_bool(side._card_can_be_added([card])).is_false()
+	assert_bool(side.check_card_can_be_dropped([card])).is_false()
 
 
 func test_power_total_label_updates() -> void:

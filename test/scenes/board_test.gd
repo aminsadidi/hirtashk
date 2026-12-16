@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## صحنه‌ی تخته: ساختار، دست آزمایشی، برچسب‌ها و سیگنال پایان نوبت.
+## صحنه‌ی تخته: ساختار، رندر جلسه، برچسب‌ها و سیگنال پایان نوبت.
 
 const BOARD: String = "res://scenes/board/board.tscn"
 
@@ -20,16 +20,30 @@ func test_three_locations_two_sides_four_slots() -> void:
 	for column: LocationColumn in board.locations:
 		for side: LocationSide in [column.opponent_side, column.player_side]:
 			assert_int(side.get_node("Slots").get_child_count()).is_equal(LocationSide.MAX_CARDS)
-	assert_str((board.locations[0].find_child("NameLabel") as Label).text).is_equal("دماوند")
 
 
-func test_hand_gets_cards_from_content_db() -> void:
+func test_attach_renders_hand_and_location_names() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var board: Board = _board(runner)
+	var session: MatchSession = MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
+	board.attach(session)
 	await await_millis(100)
-	var hand: Hand = _board(runner).hand
-	assert_int(hand.get_card_count()).is_equal(Board.DEMO_HAND.size())
-	var first: BoardCard = hand.find_child("NameLabel", true, false).owner
-	assert_str((first.find_child("NameLabel") as Label).text).is_equal("کاوه‌ی آهنگر")
+	assert_int(board.hand.get_card_count()).is_equal(session.state.players[0].hand.size())
+	var first_name: String = (board.locations[0] as LocationColumn).find_child("NameLabel").text
+	assert_str(first_name).is_not_equal(Board.HIDDEN_NAME)
+	assert_str((board.locations[2] as LocationColumn).find_child("NameLabel").text).is_equal(Board.HIDDEN_NAME)
+
+
+func test_end_turn_button_advances_session() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var board: Board = _board(runner)
+	var session: MatchSession = MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
+	board.attach(session)
+	await await_millis(100)
+	(runner.find_child("EndTurnButton") as Button).pressed.emit()
+	await await_millis(800)
+	assert_int(session.state.turn).is_equal(2)
+	assert_int(board.hand.get_card_count()).is_equal(session.state.players[0].hand.size())
 
 
 func test_farr_and_turn_use_persian_digits() -> void:
