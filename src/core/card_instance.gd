@@ -9,14 +9,16 @@ var power_base: int = 0
 var power_mods: int = 0
 ## تغییر هزینه (مثلاً از cost_mod)؛ هزینه‌ی نهایی هیچ‌وقت زیر ۰ نمی‌رود.
 var cost_mod: int = 0
+## سهم اثرهای پایدار/پیوند در قدرت؛ فقط Ongoing.recompute آن را می‌نویسد.
+var power_ongoing: int = 0
 
 
 func power() -> int:
-	return power_base + power_mods
+	return power_base + power_mods + power_ongoing
 
 
 func to_dict() -> Dictionary:
-	return {"uid": uid, "def_id": def_id, "owner": owner, "power_base": power_base, "power_mods": power_mods, "cost_mod": cost_mod}
+	return {"uid": uid, "def_id": def_id, "owner": owner, "power_base": power_base, "power_mods": power_mods, "cost_mod": cost_mod, "power_ongoing": power_ongoing}
 
 
 static func from_dict(d: Dictionary) -> CardInstance:
@@ -27,6 +29,7 @@ static func from_dict(d: Dictionary) -> CardInstance:
 	c.power_base = int(d["power_base"])
 	c.power_mods = int(d["power_mods"])
 	c.cost_mod = int(d["cost_mod"])
+	c.power_ongoing = int(d["power_ongoing"])
 	return c
 
 

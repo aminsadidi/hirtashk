@@ -11,6 +11,7 @@ static func apply(ctx: EffectContext, ab: Dictionary) -> void:
 				side.erase(c)
 				c.power_mods = 0
 				c.cost_mod = 0
+				c.power_ongoing = 0
 				ctx.state.players[c.owner].graveyard.append(c)
 				ctx.events.append(GameEvent.make("card_destroyed", {"player": c.owner, "uid": c.uid, "location": loc}))
 				break

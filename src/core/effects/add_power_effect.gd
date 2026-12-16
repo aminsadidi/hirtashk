@@ -12,9 +12,9 @@ static func apply(ctx: EffectContext, ab: Dictionary) -> void:
 		change(ctx, c, amount)
 
 
-## تنها راه تغییر قدرت در موتور (کار ۰۵ «کم نمی‌شود/اضافه نمی‌گیرد» را اینجا اعمال می‌کند).
+## تنها راه تغییر دائمی قدرت در موتور. «کم نمی‌شود» / «اضافه نمی‌گیرد» (Ongoing.allows) تغییر را بی‌اثر می‌کند.
 static func change(ctx: EffectContext, c: CardInstance, delta: int) -> void:
-	if delta == 0:
+	if delta == 0 or not Ongoing.allows(ctx, c, delta):
 		return
 	c.power_mods += delta
 	ctx.events.append(GameEvent.make("power_changed", {"uid": c.uid, "delta": delta, "power": c.power()}))

@@ -159,6 +159,7 @@ static func resolve_turn(state: MatchState, actions_p0: Array[PlayAction], actio
 	for p: int in [first, 1 - first]:
 		for a: PlayAction in actions[p]:
 			_reveal(ctx, p, a)
+	Ongoing.recompute(ctx)
 	s.phase = MatchState.PHASE_RESOLVED
 	return r
 
@@ -180,10 +181,7 @@ static func total_power(s: MatchState, p: int) -> int:
 
 
 static func location_power(s: MatchState, loc: int, p: int) -> int:
-	var total: int = 0
-	for c: CardInstance in s.locations[loc].cards[p]:
-		total += c.power()
-	return total
+	return Ongoing.location_power(s, loc, p)
 
 
 static func _reveal(ctx: EffectContext, p: int, a: PlayAction) -> void:

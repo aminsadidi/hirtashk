@@ -53,7 +53,8 @@ A hidden location has no rule effect: playing there is always allowed. A reveale
    2. Pending "next card" buffs of this player on this location (`next_card_buffs`, oldest first) are applied
       to the card and removed (Kaveh). Buffs of the other player stay.
    3. Its `on_reveal` abilities run in array order through `EffectRegistry`. Unknown effects do nothing.
-5. `phase = "resolved"`.
+   During this step `power_ongoing` values are still those of the last recompute (new cards have 0).
+5. Recompute ongoing power (below), then `phase = "resolved"`.
 
 ### Targets (`Targets.cards`)
 
@@ -83,3 +84,28 @@ Player targets (`draw`, `add_farr`): `player_mine` (default) or `player_enemy`.
 | `destroy` | target leaves its location, `power_mods = cost_mod = 0`, goes to its owner's graveyard | `card_destroyed {player, uid, location}` |
 | `cost_mod` | `cost_mod += amount`; effective cost = `max(0, base cost + cost_mod)` | `cost_changed {uid, delta, cost}` |
 | `add_farr` | `farr += amount`, or `farr_next += amount` when `delay_turns >= 1` | `farr_added {player, amount, next_turn}` |
+
+## Ongoing, bond and power (task 05)
+
+`power() = power_base + power_mods + power_ongoing`. `power_mods` is permanent (on_reveal effects);
+`power_ongoing` is rebuilt from scratch by `Ongoing.recompute` at the end of every `resolve_turn`.
+
+**Sources**: every revealed card on the board, in order location 0..2, player 0 then 1, placement order.
+Their `ongoing` and `bond` abilities (array order) are applied to `Targets.cards` (same targets/conditions as above):
+
+- `add_power`: adds `amount` to the target's ongoing sum.
+- `block_power_gain` (Rostam): target's ongoing sum, if positive, becomes 0.
+- `prevent_power_loss` (Esfandiyar): target's ongoing sum, if negative, becomes 0.
+
+Then for every card in the same order, if its new `power_ongoing` differs: event `power_changed {uid, delta, power}`.
+
+The same two blockers also apply to **permanent** changes while they are on the board: an `add_power`
+(or a Kaveh "next card" buff) with a positive delta on a gain-blocked card, or a negative delta on a
+loss-protected card, does nothing and makes no event (the buff is still used up).
+
+**Source conditions** (checked before targets; if false the ability does nothing):
+`only_card_mine_this_location: true` (the source is the only own revealed card here),
+`card_in_this_location: id` with `side` = `mine` (default) / `enemy` / `any`.
+
+**Era bond**: `location_power(loc, p)` = sum of `power()` of p's cards there, **+3** if at least 3 of them share
+an era. It counts on hidden locations too (it is not a location rule). `total_power` (reveal order) uses it.
