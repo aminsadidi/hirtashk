@@ -1,0 +1,21 @@
+{
+	"id": "sohrab",
+	"name_fa": "سهراب",
+	"kind": "hero",
+	"rarity": "epic",
+	"era": "myth",
+	"cost": 4,
+	"power": 7,
+	"abilities": [
+		{
+			"trigger": "bond",
+			"effect": "add_power",
+			"target": "self",
+			"amount": -4,
+			"condition": {
+				"card_in_this_location": "rostam",
+				"side": "enemy"
+			}
+		}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"id": "ariobarzan",
+	"name_fa": "آریوبرزن",
+	"kind": "hero",
+	"rarity": "epic",
+	"era": "kings",
+	"cost": 4,
+	"power": 3,
+	"abilities": [
+		{
+			"trigger": "ongoing",
+			"effect": "limit_enemy_slots",
+			"amount": 2
+		}
+	]
+}

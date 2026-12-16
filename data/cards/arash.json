@@ -1,0 +1,23 @@
+{
+	"id": "arash",
+	"name_fa": "آرش کمانگیر",
+	"kind": "hero",
+	"rarity": "legendary",
+	"era": "myth",
+	"cost": 5,
+	"power": 3,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "set_power",
+			"target": "self",
+			"amount": 0
+		},
+		{
+			"trigger": "on_reveal",
+			"effect": "add_power",
+			"target": "other_cards_mine_this_location",
+			"amount": 3
+		}
+	]
+}

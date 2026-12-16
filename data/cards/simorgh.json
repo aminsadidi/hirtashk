@@ -1,0 +1,16 @@
+{
+	"id": "simorgh",
+	"name_fa": "سیمرغ",
+	"kind": "hero",
+	"rarity": "legendary",
+	"era": "myth",
+	"cost": 3,
+	"power": 2,
+	"abilities": [
+		{
+			"trigger": "ongoing",
+			"effect": "return_first_destroyed",
+			"target": "cards_mine"
+		}
+	]
+}

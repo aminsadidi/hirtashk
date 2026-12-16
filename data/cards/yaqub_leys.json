@@ -1,0 +1,20 @@
+{
+	"id": "yaqub_leys",
+	"name_fa": "یعقوب لیث",
+	"kind": "hero",
+	"rarity": "epic",
+	"era": "kings",
+	"cost": 3,
+	"power": 4,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "add_power",
+			"target": "self",
+			"amount": 3,
+			"condition": {
+				"behind_here": true
+			}
+		}
+	]
+}

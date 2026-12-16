@@ -1,0 +1,10 @@
+{
+	"id": "elephant_rider",
+	"name_fa": "فیل‌سوار",
+	"kind": "soldier",
+	"rarity": "rare",
+	"era": "kings",
+	"cost": 5,
+	"power": 8,
+	"abilities": []
+}

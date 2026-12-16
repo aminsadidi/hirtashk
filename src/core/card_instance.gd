@@ -13,6 +13,8 @@ var cost_mod: int = 0
 var power_ongoing: int = 0
 ## تا پایان این نوبت پنهان است (فرمان گردآفرید): قدرتش حساب نمی‌شود، توانایی‌اش خاموش است و هدف نمی‌شود.
 var hidden_until: int = 0
+## توانایی یک‌بارمصرف این کارت (بازگشت جاویدان، سیمرغ) مصرف شده است.
+var used: bool = false
 
 
 func is_hidden(turn: int) -> bool:
@@ -24,7 +26,7 @@ func power() -> int:
 
 
 func to_dict() -> Dictionary:
-	return {"uid": uid, "def_id": def_id, "owner": owner, "power_base": power_base, "power_mods": power_mods, "cost_mod": cost_mod, "power_ongoing": power_ongoing, "hidden_until": hidden_until}
+	return {"uid": uid, "def_id": def_id, "owner": owner, "power_base": power_base, "power_mods": power_mods, "cost_mod": cost_mod, "power_ongoing": power_ongoing, "hidden_until": hidden_until, "used": used}
 
 
 static func from_dict(d: Dictionary) -> CardInstance:
@@ -37,6 +39,7 @@ static func from_dict(d: Dictionary) -> CardInstance:
 	c.cost_mod = int(d["cost_mod"])
 	c.power_ongoing = int(d["power_ongoing"])
 	c.hidden_until = int(d.get("hidden_until", 0))
+	c.used = bool(d.get("used", false))
 	return c
 
 

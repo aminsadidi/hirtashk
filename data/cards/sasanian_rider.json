@@ -1,0 +1,23 @@
+{
+	"id": "sasanian_rider",
+	"name_fa": "سوار ساسانی",
+	"kind": "soldier",
+	"rarity": "rare",
+	"era": "kings",
+	"cost": 3,
+	"power": 4,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "move",
+			"target": "self",
+			"to": "most_empty_location"
+		},
+		{
+			"trigger": "on_reveal",
+			"effect": "add_power",
+			"target": "self",
+			"amount": 1
+		}
+	]
+}

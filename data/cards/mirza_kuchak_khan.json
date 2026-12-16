@@ -1,0 +1,20 @@
+{
+	"id": "mirza_kuchak_khan",
+	"name_fa": "میرزا کوچک‌خان",
+	"kind": "hero",
+	"rarity": "legendary",
+	"era": "modern",
+	"cost": 3,
+	"power": 4,
+	"abilities": [
+		{
+			"trigger": "ongoing",
+			"effect": "add_power",
+			"target": "self",
+			"amount": 3,
+			"condition": {
+				"location_tag": "forest"
+			}
+		}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"id": "shapur",
+	"name_fa": "شاپور",
+	"kind": "hero",
+	"rarity": "epic",
+	"era": "kings",
+	"cost": 3,
+	"power": 4,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "return_to_hand",
+			"target": "random_enemy_this_location"
+		}
+	]
+}

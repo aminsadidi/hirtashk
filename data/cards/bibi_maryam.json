@@ -1,0 +1,20 @@
+{
+	"id": "bibi_maryam",
+	"name_fa": "بی‌بی مریم بختیاری",
+	"kind": "hero",
+	"rarity": "epic",
+	"era": "modern",
+	"cost": 4,
+	"power": 5,
+	"abilities": [
+		{
+			"trigger": "on_reveal",
+			"effect": "add_power",
+			"target": "other_cards_mine_this_location",
+			"amount": 1,
+			"condition": {
+				"kind": "soldier"
+			}
+		}
+	]
+}

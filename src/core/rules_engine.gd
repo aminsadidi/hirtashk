@@ -144,6 +144,8 @@ static func validate_actions(s: MatchState, p: int, actions: Array[PlayAction]) 
 			return "location_full"
 		total_cost += card_cost(s, card)
 		played[a.card_uid] = a.location
+	if not played.is_empty():
+		total_cost = maxi(0, total_cost - ps.discount)
 	if total_cost > ps.farr:
 		return "over_budget"
 	if farman != null:
@@ -178,6 +180,7 @@ static func resolve_turn(state: MatchState, actions_p0: Array[PlayAction], actio
 			if l.played[p] == 1:
 				ctx.first_here[c.uid] = true
 			ctx.unrevealed[c.uid] = true
+			s.players[p].discount = 0
 	for p: int in [first, 1 - first]:
 		for a: PlayAction in actions[p]:
 			if not a.farman:
@@ -291,6 +294,7 @@ static func _reveal(ctx: EffectContext, p: int, a: PlayAction) -> void:
 
 ## قانون‌های end_of_turn سنگرهای رو‌شده، سنگر ۰..۲ (مثل خلیج فارس).
 static func _end_of_turn(ctx: EffectContext) -> void:
+	DelayedPowerEffect.settle(ctx)
 	for loc: int in ctx.state.locations.size():
 		var rule: Dictionary = active_rule(ctx.state, loc)
 		if rule.get("trigger", "") == "end_of_turn":
@@ -336,7 +340,13 @@ static func card_cost(s: MatchState, c: CardInstance) -> int:
 ## تعداد خانه‌ی بازیکن p در سنگر loc (slots سنگر + خانه‌های اضافه‌ی او).
 static func location_capacity(s: MatchState, loc: int, p: int) -> int:
 	var l: LocationState = s.locations[loc]
-	return (s.db.locations[l.def_id] as LocationDef).slots + l.extra_slots[p]
+	var cap: int = (s.db.locations[l.def_id] as LocationDef).slots + l.extra_slots[p]
+	for c: CardInstance in l.cards[1 - p]:
+		if not c.is_hidden(s.turn):
+			for ab: Dictionary in (s.db.cards[c.def_id] as CardDef).abilities:
+				if ab["effect"] == "limit_enemy_slots":
+					cap = mini(cap, int(ab["amount"]))
+	return cap
 
 
 ## سنگر پنهان هیچ قانونی ندارد؛ سنگر رو‌شده با forbid_play در نوبت‌های condition.turns بسته است.
