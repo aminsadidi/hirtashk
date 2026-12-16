@@ -6,13 +6,15 @@ var def_id: String = ""
 var revealed: bool = false
 var cards: Array = [[] as Array[CardInstance], [] as Array[CardInstance]]
 var extra_slots: Array[int] = [0, 0]
+## قدرت اضافه برای «کارت بعدی» هر بازیکن اینجا (مثل کاوه): [{"owner": int, "amount": int}] به ترتیب ثبت.
+var next_card_buffs: Array[Dictionary] = []
 
 
 func to_dict() -> Dictionary:
 	return {
 		"def_id": def_id, "revealed": revealed,
 		"cards": [CardInstance.list_to_dicts(cards[0]), CardInstance.list_to_dicts(cards[1])],
-		"extra_slots": extra_slots.duplicate(),
+		"extra_slots": extra_slots.duplicate(), "next_card_buffs": next_card_buffs.duplicate(true),
 	}
 
 
@@ -22,4 +24,6 @@ static func from_dict(d: Dictionary) -> LocationState:
 	l.revealed = d["revealed"]
 	l.cards = [CardInstance.list_from_dicts(d["cards"][0]), CardInstance.list_from_dicts(d["cards"][1])]
 	l.extra_slots = [int(d["extra_slots"][0]), int(d["extra_slots"][1])]
+	for b: Variant in d["next_card_buffs"]:
+		l.next_card_buffs.append({"owner": int(b["owner"]), "amount": int(b["amount"])})
 	return l
