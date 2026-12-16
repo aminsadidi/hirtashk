@@ -29,6 +29,10 @@ enabled=PackedStringArray("res://addons/MyketInAppBilling/plugin.cfg", "res://ad
 
 theme/custom_font="res://assets/fonts/vazirmatn/Vazirmatn-Regular.ttf"
 
+[hirtashk]
+
+myket_public_key=""
+
 [input_devices]
 
 pointing/emulate_touch_from_mouse=true

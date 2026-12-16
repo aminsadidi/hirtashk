@@ -1,0 +1,54 @@
+# Platform: Myket purchases (M3-e)
+
+Payments go **only** through `addons/MyketInAppBilling` (never edited here). Code is in `src/platform/store/`:
+
+| File | Role |
+|---|---|
+| `store_backend.gd` | Interface: `init(skus)`, `purchase(sku)`, `consume(sku, token)`, `query_owned()`, `is_available()`; signals `connected`, `products_loaded`, `purchase_finished`, `consume_finished`, `owned_loaded`. Base class = "unavailable". |
+| `myket_backend.gd` | Wraps the addon singleton. Available only on Android + Myket plugin + public key set. |
+| `fake_backend.gd` | Editor/tests: instant success, `mode = "cancel" / "fail"`, prices show as `TEST`. |
+| `store.gd` | Picks the backend (Myket, else Fake in the editor, else unavailable), catalog, pure `Store.grant(sku, profile)`, buy / restore, idempotency. |
+| `purchase_ledger.gd` | `user://purchases.json`: processed tokens + starter-pack flag. |
+
+Screen: `scenes/shop/shop_screen.tscn` (menu button «فروشگاه»).
+
+## Products (SKU ids to create in the Myket panel)
+
+| SKU | Type | Contents |
+|---|---|---|
+| `coins_small` | consumable | 100 coins |
+| `coins_large` | consumable | 600 coins |
+| `gold_chest` | consumable | one gold chest (purchase refused before paying if all 4 slots are full) |
+| `starter_pack` | non-consumable (one-time) | 300 coins + 1 silver chest (also needs a free slot) |
+
+Prices come from Myket (`querySkuDetailsForProducts`), set them in the panel; the UI shows «—» when unavailable.
+Display names/descriptions in the panel are free text. The in-game names are in `assets/i18n/strings.csv` (`SHOP_NAME_*`).
+
+## Public key (not a secret, not hard-coded)
+
+Copy the RSA public key from the Myket developer panel (in-app billing section) into the project setting
+`hirtashk/myket_public_key` (the `[hirtashk]` section of `project.godot`, `myket_public_key="..."`).
+It is empty by default, so with no key the shop reports "unavailable" on a phone. The key only lets the
+client library do a basic signature check; the **real** purchase verification (order/token check against Myket's
+server API with the developer access token) belongs to the private server later. Never put the access token in this repo.
+
+## Behavior
+
+- Grant happens once per purchase token (ledger in `user://purchases.json`), then consumables are consumed
+  (Myket `consume(sku)`). Unconsumed consumables found on connect/restore with an unseen token are granted once
+  and consumed (recovers a crash between payment and grant); already-processed tokens are only consumed.
+- Restore («بازیابی خریدها»): owned `starter_pack` with a missing local flag restores the flag only
+  (no coins/chest again). Consumables are never re-granted.
+
+## Android export
+
+The addon's export plugin (`export_plugin.gd`) adds the AAR libraries and Gradle dependencies automatically.
+To use it:
+
+1. Project > Install Android Build Template (Gradle build), and enable **Use Gradle Build** in the Android export preset.
+2. The plugin `MyketInAppBilling` is already enabled in `project.godot` (`editor_plugins`); the preset needs no extra checkbox.
+3. Permissions: the addon declares none in its own manifest. The Myket billing client AAR merges the one permission
+   it needs (`ir.mservices.market.BILLING`) plus the `<queries>` entry for Myket; do not add others by hand.
+   Check the merged manifest of the first build.
+4. Test on a phone with Myket installed, signed with the same key/package as registered in the Myket panel, using the
+   Myket test/sandbox flow.
