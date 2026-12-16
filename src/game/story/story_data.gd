@@ -4,7 +4,7 @@ extends RefCounted
 
 const CHAPTER_1: String = "res://data/story/chapter_1.json"
 const KHAN_COUNT: int = 7
-const BOTS: Array[String] = ["random", "greedy"]
+const BOTS: Array[String] = ["random", "greedy", "hard"]
 const TAUNT_KEYS: Array[String] = ["start", "losing", "winning"]
 ## از این خوان به بعد تیکه‌ی حریف الزامی است.
 const FIRST_TAUNT_KHAN: int = 5
@@ -94,6 +94,8 @@ static func _unique(items: Array) -> int:
 func make_bot(n: int, seed_value: int) -> Bot:
 	if str(khans[n - 1]["bot"]) == "random":
 		return RandomBot.new(seed_value)
+	if str(khans[n - 1]["bot"]) == "hard":
+		return HardBot.new(seed_value)
 	return GreedyBot.new()
 
 

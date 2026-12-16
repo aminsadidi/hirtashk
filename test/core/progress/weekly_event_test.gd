@@ -42,8 +42,9 @@ func test_title() -> void:
 
 func test_candidates_are_sorted_location_ids() -> void:
 	var c: Array[String] = WeeklyEvent.candidates(_db)
-	assert_int(c.size()).is_equal(_db.locations.size())
+	assert_int(c.size()).is_equal(_db.locations.size() - 1) # بدون غار دیو سپید (فقط داستان)
 	assert_array(c).contains(["damavand"])
+	assert_array(c).not_contains(["white_div_cave"])
 
 
 func test_event_pool_has_three_and_contains_event() -> void:

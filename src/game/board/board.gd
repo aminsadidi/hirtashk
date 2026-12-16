@@ -159,7 +159,7 @@ func _show_result() -> void:
 	var screen: ResultScreen = RESULT_SCENE.instantiate() as ResultScreen
 	add_child(screen)
 	screen.show_result(session.state)
-	screen.show_chest(PlayerData.on_match_end(session.state.winner == 0))
+	screen.show_chest(MatchRewards.apply(session, StoryRun.active()))
 	Sfx.play("win" if session.state.winner == 0 else "lose")
 	Haptics.buzz(MATCH_END_BUZZ_MS)
 	screen.again_pressed.connect(_play_again)

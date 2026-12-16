@@ -68,7 +68,7 @@
 			"id": "khan_7",
 			"title_fa": "دیو سپید",
 			"intro_fa": "به غار تاریک دیو سپید رسیده‌ای. این آخرین خوان است و سخت‌ترین. همه‌ی دلیری‌ات را جمع کن!",
-			"bot": "greedy",
+			"bot": "hard",
 			"commander": "hirtashk",
 			"deck": ["elephant_rider", "dariush", "fereydun", "sohrab", "esfandiyar", "kourosh", "nader_shah", "topchi", "simorgh", "shah_abbas", "yaqub_leys", "divband"],
 			"locations": ["white_div_cave", "arg_bam", "bisotun"],
