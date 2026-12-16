@@ -27,7 +27,7 @@ static func make_session() -> MatchSession:
 	pool.assign(k["locations"])
 	var deck: Array[String] = []
 	deck.assign(k["deck"])
-	return MatchSession.start(seed_value, BotSim.DECK, deck, ["hirtashk", str(k["commander"])], story.make_bot(current_khan, seed_value), pool)
+	return MatchSession.start(seed_value, PlayerData.player_deck(save_path), deck, ["hirtashk", str(k["commander"])], story.make_bot(current_khan, seed_value), pool)
 
 
 ## نتیجه را روی save اعمال می‌کند: برد/باخت و باز شدن خوان بعدی (فقط بردِ خوانِ بعدیِ باز نشده).

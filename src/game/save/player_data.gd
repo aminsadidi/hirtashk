@@ -1,0 +1,73 @@
+class_name PlayerData
+extends RefCounted
+## پیشرفت بازیکن روی دیسک: پروفایل زنده، دسته و ثبت نتیجه‌ی مسابقه. مسیر پیش‌فرض همان StoryRun.save_path است.
+
+const PROFILE_KEYS: Array[String] = ["collection", "chests", "cycle_pos", "pity", "rng"]
+
+static var _db: ContentDb
+
+
+static func content() -> ContentDb:
+	if _db == null:
+		_db = ContentDb.new()
+		_db.load_all()
+	return _db
+
+
+static func _path(path: String) -> String:
+	return path if path != "" else StoryRun.save_path
+
+
+## ذخیره را می‌خواند و data.player را می‌سازد (پروفایل خراب یا خالی = پروفایل تازه با بذر زمان).
+static func load(path: String = "") -> SaveData:
+	var data: SaveData = SaveStore.load_from(_path(path))
+	if _profile_ok(data.profile):
+		data.player = Profile.from_dict(data.profile, content())
+	else:
+		data.player = Profile.new_profile(int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec(), content())
+	return data
+
+
+static func save(data: SaveData, path: String = "") -> Error:
+	if data.player != null:
+		data.profile = data.player.to_dict()
+	return SaveStore.save(data, _path(path))
+
+
+static func _profile_ok(d: Dictionary) -> bool:
+	for key: String in PROFILE_KEYS:
+		if not d.has(key):
+			return false
+	return d["collection"] is Dictionary and d["chests"] is Dictionary and d["rng"] is Dictionary \
+		and (d["collection"] as Dictionary).has("cards") and (d["collection"] as Dictionary).has("coins") \
+		and (d["chests"] as Dictionary).get("slots") is Array and (d["chests"]["slots"] as Array).size() == ChestSlots.SIZE
+
+
+## ۱۲ شناسه‌ی متمایز که همه در کلکسیون هستند.
+static func deck_valid(deck: Array[String], collection: Collection) -> bool:
+	if deck.size() != SaveData.DECK_SIZE:
+		return false
+	var seen: Dictionary = {}
+	for id: String in deck:
+		if seen.has(id) or not collection.owns(id):
+			return false
+		seen[id] = true
+	return true
+
+
+## دسته‌ی ذخیره‌شده اگر معتبر باشد، وگرنه دسته‌ی شروع.
+static func player_deck(path: String = "") -> Array[String]:
+	var data: SaveData = PlayerData.load(path)
+	if deck_valid(data.deck, data.player.collection):
+		return data.deck.duplicate()
+	return BotSim.DECK.duplicate()
+
+
+## پس از مسابقه: در برد صندوق می‌افتد و ذخیره می‌شود؛ نوع صندوق یا "" (باخت/جای خالی نبود).
+static func on_match_end(won: bool, path: String = "") -> String:
+	if not won:
+		return ""
+	var data: SaveData = PlayerData.load(path)
+	var chest: String = Profile.on_win(data.player)
+	save(data, path)
+	return chest

@@ -25,12 +25,12 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 56.0
-offset_top = 150.0
+offset_top = 96.0
 offset_right = -56.0
-offset_bottom = -110.0
+offset_bottom = -70.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="Column"]
 unique_name_in_owner = true
@@ -58,16 +58,28 @@ size_flags_vertical = 3
 
 [node name="StoryButton" type="Button" parent="Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 128)
+custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "داستان"
 
 [node name="PlayButton" type="Button" parent="Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 104)
+custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
 text = "بازی سریع"
+
+[node name="CollectionButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+text = "مجموعه"
+
+[node name="ChestsButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+text = "صندوق‌ها"
 
 [node name="Gap" type="Control" parent="Column"]
 custom_minimum_size = Vector2(0, 8)
@@ -75,18 +87,18 @@ layout_mode = 2
 
 [node name="SettingsButton" type="Button" parent="Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 104)
+custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
 text = "تنظیمات"
 
 [node name="ContactButton" type="Button" parent="Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 104)
+custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
 text = "تماس با ما"
 
 [node name="QuitButton" type="Button" parent="Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 104)
+custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
 text = "خروج"

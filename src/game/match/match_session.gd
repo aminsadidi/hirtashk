@@ -34,10 +34,10 @@ static func start(seed_value: int, deck: Array[String], bot_deck: Array[String],
 	return session
 
 
-## بازی پیش‌فرض: دسته‌ی شروع در برابر GreedyBot با بذر تصادفی.
+## بازی پیش‌فرض: دسته‌ی ذخیره‌شده‌ی بازیکن (یا دسته‌ی شروع) در برابر GreedyBot با بذر تصادفی.
 static func start_default() -> MatchSession:
 	var seed_value: int = int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec()
-	return start(seed_value, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
+	return start(seed_value, PlayerData.player_deck(), BotSim.DECK, ["hirtashk", "hirtashk"])
 
 
 func can_play(uid: int, loc: int) -> bool:

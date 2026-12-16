@@ -3,6 +3,8 @@ extends GdUnitTestSuite
 
 const MAIN_MENU: String = "res://scenes/menu/main_menu.tscn"
 const SETTINGS: String = "res://scenes/menu/settings_menu.tscn"
+const COLLECTION: String = "res://scenes/collection/collection_screen.tscn"
+const CHESTS: String = "res://scenes/chests/chests_screen.tscn"
 const CONTACT: String = "res://scenes/menu/contact_screen.tscn"
 const SETTINGS_PATH: String = "user://menu_test_settings.cfg"
 
@@ -17,7 +19,7 @@ func test_main_menu_is_the_start_scene() -> void:
 
 
 func test_all_screens_are_rtl() -> void:
-	for path: String in [MAIN_MENU, SETTINGS, CONTACT]:
+	for path: String in [MAIN_MENU, SETTINGS, CONTACT, COLLECTION, CHESTS]:
 		var scene: PackedScene = load(path)
 		assert_object(scene).is_not_null()
 		var root: Control = auto_free(scene.instantiate())
@@ -29,12 +31,14 @@ func test_main_menu_links_point_to_real_scenes() -> void:
 	var constants: Dictionary = menu_script.get_script_constant_map()
 	assert_bool(ResourceLoader.exists(constants["SETTINGS_SCENE"])).is_true()
 	assert_bool(ResourceLoader.exists(constants["CONTACT_SCENE"])).is_true()
+	assert_bool(ResourceLoader.exists(constants["COLLECTION_SCENE"])).is_true()
+	assert_bool(ResourceLoader.exists(constants["CHESTS_SCENE"])).is_true()
 	assert_bool(ResourceLoader.exists(SubScreen.MAIN_MENU_SCENE)).is_true()
 
 
 func test_main_menu_buttons() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(MAIN_MENU)
-	for button_name: String in ["StoryButton", "PlayButton", "SettingsButton", "ContactButton", "QuitButton"]:
+	for button_name: String in ["StoryButton", "PlayButton", "CollectionButton", "ChestsButton", "SettingsButton", "ContactButton", "QuitButton"]:
 		var button: Button = runner.find_child(button_name)
 		assert_bool(button.disabled).is_false()
 		assert_int(button.pressed.get_connections().size()).is_equal(1)
