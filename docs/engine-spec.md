@@ -48,13 +48,16 @@ A hidden location has no rule effect: playing there is always allowed. A reveale
    Event `reveal_order {first}`.
 3. Place all cards face down: player 0's actions in order, then player 1's. Each card leaves the hand and is
    appended to `locations[loc].cards[p]`. Face-down cards are not targets of any effect.
+   Each location counts plays per player (`played[p]`); a card that is its owner's first play there is a "first card".
 4. Reveal: all actions of `first` in their order, then all actions of the other player. For each card:
    1. Event `card_revealed {player, uid, location}`.
    2. Pending "next card" buffs of this player on this location (`next_card_buffs`, oldest first) are applied
       to the card and removed (Kaveh). Buffs of the other player stay.
-   3. Its `on_reveal` abilities run in array order through `EffectRegistry`. Unknown effects do nothing.
+   3. Takht-e Jamshid (`first_card_each_side`, revealed location only): a "first card" gets `add_power amount`.
+   4. Its `on_reveal` abilities run in array order through `EffectRegistry`. Unknown effects do nothing.
    During this step `power_ongoing` values are still those of the last recompute (new cards have 0).
-5. Recompute ongoing power (below), then `phase = "resolved"`.
+5. `end_of_turn` rules of revealed locations, location 0..2 (Persian Gulf), applied like an ability whose source is the location.
+6. Recompute ongoing power (below), then `phase = "resolved"`.
 
 ### Targets (`Targets.cards`)
 
@@ -109,3 +112,22 @@ loss-protected card, does nothing and makes no event (the buff is still used up)
 
 **Era bond**: `location_power(loc, p)` = sum of `power()` of p's cards there, **+3** if at least 3 of them share
 an era. It counts on hidden locations too (it is not a location rule). `total_power` (reveal order) uses it.
+
+## Location rules (task 06)
+
+A location rule works only while the location is **revealed** (`RulesEngine.active_rule` returns `{}` for hidden ones).
+A rule is applied like an ability whose source is the location itself (`source = null`, owner 0, both sides as targets).
+
+| location | rule | where it is applied |
+|---|---|---|
+| damavand | ongoing `add_power` +2, `all_cards_this_location`, era myth | recompute |
+| takht_jamshid | +3 to each player's first card played here | reveal step 4.3 |
+| gilan_forest | `lock_cards`: cards here are not destroyed (later: not moved) | `destroy` |
+| tange_pars | `slots = 3` | validation |
+| bisotun | `double_ongoing`: `add_power` of **ongoing** card abilities whose source is here counts twice (bond does not) | recompute |
+| kavir_lut | `forbid_play` on turns 4 and 5 | validation (`location_forbidden`) |
+| persian_gulf | end of turn: cards here with **base** cost 1 get permanent +1 (both sides) | step 5 |
+| arg_bam | ongoing `prevent_power_loss` for all cards here | recompute and permanent changes |
+
+In recompute, for each location 0..2 the location's ongoing power rule comes first, then its cards.
+Only `add_power`, `block_power_gain` and `prevent_power_loss` take part in recompute.

@@ -20,7 +20,7 @@ static func cards(ctx: EffectContext, ab: Dictionary) -> Array[CardInstance]:
 			pool.erase(ctx.source)
 		"enemy_cards_this_location", "random_enemy_this_location":
 			pool = _at(ctx, here, foe)
-		"cards_this_location":
+		"cards_this_location", "all_cards_this_location":
 			pool = _at(ctx, here, 0) + _at(ctx, here, 1)
 		"cards_mine":
 			pool = _all(ctx, me)

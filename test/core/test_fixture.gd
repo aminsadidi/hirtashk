@@ -8,10 +8,17 @@ const STARTER: Array[String] = ["kaveh", "rakhsh", "esfandiyar", "rostam", "pars
 static var _db: ContentDb
 
 
+const PLAIN: Array[String] = ["plain_a", "plain_b", "plain_c"]
+
+
+## محتوای واقعی + سه سنگر آزمایشی بی‌قانون (plain_*) برای تست‌هایی که نباید قانون سنگر در آن‌ها اثر کند.
 static func db() -> ContentDb:
 	if _db == null:
 		_db = ContentDb.new()
 		_db.load_all()
+		for id: String in PLAIN:
+			_db.locations[id] = LocationDef.from_dict(
+				{"id": id, "name_fa": id, "slots": 4, "tags": [], "rule": {"effect": "none"}})
 	return _db
 
 
@@ -43,6 +50,11 @@ static func empty_board(turn: int, locations: Array[String] = ["damavand", "arg_
 	for i: int in s.locations.size():
 		s.locations[i].revealed = i < turn
 	return s
+
+
+## مثل empty_board ولی روی سه سنگر بی‌قانون.
+static func plain_board(turn: int) -> MatchState:
+	return empty_board(turn, PLAIN)
 
 
 ## کارت def_id را از deck بازیکن p برمی‌دارد و به دستش می‌دهد (uid ثابت می‌ماند).

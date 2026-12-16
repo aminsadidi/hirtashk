@@ -23,7 +23,7 @@ func _revealed_uids(r: TurnResult) -> Array:
 
 
 func test_leader_reveals_first() -> void:
-	var s: MatchState = TestFixture.empty_board(3)
+	var s: MatchState = TestFixture.plain_board(3)
 	TestFixture.to_board(s, 1, "rostam", 2)
 	var a: CardInstance = TestFixture.to_hand(s, 0, "javidan")
 	var b: CardInstance = TestFixture.to_hand(s, 1, "rakhsh")
@@ -34,7 +34,7 @@ func test_leader_reveals_first() -> void:
 
 
 func test_tie_is_broken_by_rng() -> void:
-	var s: MatchState = TestFixture.empty_board(2)
+	var s: MatchState = TestFixture.plain_board(2)
 	var expected: int = Pcg32.from_dict(s.rng.to_dict()).range_int(0, 1)
 	var a: CardInstance = TestFixture.to_hand(s, 0, "javidan")
 	var b: CardInstance = TestFixture.to_hand(s, 1, "rakhsh")
@@ -43,7 +43,7 @@ func test_tie_is_broken_by_rng() -> void:
 
 
 func test_no_rng_used_without_tie() -> void:
-	var s: MatchState = TestFixture.empty_board(2)
+	var s: MatchState = TestFixture.plain_board(2)
 	TestFixture.to_board(s, 0, "javidan", 0)
 	var snapshot: Dictionary = s.rng.to_dict()
 	var empty: Array[PlayAction] = []
@@ -52,7 +52,7 @@ func test_no_rng_used_without_tie() -> void:
 
 
 func test_each_player_reveals_in_play_order() -> void:
-	var s: MatchState = TestFixture.empty_board(6)
+	var s: MatchState = TestFixture.plain_board(6)
 	TestFixture.to_board(s, 0, "rostam", 2)
 	var a1: CardInstance = TestFixture.to_hand(s, 0, "javidan")
 	var a2: CardInstance = TestFixture.to_hand(s, 0, "parsi_archer")
@@ -67,7 +67,7 @@ func test_each_player_reveals_in_play_order() -> void:
 
 
 func test_event_sequence() -> void:
-	var s: MatchState = TestFixture.empty_board(3)
+	var s: MatchState = TestFixture.plain_board(3)
 	var enemy: CardInstance = TestFixture.to_board(s, 1, "rostam", 0)
 	var archer: CardInstance = TestFixture.to_hand(s, 0, "parsi_archer")
 	var chapar: CardInstance = TestFixture.to_hand(s, 1, "chapar")
@@ -80,7 +80,7 @@ func test_event_sequence() -> void:
 
 
 func test_unrevealed_cards_are_not_targets() -> void:
-	var s: MatchState = TestFixture.empty_board(3)
+	var s: MatchState = TestFixture.plain_board(3)
 	TestFixture.to_board(s, 0, "rostam", 2)
 	var archer: CardInstance = TestFixture.to_hand(s, 0, "parsi_archer")
 	var foe: CardInstance = TestFixture.to_hand(s, 1, "javidan")
@@ -90,7 +90,7 @@ func test_unrevealed_cards_are_not_targets() -> void:
 
 
 func test_invalid_actions_change_nothing() -> void:
-	var s: MatchState = TestFixture.empty_board(1)
+	var s: MatchState = TestFixture.plain_board(1)
 	var rostam: CardInstance = TestFixture.to_hand(s, 1, "rostam")
 	var snapshot: Dictionary = s.to_dict()
 	var empty: Array[PlayAction] = []
@@ -101,7 +101,7 @@ func test_invalid_actions_change_nothing() -> void:
 
 
 func test_input_state_is_not_modified() -> void:
-	var s: MatchState = TestFixture.empty_board(1)
+	var s: MatchState = TestFixture.plain_board(1)
 	var chapar: CardInstance = TestFixture.to_hand(s, 0, "chapar")
 	var snapshot: Dictionary = s.to_dict()
 	var empty: Array[PlayAction] = []
@@ -112,7 +112,7 @@ func test_input_state_is_not_modified() -> void:
 func test_same_seed_and_actions_give_same_result() -> void:
 	var results: Array = []
 	for i: int in 2:
-		var s: MatchState = TestFixture.empty_board(4)
+		var s: MatchState = TestFixture.plain_board(4)
 		TestFixture.to_board(s, 1, "javidan", 1)
 		TestFixture.to_board(s, 1, "dariush", 0)
 		var topchi: CardInstance = TestFixture.to_hand(s, 0, "topchi")

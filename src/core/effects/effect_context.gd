@@ -10,3 +10,5 @@ var owner: int = 0
 var location: int = 0
 ## uid کارت‌هایی که این نوبت گذاشته شده‌اند ولی هنوز رو نشده‌اند (هدف هیچ اثری نیستند).
 var unrevealed: Dictionary = {}
+## uid کارت‌هایی که این نوبت اولین کارت صاحبشان در آن سنگر بودند (تخت جمشید).
+var first_here: Dictionary = {}
