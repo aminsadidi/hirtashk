@@ -17,12 +17,12 @@ func to_dict() -> Dictionary:
 	var ls: Array = []
 	for l: LocationState in locations:
 		ls.append(l.to_dict())
-	return {"seed": seed_value, "turn": turn, "next_uid": next_uid, "rng": rng.to_dict(), "players": ps, "locations": ls}
+	return {"seed": Pcg32.to_hex(seed_value), "turn": turn, "next_uid": next_uid, "rng": rng.to_dict(), "players": ps, "locations": ls}
 
 
 static func from_dict(d: Dictionary) -> MatchState:
 	var s: MatchState = MatchState.new()
-	s.seed_value = int(d["seed"])
+	s.seed_value = Pcg32.from_hex(d["seed"])
 	s.turn = int(d["turn"])
 	s.next_uid = int(d["next_uid"])
 	s.rng = Pcg32.from_dict(d["rng"])

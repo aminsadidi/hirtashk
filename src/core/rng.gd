@@ -56,20 +56,20 @@ func shuffle(arr: Array) -> void:
 
 func to_dict() -> Dictionary:
 	# هگز ۱۶ رقمی بدون علامت: در JSON (float) دقت از بین نمی‌رود و در TypeScript با BigInt قابل خواندن است.
-	return {"state": _to_hex(state), "inc": _to_hex(inc)}
+	return {"state": to_hex(state), "inc": to_hex(inc)}
 
 
 static func from_dict(d: Dictionary) -> Pcg32:
 	var rng: Pcg32 = Pcg32.new()
 	assert(d["state"] is String and d["inc"] is String, "Pcg32.from_dict: state/inc must be hex strings")
-	rng.state = _from_hex(d["state"])
-	rng.inc = _from_hex(d["inc"])
+	rng.state = from_hex(d["state"])
+	rng.inc = from_hex(d["inc"])
 	return rng
 
 
-static func _to_hex(value: int) -> String:
+static func to_hex(value: int) -> String:
 	return "%08x%08x" % [_lsr(value, 32), value & MASK32]
 
 
-static func _from_hex(text: String) -> int:
+static func from_hex(text: String) -> int:
 	return (text.substr(0, 8).hex_to_int() << 32) | text.substr(8, 8).hex_to_int()

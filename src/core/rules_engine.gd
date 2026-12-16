@@ -9,17 +9,23 @@ static func validate_config(config: MatchConfig) -> Array[String]:
 	if config.db == null:
 		errors.append("db تعیین نشده")
 		return errors
+	if config.decks.size() != 2 or config.commanders.size() != 2:
+		errors.append("decks و commanders باید دقیقاً ۲ عضو داشته باشند")
+		return errors
+	if config.start_hand < 0 or config.start_hand > MatchConfig.DECK_SIZE:
+		errors.append("start_hand باید بین ۰ و %d باشد" % MatchConfig.DECK_SIZE)
 	for p: int in 2:
 		var deck: Array = config.decks[p]
 		if deck.size() != MatchConfig.DECK_SIZE:
 			errors.append("دک بازیکن %d باید %d کارت باشد (الان %d)" % [p, MatchConfig.DECK_SIZE, deck.size()])
 		var seen: Dictionary = {}
-		for id: String in deck:
-			if not config.db.cards.has(id):
+		for id: Variant in deck:
+			if not id is String or not config.db.cards.has(id):
 				errors.append("کارت ناشناخته «%s» در دک بازیکن %d" % [id, p])
 			elif seen.has(id):
 				errors.append("کارت تکراری «%s» در دک بازیکن %d" % [id, p])
-			seen[id] = true
+			else:
+				seen[id] = true
 		if not config.db.commanders.has(config.commanders[p]):
 			errors.append("فرمانده ناشناخته «%s»" % config.commanders[p])
 	for id: String in config.location_pool:

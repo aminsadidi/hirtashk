@@ -102,3 +102,47 @@ func test_location_pool_respected() -> void:
 		ids.append(l.def_id)
 	ids.sort()
 	assert_array(ids).is_equal(["arg_bam", "bisotun", "damavand"])
+
+
+func test_big_seed_survives_json() -> void:
+	var s: MatchState = RulesEngine.new_match(_config(), -123456789012345678)
+	var d: Dictionary = ContentDb.normalize(JSON.parse_string(JSON.stringify(s.to_dict())))
+	assert_int(MatchState.from_dict(d).seed_value).is_equal(-123456789012345678)
+
+
+func test_populated_state_roundtrip() -> void:
+	var s: MatchState = RulesEngine.new_match(_config(), 5)
+	s.turn = 3
+	s.locations[0].revealed = true
+	s.locations[0].extra_slots = [1, 0]
+	var played: CardInstance = s.players[0].hand.pop_front()
+	played.power_mods = -2
+	s.locations[0].cards[0].append(played)
+	s.players[1].graveyard.append(s.players[1].hand.pop_front())
+	s.players[1].farman_used = true
+	var d: Dictionary = ContentDb.normalize(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back: MatchState = MatchState.from_dict(d)
+	assert_dict(back.to_dict()).is_equal(s.to_dict())
+	assert_int(back.locations[0].cards[0][0].power()).is_equal(played.power_base - 2)
+
+
+func test_bad_start_hand_and_shape_rejected() -> void:
+	var c: MatchConfig = _config()
+	c.start_hand = 13
+	assert_array(RulesEngine.validate_config(c)).is_not_empty()
+	c.start_hand = -1
+	assert_array(RulesEngine.validate_config(c)).is_not_empty()
+	c = _config()
+	c.decks = [STARTER.duplicate()]
+	assert_array(RulesEngine.validate_config(c)).is_not_empty()
+	c = _config()
+	c.decks[0] = [5] + STARTER.slice(1)
+	assert_array(RulesEngine.validate_config(c)).is_not_empty()
+
+
+func test_repeated_unknown_card_reported_as_unknown_each_time() -> void:
+	var c: MatchConfig = _config()
+	c.decks[0][0] = "nobody"
+	c.decks[0][1] = "nobody"
+	for e: String in RulesEngine.validate_config(c):
+		assert_bool("تکراری" in e).is_false()
