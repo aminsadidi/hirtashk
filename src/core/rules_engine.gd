@@ -4,6 +4,7 @@ extends RefCounted
 
 const MAX_HAND: int = 7
 const LAST_TURN: int = 6
+const DEFAULT_SLOTS: int = 4 ## خانه‌های سنگر بدون تعریف (نمای آنلاین)
 
 
 ## فهرست خطاهای config؛ خالی = معتبر.
@@ -343,7 +344,8 @@ static func card_cost(s: MatchState, c: CardInstance) -> int:
 ## تعداد خانه‌ی بازیکن p در سنگر loc (slots سنگر + خانه‌های اضافه‌ی او).
 static func location_capacity(s: MatchState, loc: int, p: int) -> int:
 	var l: LocationState = s.locations[loc]
-	var cap: int = (s.db.locations[l.def_id] as LocationDef).slots + l.extra_slots[p]
+	var def: LocationDef = s.db.locations.get(l.def_id) as LocationDef # نمای آنلاین: سنگر "hidden" تعریف ندارد
+	var cap: int = (def.slots if def != null else DEFAULT_SLOTS) + l.extra_slots[p]
 	for c: CardInstance in l.cards[1 - p]:
 		if not c.is_hidden(s.turn):
 			for ab: Dictionary in (s.db.cards[c.def_id] as CardDef).abilities:

@@ -50,5 +50,7 @@ To use it:
 3. Permissions: the addon declares none in its own manifest. The Myket billing client AAR merges the one permission
    it needs (`ir.mservices.market.BILLING`) plus the `<queries>` entry for Myket; do not add others by hand.
    Check the merged manifest of the first build.
+   Online play needs `INTERNET`: the export preset already has `permissions/internet=true` (checked), so nothing
+   else is added. The server address is the project setting `hirtashk/server_url` (empty = online button disabled).
 4. Test on a phone with Myket installed, signed with the same key/package as registered in the Myket panel, using the
    Myket test/sandbox flow.
