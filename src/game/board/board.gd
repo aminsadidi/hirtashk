@@ -11,6 +11,7 @@ const MAX_TURNS: int = 6
 const TURN_SECONDS: float = 30.0
 const MATCHMAKING_SCENE: String = "res://scenes/online/matchmaking.tscn"
 const MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
+const PLACE_BUZZ_MS: int = 8
 const VERDICT_STEP: float = 0.4
 const VERDICT_HOLD: float = 0.6
 const RESULT_SCENE: PackedScene = preload("res://scenes/match/result_screen.tscn")
@@ -126,6 +127,8 @@ func _on_card_played(card: Card, loc: int) -> void:
 	var uid: int = int(card.card_info["uid"])
 	if session.play(uid, loc):
 		Sfx.play("card_place")
+		Juice.flash_ring(self, card)
+		Haptics.buzz(PLACE_BUZZ_MS)
 		_show_farr()
 		PowerPreview.show(locations, session.preview())
 		_farman.refresh(session, _busy)
