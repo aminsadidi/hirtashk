@@ -1,5 +1,6 @@
 keys,fa
 BOARD_END_TURN,پایان نوبت
+BOARD_RESOLVING,نبرد!
 BOARD_FARR_ONE,فرّ: %s
 BOARD_MAP,نقشه
 BOARD_OPPONENT,حریف

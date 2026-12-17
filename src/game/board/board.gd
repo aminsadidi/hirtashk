@@ -168,6 +168,7 @@ func _set_busy(busy: bool) -> void:
 		UiMotion.nudge(_end_turn_button, false)
 	_busy = busy
 	_end_turn_button.disabled = busy
+	_end_turn_button.text = tr("BOARD_RESOLVING") if busy else tr("BOARD_END_TURN") # در حین نبرد دکمه می‌گوید چه می‌گذرد
 	if session != null:
 		_stake_bar.refresh(session, busy)
 		_farman.refresh(session, busy)
