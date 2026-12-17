@@ -11,6 +11,8 @@ const MAX_TURNS: int = 6
 const TURN_SECONDS: float = 30.0
 const MATCHMAKING_SCENE: String = "res://scenes/online/matchmaking.tscn"
 const MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
+const VERDICT_STEP: float = 0.4
+const VERDICT_HOLD: float = 0.6
 const RESULT_SCENE: PackedScene = preload("res://scenes/match/result_screen.tscn")
 const HIDDEN_NAME_KEY: String = "COMMON_HIDDEN_NAME"
 const MATCH_END_BUZZ_MS: int = 80
@@ -179,7 +181,7 @@ func _on_retreat() -> void:
 	if _busy or session.state.phase != MatchState.PHASE_ACTION:
 		return
 	session.retreat()
-	_show_result()
+	_show_result(false)
 
 
 func _render() -> void:
@@ -202,20 +204,33 @@ func _show_farr() -> void:
 	set_farr(session.farr_left(), session.state.players[0].farr)
 
 
-func _show_result() -> void:
+func _show_result(verdicts: bool = true) -> void:
 	_set_busy(true)
+	# جایزه و ثبت داستان پیش از انیمیشن، تا بستن بازی در میانه چیزی را گم نکند.
+	var chest: String = MatchRewards.apply(session, StoryRun.active())
+	if StoryRun.active():
+		StoryRun.record(session.state.winner)
+	if verdicts:
+		await _play_verdicts()
 	var screen: ResultScreen = RESULT_SCENE.instantiate() as ResultScreen
 	add_child(screen)
 	screen.show_result(session.state)
-	screen.show_chest(MatchRewards.apply(session, StoryRun.active()))
+	screen.show_chest(chest)
 	Sfx.play("win" if session.state.winner == 0 else "lose")
 	Haptics.buzz(MATCH_END_BUZZ_MS)
 	screen.again_pressed.connect(_play_again)
 	if StoryRun.active():
-		StoryRun.record(session.state.winner)
 		screen.set_menu_label(tr("BOARD_MAP"))
 	screen.menu_pressed.connect(_leave)
 	match_finished.emit(session.state.winner)
+
+
+## پیش از صفحه‌ی نتیجه، سنگرها یکی‌یکی برنده‌شان را نشان می‌دهند.
+func _play_verdicts() -> void:
+	for column: Node in locations:
+		(column as LocationColumn).show_verdict()
+		await get_tree().create_timer(VERDICT_STEP).timeout
+	await get_tree().create_timer(VERDICT_HOLD).timeout
 
 
 ## بازی داستانی به نقشه برمی‌گردد، بازی سریع به منو.

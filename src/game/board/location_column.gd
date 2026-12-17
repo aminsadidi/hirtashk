@@ -18,6 +18,10 @@ const PREVIEW_COLOR: Color = Color(1.0, 0.86, 0.45)
 const DROP_GLOW: Color = Color(1.0, 0.82, 0.4)
 ## رو شدن سنگر کمی بعد از نوار «نوبت N» می‌آید تا دو لحظه روی هم نیفتند.
 const REVEAL_DELAY: float = 0.5
+const WIN_GLOW: Color = Color(1.0, 0.8, 0.35)
+const LOSS_GLOW: Color = Color(1.0, 0.3, 0.25)
+const VERDICT_RADIUS: int = 40
+const VERDICT_PAD: float = 4.0
 
 var _mine: int = 0
 var _theirs: int = 0
@@ -116,3 +120,36 @@ func _show_power(total: int, label: Label, now: int = -1) -> void:
 	label.text = Fa.digits(total)
 	var preview: bool = now >= 0 and now != total
 	label.add_theme_color_override("font_color", PREVIEW_COLOR if preview else Color.WHITE)
+
+
+## پایان مسابقه: نیمه‌ی برنده‌ی این سنگر (پایین = ما، بالا = حریف) طلایی یا سرخ روشن می‌شود و کاشی می‌کوبد.
+func show_verdict() -> void:
+	if _mine == _theirs:
+		return
+	var won: bool = _mine > _theirs
+	var side: Control = player_side if won else opponent_side
+	var color: Color = WIN_GLOW if won else LOSS_GLOW
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(color, 0.08)
+	style.border_color = color
+	style.set_border_width_all(4)
+	style.set_corner_radius_all(VERDICT_RADIUS)
+	style.shadow_color = Color(color, 0.5)
+	style.shadow_size = 18
+	var glow: Panel = Panel.new()
+	glow.top_level = true
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glow.add_theme_stylebox_override("panel", style)
+	glow.modulate.a = 0.0
+	add_child(glow)
+	glow.global_position = side.global_position - Vector2(VERDICT_PAD, VERDICT_PAD)
+	glow.size = side.size + Vector2(VERDICT_PAD, VERDICT_PAD) * 2.0
+	var tile: Control = _tile_art.get_parent() as Control
+	tile.pivot_offset = tile.size * 0.5
+	var tween: Tween = create_tween()
+	tween.tween_property(glow, "modulate:a", 1.0, 0.18)
+	tween.parallel().tween_property(tile, "scale", Vector2(1.12, 1.12), 0.18).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(glow, "modulate:a", 0.7, 0.5)
+	tween.parallel().tween_property(tile, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Juice.burst(self, tile, color)
+	Haptics.buzz(12)
