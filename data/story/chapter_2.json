@@ -1,0 +1,215 @@
+{
+	"id": "chapter_2",
+	"title_fa": "کاوه و فریدون",
+	"khans": [
+		{
+			"id": "c2_khan_1",
+			"title_fa": "سپاه ضحاک",
+			"intro_fa": "ضحاک ماردوش بر ایران فرمان می‌راند و سپاهیانش در همه‌ی شهرها پراکنده‌اند. اول باید راه را از میان نگهبانان او باز کنی.",
+			"bot": "greedy",
+			"commander": "pourya_vali",
+			"deck": [
+				"chapar",
+				"ayyar",
+				"alborz_archer",
+				"parsi_archer",
+				"jangali_fighter",
+				"zurkhaneh_pahlavan",
+				"mashruteh_fadai",
+				"javidan",
+				"takhti",
+				"sasanian_rider",
+				"divband",
+				"tangestani_rifleman"
+			],
+			"locations": [
+				"takht_jamshid",
+				"tange_pars",
+				"bisotun",
+				"arg_bam"
+			],
+			"win_fa": "نگهبانان عقب‌نشینی کردند و مردم برای اولین بار نفس راحتی کشیدند."
+		},
+		{
+			"id": "c2_khan_2",
+			"title_fa": "دادخواهی کاوه",
+			"intro_fa": "کاوه‌ی آهنگر فرزندانش را از دست داده و دیگر تاب نمی‌آورد. او با پتکی در دست به سوی دربار ضحاک می‌رود، اما نگهبانان جلویش را می‌گیرند.",
+			"bot": "greedy",
+			"commander": "artemisia",
+			"deck": [
+				"javidan",
+				"divband",
+				"shapur",
+				"yaqub_leys",
+				"sasanian_rider",
+				"parsi_archer",
+				"alborz_archer",
+				"ayyar",
+				"takhti",
+				"bagher_khan",
+				"sattar_khan",
+				"anushirvan"
+			],
+			"locations": [
+				"takht_jamshid",
+				"bisotun",
+				"arg_bam",
+				"kavir_lut"
+			],
+			"win_fa": "کاوه از میان نگهبانان گذشت و فریادش به گوش همه‌ی مردم رسید."
+		},
+		{
+			"id": "c2_khan_3",
+			"title_fa": "درفش کاویان",
+			"intro_fa": "کاوه پیش‌بند چرمی آهنگری‌اش را بر سر نیزه می‌کند و مثل پرچمی بالا می‌برد. مردم دورش جمع می‌شوند، اما سربازان ضحاک راه را بسته‌اند.",
+			"bot": "greedy",
+			"commander": "gordafarid",
+			"deck": [
+				"ariobarzan",
+				"javidan",
+				"divband",
+				"shapur",
+				"anushirvan",
+				"yaqub_leys",
+				"sasanian_rider",
+				"topchi",
+				"simorgh",
+				"shah_abbas",
+				"sattar_khan",
+				"bagher_khan"
+			],
+			"locations": [
+				"gilan_forest",
+				"bisotun",
+				"tange_pars",
+				"takht_jamshid"
+			],
+			"win_fa": "پرچم کاوه بالاتر رفت و مردم دسته‌دسته به او پیوستند. بعدها این درفش نشان پادشاهان ایران شد."
+		},
+		{
+			"id": "c2_khan_4",
+			"title_fa": "فریدون جوان",
+			"intro_fa": "کاوه و مردم به سراغ فریدون می‌روند، جوانی که دور از چشم ضحاک بزرگ شده است. اما ضحاک خبردار شده و دیوهایش را به دنبال او فرستاده است.",
+			"bot": "greedy",
+			"commander": "zal",
+			"deck": [
+				"divband",
+				"elephant_rider",
+				"topchi",
+				"nader_shah",
+				"yaqub_leys",
+				"shapur",
+				"javidan",
+				"anushirvan",
+				"ariobarzan",
+				"sasanian_rider",
+				"shah_abbas",
+				"amir_kabir"
+			],
+			"locations": [
+				"gilan_forest",
+				"damavand",
+				"tange_pars",
+				"kavir_lut"
+			],
+			"win_fa": "فریدون از دام دیوها گذشت و کاوه و مردم با او همراه شدند."
+		},
+		{
+			"id": "c2_khan_5",
+			"title_fa": "گرز گاوسر",
+			"intro_fa": "کاوه برای فریدون گرزی سنگین با سری شبیه سر گاو می‌سازد. هنوز کار تمام نشده که سپاهی از دیوان به آنها حمله می‌کند.",
+			"bot": "greedy",
+			"commander": "pourya_vali",
+			"deck": [
+				"elephant_rider",
+				"topchi",
+				"nader_shah",
+				"esfandiyar",
+				"sohrab",
+				"divband",
+				"simorgh",
+				"kourosh",
+				"yaqub_leys",
+				"shah_abbas",
+				"bibi_maryam",
+				"ariobarzan"
+			],
+			"locations": [
+				"arg_bam",
+				"bisotun",
+				"takht_jamshid",
+				"tange_pars"
+			],
+			"win_fa": "گرز گاوسر در دست فریدون درخشید و سپاه دیوان پراکنده شد.",
+			"taunts": {
+				"start": "گرزِ یک آهنگر جلوی سپاه ما چه می‌کند؟",
+				"losing": "این گرز... از آتش هم داغ‌تر است!",
+				"winning": "برگردید، فریدون! این راه به جایی نمی‌رسد."
+			}
+		},
+		{
+			"id": "c2_khan_6",
+			"title_fa": "کاخ ضحاک",
+			"intro_fa": "فریدون و کاوه به کاخ ضحاک می‌رسند. ماردوش تاج و تخت را رها نمی‌کند و بهترین سپاهش را به میدان می‌آورد.",
+			"bot": "hard",
+			"commander": "artemisia",
+			"deck": [
+				"elephant_rider",
+				"esfandiyar",
+				"kourosh",
+				"nader_shah",
+				"topchi",
+				"divband",
+				"simorgh",
+				"sohrab",
+				"shah_abbas",
+				"yaqub_leys",
+				"anushirvan",
+				"ariobarzan"
+			],
+			"locations": [
+				"takht_jamshid",
+				"arg_bam",
+				"bisotun"
+			],
+			"win_fa": "سپاه ضحاک شکست خورد و دروازه‌های کاخ باز شد. حالا فقط خود ضحاک مانده است.",
+			"taunts": {
+				"start": "این تخت را با زور هم نمی‌گیری، جوان!",
+				"losing": "مارهایم بی‌قرار شده‌اند... چه می‌شود؟",
+				"winning": "هیچ آهنگری مرا از تختم پایین نمی‌آورد!"
+			}
+		},
+		{
+			"id": "c2_khan_7",
+			"title_fa": "بند در دماوند",
+			"intro_fa": "ضحاک می‌گریزد و به کوه دماوند پناه می‌برد. فریدون او را دنبال می‌کند تا کار را یک‌بار برای همیشه تمام کند.",
+			"bot": "hard",
+			"commander": "zal",
+			"deck": [
+				"rostam",
+				"dariush",
+				"elephant_rider",
+				"sohrab",
+				"esfandiyar",
+				"kourosh",
+				"nader_shah",
+				"topchi",
+				"divband",
+				"simorgh",
+				"yaqub_leys",
+				"anushirvan"
+			],
+			"locations": [
+				"damavand",
+				"bisotun",
+				"takht_jamshid"
+			],
+			"win_fa": "فریدون ضحاک را با بندی محکم در غاری از دماوند زنجیر کرد. ایران آزاد شد و کاوه جشنی بزرگ برپا کرد.",
+			"taunts": {
+				"start": "بر قله‌ی دماوند هم من شاهم!",
+				"losing": "دارم از پا درمی‌آیم... این نبرد نباید تمام شود!",
+				"winning": "هیچ کوهی مرا نگه نمی‌دارد، فریدون!"
+			}
+		}
+	]
+}
