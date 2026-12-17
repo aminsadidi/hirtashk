@@ -81,6 +81,12 @@ custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 text = "MENU_PLAY"
 
+[node name="OnlineButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+text = "MENU_ONLINE"
+
 [node name="CollectionButton" type="Button" parent="Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)

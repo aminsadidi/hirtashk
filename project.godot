@@ -32,6 +32,7 @@ theme/custom_font="res://assets/fonts/vazirmatn/Vazirmatn-Regular.ttf"
 [hirtashk]
 
 myket_public_key=""
+server_url=""
 
 [input_devices]
 
