@@ -169,3 +169,22 @@ COMMANDER_DESC_ZAL,یک کارت نابودشده‌ات را به دست برم
 LETTER_DESC_SIMORGH_LETTER,سه قدرت به یک کارت دلخواه تو می‌دهد
 LETTER_DESC_KAVEH_LETTER,یک قدرت به همه‌ی کارت‌های تو با هزینه‌ی ۳ یا کمتر می‌دهد
 LETTER_DESC_ROSTAM_LETTER,دو قدرت به همه‌ی قهرمان‌های تو می‌دهد
+BOARD_OPPONENT_READY,حریف آماده است
+BOARD_WAITING_OPPONENT,منتظر حریف…
+MENU_ONLINE,بازی آنلاین
+MENU_ONLINE_SOON,به‌زودی
+MM_TITLE,بازی آنلاین
+MM_CONNECTING,در حال اتصال به سرور…
+MM_SEARCHING,در جست‌وجوی حریف…
+MM_WAITED_FMT,%s ثانیه
+MM_FOUND,حریف پیدا شد!
+MM_CANCEL,انصراف
+MM_RETRY,تلاش دوباره
+MM_BOT,بازی با ربات
+MM_BOT_HINT,حریفی پیدا نشد؛ اگر خواستی با ربات بازی کن
+MM_ERR_UNREACHABLE,اتصال برقرار نشد؛ اینترنت یا سرور را بررسی کن
+MM_ERR_LOST,ارتباط با سرور قطع شد
+MM_ERR_VERSION,نسخه‌ی بازی قدیمی است؛ آن را به‌روز کن
+MM_ERR_FULL,سرور شلوغ است؛ کمی بعد دوباره تلاش کن
+MM_ERR_DECK,دسته‌ی تو در بازی آنلاین پذیرفته نشد
+MM_ERR_GENERIC,خطایی رخ داد؛ دوباره تلاش کن
