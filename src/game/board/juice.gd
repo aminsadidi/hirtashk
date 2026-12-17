@@ -14,6 +14,9 @@ const BURST_AMOUNT: int = 36
 const BANNER_COLOR: Color = Color(1.0, 0.8, 0.38)
 const BANNER_HOLD: float = 0.7
 
+const NUMBER_FONT: Font = preload("res://assets/fonts/lalezar/Lalezar-Regular.ttf")
+const NUMBER_SIZE: int = 62
+
 static var _spark: Texture2D
 
 
@@ -45,13 +48,17 @@ static func float_number(host: Control, card: Control, delta: int) -> Label:
 	label.text = delta_text(delta)
 	label.z_index = 60
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_size_override("font_size", 44)
+	label.add_theme_font_override("font", NUMBER_FONT)
+	label.add_theme_font_size_override("font_size", NUMBER_SIZE)
 	label.add_theme_color_override("font_color", UP_COLOR if delta > 0 else DOWN_COLOR)
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	label.add_theme_constant_override("outline_size", 10)
 	host.add_child(label)
-	label.global_position = card.global_position + Vector2(card.size.x * 0.5 - 20.0, 10.0)
+	label.global_position = card.global_position + Vector2(card.size.x * card.scale.x * 0.5 - 24.0, -10.0)
+	label.pivot_offset = Vector2(24, 40)
+	label.scale = Vector2(1.8, 1.8)
 	var tween: Tween = label.create_tween().set_parallel()
+	tween.tween_property(label, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(label, "position:y", label.position.y - POP_RISE, POP_SECONDS).set_ease(Tween.EASE_OUT)
 	tween.tween_property(label, "modulate:a", 0.0, POP_SECONDS).set_delay(POP_SECONDS * 0.4)
 	tween.chain().tween_callback(label.queue_free)
