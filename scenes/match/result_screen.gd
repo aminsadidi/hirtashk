@@ -54,33 +54,8 @@ func _ready() -> void:
 	_menu.pressed.connect(menu_pressed.emit)
 	UiMotion.add_press_bounce(_again)
 	UiMotion.add_press_bounce(_menu)
-	_stake_pill = _wrap_stake()
-
-
-## گرو در قرص لاکی با لبه‌ی طلایی، هم‌رنگ دکمه‌ی رجز میدان.
-func _wrap_stake() -> Control:
-	var pill: PanelContainer = PanelContainer.new()
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = STAKE_BG
-	style.border_color = STAKE_EDGE
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(26)
-	style.content_margin_left = 26
-	style.content_margin_right = 26
-	style.content_margin_top = 2
-	style.content_margin_bottom = 4
-	pill.add_theme_stylebox_override("panel", style)
-	pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var parent: Node = _stake.get_parent()
-	var index: int = _stake.get_index()
-	parent.remove_child(_stake)
-	pill.add_child(_stake)
-	parent.add_child(pill)
-	parent.move_child(pill, index)
-	pill.owner = self # جابه‌جایی مالک را پاک می‌کند؛ find_child فقط از گره‌های مالک‌دار پایین می‌رود
-	_stake.owner = self
+	_stake_pill = Pill.wrap(_stake, STAKE_BG, STAKE_EDGE) # هم‌رنگ دکمه‌ی رجز میدان
 	_stake.add_theme_color_override("font_color", STAKE_TEXT)
-	return pill
 
 
 ## «win» / «loss» / «draw» از دید بازیکن ۰.

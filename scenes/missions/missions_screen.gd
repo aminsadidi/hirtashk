@@ -1,6 +1,8 @@
 extends SubScreen
 ## «مأموریت‌های روزانه»: سه مأموریت با نوار پیشرفت، دکمه‌ی گرفتن سکه و شمارش معکوس تا تازه شدن.
 
+const TIMER_BG: Color = Color(0.05, 0.12, 0.2, 0.92)
+const TIMER_EDGE: Color = Color(0.4, 0.9, 0.8)
 const DONE_COLOR: Color = Color(0.6, 1.0, 0.8)
 const COIN_COLOR: Color = Color(1, 0.85, 0.35)
 ## رنگ متن دکمه‌ی غیرفعال باید مات باشد؛ رنگ نیمه‌شفاف روی اتصال حروف فارسی خط روشن می‌اندازد.
@@ -33,7 +35,8 @@ func _ready() -> void:
 	timer.timeout.connect(_refresh)
 	add_child(timer)
 	_refresh()
-	UiMotion.play_intro([%Title, _list, _timer_label, _back])
+	var timer_pill: Control = Pill.wrap(_timer_label, TIMER_BG, TIMER_EDGE)
+	UiMotion.play_intro([%Title, _list, timer_pill, _back])
 
 
 func _now() -> int:
