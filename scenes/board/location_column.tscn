@@ -6,25 +6,13 @@
 [node name="LocationColumn" type="PanelContainer"]
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_type_variation = &"LocationPanel"
+theme_type_variation = &"ColumnPanel"
 script = ExtResource("script")
 
 [node name="Content" type="VBoxContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="NameLabel" type="Label" parent="Content"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"LocationNameLabel"
-horizontal_alignment = 1
-
-[node name="OpponentPower" type="Label" parent="Content"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"PowerTotalLabel"
-horizontal_alignment = 1
+theme_override_constants/separation = 22
 
 [node name="OpponentArea" type="Control" parent="Content"]
 custom_minimum_size = Vector2(208, 288)
@@ -45,6 +33,7 @@ mouse_filter = 2
 script = ExtResource("side_script")
 sensor_size = Vector2(208, 288)
 accepts_player_drops = false
+fill_from_bottom = true
 
 [node name="Slots" type="Control" parent="Content/OpponentArea/OpponentSide"]
 layout_mode = 3
@@ -70,6 +59,53 @@ theme_type_variation = &"SlotPanel"
 layout_mode = 0
 mouse_filter = 2
 theme_type_variation = &"SlotPanel"
+
+[node name="Tile" type="Control" parent="Content"]
+custom_minimum_size = Vector2(208, 118)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="TileArt" type="ColorRect" parent="Content/Tile"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = -18.0
+offset_right = 208.0
+offset_bottom = 136.0
+mouse_filter = 2
+
+[node name="NameLabel" type="Label" parent="Content/Tile"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 6.0
+offset_top = 58.0
+offset_right = 202.0
+offset_bottom = 104.0
+theme_type_variation = &"LocationNameLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OpponentPower" type="Label" parent="Content/Tile"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 84.0
+offset_top = -18.0
+offset_right = 124.0
+offset_bottom = 18.0
+theme_type_variation = &"PowerTotalLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PlayerPower" type="Label" parent="Content/Tile"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 84.0
+offset_top = 100.0
+offset_right = 124.0
+offset_bottom = 136.0
+theme_type_variation = &"PowerTotalLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="PlayerArea" type="Control" parent="Content"]
 custom_minimum_size = Vector2(208, 288)
@@ -114,9 +150,3 @@ theme_type_variation = &"SlotPanel"
 layout_mode = 0
 mouse_filter = 2
 theme_type_variation = &"SlotPanel"
-
-[node name="PlayerPower" type="Label" parent="Content"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"PowerTotalLabel"
-horizontal_alignment = 1

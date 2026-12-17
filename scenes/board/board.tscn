@@ -10,6 +10,11 @@
 [ext_resource type="Script" path="res://src/game/board/taunt_bubble.gd" id="taunt_script"]
 [ext_resource type="Script" path="res://src/game/board/farman_bar.gd" id="farman_script"]
 
+[ext_resource type="Shader" path="res://assets/shaders/battle_background.gdshader" id="battle_bg_shader"]
+
+[sub_resource type="ShaderMaterial" id="battle_bg"]
+shader = ExtResource("battle_bg_shader")
+
 [sub_resource type="StyleBoxFlat" id="bubble_style"]
 bg_color = Color(0.1, 0.1, 0.2, 0.94)
 border_width_left = 3
@@ -37,7 +42,8 @@ layout_direction = 3
 theme = ExtResource("theme")
 script = ExtResource("script")
 
-[node name="Background" type="Panel" parent="."]
+[node name="Background" type="ColorRect" parent="."]
+material = SubResource("battle_bg")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -45,7 +51,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_type_variation = &"BackgroundPanel"
 
 [node name="CardManager" type="Control" parent="."]
 unique_name_in_owner = true
@@ -112,16 +117,19 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"HudLabel"
 
 [node name="FarrLabel" type="Label" parent="CardManager/Layout/InfoBar"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"FarrLabel"
 
 [node name="TimerLabel" type="Label" parent="CardManager/Layout/InfoBar"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"HudLabel"
 
 [node name="EndTurnButton" type="Button" parent="CardManager/Layout/InfoBar"]
 unique_name_in_owner = true
@@ -138,6 +146,7 @@ script = ExtResource("stake_script")
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"HudLabel"
 
 [node name="FarmanButton" type="Button" parent="CardManager/Layout/StakeBar"]
 unique_name_in_owner = true
@@ -151,12 +160,14 @@ script = ExtResource("farman_script")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
+theme_type_variation = &"RajazButton"
 text = "BOARD_RAJAZ"
 
 [node name="RetreatButton" type="Button" parent="CardManager/Layout/StakeBar"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
+theme_type_variation = &"GhostButton"
 text = "BOARD_RETREAT"
 
 [node name="RetreatDialog" type="ConfirmationDialog" parent="CardManager/Layout/StakeBar"]

@@ -3,6 +3,7 @@ extends RefCounted
 ## پخش کوتاه رویدادهای موتور روی کارت‌های تخته، به ترتیب (فقط نمایش؛ state را عوض نمی‌کند).
 
 const STEP: float = 0.25
+const REVEAL_SECONDS: float = 0.42
 const BUZZ_DESTROY_MS: int = 40
 const BUZZ_RAJAZ_MS: int = 60
 
@@ -49,13 +50,21 @@ static func _change_power(host: Control, card: BoardCard, power: int) -> Tween:
 	return _pulse(host, card)
 
 
-## کارت پنهان (شفاف) ظاهر می‌شود؛ کارت دیده‌شده فقط ضربان می‌زند.
-static func _reveal(host: Node, card: BoardCard) -> Tween:
+## کارت پنهان بزرگ و چرخان وارد می‌شود (مثل برگرداندن کارت روی میز)، با حلقه‌ی برق و لرزش کوتاه؛
+## کارت دیده‌شده فقط ضربان می‌زند.
+static func _reveal(host: Control, card: BoardCard) -> Tween:
 	if card.modulate.a >= 1.0:
 		return _pulse(host, card)
+	card.pivot_offset = card.size / 2.0
+	card.scale = Vector2(0.05, 1.35)
+	card.rotation = -0.12
 	var tween: Tween = host.create_tween().set_parallel()
-	tween.tween_property(card, "modulate:a", 1.0, STEP)
-	tween.tween_property(card, "scale", Vector2.ONE, STEP).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(card, "modulate:a", 1.0, STEP * 0.6)
+	tween.tween_property(card, "scale", Vector2.ONE, REVEAL_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(card, "rotation", 0.0, REVEAL_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.chain().tween_callback(func() -> void:
+		Juice.flash_ring(host, card)
+		Juice.shake(host))
 	return tween
 
 

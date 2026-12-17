@@ -1,6 +1,7 @@
 class_name BoardCard
 extends Card
-## کارت آزمایشی بدون تصویر: نام، توانایی، هزینه‌ی فرّ و قدرت؛ قاب به رنگ کمیابی.
+## کارت تخته: چهره‌ی شیدری (قاب کمیابی، طاق تصویر، ستاره‌ی هزینه، سپر قدرت) با نام و اعداد فارسی.
+## متن توانایی روی کارت کوچک دیده نمی‌شود؛ در بزرگ‌نما می‌آید.
 ## نگه‌داشتن ۰٫۴ ثانیه، راست‌کلیک یا لمس کارت روی تخته، بزرگ‌نمای کارت را باز می‌کند.
 
 const HOLD_SEC: float = 0.4
@@ -11,6 +12,8 @@ const MOVE_SLOP: float = 12.0
 @onready var _cost_label: Label = %CostLabel
 @onready var _power_label: Label = %PowerLabel
 @onready var _frame: Panel = %Frame
+@onready var _face_art: ColorRect = %FaceArt
+@onready var _back_art: ColorRect = %BackArt
 
 var _press_id: int = 0
 var _press_pos: Vector2 = Vector2.ZERO
@@ -25,10 +28,24 @@ func _ready() -> void:
 ## متن‌ها را از card_info پر می‌کند (ارقام فارسی).
 func show_info() -> void:
 	_name_label.text = card_info.get("name_fa", "")
+	_name_label.add_theme_font_size_override("font_size", name_font_size(_name_label.text))
 	_text_label.text = card_info.get("text_fa", "")
 	_cost_label.text = Fa.digits(card_info.get("cost", 0))
 	_power_label.text = Fa.digits(card_info.get("power", 0))
-	_frame.add_theme_stylebox_override("panel", CardLook.framed(_frame.get_theme_stylebox("panel"), card_info.get("rarity", "")))
+	var rarity: String = card_info.get("rarity", "")
+	_frame.add_theme_stylebox_override("panel", CardLook.framed(_frame.get_theme_stylebox("panel"), rarity))
+	var def: CardDef = card_info.get("def") as CardDef
+	var era: String = def.era if def != null else ""
+	var id: String = card_info.get("id", "")
+	_face_art.material = CardLook.face_material(rarity, era, id)
+	_back_art.material = CardLook.face_material(rarity, era, id, true)
+
+
+## اندازه‌ی قلم نام تا نام بلند هم در یک خط زیر طاق جا شود.
+static func name_font_size(card_name: String) -> int:
+	if card_name.length() <= 9:
+		return 14
+	return 12 if card_name.length() <= 12 else 10
 
 
 ## قدرت نمایش‌داده‌شده را عوض می‌کند.

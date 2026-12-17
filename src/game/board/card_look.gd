@@ -1,12 +1,30 @@
 class_name CardLook
 extends RefCounted
-## ظاهر کارت: رنگ قاب بر پایه‌ی کمیابی و برچسب‌های فارسی دوره، نوع و کمیابی.
+## ظاهر کارت: قاب فلزی هر کمیابی (سفالی، مسی، زرین، لاجوردی)، منظره‌ی درون طاق بر پایه‌ی دوره،
+## و برچسب‌های فارسی دوره، نوع و کمیابی. شیدر card_face.gdshader این رنگ‌ها را می‌کشد.
 
+const FACE_SHADER: Shader = preload("res://assets/shaders/card_face.gdshader")
+const ART_DIR: String = "res://assets/art/cards/"
+
+## رنگ لبه‌ی هر کمیابی (برای قاب‌های StyleBox مثل بزرگ‌نما هم به کار می‌رود).
 const RARITY_COLORS: Dictionary = {
-	"common": Color(0.45, 0.55, 0.65),
-	"rare": Color(0.2, 0.45, 0.85),
-	"epic": Color(0.58, 0.3, 0.78),
-	"legendary": Color(0.92, 0.7, 0.12),
+	"common": Color(0.85, 0.62, 0.5),
+	"rare": Color(1.0, 0.85, 0.7),
+	"epic": Color(1.0, 0.95, 0.77),
+	"legendary": Color(0.96, 0.82, 0.48),
+}
+## فلز قاب: [روشن، میانه، تیره، رنگ هاله، شدت هاله، برق ورق طلا]
+const RARITY_METAL: Dictionary = {
+	"common": [Color(0.72, 0.45, 0.33), Color(0.55, 0.3, 0.21), Color(0.36, 0.18, 0.12), Color(0, 0, 0, 0), 0.0, 0.0],
+	"rare": [Color(1.0, 0.88, 0.74), Color(0.9, 0.5, 0.22), Color(0.5, 0.21, 0.07), Color(1.0, 0.6, 0.3), 0.25, 0.0],
+	"epic": [Color(1.0, 0.96, 0.78), Color(0.91, 0.72, 0.29), Color(0.56, 0.37, 0.07), Color(1.0, 0.8, 0.35), 0.45, 1.0],
+	"legendary": [Color(0.66, 0.77, 1.0), Color(0.21, 0.34, 0.84), Color(0.05, 0.11, 0.4), Color(0.45, 0.75, 1.0), 0.9, 1.0],
+}
+## آسمان، زمین و نوع منظره‌ی هر دوره (۰ کوه، ۱ ستون، ۲ جنگل).
+const ERA_SCENERY: Dictionary = {
+	"myth": [Color(0.18, 0.1, 0.4), Color(1.0, 0.7, 0.36), Color(0.17, 0.08, 0.25), 0],
+	"kings": [Color(0.42, 0.14, 0.06), Color(0.97, 0.84, 0.54), Color(0.24, 0.09, 0.04), 1],
+	"modern": [Color(0.04, 0.21, 0.25), Color(0.79, 0.9, 0.65), Color(0.04, 0.16, 0.15), 2],
 }
 const ERA_KEYS: Dictionary = {"myth": "CARD_ERA_MYTH", "kings": "CARD_ERA_KINGS", "modern": "CARD_ERA_MODERN"}
 const KIND_KEYS: Dictionary = {"hero": "CARD_KIND_HERO", "soldier": "CARD_KIND_SOLDIER"}
@@ -19,3 +37,50 @@ static func framed(base: StyleBox, rarity: String) -> StyleBox:
 	if style is StyleBoxFlat and RARITY_COLORS.has(rarity):
 		(style as StyleBoxFlat).border_color = RARITY_COLORS[rarity]
 	return style
+
+
+## ماده‌ی شیدر تازه برای چهره‌ی یک کارت (هر کارت ماده‌ی خودش را دارد).
+static func face_material(rarity: String, era: String, card_id: String, back: bool = false) -> ShaderMaterial:
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = FACE_SHADER
+	mat.set_shader_parameter("is_back", back)
+	mat.set_shader_parameter("time_offset", float(card_id.hash() % 97) * 0.13)
+	var metal: Array = RARITY_METAL["epic"] if back else RARITY_METAL.get(rarity, RARITY_METAL["common"])
+	mat.set_shader_parameter("metal_light", metal[0])
+	mat.set_shader_parameter("metal_mid", metal[1])
+	mat.set_shader_parameter("metal_dark", metal[2])
+	mat.set_shader_parameter("glow_color", metal[3])
+	mat.set_shader_parameter("glow_strength", metal[4])
+	mat.set_shader_parameter("foil", metal[5])
+	mat.set_shader_parameter("edge_color", RARITY_COLORS["epic"] if back else RARITY_COLORS.get(rarity, RARITY_COLORS["common"]))
+	var sky: Array = ERA_SCENERY.get(era, ERA_SCENERY["myth"])
+	mat.set_shader_parameter("sky_top", sky[0])
+	mat.set_shader_parameter("sky_bottom", sky[1])
+	mat.set_shader_parameter("ground_color", sky[2])
+	mat.set_shader_parameter("scenery", sky[3])
+	var art: Texture2D = art_for(card_id)
+	mat.set_shader_parameter("has_art", art != null)
+	if art != null:
+		mat.set_shader_parameter("art_texture", art)
+		mat.set_shader_parameter("art_rect", cover_rect(art.get_size(), Vector2(82, 112)))
+	return mat
+
+
+## تصویر نگارگری کارت اگر در assets/art/cards/<id>.png باشد؛ وگرنه null (منظره‌ی ساده‌ی شیدر).
+static func art_for(card_id: String) -> Texture2D:
+	var path: String = ART_DIR + card_id + ".png"
+	if card_id.is_empty() or not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
+
+
+## برش «cover»: تصویر بدون کشیدگی کل پنجره را پر می‌کند و از وسط-بالا بریده می‌شود.
+static func cover_rect(image: Vector2, window: Vector2) -> Vector4:
+	var scale: Vector2 = Vector2.ONE
+	var image_aspect: float = image.x / image.y
+	var window_aspect: float = window.x / window.y
+	if image_aspect > window_aspect:
+		scale.x = window_aspect / image_aspect
+	else:
+		scale.y = image_aspect / window_aspect
+	return Vector4((1.0 - scale.x) * 0.5, (1.0 - scale.y) * 0.2, scale.x, scale.y)

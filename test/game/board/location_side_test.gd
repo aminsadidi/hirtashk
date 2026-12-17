@@ -34,5 +34,5 @@ func test_power_total_label_updates() -> void:
 	var column: LocationColumn = board.locations[1]
 	_fill(board, column.player_side, ["rakhsh", "topchi"])
 	assert_int(column.player_side.get_total_power()).is_equal(9)
-	assert_str(column.player_power.text).is_equal("قدرت: ۹")
-	assert_str(column.opponent_power.text).is_equal("قدرت: ۰")
+	assert_str(column.player_power.text).is_equal("۹")
+	assert_str(column.opponent_power.text).is_equal("۰")

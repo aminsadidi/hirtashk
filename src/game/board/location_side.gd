@@ -14,6 +14,8 @@ const SLOT_GAP: float = 8.0
 
 ## سمت حریف نباید از بازیکن کارت بپذیرد.
 @export var accepts_player_drops: bool = true
+## سمت حریف: کارت‌ها از ردیف نزدیک به سنگر (پایین) پر می‌شوند.
+@export var fill_from_bottom: bool = false
 ## (کارت) -> bool؛ اگر تنظیم باشد، رها کردن فقط وقتی true بدهد پذیرفته می‌شود.
 var can_drop: Callable
 
@@ -84,4 +86,7 @@ func get_target_pose_for(card: Card) -> Dictionary:
 
 
 func _slot_offset(index: int) -> Vector2:
-	return Vector2(index % 2, floori(index / 2.0)) * (SLOT_SIZE + Vector2(SLOT_GAP, SLOT_GAP))
+	var row: int = floori(index / 2.0)
+	if fill_from_bottom:
+		row = floori((MAX_CARDS - 1) / 2.0) - row
+	return Vector2(index % 2, row) * (SLOT_SIZE + Vector2(SLOT_GAP, SLOT_GAP))
