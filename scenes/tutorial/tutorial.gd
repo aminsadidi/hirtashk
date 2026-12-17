@@ -6,12 +6,15 @@ const MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
 const SEED: int = 4
 const COMMANDERS: Array[String] = ["hirtashk", "hirtashk"]
 const FINAL_TEXT_SECONDS: float = 3.0
+## اشاره‌گر بعد از آمدن کارت‌ها به دست شروع می‌شود.
+const POINTER_DELAY: float = 1.2
 
 ## مسیر ذخیره (تست‌ها عوض می‌کنند).
 var save_path: String = StoryRun.save_path
 var flow: TutorialFlow = TutorialFlow.new()
 var board: Board
 var session: MatchSession
+var pointer: CoachPointer
 
 @onready var _coach: PanelContainer = %Coach
 @onready var _step_label: Label = %StepLabel
@@ -26,15 +29,21 @@ func _ready() -> void:
 	board.session = session  # تا تخته جلسه‌ی خودش را نسازد
 	add_child(board)
 	move_child(board, 0)
-	board.match_finished.connect(func(_w: int) -> void: _coach.hide())
+	board.match_finished.connect(func(_w: int) -> void:
+		_coach.hide()
+		pointer.stop())
 	_next.pressed.connect(_on_next)
 	_skip.pressed.connect(_finish.bind(true))
 	for b: Button in [_next, _skip]:
 		UiMotion.add_press_bounce(b)
+	pointer = CoachPointer.new()
+	add_child(pointer)
 	_refresh()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	board.attach(session)
+	await get_tree().create_timer(POINTER_DELAY).timeout
+	_point()
 
 
 func _process(_delta: float) -> void:
@@ -56,6 +65,35 @@ func _refresh() -> void:
 	_next.visible = not flow.is_action()
 	_next.text = flow.button_label()
 	UiMotion.play_intro([_text])
+	_point()
+
+
+## گام «کارت بگذار»: کشیدن اولین کارت دست تا سنگر اول؛ گام «پایان نوبت»: اشاره به دکمه.
+func _point() -> void:
+	if board == null or not board.is_inside_tree() or board.hand.get_card_count() == 0:
+		pointer.stop()
+		return
+	match flow.step:
+		TutorialFlow.PLAY:
+			var card: Card = _playable_card()
+			if card == null:
+				pointer.stop()
+				return
+			var lane: Control = board.locations[0] as Control
+			pointer.show_drag(card.get_global_rect().get_center(), lane.get_global_rect().get_center() + Vector2(0, lane.size.y * 0.25))
+		TutorialFlow.END_TURN:
+			var end: Control = board.get_node("%EndTurnButton") as Control
+			pointer.show_tap(end.get_global_rect().get_center())
+		_:
+			pointer.stop()
+
+
+## اولین کارتی از دست که با فرّ همین نوبت در سنگر اول جا می‌شود.
+func _playable_card() -> Card:
+	for c: Card in board.hand._held_cards:
+		if session.can_play(int(c.card_info["uid"]), 0):
+			return c
+	return null
 
 
 ## ذخیره‌ی «آموزش دیده شد». رد کردن به منو برمی‌گردد؛ پایان عادی پنل را کمی نشان می‌دهد و بازی ادامه دارد.
