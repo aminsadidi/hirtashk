@@ -16,6 +16,9 @@ var vibration: bool = true
 ## جلوه‌های سبک برای گوشی‌های ضعیف: بدون برق ورق طلا، هاله، اخگر و لرزش صفحه.
 var light_effects: bool = false
 
+## «جلوه‌های سبک» در حافظه، تا کارت‌ها و جلوه‌ها هر بار فایل تنظیمات را نخوانند (۱- = هنوز خوانده نشده).
+static var _light_cache: int = -1
+
 
 ## تنظیمات را از فایل می‌خواند؛ اگر فایل نبود یا خراب بود، مقدارهای پیش‌فرض برمی‌گردد.
 static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
@@ -31,7 +34,16 @@ static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
 	return store
 
 
+## جلوه‌های سبک روشن است؟ یک بار از فایل خوانده و تا ذخیره‌ی بعدی نگه داشته می‌شود.
+static func light() -> bool:
+	if _light_cache < 0:
+		_light_cache = 1 if load_from().light_effects else 0
+	return _light_cache == 1
+
+
 func save_to(path: String = DEFAULT_PATH) -> Error:
+	if path == DEFAULT_PATH:
+		_light_cache = 1 if light_effects else 0
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value(_SECTION, "music_volume", music_volume)
 	file.set_value(_SECTION, "sfx_volume", sfx_volume)

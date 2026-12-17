@@ -41,7 +41,7 @@ static func framed(base: StyleBox, rarity: String) -> StyleBox:
 
 ## ماده‌ی شیدر تازه برای چهره‌ی یک کارت (هر کارت ماده‌ی خودش را دارد).
 ## light: جلوه‌های سبک (بدون برق و هاله)؛ پیش‌فرض از تنظیمات بازیکن.
-static func face_material(rarity: String, era: String, card_id: String, back: bool = false, light: bool = SettingsStore.load_from().light_effects) -> ShaderMaterial:
+static func face_material(rarity: String, era: String, card_id: String, back: bool = false, light: bool = SettingsStore.light()) -> ShaderMaterial:
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = FACE_SHADER
 	mat.set_shader_parameter("is_back", back)

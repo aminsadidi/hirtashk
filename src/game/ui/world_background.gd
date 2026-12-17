@@ -4,7 +4,7 @@ extends ColorRect
 
 
 func _ready() -> void:
-	if SettingsStore.load_from().light_effects:
+	if SettingsStore.light():
 		(material as ShaderMaterial).set_shader_parameter("detail", 0.0)
 		for child: Node in get_children():
 			if child is CPUParticles2D:

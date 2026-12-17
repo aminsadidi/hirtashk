@@ -104,7 +104,7 @@ func _play_mood(kind: String) -> void:
 
 
 func _confetti() -> void:
-	if SettingsStore.load_from().light_effects:
+	if SettingsStore.light():
 		return
 	var rain: CPUParticles2D = CPUParticles2D.new()
 	rain.amount = CONFETTI_AMOUNT

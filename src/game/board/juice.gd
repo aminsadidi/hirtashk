@@ -29,7 +29,7 @@ static func delta_text(delta: int) -> String:
 
 ## host چند بار به‌سرعت جابه‌جا می‌شود و سر جایش برمی‌گردد (با «جلوه‌های سبک» خاموش است).
 static func shake(host: Control) -> void:
-	if SettingsStore.load_from().light_effects:
+	if SettingsStore.light():
 		return
 	var home: Vector2 = host.get_meta("shake_home", host.position)
 	host.set_meta("shake_home", home) # لرزش‌های هم‌پوشان به همان جا برمی‌گردند
@@ -92,7 +92,7 @@ static func flash_ring(host: Control, card: Control) -> void:
 
 ## فوران جرقه‌های طلایی از کارت (لحظه‌ی رو شدن). با «جلوه‌های سبک» خاموش است.
 static func burst(host: Control, card: Control, color: Color = FLASH_COLOR) -> void:
-	if SettingsStore.load_from().light_effects:
+	if SettingsStore.light():
 		return
 	var sparks: CPUParticles2D = CPUParticles2D.new()
 	sparks.one_shot = true
@@ -127,7 +127,7 @@ static func burst(host: Control, card: Control, color: Color = FLASH_COLOR) -> v
 
 ## روشن شدن کوتاه کل صفحه (ضربه‌ی نور).
 static func flash_screen(host: Control, color: Color = FLASH_COLOR, strength: float = 0.14) -> void:
-	if SettingsStore.load_from().light_effects:
+	if SettingsStore.light():
 		return
 	var veil: ColorRect = ColorRect.new()
 	veil.color = Color(color, strength)
