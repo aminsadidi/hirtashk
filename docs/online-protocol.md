@@ -39,8 +39,11 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | t | fields | when |
 |---|--------|------|
 | `hello` | `v: 1`, `device: string` (random id made on first launch, no personal data) | first message |
-| `queue` | `deck: [12 card ids]`, `commander: string`, `letter: string` (`""` if none) | find a match |
+| `queue` | `deck: [12 card ids]`, `commander: string`, `letter: string` (`""` if none), optional `bots: bool` (default `true`; `false` = never match me with a server bot) | find a match |
 | `cancel_queue` | – | leave the queue |
+| `create_room` | `deck`, `commander`, `letter` (same as `queue`) | open a friend room |
+| `join_room` | `code: string` (case-insensitive), `deck`, `commander`, `letter` | join a friend's room |
+| `cancel_room` | – | close your open room (no reply) |
 | `submit` | `turn: int`, `actions: [PlayAction dicts]` (`card_uid`, `location`, optional `farman: true`) | lock in this turn |
 | `rajaz` | `turn: int` | call rajaz (before submitting) |
 | `retreat` | – | give up the match |
@@ -53,7 +56,8 @@ read the player's own hand, the board and farr, so they keep working on a view.
 |---|--------|---------|
 | `welcome` | `v: 1` | hello accepted |
 | `queued` | – | waiting for an opponent |
-| `match_start` | `match_id`, `token` (for `resume`), `view`, `events`, `deadline_ms` | match begins, turn 1 is open |
+| `room_created` | `code` (6 chars) | your friend room is open; share the code |
+| `match_start` | `match_id`, `token` (for `resume`), `view`, `events`, `deadline_ms`, `vs_bot: bool` | match begins, turn 1 is open. `vs_bot` is `true` when the opponent is a server bot, `false` for a human (also repeated on `resume`) |
 | `opponent_locked` | `turn` | the opponent has submitted (no content) |
 | `rajaz` | `view`, `events` | someone called rajaz (events say who) |
 | `turn` | `view`, `events`, `deadline_ms` | turn resolved; the next turn is open |
@@ -80,14 +84,27 @@ by the next `begin_turn` events. `match_start`/`turn` repeat for every turn; `ra
   has not submitted is submitted with no actions.
 - Disconnect: the player has 30 s to reconnect and `resume`. If not, it counts as `retreat`.
   Two missed turns in a row (no submit at all) also count as `retreat`.
-- Matchmaking v1: first come, first served. After 20 s in the queue with no opponent the
-  client may offer a bot match offline; the server does not run bots.
+- Matchmaking: first come, first served. A player who has waited `BOT_AFTER_MS` (default 20 s, env
+  overridable) in the queue with no human opponent is paired with a **server bot** (unless they sent
+  `bots: false`); the client sees `vs_bot: true` in `match_start` and must show that to the player.
+  Two humans always pair immediately. The bot is the GreedyBot (TypeScript port, identical choices to the
+  GDScript `GreedyBot`): it plays a copy of the player's deck/commander/letter, submits right after each turn opens
+  (the player gets `opponent_locked` at once), never calls `rajaz` and never retreats; it does not use the
+  commander's farman. A bot match is a normal match (same timers, `resume`, `match_end`) and is logged with `vs_bot: true`.
+- Friend rooms: `create_room{deck, commander, letter}` → `room_created{code}`. The code is 6 characters from
+  `23456789ABCDEFGHJKMNPQRSTUVWXYZ` (no 0/O/1/I/L), unique among rooms that are open or running. The friend sends
+  `join_room{code, deck, commander, letter}` (code is case-insensitive); both players then get `match_start` with `vs_bot: false`.
+  A connection may hold at most one open room (a second `create_room` gets `bad_message`), and cannot create/join a room
+  while queued or in a match (and cannot `queue` while it has an open room). `cancel_room` closes it; closing the socket does too.
+  A room that nobody joined within `ROOM_TTL_MS` (default 10 min) is removed and the creator gets `error{code:"room_expired"}`.
+  While the room's match runs, the code stays reserved: another `join_room` gets `room_full`; after the match ends it is
+  `room_not_found`. Joining your own room gets `bad_message`. A bad deck on join gets `bad_deck` and leaves the room open.
 
 ## Error codes
 
 `bad_message`, `bad_version`, `bad_deck`, `not_in_match`, `bad_turn`, `bad_actions`,
 `already_submitted`, `bad_token`, `server_full`, `too_many_connections`, `rate_limited` (socket is then closed),
-`idle_timeout` (closed), `queue_full`.
+`idle_timeout` (closed), `queue_full`, `room_not_found` (also `cancel_room` without a room), `room_full`, `room_expired`.
 
 `match_end` with `reason: "server_shutdown"` has `winner: -1`: the server is restarting, the match has no result (the client must not
 count a win, loss or draw).

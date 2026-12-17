@@ -81,6 +81,7 @@ mouse_filter = 2
 theme_type_variation = &"TopBarPanel"
 
 [node name="OpponentLabel" type="Label" parent="CardManager/Layout/TopBar"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "BOARD_OPPONENT"
