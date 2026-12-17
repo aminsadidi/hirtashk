@@ -35,9 +35,7 @@ CHESTS_TITLE,صندوق‌ها
 CHEST_GOLD,طلایی
 CHEST_SILVER,نقره‌ای
 CHEST_WOOD,چوبی
-COLLECTION_CELL_FMT,"%s
-سطح %s
-%s"
+COLLECTION_CELL_FMT,سطح %s  ·  %s
 COLLECTION_COINS_FMT,سکه: %s
 COLLECTION_ERA_ALL,همه
 COLLECTION_INFO_FMT,%s · %s · هزینه %s · قدرت %s

@@ -9,6 +9,14 @@ const RARITY_COLORS: Dictionary = {"common": Color(1, 0.96, 0.86), "rare": Color
 const REASONS: Dictionary = {"not_enough_copies": "COLLECTION_REASON_COPIES", "not_enough_coins": "COLLECTION_REASON_COINS", "max_level": "COLLECTION_REASON_MAX"}
 const DIM: Color = Color(1, 1, 1, 0.55)
 const GREEN: Color = Color(0.6, 1.0, 0.8)
+## هر خانه‌ی شبکه چهره‌ی واقعی کارت را نشان می‌دهد و سطح و نسخه‌ها زیرش می‌آید.
+const BOARD_CARD: PackedScene = preload("res://scenes/board/board_card.tscn")
+const CARD_THEME: Theme = preload("res://assets/theme/board_theme.tres")
+const CELL_CARD_SCALE: float = 1.5
+const CELL_TEXT_HEIGHT: float = 56.0
+const CELL_TOP: float = 12.0
+## کارت به‌دست‌نیامده: پشت کارت تیره.
+const LOCKED: Color = Color(0.42, 0.42, 0.55, 0.9)
 
 ## پیشرفت بازیکن (با player زنده)؛ اگر ست نشود از فایل خوانده می‌شود. save_path برای تست.
 var save: SaveData
@@ -25,6 +33,8 @@ var commander_buttons: Dictionary = {}
 var letter_buttons: Dictionary = {}
 var _selected: String = ""
 var _era_buttons: Array[Button] = []
+## id -> BoardCard درون هر خانه
+var cell_cards: Dictionary = {}
 
 @onready var _coins: Label = %Coins
 @onready var _cards_tab: Button = %CardsTab
@@ -88,14 +98,19 @@ func _build_cells() -> void:
 		var ca: CardDef = db.cards[a]
 		var cb: CardDef = db.cards[b]
 		return a < b if ca.cost == cb.cost else ca.cost < cb.cost)
+	var cell_style: StyleBoxEmpty = StyleBoxEmpty.new()
+	cell_style.content_margin_top = 140.0 * CELL_CARD_SCALE + CELL_TOP + 6.0
 	for id: String in ids:
 		var b: Button = Button.new()
-		b.custom_minimum_size = Vector2(0, 168)
+		b.custom_minimum_size = Vector2(0, 140.0 * CELL_CARD_SCALE + CELL_TEXT_HEIGHT)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_override("font", get_theme_default_font())  # رقم فارسی خوانا
+		for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+			b.add_theme_stylebox_override(state, cell_style)
 		b.pressed.connect(_on_cell.bind(id))
 		_grid.add_child(b)
 		cells[id] = b
+		cell_cards[id] = _add_cell_card(b, db.cards[id])
 	for i: int in SaveData.DECK_SIZE:
 		var d: Button = Button.new()
 		d.custom_minimum_size = Vector2(0, 84)
@@ -105,6 +120,29 @@ func _build_cells() -> void:
 		d.pressed.connect(_remove_from_deck.bind(i))
 		_deck_grid.add_child(d)
 		deck_cells.append(d)
+
+
+## چهره‌ی کارت بالای خانه؛ لمس را به دکمه می‌سپارد.
+func _add_cell_card(cell: Button, def: CardDef) -> BoardCard:
+	var card: BoardCard = BOARD_CARD.instantiate()
+	card.theme = CARD_THEME
+	card.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	cell.add_child(card)
+	_ignore_mouse(card)
+	card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def}
+	card.show_info()
+	card.can_be_interacted_with = false
+	card.size = Vector2(100, 140)
+	card.scale = Vector2.ONE * CELL_CARD_SCALE
+	cell.resized.connect(func() -> void: card.position = Vector2((cell.size.x - 100.0 * CELL_CARD_SCALE) / 2.0, CELL_TOP))
+	return card
+
+
+static func _ignore_mouse(node: Node) -> void:
+	if node is Control:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child: Node in node.get_children():
+		_ignore_mouse(child)
 
 
 func _set_mode(deck_mode: bool) -> void:
@@ -210,16 +248,18 @@ func _refresh_cell(id: String, col: Collection) -> void:
 	var b: Button = cells[id]
 	var def: CardDef = db.cards[id]
 	b.visible = _era == "" or def.era == _era
+	var card: BoardCard = cell_cards[id]
+	card.show_front = col.owns(id)
 	if not col.owns(id):
 		b.text = tr("COMMON_HIDDEN_NAME")
-		b.add_theme_font_size_override("font_size", 64)
+		b.add_theme_font_size_override("font_size", 34)
 		b.disabled = true
-		b.modulate = DIM
+		b.modulate = LOCKED
 		return
-	b.add_theme_font_size_override("font_size", 27)
+	b.add_theme_font_size_override("font_size", 22)
 	var lv: int = col.level_of(id)
 	var copies: String = tr("COLLECTION_MAX_COPIES") if lv >= Collection.MAX_LEVEL else "%s/%s" % [Fa.digits(col.cards[id]["copies"]), Fa.digits(Collection.COPIES[lv])]
-	b.text = tr("COLLECTION_CELL_FMT") % [def.name_fa, Fa.digits(lv), copies]
+	b.text = tr("COLLECTION_CELL_FMT") % [Fa.digits(lv), copies]
 	b.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
 	b.disabled = _deck_mode and deck.has(id)
 	b.modulate = DIM if b.disabled else (GREEN if col.can_level_up(id) and not _deck_mode else Color.WHITE)
