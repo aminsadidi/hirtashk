@@ -26,6 +26,10 @@ const LOSS_ROW: Color = Color(1.0, 0.5, 0.45)
 const SLAM_SECONDS: float = 0.45
 const CONFETTI_AMOUNT: int = 60
 const ROW_TILE: Vector2 = Vector2(104, 60)
+const ME_GEM: Color = Color(0.13, 0.62, 0.56)
+const OPP_GEM: Color = Color(0.78, 0.2, 0.18)
+const GEM_SIZE: Vector2 = Vector2(64, 40)
+const GEM_CAPTION: Color = Color(0.78, 0.8, 0.88)
 const CHEST_ART_SIZE: Vector2 = Vector2(150, 120)
 
 @onready var _title: Label = %TitleLabel
@@ -161,6 +165,38 @@ func _show_chest_art(type: String) -> void:
 
 
 ## ردیف هر سنگر: کاشی کوچک منظره‌ی سنگر و «نام: تو N، حریف M» به رنگ برنده.
+## قدرت یک طرف در سنگر: عنوان کوچک و عدد درون قرص رنگی؛ طرف بازنده تیره‌تر.
+func _power_gem(caption: String, power: int, color: Color, leading: bool) -> Control:
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	var cap: Label = Label.new()
+	cap.text = caption
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cap.add_theme_font_size_override("font_size", 18)
+	cap.add_theme_color_override("font_color", GEM_CAPTION)
+	var gem: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = color if leading else color.darkened(0.55)
+	style.border_color = Color(1.0, 0.95, 0.8) if leading else color.darkened(0.3)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(18)
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	gem.add_theme_stylebox_override("panel", style)
+	gem.custom_minimum_size = GEM_SIZE
+	var num: Label = Label.new()
+	num.text = Fa.digits(power)
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	num.add_theme_font_size_override("font_size", 30)
+	num.add_theme_color_override("font_color", Color.WHITE if leading else GEM_CAPTION)
+	gem.add_child(num)
+	box.add_child(cap)
+	box.add_child(gem)
+	return box
+
+
 func _make_row(state: MatchState, loc: int) -> Control:
 	var revealed: bool = state.locations[loc].revealed
 	var def_id: String = state.locations[loc].def_id
@@ -191,9 +227,11 @@ func _make_row(state: MatchState, loc: int) -> Control:
 	var label: Label = Label.new()
 	label.theme_type_variation = &"ValueLabel"
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.text = tr("RESULT_ROW_FMT") % [loc_name, Fa.digits(mine), Fa.digits(theirs)]
+	label.text = loc_name
 	label.add_theme_color_override("font_color", color)
 	line.add_child(tile)
 	line.add_child(label)
+	line.add_child(_power_gem(tr("RESULT_YOU"), mine, ME_GEM, mine >= theirs))
+	line.add_child(_power_gem(tr("RESULT_OPP"), theirs, OPP_GEM, theirs >= mine))
 	row.add_child(line)
 	return row

@@ -110,7 +110,8 @@ RESULT_REASON_RETREAT,با عقب‌نشینی
 RESULT_REASON_RETREAT_ME,با عقب‌نشینی تو
 RESULT_REASON_RETREAT_OPP,با عقب‌نشینی حریف
 RESULT_REASON_TOTAL,با قدرت کل بیشتر
-RESULT_ROW_FMT,%s: تو %s، حریف %s
+RESULT_YOU,تو
+RESULT_OPP,حریف
 RESULT_WIN,پیروزی!
 SETTINGS_HAPTICS,لرزش
 SETTINGS_LIGHT_FX,جلوه‌های سبک (گوشی ضعیف)
