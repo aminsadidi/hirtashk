@@ -137,3 +137,87 @@ func test_zero_rng_view_does_not_hang_local_sim() -> void:
 	var r: Pcg32 = Pcg32.from_dict({"state": "0000000000000000", "inc": "0000000000000000"})
 	for i: int in 20:
 		assert_int(r.range_int(0, 2)).is_between(0, 2)
+
+
+func _drop() -> void:
+	_fake.state = WebSocketPeer.STATE_CLOSED
+	_client.token = "tok"
+	_client._dropped()
+
+
+func _resume_with(extra: Dictionary) -> void:
+	var msg: Dictionary = JSON.parse_string(OnlineHelper.start_msg(_offline.state))
+	msg.merge(extra)
+	_client.handle_text(JSON.stringify(msg))
+
+
+func test_rajaz_refused_without_state_change_while_reconnecting() -> void:
+	_drop()
+	var stake_before: int = _session.state.stake_doubles
+	assert_bool(_session.rajaz()).is_false()
+	assert_bool(_session.rajaz_called).is_false()
+	assert_bool(_session.state.rajaz_used[0]).is_false()
+	assert_int(_session.state.stake_doubles).is_equal(stake_before)
+	assert_dict(_fake.last("rajaz")).is_empty()
+
+
+func test_submit_refused_while_reconnecting_keeps_pending() -> void:
+	var c: CardInstance = _playable()
+	_session.play(c.uid, 0)
+	_drop()
+	assert_bool(_session.can_submit()).is_false()
+	var events: Array[GameEvent] = await _session.end_turn_async()
+	assert_array(events).is_empty()
+	assert_bool(_session._submitted).is_false()
+	assert_int(_session.pending.size()).is_equal(1)
+	assert_dict(_fake.last("submit")).is_empty()
+
+
+func test_resume_locked_keeps_waiting_for_turn() -> void:
+	var c: CardInstance = _playable()
+	_session.play(c.uid, 0)
+	var result: Array = [null]
+	var run: Callable = func() -> void: result[0] = await _session.end_turn_async()
+	run.call()
+	var opp: Array[int] = [0]
+	_session.opponent_ready.connect(func() -> void: opp[0] += 1)
+	_resume_with({"locked": true, "opponent_locked": true})
+	assert_object(result[0]).is_null() # هنوز منتظر
+	assert_bool(_session._submitted).is_true()
+	assert_int(_session.pending.size()).is_equal(1)
+	assert_int(opp[0]).is_equal(1)
+	_client.handle_text('{"t":"error","code":"already_submitted","msg":"x"}')
+	assert_object(result[0]).is_null()
+	assert_bool(_session._submitted).is_true()
+	var next: MatchState = _offline.state.copy()
+	next.turn = 2
+	_client.handle_text(JSON.stringify({"t": "turn", "view": OnlineHelper.view_of(next), "events": [], "deadline_ms": 25000}))
+	assert_array(result[0]).is_empty()
+	assert_int(_session.state.turn).is_equal(2)
+
+
+func test_resume_not_locked_resends_lost_submit() -> void:
+	var c: CardInstance = _playable()
+	_session.play(c.uid, 0)
+	var run: Callable = func() -> void: await _session.end_turn_async()
+	run.call()
+	_fake.sent.clear()
+	_resume_with({"locked": false})
+	assert_bool(_session._submitted).is_true()
+	assert_int(int(_fake.last("submit")["turn"])).is_equal(1)
+	assert_int((_fake.last("submit")["actions"] as Array).size()).is_equal(1)
+
+
+func test_close_sends_retreat_when_match_not_ended() -> void:
+	_client.handle_text(OnlineHelper.start_msg(_offline.state)) # token = tok
+	_session.close()
+	assert_str(_fake.last("retreat").get("t", "")).is_equal("retreat")
+
+
+func test_close_after_match_end_does_not_retreat() -> void:
+	_client.handle_text(OnlineHelper.start_msg(_offline.state))
+	var last: MatchState = _offline.state.copy()
+	last.phase = MatchState.PHASE_ENDED
+	_client.handle_text(JSON.stringify({"t": "match_end", "view": OnlineHelper.view_of(last), "events": [], "winner": 0, "reason": "locations"}))
+	_session.close()
+	assert_dict(_fake.last("retreat")).is_empty()

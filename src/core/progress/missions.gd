@@ -1,9 +1,8 @@
 class_name Missions
 extends RefCounted
-## مأموریت‌های روزانه: سه مأموریت در هر روز، انتخاب قطعی از روی روز (now / 86400) و بذر بازیکن.
+## مأموریت‌های روزانه: سه مأموریت در هر روز، انتخاب قطعی از روی روز تهران (DayClock) و بذر بازیکن.
 ## حالت یک Dictionary ساده است: {"day", "seed", "list": [{"id", "progress", "claimed"}]}.
 
-const DAY_SECONDS: int = 86400
 const COUNT: int = 3
 ## id، متن، هدف، پاداش سکه (۲۰ تا ۵۰).
 const POOL: Array[Dictionary] = [
@@ -19,13 +18,12 @@ const POOL: Array[Dictionary] = [
 
 
 static func day_of(now: int) -> int:
-	@warning_ignore("integer_division")
-	return now / DAY_SECONDS
+	return DayClock.day_of(now)
 
 
-## ثانیه‌های مانده تا مأموریت‌های تازه.
+## ثانیه‌های مانده تا مأموریت‌های تازه (نیمه‌شب تهران).
 static func seconds_left(now: int) -> int:
-	return DAY_SECONDS - now % DAY_SECONDS
+	return DayClock.seconds_left(now)
 
 
 static func def_of(id: String) -> Dictionary:

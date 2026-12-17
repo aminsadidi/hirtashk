@@ -52,3 +52,17 @@ signed with the same key; if it is lost, the app cannot be updated.
 - `ir.mservices.market.BILLING`: added by the Myket billing library.
 
 No other permission is used. Any new one needs a reason here and in `docs/privacy-fa.md`.
+
+### AD_ID is stripped in CI
+
+The Myket billing plugin (`addons/`, which we do not edit) pulls in `play-services-ads-identifier`,
+and that library merges `com.google.android.gms.permission.AD_ID` into the manifest. We do not use ads,
+so both workflows (`ci.yml` APK job and `release.yml`) do this after the Android build template is installed:
+
+1. `tools/strip_ad_id.sh` adds `<uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>`
+   (and `xmlns:tools` on `<manifest>` if missing) to the manifest under `android/build/`. It is idempotent.
+2. After the export, `tools/check_no_ad_id.sh <apk>` runs `aapt2 dump permissions` from the SDK build-tools and fails
+   the job if AD_ID is still in the APK.
+
+The template is installed by a throw-away first export (`Install Android build template` step), then the real export runs.
+If the check ever fails, look at the merged manifest in the job log before changing anything.

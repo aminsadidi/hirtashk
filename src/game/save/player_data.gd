@@ -18,14 +18,29 @@ static func _path(path: String) -> String:
 	return path if path != "" else StoryRun.save_path
 
 
-## ذخیره را می‌خواند و data.player را می‌سازد (پروفایل خراب یا خالی = پروفایل تازه با بذر زمان).
+## ذخیره را می‌خواند و data.player را می‌سازد (پروفایل خالی = پروفایل تازه با بذر زمان).
+## پروفایل ناخوانا: نسخه‌ی خراب در «.corrupt» نگه داشته می‌شود، پروفایلِ «.bak» اگر سالم باشد جایگزین می‌شود،
+## وگرنه پروفایل تازه؛ هیچ‌وقت پیشرفت بی‌صدا پاک نمی‌شود.
 static func load(path: String = "") -> SaveData:
-	var data: SaveData = SaveStore.load_from(_path(path))
+	var p: String = _path(path)
+	var data: SaveData = SaveStore.load_from(p)
+	if not data.profile.is_empty() and not _profile_ok(data.profile):
+		_keep_corrupt(p)
+		var backup: SaveData = SaveStore.load_file(p + ".bak")
+		if backup != null and _profile_ok(backup.profile):
+			data = backup
 	if _profile_ok(data.profile):
 		data.player = Profile.from_dict(data.profile, content())
 	else:
 		data.player = Profile.new_profile(int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec(), content())
 	return data
+
+
+## فایل ناخوانا را (یک‌بار، بدون بازنویسی نسخه‌ی قبلی) کنارش نگه می‌دارد.
+static func _keep_corrupt(path: String) -> void:
+	var keep: String = path + ".corrupt"
+	if FileAccess.file_exists(path) and not FileAccess.file_exists(keep):
+		DirAccess.copy_absolute(path, keep)
 
 
 static func save(data: SaveData, path: String = "") -> Error:
@@ -39,6 +54,7 @@ static func _profile_ok(d: Dictionary) -> bool:
 		if not d.has(key):
 			return false
 	return d["collection"] is Dictionary and d["chests"] is Dictionary and d["rng"] is Dictionary \
+		and (d["rng"] as Dictionary).get("state") is String and (d["rng"] as Dictionary).get("inc") is String \
 		and (d["collection"] as Dictionary).has("cards") and (d["collection"] as Dictionary).has("coins") \
 		and (d["chests"] as Dictionary).get("slots") is Array and (d["chests"]["slots"] as Array).size() == ChestSlots.SIZE
 
@@ -49,7 +65,7 @@ static func deck_valid(deck: Array[String], collection: Collection) -> bool:
 		return false
 	var seen: Dictionary = {}
 	for id: String in deck:
-		if seen.has(id) or not collection.owns(id):
+		if seen.has(id) or not collection.owns(id) or not content().cards.has(id):
 			return false
 		seen[id] = true
 	return true

@@ -3,6 +3,7 @@ extends RefCounted
 ## چهار جایگاه صندوق؛ همزمان فقط یکی در حال باز شدن است. زمان از بیرون (ثانیه‌ی یونیکس) می‌آید.
 
 const SIZE: int = 4
+const STATES: Array[String] = ["locked", "unlocking", "ready"]
 const UNLOCK_SECONDS: Dictionary = {"wood": 900, "silver": 10800, "gold": 28800}
 
 var slots: Array = []  # عضو خالی = null، وگرنه {"type","state","ready_at"}
@@ -64,8 +65,15 @@ func to_dict() -> Dictionary:
 
 static func from_dict(d: Dictionary) -> ChestSlots:
 	var c: ChestSlots = ChestSlots.new()
-	for i: int in SIZE:
-		var s: Variant = d["slots"][i]
-		if s != null:
-			c.slots[i] = {"type": String(s["type"]), "state": String(s["state"]), "ready_at": int(s["ready_at"])}
+	var raw: Variant = d.get("slots")
+	if not raw is Array:
+		return c
+	for i: int in mini(SIZE, (raw as Array).size()):
+		var s: Variant = raw[i]
+		# نوع ناشناخته یا ورودی خراب = جایگاه خالی؛ وضعیت نامعتبر = قفل‌شده
+		if not s is Dictionary or not UNLOCK_SECONDS.has(s.get("type")):
+			continue
+		var state: Variant = s.get("state")
+		c.slots[i] = {"type": String(s["type"]), "state": state if state is String and STATES.has(state) else "locked",
+			"ready_at": maxi(Lenient.int_or(s.get("ready_at"), 0), 0)}
 	return c

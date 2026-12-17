@@ -69,9 +69,17 @@ func connect_to_server() -> void:
 	_open_attempt()
 
 
-func send(msg: Dictionary) -> void:
-	if _welcomed and transport.status() == WebSocketPeer.STATE_OPEN:
-		transport.send_text(JSON.stringify(msg))
+## آیا الان می‌شود پیام فرستاد؟ (بعد از welcome و تا وقتی سوکت باز است؛ هنگام ازسرگیری false)
+func can_send() -> bool:
+	return _welcomed and transport.status() == WebSocketPeer.STATE_OPEN
+
+
+## false اگر ارسال نشد (پیام بی‌صدا دور ریخته می‌شود)؛ فراخواننده‌ی مهم باید نتیجه را بسنجد.
+func send(msg: Dictionary) -> bool:
+	if not can_send():
+		return false
+	transport.send_text(JSON.stringify(msg))
+	return true
 
 
 ## از سرور جدا می‌شود و مسابقه را فراموش می‌کند.

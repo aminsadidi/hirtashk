@@ -1,6 +1,6 @@
 class_name WeeklyEvent
 extends RefCounted
-## رویداد هفته: یک سنگر ثابت در هر هفته (شاخص هفته = (روز + ۳) / ۷)، بدون زمان یا تصادف.
+## رویداد هفته: یک سنگر ثابت در هر هفته (شاخص هفته = (روز تهران + ۳) / ۷؛ روز از DayClock)، بدون زمان یا تصادف.
 
 const BONUS_COINS: int = 20
 const POOL_SIZE: int = 3
@@ -8,7 +8,7 @@ const POOL_SIZE: int = 3
 
 static func week_of(now: int) -> int:
 	@warning_ignore("integer_division")
-	return (now / 86400 + 3) / 7
+	return (DayClock.day_of(now) + 3) / 7
 
 
 ## شناسه‌های مرتب‌شده‌ی سنگرهای غیرداستانی.
