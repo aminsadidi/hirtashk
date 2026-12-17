@@ -221,3 +221,10 @@ func test_close_after_match_end_does_not_retreat() -> void:
 	_client.handle_text(JSON.stringify({"t": "match_end", "view": OnlineHelper.view_of(last), "events": [], "winner": 0, "reason": "locations"}))
 	_session.close()
 	assert_dict(_fake.last("retreat")).is_empty()
+
+func test_vs_bot_flag_is_read_from_match_start() -> void:
+	assert_bool(_session.vs_bot).is_false()
+	var msg: Dictionary = JSON.parse_string(OnlineHelper.start_msg(_offline.state))
+	msg["vs_bot"] = true
+	var bot_session: OnlineSession = OnlineSession.from_start(_client, msg)
+	assert_bool(bot_session.vs_bot).is_true()

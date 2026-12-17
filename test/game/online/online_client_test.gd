@@ -92,3 +92,11 @@ func test_failed_connect_without_match() -> void:
 	c.connection_failed.connect(func() -> void: failed[0] += 1)
 	c.connect_to_server()
 	assert_int(failed[0]).is_equal(1)
+
+
+func test_room_created_signal_carries_code() -> void:
+	var codes: Array[String] = []
+	var c: OnlineClient = auto_free(OnlineHelper.connected_client(FakeTransport.new()))
+	c.room_created.connect(func(code: String) -> void: codes.append(code))
+	c.handle_text('{"t":"room_created","code":"AB23CD"}')
+	assert_array(codes).is_equal(["AB23CD"])

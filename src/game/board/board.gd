@@ -27,6 +27,7 @@ const OFFLINE_RETRY_SECONDS: float = 2.0
 @onready var _end_turn_button: Button = %EndTurnButton
 @onready var _top_bar: Control = %TopBar
 @onready var _bubble: TauntBubble = %TauntBubble
+@onready var _opponent_label: Label = %OpponentLabel
 
 var session: MatchSession
 var _renderer: BoardRenderer
@@ -68,6 +69,7 @@ func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 	if not session.updated.is_connected(_on_session_updated):
 		session.updated.connect(_on_session_updated)
 		session.opponent_ready.connect(_say.bind(tr("BOARD_OPPONENT_READY")))
+	_opponent_label.text = tr("BOARD_OPPONENT_BOT" if session is OnlineSession and (session as OnlineSession).vs_bot else "BOARD_OPPONENT")
 	_time_left = session.turn_seconds()
 	_renderer.clear()
 	_render()
