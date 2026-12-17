@@ -11,6 +11,8 @@ const MAX_LEAN: float = 0.35
 const LEAN_PER_SPEED: float = 0.0009
 const LIFT_SCALE: float = 1.12
 const COUNT_SECONDS: float = 0.35
+const UNAFFORDABLE: Color = Color(0.55, 0.55, 0.65)
+const COST_SHORT: Color = Color(1.0, 0.45, 0.4)
 
 @onready var _name_label: Label = %NameLabel
 @onready var _text_label: Label = %TextLabel
@@ -19,6 +21,7 @@ const COUNT_SECONDS: float = 0.35
 @onready var _frame: Panel = %Frame
 @onready var _face_art: ColorRect = %FaceArt
 @onready var _back_art: ColorRect = %BackArt
+@onready var _front: Control = $FrontFace
 
 var _press_id: int = 0
 var _press_pos: Vector2 = Vector2.ZERO
@@ -50,6 +53,15 @@ func show_info() -> void:
 	var id: String = card_info.get("id", "")
 	_face_art.material = CardLook.face_material(rarity, era, id)
 	_back_art.material = CardLook.face_material(rarity, era, id, true)
+
+
+## کارتی که با فرّ مانده بازی نمی‌شود کدر می‌شود و هزینه‌اش سرخ (مثل دکمه‌ی خاموش).
+func set_affordable(on: bool) -> void:
+	_front.modulate = Color.WHITE if on else UNAFFORDABLE
+	var mat: ShaderMaterial = _face_art.material as ShaderMaterial
+	if mat != null:
+		mat.set_shader_parameter("dim", 0.0 if on else 1.0)
+	_cost_label.add_theme_color_override("font_color", Color.WHITE if on else COST_SHORT)
 
 
 ## اندازه‌ی قلم نام تا نام بلند هم در یک خط زیر طاق جا شود.

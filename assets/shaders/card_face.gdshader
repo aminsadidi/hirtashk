@@ -22,6 +22,7 @@ uniform bool has_art = false;
 uniform sampler2D art_texture : filter_linear_mipmap, repeat_disable;
 uniform vec4 art_rect = vec4(0.0, 0.0, 1.0, 1.0); // برش cover: offset.xy, scale.zw
 uniform float time_offset = 0.0;
+uniform float dim : hint_range(0.0, 1.0) = 0.0; // کارتی که فرّش نمی‌رسد: کدر و کم‌رنگ
 uniform vec2 tilt = vec2(0.0); // کج شدن زیر انگشت: جابه‌جایی تصویر و برق (عمق)
 // لایه‌ی جلو: پهلوان جدا از پس‌زمینه که از طاق و قاب بیرون می‌زند (کارت چندلایه).
 uniform bool has_figure = false;
@@ -280,5 +281,7 @@ void fragment() {
 		col = over(col, vec4(0.62, 0.38, 0.08, 1.0), fill(sd_shield(hp - vec2(0.0, -1.0), 10.0, 24.0)) * 0.55);
 	}
 
+	float grey = dot(col.rgb, vec3(0.3, 0.59, 0.11));
+	col.rgb = mix(col.rgb, vec3(grey) * 0.6, dim * 0.75);
 	COLOR = col;
 }

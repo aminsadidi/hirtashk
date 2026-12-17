@@ -24,6 +24,11 @@ func _update_card_states() -> void:
 
 
 ## کارتی که الان زیر انگشت کشیده می‌شود، یا null.
+## کارت‌های دست (برای کدر کردن کارت‌هایی که فرّشان نمی‌رسد).
+func cards() -> Array[Card]:
+	return _held_cards.duplicate()
+
+
 func held_card() -> Card:
 	for card: Card in _held_cards:
 		if card.current_state == DraggableObject.DraggableState.HOLDING:

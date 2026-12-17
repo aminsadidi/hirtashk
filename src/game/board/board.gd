@@ -205,6 +205,10 @@ func _settle() -> void:
 
 func _show_farr() -> void:
 	set_farr(session.farr_left(), session.state.players[0].farr)
+	if hand is BattleHand:
+		for card: Card in (hand as BattleHand).cards():
+			if card is BoardCard:
+				(card as BoardCard).set_affordable(int(card.card_info.get("cost", 0)) <= session.farr_left())
 
 
 func _show_result(verdicts: bool = true) -> void:
