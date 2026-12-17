@@ -168,6 +168,8 @@ Wide 16:9 composition, simple centre so cards can sit on top.
 - `pourya_vali` — Pourya-ye Vali, legendary wrestler-poet, humble robe over a strong body, rosary and calm eyes.
 - `artemisia` — Artemisia, ancient Carian naval commander, bronze armor, standing on a ship's prow, sea and sails.
 
+Save each as `assets/art/commanders/<id>.png`, square 1:1, at least 512x512. The battle screen shows it in a round gold medallion, so add this to each prompt: "square 1:1 bust portrait, head and shoulders centered, face filling the middle third, simple dark lapis-blue background, no text, no frame, no border". A transparent PNG background also works.
+
 ## Locations (use the location STYLE)
 - `damavand` — Mount Damavand, snow-capped volcano above clouds at sunrise.
 - `takht_jamshid` — Persepolis ruins at golden hour, great stairway and columns, long shadows.
