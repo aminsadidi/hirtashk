@@ -4,6 +4,7 @@ extends RefCounted
 
 const DRAW_SPAWN_OFFSET: float = 60.0
 const DRAW_SPAWN_TILT: float = 0.5
+const OPPONENT_SPAWN_HEIGHT: float = 200.0
 
 ## uid -> BoardCard
 var cards: Dictionary = {}
@@ -87,8 +88,19 @@ func make_card(session: MatchSession, ci: CardInstance, target: CardContainer) -
 		# کارت تازه از لبه‌ی راست صفحه (جای دسته) به دست می‌پرد.
 		card.global_position = Vector2(_hand.get_viewport_rect().size.x + DRAW_SPAWN_OFFSET, _hand.global_position.y)
 		card.rotation = DRAW_SPAWN_TILT
+	elif _is_opponent_side(target):
+		# کارت حریف از بالای صفحه به سنگر فرود می‌آید.
+		card.global_position = Vector2(target.global_position.x, -OPPONENT_SPAWN_HEIGHT)
+		card.rotation = -DRAW_SPAWN_TILT * 0.5
 	target.update_card_ui() # مجموع قدرت سمت با اطلاعات نهایی
 	return card
+
+
+func _is_opponent_side(target: CardContainer) -> bool:
+	for column: Node in _columns:
+		if (column as LocationColumn).opponent_side == target:
+			return true
+	return false
 
 
 func _place(session: MatchSession, ci: CardInstance, target: CardContainer) -> void:
