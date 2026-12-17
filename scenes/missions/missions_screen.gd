@@ -7,7 +7,6 @@ const COIN_COLOR: Color = Color(1, 0.85, 0.35)
 const DISABLED_TEXT: Color = Color(0.6, 0.62, 0.7)
 const TRACK_COLOR: Color = Color(0.06, 0.07, 0.18, 0.95)
 const FILL_COLOR: Color = Color(0.25, 0.8, 0.7)
-const READY_BORDER: Color = Color(1.0, 0.78, 0.3)
 const CLAIMED_TINT: Color = Color(0.55, 0.55, 0.62) # تیره، نه شفاف (اتصال حروف)
 
 ## پیشرفت بازیکن و مسیر ذخیره؛ now (ثانیه‌ی یونیکس) برای تست است و اگر منفی باشد ساعت سیستم خوانده می‌شود.
@@ -110,15 +109,6 @@ func _bar_style(color: Color, border: Color = Color.TRANSPARENT) -> StyleBoxFlat
 
 
 ## قاب مأموریتِ آماده‌ی گرفتن: حاشیه‌ی طلایی با هاله.
-func _ready_style(panel: PanelContainer) -> StyleBox:
-	var s: StyleBoxFlat = (panel.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
-	s.border_color = READY_BORDER
-	s.set_border_width_all(4)
-	s.shadow_color = Color(READY_BORDER, 0.45)
-	s.shadow_size = 14
-	return s
-
-
 func _refresh() -> void:
 	var t: int = _now()
 	if int(save.missions.get("day", -1)) != Missions.day_of(t):  # نیمه‌شب گذشته
@@ -139,10 +129,7 @@ func _refresh_row(i: int) -> void:
 	(row["bar"] as ProgressBar).value = m["progress"]
 	(row["bar"] as ProgressBar).add_theme_stylebox_override("fill", _bar_style(COIN_COLOR if done else FILL_COLOR))
 	var panel: PanelContainer = row["panel"]
-	if done and not m["claimed"]:
-		panel.add_theme_stylebox_override("panel", _ready_style(panel))
-	else:
-		panel.remove_theme_stylebox_override("panel")
+	ReadyFrame.apply(panel, done and not m["claimed"])
 	panel.modulate = CLAIMED_TINT if m["claimed"] else Color.WHITE
 	(row["count"] as Label).text = "%s/%s" % [Fa.digits(mini(int(m["progress"]), int(def["goal"]))), Fa.digits(def["goal"])]
 	(row["count"] as Label).add_theme_color_override("font_color", DONE_COLOR if done else Color.WHITE)

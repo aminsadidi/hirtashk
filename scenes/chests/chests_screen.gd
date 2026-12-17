@@ -15,7 +15,7 @@ const OPEN_SECONDS: float = 0.6
 var save: SaveData
 var save_path: String = ""
 var now: int = -1
-var rows: Array[Dictionary] = []  # هر جایگاه: {"type": Label, "state": Label, "button": Button, "art": ColorRect}
+var rows: Array[Dictionary] = []  # هر جایگاه: {"type": Label, "state": Label, "button": Button, "art": ColorRect, "bar": ProgressBar, "panel": PanelContainer}
 var last_rewards: Dictionary = {}
 var _db: ContentDb
 var _big_chest: ColorRect
@@ -85,7 +85,7 @@ func _build_rows() -> void:
 		line.add_child(button)
 		panel.add_child(line)
 		_slots.add_child(panel)
-		rows.append({"type": type_label, "state": state_label, "button": button, "art": art, "bar": bar})
+		rows.append({"type": type_label, "state": state_label, "button": button, "art": art, "bar": bar, "panel": panel})
 
 
 static func _bar_style(color: Color) -> StyleBoxFlat:
@@ -124,6 +124,7 @@ func _refresh_row(i: int, chests: ChestSlots, t: int, busy: bool) -> void:
 		var total: int = int(ChestSlots.UNLOCK_SECONDS[chests.slots[i]["type"]])
 		bar.value = clampf(1.0 - float(chests.seconds_left(i, t)) / float(total), 0.04, 1.0)
 	UiMotion.nudge(button, status == "ready")
+	ReadyFrame.apply(row["panel"], status == "ready")
 	ChestLook.style(row["art"], chests.slots[i].get("type", "") if status != "empty" else "", status)
 	if status == "empty":
 		type_label.text = tr("CHESTS_EMPTY")
