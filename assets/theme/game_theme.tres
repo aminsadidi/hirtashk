@@ -257,6 +257,25 @@ content_margin_top = 8.0
 content_margin_right = 4.0
 content_margin_bottom = 8.0
 
+[sub_resource type="StyleBoxFlat" id="boss"]
+skew = Vector2(0.18, 0)
+bg_color = Color(0.55, 0.08, 0.08, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 9
+border_color = Color(1, 0.78, 0.35, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+shadow_color = Color(1, 0.25, 0.15, 0.45)
+shadow_size = 18
+
 [resource]
 default_font = ExtResource("vazir")
 default_font_size = 30
@@ -322,3 +341,10 @@ NavButton/styles/normal = SubResource("nav")
 NavButton/styles/hover = SubResource("nav")
 NavButton/styles/pressed = SubResource("nav_pressed")
 NavButton/styles/hover_pressed = SubResource("nav_pressed")
+BossButton/base_type = &"Button"
+BossButton/styles/normal = SubResource("boss")
+BossButton/styles/hover = SubResource("boss")
+BossButton/styles/pressed = SubResource("boss")
+BossButton/styles/hover_pressed = SubResource("boss")
+BossButton/styles/disabled = SubResource("boss")
+BossButton/colors/font_disabled_color = Color(1, 0.85, 0.75, 0.7)

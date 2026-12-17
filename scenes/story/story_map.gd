@@ -5,6 +5,9 @@ extends SubScreen
 const BOARD_SCENE: String = "res://scenes/board/board.tscn"
 const BOSS: int = 7
 const TEAL: Color = Color(0.6, 1.0, 0.92)
+## جای افقی هر خوان روی مسیر مارپیچ (از ۱ تا ۶).
+const ZIGZAG: Array[int] = [Control.SIZE_SHRINK_CENTER, Control.SIZE_SHRINK_END, Control.SIZE_SHRINK_BEGIN, Control.SIZE_SHRINK_END, Control.SIZE_SHRINK_BEGIN, Control.SIZE_SHRINK_CENTER]
+const NODE_WIDTH: float = 300.0
 
 ## پیشرفت بازیکن؛ اگر پیش از ورود به صحنه ست نشود از فایل ذخیره خوانده می‌شود.
 var save: SaveData
@@ -13,6 +16,7 @@ var story: StoryData
 var chapter: int = -1
 var khan_buttons: Array[Button] = []
 var _selected: int = 0
+var _trail: TrailLine
 
 @onready var _title: Label = %Title
 @onready var _age: Label = %Age
@@ -36,6 +40,12 @@ func _ready() -> void:
 	_age.text = tr("STORY_AGE_FMT") % tr(HirtashkAge.key(save.wins, save.story_khan))
 	if chapter < 0:
 		chapter = mini(StoryData.chapter_of(save.story_khan + 1), _chapter_count() - 1)
+	_trail = TrailLine.new()
+	_trail.source = _path
+	add_child(_trail)
+	move_child(_trail, 1)
+	_trail.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_path.add_theme_constant_override("separation", 20)
 	_show_chapter(chapter)
 	_back.pressed.connect(go_back)
 	_prev.pressed.connect(_show_chapter.bind(-1, true))
@@ -78,14 +88,19 @@ func _build_path() -> void:
 	for n: int in range(BOSS, 0, -1):
 		var b: Button = Button.new()
 		b.name = "Khan%d" % n
-		b.custom_minimum_size = Vector2(0, 132 if n == BOSS else 92)
-		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if n != BOSS else Control.SIZE_FILL
+		b.custom_minimum_size = Vector2(0, 132 if n == BOSS else 84)
+		b.size_flags_horizontal = ZIGZAG[n - 1] if n != BOSS else Control.SIZE_FILL
 		if n != BOSS:
-			b.custom_minimum_size.x = 560
+			b.custom_minimum_size.x = NODE_WIDTH
+			b.add_theme_font_size_override("font_size", 34)
+		else:
+			b.theme_type_variation = &"BossButton"
 		_style(b, n)
 		b.pressed.connect(_open_intro.bind(n))
 		UiMotion.add_press_bounce(b)
 		_path.add_child(b)
+	if _trail != null:
+		_trail.done_count = clampi(save.story_khan - chapter * StoryData.KHAN_COUNT + 1, 0, BOSS)
 	khan_buttons.clear()
 	for n: int in range(1, BOSS + 1):
 		khan_buttons.append(_path.get_node("Khan%d" % n) as Button)
@@ -108,6 +123,7 @@ func _style(b: Button, n: int) -> void:
 		b.text += "  ✓"
 	elif g == save.story_khan + 1:
 		b.theme_type_variation = &"PrimaryButton"
+		UiMotion.nudge.call_deferred(b, true)
 
 
 func _open_intro(n: int) -> void:
