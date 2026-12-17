@@ -7,7 +7,9 @@ BOARD_RAJAZ,رجز
 BOARD_RETREAT,عقب‌نشینی
 BOARD_RETREAT_CONFIRM,عقب‌نشینی کنی؟ با گروی فعلی می‌بازی.
 BOARD_STAKE_FMT,گرو: ×%s
+BOARD_FINAL_TURN,نوبت آخر!
 BOARD_TIME_FMT,زمان: %s
+BOARD_TURN_BANNER_FMT,نوبت %s
 BOARD_TURN_FMT,نوبت %s از %s
 CARD_ERA_KINGS,شاهان
 CARD_ERA_MODERN,معاصر

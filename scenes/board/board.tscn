@@ -193,7 +193,7 @@ offset_right = 350.0
 offset_bottom = 60.0
 script = ExtResource("battle_hand")
 max_hand_size = 7
-max_hand_spread = 540
+max_hand_spread = 700
 hand_rotation_curve = SubResource("hand_rotation")
 hand_vertical_curve = SubResource("hand_vertical")
 

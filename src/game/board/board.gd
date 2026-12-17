@@ -35,6 +35,7 @@ var _farman: FarmanUi
 var _taunts: TauntTracker
 var _busy: bool = false
 var _time_left: float = TURN_SECONDS
+var _shown_turn: int = 0
 
 
 func _ready() -> void:
@@ -93,6 +94,9 @@ func set_farr(current: int, maximum: int) -> void:
 
 func set_turn(turn: int) -> void:
 	_turn_label.text = tr("BOARD_TURN_FMT") % [Fa.digits(turn), Fa.digits(MAX_TURNS)]
+	if turn > _shown_turn and _shown_turn > 0 and is_inside_tree():
+		Juice.sweep_banner(self, tr("BOARD_FINAL_TURN") if turn == MAX_TURNS else tr("BOARD_TURN_BANNER_FMT") % Fa.digits(turn))
+	_shown_turn = turn
 
 
 func _process(delta: float) -> void:

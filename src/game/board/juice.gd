@@ -11,6 +11,8 @@ const DOWN_COLOR: Color = Color(1.0, 0.4, 0.4)
 const FLASH_SECONDS: float = 0.55
 const FLASH_COLOR: Color = Color(1.0, 0.85, 0.45)
 const BURST_AMOUNT: int = 36
+const BANNER_COLOR: Color = Color(1.0, 0.8, 0.38)
+const BANNER_HOLD: float = 0.7
 
 static var _spark: Texture2D
 
@@ -144,3 +146,38 @@ static func spark_texture() -> Texture2D:
 		tex.height = 32
 		_spark = tex
 	return _spark
+
+
+## نوار اریب تمام‌عرض که از راست وارد می‌شود، کمی می‌ماند و به چپ می‌رود (مثل «نوبت ۵»).
+static func sweep_banner(host: Control, text: String, color: Color = BANNER_COLOR) -> void:
+	var strip: PanelContainer = PanelContainer.new()
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.z_index = 62
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.04, 0.03, 0.12, 0.9)
+	style.border_width_top = 4
+	style.border_width_bottom = 4
+	style.border_color = color
+	style.skew = Vector2(0.25, 0)
+	style.content_margin_top = 10
+	style.content_margin_bottom = 14
+	style.shadow_color = Color(color, 0.35)
+	style.shadow_size = 18
+	strip.add_theme_stylebox_override("panel", style)
+	var label: Label = Label.new()
+	label.text = text
+	label.theme_type_variation = &"TurnLabel"
+	label.add_theme_font_size_override("font_size", 62)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	strip.add_child(label)
+	host.add_child(strip)
+	strip.custom_minimum_size = Vector2(host.size.x * 1.1, 0)
+	strip.reset_size()
+	var y: float = host.size.y * 0.42 - strip.size.y / 2.0
+	var home: float = (host.size.x - strip.size.x) / 2.0
+	strip.position = Vector2(host.size.x, y)
+	var tween: Tween = strip.create_tween()
+	tween.tween_property(strip, "position:x", home, 0.28).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tween.tween_property(strip, "position:x", home - 24.0, BANNER_HOLD).set_trans(Tween.TRANS_LINEAR)
+	tween.tween_property(strip, "position:x", -strip.size.x, 0.24).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	tween.tween_callback(strip.queue_free)

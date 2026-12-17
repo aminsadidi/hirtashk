@@ -198,6 +198,23 @@ content_margin_bottom = 6.0
 shadow_color = Color(1, 0.25, 0.15, 0.3)
 shadow_size = 8
 
+[sub_resource type="StyleBoxFlat" id="btnd"]
+skew = Vector2(0.2, 0)
+bg_color = Color(0.22, 0.2, 0.3, 0.75)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 5
+border_color = Color(0.12, 0.1, 0.18, 0.9)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+
 [sub_resource type="StyleBoxEmpty" id="none"]
 
 [resource]
@@ -206,13 +223,14 @@ Label/colors/font_color = Color(0.95, 0.92, 0.85, 1)
 Label/font_sizes/font_size = 26
 Button/font_sizes/font_size = 32
 Button/fonts/font = ExtResource("title_font")
-Button/colors/font_disabled_color = Color(0.25, 0.18, 0.1, 0.6)
+Button/colors/font_disabled_color = Color(0.75, 0.72, 0.82, 0.55)
 Button/colors/font_color = Color(0.1, 0.08, 0.05, 1)
 Button/colors/font_hover_color = Color(0.1, 0.08, 0.05, 1)
 Button/colors/font_pressed_color = Color(0.1, 0.08, 0.05, 1)
 Button/styles/normal = SubResource("btn")
 Button/styles/hover = SubResource("btnh")
 Button/styles/pressed = SubResource("btnp")
+Button/styles/disabled = SubResource("btnd")
 BackgroundPanel/base_type = &"Panel"
 BackgroundPanel/styles/panel = SubResource("bg")
 TopBarPanel/base_type = &"PanelContainer"
@@ -269,6 +287,7 @@ RajazButton/colors/font_pressed_color = Color(1, 0.9, 0.85, 1)
 RajazButton/styles/normal = SubResource("rajaz")
 RajazButton/styles/hover = SubResource("rajaz")
 RajazButton/styles/pressed = SubResource("rajaz")
+RajazButton/styles/disabled = SubResource("btnd")
 GhostButton/base_type = &"Button"
 GhostButton/colors/font_color = Color(1, 1, 1, 0.85)
 GhostButton/colors/font_hover_color = Color(1, 1, 1, 1)
@@ -276,6 +295,7 @@ GhostButton/colors/font_pressed_color = Color(1, 1, 1, 0.7)
 GhostButton/styles/normal = SubResource("ghost")
 GhostButton/styles/hover = SubResource("ghost")
 GhostButton/styles/pressed = SubResource("ghost")
+GhostButton/styles/disabled = SubResource("btnd")
 ColumnPanel/base_type = &"PanelContainer"
 ColumnPanel/styles/panel = SubResource("lane")
 HudLabel/base_type = &"Label"
@@ -314,3 +334,4 @@ LinkButtonish/styles/normal = SubResource("none")
 LinkButtonish/styles/hover = SubResource("none")
 LinkButtonish/styles/pressed = SubResource("none")
 LinkButtonish/styles/focus = SubResource("none")
+LinkButtonish/styles/disabled = SubResource("none")
