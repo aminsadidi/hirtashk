@@ -63,6 +63,14 @@ Pure logic in `src/core/progress/`, no nodes, no `Time`/`OS` calls: the current 
 
 `scenes/tutorial/tutorial.tscn`: the real board with fixed seed, starter deck and `PassiveBot`, plus a coach panel driven by `TutorialFlow` (pure step machine, `src/game/tutorial/`). Action steps (play a card, end turn) advance by polling `session.pending` / `session.state.turn`; explanation steps use «بعدی». «رد کردن» or finishing sets `tutorial_done`; the first Story tap opens the tutorial until it is set.
 
+## Story chapters (`StoryData`, `src/game/story/story_data.gd`)
+
+- `data/story/chapters.json` = `{"chapters": [paths in order]}`; `StoryData.load_index(i)` loads chapter `i`. Each chapter file has exactly 7 khans (`KHAN_COUNT`); the 7th is the boss. Chapter 1 = «هفت‌خوان رستم», chapter 2 = «کاوه و فریدون» (`chapter_2.json`: Zahhak's guards and divs, 5 greedy khans then 2 hard, boss at Damavand).
+- `SaveData.story_khan` is the TOTAL number of khans cleared across chapters (chapter 1 = khans 1..7, chapter 2 = 8..14), so old saves, `Unlocks` and `HirtashkAge` keep working; no save version bump. Only the clamp ceiling `SaveData.MAX_KHAN` changed from 7 to 14. `StoryRun.current_khan` is the same global number; `StoryData.chapter_of / local_khan` split it.
+- A chapter is open when the previous one is finished: `StoryData.chapter_open(i, save)` = `story_khan >= i * 7`. A khan is playable if its global number <= `story_khan + 1`.
+- Story map: shows the current chapter (default = first unfinished one) with «فصل قبل / فصل بعد» buttons and a «قفل است؛ فصل قبل را تمام کن» label on a locked chapter (its khans stay disabled).
+- Rewards per win are the same in every chapter (wins, chest). Unlock tables are unchanged: commanders at khans 2, 4, 5, 6 and letters at 3 and 7 all come from chapter 1; chapter 2 adds no new unlock. `HirtashkAge` is unchanged (جوان from khan 7); stages do not continue into chapter 2.
+
 ## Commanders, letters and Hirtashk's age
 
 Hirtashk is the player's guardian spirit (Simorgh-like). His farman comes from the equipped **letter** («نامه»); engine side in `docs/engine-spec.md` ("Letters").

@@ -49,3 +49,42 @@ func test_age_label_follows_progress() -> void:
 	assert_str((_map(0).find_child("Age") as Label).text).is_equal("سن هیرتاشک: نوزاد")
 	assert_str((_map(3).find_child("Age") as Label).text).is_equal("سن هیرتاشک: نوجوان")
 	assert_str((_map(7).find_child("Age") as Label).text).is_equal("سن هیرتاشک: جوان")
+
+
+func test_default_chapter_follows_progress() -> void:
+	assert_int(_map(0).scene().get("chapter")).is_equal(0)
+	assert_int(_map(6).scene().get("chapter")).is_equal(0)
+	assert_int(_map(7).scene().get("chapter")).is_equal(1)
+	assert_int(_map(14).scene().get("chapter")).is_equal(1)
+
+
+func test_chapter_2_nodes_and_lock_state() -> void:
+	var runner: GdUnitSceneRunner = _map(9)
+	var buttons: Array = runner.scene().get("khan_buttons")
+	assert_int(buttons.size()).is_equal(7)
+	for i: int in 7:
+		assert_bool((buttons[i] as Button).disabled).is_equal(i > 2) # خوان کل ۱۰ بعدی است
+	assert_str((buttons[2] as Button).theme_type_variation).is_equal("PrimaryButton")
+	assert_str((runner.find_child("Title") as Label).text).is_equal("کاوه و فریدون")
+
+
+func test_chapter_2_is_locked_until_chapter_1_is_done() -> void:
+	var runner: GdUnitSceneRunner = _map(3)
+	var map: Control = runner.scene()
+	assert_bool((runner.find_child("NextButton") as Button).disabled).is_false()
+	(runner.find_child("NextButton") as Button).pressed.emit()
+	assert_int(map.get("chapter")).is_equal(1)
+	assert_str((runner.find_child("ChapterLabel") as Label).text).is_equal(map.tr("STORY_CHAPTER_LOCKED"))
+	for b: Button in map.get("khan_buttons"):
+		assert_bool(b.disabled).is_true()
+	assert_bool((runner.find_child("NextButton") as Button).disabled).is_true()
+	(runner.find_child("PrevButton") as Button).pressed.emit()
+	assert_int(map.get("chapter")).is_equal(0)
+	assert_bool((runner.find_child("PrevButton") as Button).disabled).is_true()
+	assert_bool((map.get("khan_buttons")[3] as Button).disabled).is_false()
+
+
+func test_opened_chapter_2_fight_uses_global_khan() -> void:
+	var runner: GdUnitSceneRunner = _map(7)
+	(runner.scene().get("khan_buttons")[0] as Button).pressed.emit()
+	assert_str((runner.find_child("IntroTitle") as Label).text).contains("سپاه ضحاک")

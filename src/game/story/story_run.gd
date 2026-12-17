@@ -4,7 +4,7 @@ extends RefCounted
 
 const MAP_SCENE: String = "res://scenes/story/story_map.tscn"
 
-## خوان در حال بازی (۱ تا ۷)؛ ۱- یعنی بازی سریع.
+## خوان کلِ در حال بازی (۱ تا ۷ فصل ۱، ۸ تا ۱۴ فصل ۲)؛ ۱- یعنی بازی سریع.
 static var current_khan: int = -1
 static var save_path: String = SaveStore.DEFAULT_PATH
 ## تیکه‌های حریف خوان جاری (start / losing / winning)؛ make_session پرش می‌کند.
@@ -19,11 +19,11 @@ static func active() -> bool:
 static func make_session() -> MatchSession:
 	if not active():
 		return null
-	var story: StoryData = StoryData.load_chapter()
+	var story: StoryData = StoryData.load_index(StoryData.chapter_of(current_khan))
 	if not story.errors.is_empty():
 		push_error("StoryRun: " + story.errors[0])
 		return null
-	var k: Dictionary = story.khans[current_khan - 1]
+	var k: Dictionary = story.khans[StoryData.local_khan(current_khan) - 1]
 	var seed_value: int = int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec()
 	var pool: Array[String] = []
 	pool.assign(k["locations"])
@@ -32,7 +32,7 @@ static func make_session() -> MatchSession:
 	taunts = k.get("taunts", {}) if k.get("taunts") is Dictionary else {}
 	var save: SaveData = SaveStore.load_from(save_path)
 	return MatchSession.start(seed_value, PlayerData.player_deck(save_path), deck, [Unlocks.effective_commander(save), str(k["commander"])],
-		story.make_bot(current_khan, seed_value), pool, [Unlocks.effective_letter(save), ""])
+		story.make_bot(StoryData.local_khan(current_khan), seed_value), pool, [Unlocks.effective_letter(save), ""])
 
 
 ## نتیجه را روی save اعمال می‌کند: برد/باخت و باز شدن خوان بعدی (فقط بردِ خوانِ بعدیِ باز نشده).

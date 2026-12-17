@@ -4,9 +4,10 @@ extends RefCounted
 
 const VERSION: int = 2
 const DECK_SIZE: int = 12
-const MAX_KHAN: int = 7
+## کل خوان‌های همه‌ی فصل‌ها (دو فصل × ۷).
+const MAX_KHAN: int = 14
 
-## Highest completed khan of story chapter 1 (0..7).
+## Total khans cleared across all story chapters (0..14; chapter 2 = 8..14).
 var story_khan: int = 0
 var wins: int = 0
 var losses: int = 0

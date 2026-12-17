@@ -123,3 +123,74 @@ func test_story_session_exposes_taunts() -> void:
 	assert_str(str(StoryRun.taunts.get("start", ""))).is_not_empty()
 	StoryRun.current_khan = old_khan
 	StoryRun.save_path = old_path
+
+
+func test_chapter_list_loads_in_order() -> void:
+	var paths: Array[String] = StoryData.chapter_paths()
+	assert_int(paths.size()).is_equal(2)
+	assert_str(paths[0]).is_equal(StoryData.CHAPTER_1)
+	assert_int(SaveData.MAX_KHAN).is_equal(paths.size() * StoryData.KHAN_COUNT)
+	assert_array(StoryData.load_index(5).errors).is_not_empty()
+
+
+func test_chapter_2_validates_against_content_db() -> void:
+	var story: StoryData = StoryData.load_index(1)
+	assert_array(story.errors).is_empty()
+	assert_int(story.khans.size()).is_equal(7)
+	assert_str(story.title_fa).is_equal("کاوه و فریدون")
+	for n: int in range(StoryData.FIRST_TAUNT_KHAN, 8):
+		for key: String in StoryData.TAUNT_KEYS:
+			assert_str(story.taunt(n, key)).is_not_empty()
+
+
+func test_chapter_2_difficulty_and_boss_location() -> void:
+	var story: StoryData = StoryData.load_index(1)
+	for i: int in 5:
+		assert_str(story.khans[i]["bot"]).is_equal("greedy")
+	assert_str(story.khans[5]["bot"]).is_equal("hard")
+	assert_str(story.khans[6]["bot"]).is_equal("hard")
+	assert_array(story.khans[6]["locations"]).contains(["damavand"])
+	assert_int((story.khans[6]["locations"] as Array).size()).is_equal(3)
+
+
+func test_khan_numbers_map_to_chapters() -> void:
+	assert_int(StoryData.chapter_of(1)).is_equal(0)
+	assert_int(StoryData.chapter_of(7)).is_equal(0)
+	assert_int(StoryData.chapter_of(8)).is_equal(1)
+	assert_int(StoryData.local_khan(8)).is_equal(1)
+	assert_int(StoryData.local_khan(14)).is_equal(7)
+
+
+func test_khan_7_opens_chapter_2_and_14_finishes_it() -> void:
+	var save: SaveData = SaveData.new()
+	assert_bool(StoryData.chapter_open(0, save)).is_true()
+	assert_bool(StoryData.chapter_open(1, save)).is_false()
+	save.story_khan = 6
+	assert_bool(StoryData.chapter_open(1, save)).is_false()
+	StoryRun.apply_result(save, 7, true)
+	assert_int(save.story_khan).is_equal(7)
+	assert_bool(StoryData.chapter_open(1, save)).is_true()
+	assert_bool(StoryData.is_unlocked(8, save)).is_true()
+	assert_bool(StoryData.is_unlocked(9, save)).is_false()
+	save.story_khan = 13
+	StoryRun.apply_result(save, 14, true)
+	assert_int(save.story_khan).is_equal(14)
+	StoryRun.apply_result(save, 14, true)
+	assert_int(save.story_khan).is_equal(14)
+
+
+func test_chapter_2_khan_makes_story_session() -> void:
+	var old_khan: int = StoryRun.current_khan
+	var old_path: String = StoryRun.save_path
+	var path: String = "user://story_ch2_test.json"
+	StoryRun.save_path = path
+	StoryRun.current_khan = 14
+	var session: MatchSession = StoryRun.make_session()
+	assert_object(session).is_not_null()
+	assert_str(str(StoryRun.taunts.get("start", ""))).is_not_empty()
+	for loc: LocationState in session.state.locations:
+		assert_bool(["damavand", "bisotun", "takht_jamshid"].has(loc.def_id)).is_true()
+	StoryRun.current_khan = old_khan
+	StoryRun.save_path = old_path
+	for p: String in [path, path + ".bak", path + ".tmp"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
