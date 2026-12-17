@@ -16,6 +16,11 @@ const CELL_CARD_SCALE: float = 1.5
 const CELL_TEXT_HEIGHT: float = 56.0
 const CELL_TOP: float = 12.0
 ## کارت به‌دست‌نیامده: پشت کارت تیره.
+## کارت بزرگ بالای پنجره‌ی جزئیات.
+const DETAIL_CARD_SCALE: float = 2.3
+const COPIES_FILL: Color = Color(0.25, 0.8, 0.7)
+const COPIES_READY: Color = Color(1.0, 0.8, 0.35)
+const ABILITY_COLOR: Color = Color(1.0, 0.9, 0.65)
 const LOCKED: Color = Color(0.42, 0.42, 0.55, 0.9)
 
 ## پیشرفت بازیکن (با player زنده)؛ اگر ست نشود از فایل خوانده می‌شود. save_path برای تست.
@@ -35,6 +40,10 @@ var _selected: String = ""
 var _era_buttons: Array[Button] = []
 ## id -> BoardCard درون هر خانه
 var cell_cards: Dictionary = {}
+var _detail_holder: Control
+var _detail_card: BoardCard
+var _copies_bar: ProgressBar
+var _ability: Label
 
 @onready var _coins: Label = %Coins
 @onready var _cards_tab: Button = %CardsTab
@@ -201,10 +210,54 @@ func _do_level_up() -> void:
 	_refresh_detail()
 
 
+## کارت بزرگ و نوار نسخه‌ها را یک بار به پنجره اضافه می‌کند.
+func _build_detail_extras() -> void:
+	var box: Control = _name.get_parent() as Control
+	_detail_holder = Control.new()
+	_detail_holder.custom_minimum_size = Vector2(100, 140) * DETAIL_CARD_SCALE
+	_detail_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_detail_holder)
+	box.move_child(_detail_holder, 0)
+	_detail_card = BOARD_CARD.instantiate()
+	_detail_card.theme = CARD_THEME
+	_detail_card.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	_detail_holder.add_child(_detail_card)
+	_ignore_mouse(_detail_card)
+	_detail_card.can_be_interacted_with = false
+	_detail_card.size = Vector2(100, 140)
+	_detail_card.scale = Vector2.ONE * DETAIL_CARD_SCALE
+	_detail_holder.resized.connect(func() -> void: _detail_card.position = Vector2((_detail_holder.size.x - 100.0 * DETAIL_CARD_SCALE) / 2.0, 0.0))
+	_ability = Label.new()
+	_ability.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ability.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ability.add_theme_color_override("font_color", ABILITY_COLOR)
+	box.add_child(_ability)
+	box.move_child(_ability, _info.get_index() + 1)
+	_copies_bar = ProgressBar.new()
+	_copies_bar.show_percentage = false
+	_copies_bar.custom_minimum_size = Vector2(0, 26)
+	_copies_bar.add_theme_stylebox_override("background", _round_style(Color(0.06, 0.07, 0.18, 0.95)))
+	box.add_child(_copies_bar)
+	box.move_child(_copies_bar, _progress.get_index() + 1)
+
+
+static func _round_style(color: Color) -> StyleBoxFlat:
+	var s: StyleBoxFlat = StyleBoxFlat.new()
+	s.bg_color = color
+	s.set_corner_radius_all(13)
+	return s
+
+
 func _refresh_detail() -> void:
+	if _detail_holder == null:
+		_build_detail_extras()
 	var col: Collection = save.player.collection
 	var def: CardDef = db.cards[_selected]
 	var lv: int = col.level_of(_selected)
+	_detail_card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def}
+	_detail_card.show_info()
+	_ability.text = def.text_fa
+	_ability.visible = not def.text_fa.is_empty()
 	_name.text = tr("COLLECTION_NAME_FMT") % [def.name_fa, Fa.digits(lv)]
 	_name.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
 	_info.text = tr("COLLECTION_INFO_FMT") % [tr(RARITY_NAMES[def.rarity]), tr(ERA_NAMES[def.era]), Fa.digits(def.cost), Fa.digits(def.power)]
@@ -216,6 +269,12 @@ func _refresh_detail() -> void:
 			Fa.digits(Collection.COPIES[lv]), Fa.digits(Collection.COINS[lv])]
 	_reason.text = tr(REASONS.get(err, ""))
 	_level_up.disabled = err != ""
+	_copies_bar.visible = err != "max_level"
+	if _copies_bar.visible:
+		_copies_bar.max_value = Collection.COPIES[lv]
+		_copies_bar.value = mini(int(col.cards[_selected]["copies"]), Collection.COPIES[lv])
+		_copies_bar.add_theme_stylebox_override("fill", _round_style(COPIES_READY if _copies_bar.value >= _copies_bar.max_value else COPIES_FILL))
+	UiMotion.nudge(_level_up, err == "")
 
 
 func _refresh() -> void:
