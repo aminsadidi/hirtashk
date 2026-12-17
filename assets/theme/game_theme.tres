@@ -2,6 +2,8 @@
 
 [ext_resource type="FontFile" path="res://assets/fonts/lalezar/Lalezar-Regular.ttf" id="lalezar"]
 [ext_resource type="FontFile" path="res://assets/fonts/vazirmatn/Vazirmatn-Medium.ttf" id="vazir"]
+[ext_resource type="Texture2D" path="res://assets/theme/switch_on.png" id="switch_on"]
+[ext_resource type="Texture2D" path="res://assets/theme/switch_off.png" id="switch_off"]
 
 [sub_resource type="StyleBoxFlat" id="btn_normal"]
 skew = Vector2(0.18, 0)
@@ -276,6 +278,32 @@ content_margin_bottom = 14.0
 shadow_color = Color(1, 0.25, 0.15, 0.45)
 shadow_size = 18
 
+[sub_resource type="StyleBoxFlat" id="toggle_row"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 1, 1, 0.03)
+border_width_bottom = 2
+border_color = Color(1, 0.8, 0.45, 0.22)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="toggle_row_hover"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 0.85, 0.5, 0.08)
+border_width_bottom = 2
+border_color = Color(1, 0.8, 0.45, 0.45)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
 [resource]
 default_font = ExtResource("vazir")
 default_font_size = 30
@@ -294,6 +322,23 @@ Button/styles/hover = SubResource("btn_hover")
 Button/styles/hover_pressed = SubResource("btn_pressed")
 Button/styles/normal = SubResource("btn_normal")
 Button/styles/pressed = SubResource("btn_pressed")
+CheckButton/colors/font_color = Color(1, 0.96, 0.86, 1)
+CheckButton/colors/font_hover_color = Color(1, 1, 0.94, 1)
+CheckButton/colors/font_pressed_color = Color(1, 0.96, 0.86, 1)
+CheckButton/colors/font_hover_pressed_color = Color(1, 1, 0.94, 1)
+CheckButton/colors/font_focus_color = Color(1, 0.96, 0.86, 1)
+CheckButton/constants/outline_size = 0
+CheckButton/font_sizes/font_size = 32
+CheckButton/fonts/font = ExtResource("vazir")
+CheckButton/icons/checked = ExtResource("switch_on")
+CheckButton/icons/checked_mirrored = ExtResource("switch_on")
+CheckButton/icons/unchecked = ExtResource("switch_off")
+CheckButton/icons/unchecked_mirrored = ExtResource("switch_off")
+CheckButton/styles/focus = SubResource("toggle_row_hover")
+CheckButton/styles/hover = SubResource("toggle_row_hover")
+CheckButton/styles/hover_pressed = SubResource("toggle_row_hover")
+CheckButton/styles/normal = SubResource("toggle_row")
+CheckButton/styles/pressed = SubResource("toggle_row")
 PrimaryButton/base_type = &"Button"
 PrimaryButton/colors/font_outline_color = Color(0.36, 0.17, 0.0, 1)
 PrimaryButton/font_sizes/font_size = 50
