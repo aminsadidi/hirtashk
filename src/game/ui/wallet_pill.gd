@@ -30,6 +30,7 @@ static func wrap(label: Label) -> PanelContainer:
 	label.add_theme_font_size_override("font_size", FONT_SIZE)
 	label.add_theme_color_override("font_color", TEXT)
 	var parent: Node = label.get_parent()
+	var owner: Node = label.owner
 	if parent != null:
 		var index: int = label.get_index()
 		parent.remove_child(label)
@@ -38,6 +39,11 @@ static func wrap(label: Label) -> PanelContainer:
 	row.add_child(coin)
 	row.add_child(label)
 	pill.add_child(row)
+	# جابه‌جایی مالک را پاک می‌کند؛ find_child فقط از گره‌های مالک‌دار پایین می‌رود.
+	if owner != null:
+		pill.owner = owner
+		row.owner = owner
+		label.owner = owner
 	return pill
 
 

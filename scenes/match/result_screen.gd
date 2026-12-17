@@ -77,6 +77,8 @@ func _wrap_stake() -> Control:
 	pill.add_child(_stake)
 	parent.add_child(pill)
 	parent.move_child(pill, index)
+	pill.owner = self # جابه‌جایی مالک را پاک می‌کند؛ find_child فقط از گره‌های مالک‌دار پایین می‌رود
+	_stake.owner = self
 	_stake.add_theme_color_override("font_color", STAKE_TEXT)
 	return pill
 
