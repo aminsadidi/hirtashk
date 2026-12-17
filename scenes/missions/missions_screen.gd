@@ -3,6 +3,8 @@ extends SubScreen
 
 const DONE_COLOR: Color = Color(0.6, 1.0, 0.8)
 const COIN_COLOR: Color = Color(1, 0.85, 0.35)
+## رنگ متن دکمه‌ی غیرفعال باید مات باشد؛ رنگ نیمه‌شفاف روی اتصال حروف فارسی خط روشن می‌اندازد.
+const DISABLED_TEXT: Color = Color(0.6, 0.62, 0.7)
 const TRACK_COLOR: Color = Color(0.06, 0.07, 0.18, 0.95)
 const FILL_COLOR: Color = Color(0.25, 0.8, 0.7)
 const READY_BORDER: Color = Color(1.0, 0.78, 0.3)
@@ -148,7 +150,7 @@ func _refresh_row(i: int) -> void:
 	UiMotion.nudge(button, done and not m["claimed"])
 	button.disabled = not done or m["claimed"]
 	button.theme_type_variation = &"PrimaryButton" if done and not m["claimed"] else &""
-	button.add_theme_color_override("font_disabled_color", COIN_COLOR if m["claimed"] else Color(1, 1, 1, 0.45))
+	button.add_theme_color_override("font_disabled_color", COIN_COLOR if m["claimed"] else DISABLED_TEXT)
 
 
 func _on_claim(i: int) -> void:
