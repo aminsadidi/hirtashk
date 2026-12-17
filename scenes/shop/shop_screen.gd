@@ -7,6 +7,8 @@ const STATUS_KEYS: Dictionary = {
 	"restored": "SHOP_STATUS_RESTORED", "nothing_to_restore": "SHOP_STATUS_NOTHING_TO_RESTORE",
 }
 const CHEST_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER", "gold": "CHEST_GOLD"}
+const ICON_SIZE: Vector2 = Vector2(110, 92)
+const OFFER_GOLD: Color = Color(1.0, 0.8, 0.36)
 
 ## درگاه و مسیر ذخیره؛ تست‌ها پیش از ورود به درخت می‌گذارند. store خالی = انتخاب خودکار.
 var store: Store
@@ -70,11 +72,40 @@ func _build_cards() -> void:
 		button.pressed.connect(store.buy.bind(sku))
 		UiMotion.add_press_bounce(button)
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(_product_icon(product))
 		line.add_child(info)
 		line.add_child(button)
 		panel.add_child(line)
+		if sku == Store.STARTER_PACK:
+			panel.add_theme_stylebox_override("panel", _offer_style(panel.get_theme_stylebox("panel")))
 		_products.add_child(panel)
 		rows[sku] = {"button": button}
+
+
+## نماد محصول: صندوق (اگر صندوق دارد) یا سکه‌ی طلایی.
+static func _product_icon(product: Dictionary) -> Control:
+	if product["chest"] != "":
+		var chest: ColorRect = ChestLook.make(ICON_SIZE)
+		ChestLook.style(chest, product["chest"], "ready")
+		return chest
+	var coin: Control = RewardTile.coin()
+	coin.custom_minimum_size = Vector2(ICON_SIZE.y, ICON_SIZE.y)
+	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return coin
+
+
+## بسته‌ی شروع: قاب طلایی پهن با درخشش.
+static func _offer_style(base: StyleBox) -> StyleBox:
+	var style: StyleBox = base.duplicate()
+	if style is StyleBoxFlat:
+		var flat: StyleBoxFlat = style as StyleBoxFlat
+		flat.border_color = OFFER_GOLD
+		flat.set_border_width_all(4)
+		flat.shadow_color = Color(OFFER_GOLD, 0.35)
+		flat.shadow_size = 16
+		flat.bg_color = Color(0.12, 0.1, 0.28, 0.95)
+		flat.set_corner_radius_all(26)
+	return style
 
 
 func _contents_text(product: Dictionary) -> String:

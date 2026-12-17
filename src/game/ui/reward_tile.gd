@@ -19,7 +19,7 @@ static func make(title: String, amount: String, chest_type: String, state: Strin
 	box.add_theme_constant_override("separation", 2)
 	panel.add_child(box)
 	box.add_child(_label(title + (" ✓" if state == "claimed" else ""), 22, TEAL if state == "claimed" else Color(1, 0.96, 0.86)))
-	var icon: Control = ChestLook.make(ICON_SIZE * Vector2(1.3, 1.0)) if chest_type != "" else _coin()
+	var icon: Control = ChestLook.make(ICON_SIZE * Vector2(1.3, 1.0)) if chest_type != "" else coin()
 	if chest_type != "":
 		ChestLook.style(icon as ColorRect, chest_type, "ready" if state == "today" else "locked")
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -48,7 +48,8 @@ static func _style(state: String) -> StyleBoxFlat:
 	return style
 
 
-static func _coin() -> Control:
+## سکه‌ی طلایی درخشان (همان گوی فرّ) برای نماد جایزه و محصول.
+static func coin() -> Control:
 	var coin: ColorRect = ColorRect.new()
 	coin.custom_minimum_size = ICON_SIZE
 	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
