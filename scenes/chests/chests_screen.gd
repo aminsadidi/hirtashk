@@ -1,6 +1,9 @@
 extends SubScreen
 ## «صندوق‌ها»: چهار جایگاه با شمارش معکوس، شروع باز کردن و نمایش جایزه.
 
+## نوار پیشرفت باز شدن صندوق.
+const BAR_TRACK: Color = Color(1, 1, 1, 0.1)
+const BAR_FILL: Color = Color(0.25, 0.8, 0.7)
 const TYPE_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER", "gold": "CHEST_GOLD"}
 const TYPE_COLORS: Dictionary = {"wood": Color(0.85, 0.6, 0.35), "silver": Color(0.8, 0.86, 0.95), "gold": Color(1, 0.8, 0.3)}
 const BOARD_CARD: PackedScene = preload("res://scenes/board/board_card.tscn")
@@ -61,6 +64,12 @@ func _build_rows() -> void:
 		var state_label: Label = Label.new()
 		state_label.add_theme_font_size_override("font_size", 26)
 		state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var bar: ProgressBar = ProgressBar.new()
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0, 18)
+		bar.max_value = 1.0
+		bar.add_theme_stylebox_override("background", _bar_style(BAR_TRACK))
+		bar.add_theme_stylebox_override("fill", _bar_style(BAR_FILL))
 		var button: Button = Button.new()
 		button.custom_minimum_size = Vector2(200, 92)
 		button.add_theme_font_size_override("font_size", 30)
@@ -70,12 +79,20 @@ func _build_rows() -> void:
 		var art: ColorRect = ChestLook.make(Vector2(132, 112))
 		info.add_child(type_label)
 		info.add_child(state_label)
+		info.add_child(bar)
 		line.add_child(art)
 		line.add_child(info)
 		line.add_child(button)
 		panel.add_child(line)
 		_slots.add_child(panel)
-		rows.append({"type": type_label, "state": state_label, "button": button, "art": art})
+		rows.append({"type": type_label, "state": state_label, "button": button, "art": art, "bar": bar})
+
+
+static func _bar_style(color: Color) -> StyleBoxFlat:
+	var st: StyleBoxFlat = StyleBoxFlat.new()
+	st.bg_color = color
+	st.set_corner_radius_all(9)
+	return st
 
 
 ## مثل «۰۲:۳۴:۱۰» با رقم فارسی.
@@ -101,6 +118,12 @@ func _refresh_row(i: int, chests: ChestSlots, t: int, busy: bool) -> void:
 	var button: Button = row["button"]
 	var status: String = chests.status(i, t)
 	button.visible = status != "empty"
+	var bar: ProgressBar = row["bar"]
+	bar.visible = status == "unlocking"
+	if bar.visible:
+		var total: int = int(ChestSlots.UNLOCK_SECONDS[chests.slots[i]["type"]])
+		bar.value = clampf(1.0 - float(chests.seconds_left(i, t)) / float(total), 0.04, 1.0)
+	UiMotion.nudge(button, status == "ready")
 	ChestLook.style(row["art"], chests.slots[i].get("type", "") if status != "empty" else "", status)
 	if status == "empty":
 		type_label.text = tr("CHESTS_EMPTY")
