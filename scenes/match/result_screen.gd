@@ -15,6 +15,17 @@ const REASONS: Dictionary = {
 	"retreat": "RESULT_REASON_RETREAT",
 }
 const CHEST_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER", "gold": "CHEST_GOLD"}
+## رنگ پرتو و عنوان هر نتیجه، و اینکه پرتو بچرخد یا نه.
+const MOODS: Dictionary = {
+	"win": [Color(1.0, 0.8, 0.35), 1.0],
+	"loss": [Color(0.8, 0.18, 0.12), 0.0],
+	"draw": [Color(0.35, 0.5, 1.0), 0.4],
+}
+const WIN_ROW: Color = Color(1.0, 0.85, 0.4)
+const LOSS_ROW: Color = Color(1.0, 0.5, 0.45)
+const SLAM_SECONDS: float = 0.45
+const CONFETTI_AMOUNT: int = 60
+const CHEST_ART_SIZE: Vector2 = Vector2(150, 120)
 
 @onready var _title: Label = %TitleLabel
 @onready var _reason: Label = %ReasonLabel
@@ -23,6 +34,7 @@ const CHEST_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER",
 @onready var _chest: Label = %ChestLabel
 @onready var _again: Button = %AgainButton
 @onready var _menu: Button = %MenuButton
+@onready var _burst: ColorRect = %Burst
 
 
 func _ready() -> void:
@@ -62,8 +74,63 @@ func show_result(state: MatchState) -> void:
 	for i: int in state.locations.size():
 		_rows.add_child(_make_row(state, i))
 	show()
-	var items: Array[Control] = [_title, _reason, _stake, _rows, _again, _menu]
+	var items: Array[Control] = [_reason, _stake, _rows, _again, _menu]
 	UiMotion.play_intro(items)
+	_play_mood(kind)
+
+
+## پرتوها رنگ نتیجه را می‌گیرند و عنوان با ضربه فرود می‌آید؛ در پیروزی کاغذرنگی طلایی می‌بارد.
+func _play_mood(kind: String) -> void:
+	var mood: Array = MOODS[kind]
+	var mat: ShaderMaterial = _burst.material as ShaderMaterial
+	mat.set_shader_parameter("burst_color", mood[0])
+	mat.set_shader_parameter("rays", mood[1])
+	mat.set_shader_parameter("intensity", 0.0)
+	create_tween().tween_method(func(v: float) -> void: mat.set_shader_parameter("intensity", v), 0.0, 1.0, SLAM_SECONDS * 2.0)
+	_title.add_theme_color_override("font_color", Color(mood[0]).lightened(0.15))
+	_title.pivot_offset = _title.size / 2.0
+	_title.scale = Vector2(2.6, 2.6)
+	_title.modulate.a = 0.0
+	var slam: Tween = create_tween().set_parallel()
+	slam.tween_property(_title, "scale", Vector2.ONE, SLAM_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	slam.tween_property(_title, "modulate:a", 1.0, SLAM_SECONDS * 0.4)
+	slam.chain().tween_callback(func() -> void:
+		Juice.shake(self)
+		Juice.flash_screen(self, mood[0], 0.18)
+		Haptics.buzz(40)
+		if kind == "win":
+			_confetti())
+
+
+func _confetti() -> void:
+	if SettingsStore.load_from().light_effects:
+		return
+	var rain: CPUParticles2D = CPUParticles2D.new()
+	rain.amount = CONFETTI_AMOUNT
+	rain.lifetime = 3.0
+	rain.one_shot = true
+	rain.explosiveness = 0.6
+	rain.texture = Juice.spark_texture()
+	rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	rain.emission_rect_extents = Vector2(size.x * 0.5, 10.0)
+	rain.direction = Vector2.DOWN
+	rain.spread = 25.0
+	rain.initial_velocity_min = 120.0
+	rain.initial_velocity_max = 320.0
+	rain.gravity = Vector2(0, 160)
+	rain.angular_velocity_min = -200.0
+	rain.angular_velocity_max = 200.0
+	rain.scale_amount_min = 0.3
+	rain.scale_amount_max = 0.7
+	var colors: Gradient = Gradient.new()
+	colors.set_color(0, Color(1.0, 0.85, 0.4))
+	colors.set_color(1, Color(0.4, 0.9, 0.85))
+	rain.color_initial_ramp = colors
+	rain.z_index = 5
+	add_child(rain)
+	rain.position = Vector2(size.x * 0.5, -20.0)
+	rain.emitting = true
+	rain.finished.connect(rain.queue_free)
 
 
 ## اگر صندوقی افتاده (type = wood / silver / gold) پیامش با یک جهش کوچک نشان داده می‌شود؛ "" یعنی هیچ.
@@ -73,9 +140,23 @@ func show_chest(type: String) -> void:
 		return
 	_chest.text = tr("RESULT_CHEST_FMT") % tr(CHEST_NAMES[type])
 	_chest.show()
+	_show_chest_art(type)
 	_chest.scale = Vector2(0.4, 0.4)
 	_chest.create_tween().tween_property(_chest, "scale", Vector2.ONE, 0.5) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.4)
+
+
+## صندوق شیدری آماده‌ی باز شدن بالای پیام صندوق.
+func _show_chest_art(type: String) -> void:
+	var art: ColorRect = _chest.get_node_or_null("Art") as ColorRect
+	if art == null:
+		art = ChestLook.make(CHEST_ART_SIZE)
+		art.name = "Art"
+		_chest.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		_chest.custom_minimum_size.y = CHEST_ART_SIZE.y + 64.0
+		_chest.add_child(art)
+		_chest.resized.connect(func() -> void: art.position = Vector2((_chest.size.x - CHEST_ART_SIZE.x) / 2.0, 0.0))
+	ChestLook.style(art, type, "ready")
 
 
 func _make_row(state: MatchState, loc: int) -> Label:
@@ -87,4 +168,6 @@ func _make_row(state: MatchState, loc: int) -> Label:
 	label.theme_type_variation = &"ValueLabel"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.text = tr("RESULT_ROW_FMT") % [loc_name, Fa.digits(mine), Fa.digits(theirs)]
+	if mine != theirs:
+		label.add_theme_color_override("font_color", WIN_ROW if mine > theirs else LOSS_ROW)
 	return label

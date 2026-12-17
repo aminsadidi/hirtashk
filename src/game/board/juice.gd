@@ -89,7 +89,7 @@ static func burst(host: Control, card: Control, color: Color = FLASH_COLOR) -> v
 	sparks.amount = BURST_AMOUNT
 	sparks.lifetime = 0.75
 	sparks.explosiveness = 1.0
-	sparks.texture = _spark_texture()
+	sparks.texture = spark_texture()
 	var extent: Vector2 = card.size * card.scale * 0.5
 	sparks.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	sparks.emission_rect_extents = extent
@@ -129,8 +129,8 @@ static func flash_screen(host: Control, color: Color = FLASH_COLOR, strength: fl
 	tween.tween_callback(veil.queue_free)
 
 
-## نقطه‌ی نرم نورانی برای جرقه‌ها (یک بار ساخته می‌شود).
-static func _spark_texture() -> Texture2D:
+## نقطه‌ی نرم نورانی برای جرقه‌ها و کاغذرنگی (یک بار ساخته می‌شود).
+static func spark_texture() -> Texture2D:
 	if _spark == null:
 		var gradient: Gradient = Gradient.new()
 		gradient.set_color(0, Color.WHITE)

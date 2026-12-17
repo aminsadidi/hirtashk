@@ -3,13 +3,6 @@ extends SubScreen
 
 const TYPE_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER", "gold": "CHEST_GOLD"}
 const TYPE_COLORS: Dictionary = {"wood": Color(0.85, 0.6, 0.35), "silver": Color(0.8, 0.86, 0.95), "gold": Color(1, 0.8, 0.3)}
-const CHEST_SHADER: Shader = preload("res://assets/shaders/chest.gdshader")
-## رنگ صندوق هر نوع: [روشن بدنه، تیره‌ی بدنه، نوار فلزی]؛ طلایی = لاجورد با نوار زر.
-const CHEST_LOOKS: Dictionary = {
-	"wood": [Color(0.62, 0.36, 0.18), Color(0.32, 0.16, 0.07), Color(0.86, 0.6, 0.34)],
-	"silver": [Color(0.56, 0.62, 0.78), Color(0.22, 0.25, 0.38), Color(0.92, 0.95, 1.0)],
-	"gold": [Color(0.22, 0.32, 0.82), Color(0.06, 0.09, 0.32), Color(1.0, 0.8, 0.36)],
-}
 const BOARD_CARD: PackedScene = preload("res://scenes/board/board_card.tscn")
 const CARD_THEME: Theme = preload("res://assets/theme/board_theme.tres")
 const REWARD_CARD_SCALE: float = 1.3
@@ -74,7 +67,7 @@ func _build_rows() -> void:
 		button.add_theme_font_override("font", get_theme_default_font())
 		button.pressed.connect(_on_slot.bind(i))
 		UiMotion.add_press_bounce(button)
-		var art: ColorRect = _chest_art(Vector2(132, 112))
+		var art: ColorRect = ChestLook.make(Vector2(132, 112))
 		info.add_child(type_label)
 		info.add_child(state_label)
 		line.add_child(art)
@@ -83,30 +76,6 @@ func _build_rows() -> void:
 		panel.add_child(line)
 		_slots.add_child(panel)
 		rows.append({"type": type_label, "state": state_label, "button": button, "art": art})
-
-
-## صندوق شیدری (بدون تصویر) با اندازه‌ی داده‌شده.
-func _chest_art(size: Vector2) -> ColorRect:
-	var art: ColorRect = ColorRect.new()
-	art.custom_minimum_size = size
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mat: ShaderMaterial = ShaderMaterial.new()
-	mat.shader = CHEST_SHADER
-	mat.set_shader_parameter("aspect", size.x / size.y)
-	art.material = mat
-	return art
-
-
-static func _style_chest(art: ColorRect, type: String, status: String) -> void:
-	var mat: ShaderMaterial = art.material as ShaderMaterial
-	mat.set_shader_parameter("empty", 1.0 if status == "empty" else 0.0)
-	mat.set_shader_parameter("ready", 1.0 if status == "ready" else 0.0)
-	mat.set_shader_parameter("unlocking", 1.0 if status == "unlocking" else 0.0)
-	if CHEST_LOOKS.has(type):
-		var look: Array = CHEST_LOOKS[type]
-		mat.set_shader_parameter("body_light", look[0])
-		mat.set_shader_parameter("body_dark", look[1])
-		mat.set_shader_parameter("band_color", look[2])
 
 
 ## مثل «۰۲:۳۴:۱۰» با رقم فارسی.
@@ -132,7 +101,7 @@ func _refresh_row(i: int, chests: ChestSlots, t: int, busy: bool) -> void:
 	var button: Button = row["button"]
 	var status: String = chests.status(i, t)
 	button.visible = status != "empty"
-	_style_chest(row["art"], chests.slots[i].get("type", "") if status != "empty" else "", status)
+	ChestLook.style(row["art"], chests.slots[i].get("type", "") if status != "empty" else "", status)
 	if status == "empty":
 		type_label.text = tr("CHESTS_EMPTY")
 		type_label.remove_theme_color_override("font_color")
@@ -191,7 +160,7 @@ func _show_rewards() -> void:
 ## بالای پنجره‌ی جایزه صندوق بزرگ می‌لرزد و درش با نور و جرقه باز می‌شود.
 func _play_chest_open() -> void:
 	if _big_chest == null:
-		_big_chest = _chest_art(Vector2(300, 230))
+		_big_chest = ChestLook.make(Vector2(300, 230))
 		_big_chest.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_lines.get_parent().add_child(_big_chest)
 		_lines.get_parent().move_child(_big_chest, 1)
@@ -202,7 +171,7 @@ func _play_chest_open() -> void:
 		_reward_cards.layout_direction = Control.LAYOUT_DIRECTION_LTR
 		_lines.get_parent().add_child(_reward_cards)
 		_lines.get_parent().move_child(_reward_cards, 2)
-	_style_chest(_big_chest, _opened_type, "ready")
+	ChestLook.style(_big_chest, _opened_type, "ready")
 	var mat: ShaderMaterial = _big_chest.material as ShaderMaterial
 	mat.set_shader_parameter("opening", 0.0)
 	var tween: Tween = create_tween()
