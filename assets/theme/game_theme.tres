@@ -4,6 +4,7 @@
 [ext_resource type="FontFile" path="res://assets/fonts/vazirmatn/Vazirmatn-Medium.ttf" id="vazir"]
 
 [sub_resource type="StyleBoxFlat" id="btn_normal"]
+skew = Vector2(0.18, 0)
 content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
@@ -24,6 +25,7 @@ shadow_offset = Vector2(0, 7)
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="btn_hover"]
+skew = Vector2(0.18, 0)
 content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
@@ -44,6 +46,7 @@ shadow_offset = Vector2(0, 7)
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="btn_pressed"]
+skew = Vector2(0.18, 0)
 content_margin_left = 24.0
 content_margin_top = 19.0
 content_margin_right = 24.0
@@ -64,6 +67,7 @@ shadow_offset = Vector2(0, 2)
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="btn_disabled"]
+skew = Vector2(0.18, 0)
 content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
@@ -84,6 +88,7 @@ shadow_offset = Vector2(0, 4)
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="btn_focus"]
+skew = Vector2(0.18, 0)
 content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
@@ -101,11 +106,12 @@ corner_radius_bottom_left = 26
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="pri_normal"]
+skew = Vector2(0.18, 0)
 content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
 content_margin_bottom = 20.0
-bg_color = Color(0.1, 0.62, 0.6, 1)
+bg_color = Color(0.95, 0.67, 0.18, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
@@ -115,17 +121,18 @@ corner_radius_top_left = 26
 corner_radius_top_right = 26
 corner_radius_bottom_right = 26
 corner_radius_bottom_left = 26
-shadow_color = Color(0.03, 0.3, 0.3, 1)
+shadow_color = Color(0.42, 0.23, 0.02, 1)
 shadow_size = 1
 shadow_offset = Vector2(0, 7)
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="pri_hover"]
+skew = Vector2(0.18, 0)
 content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
 content_margin_bottom = 20.0
-bg_color = Color(0.13, 0.7, 0.67, 1)
+bg_color = Color(1, 0.77, 0.3, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
@@ -135,17 +142,18 @@ corner_radius_top_left = 26
 corner_radius_top_right = 26
 corner_radius_bottom_right = 26
 corner_radius_bottom_left = 26
-shadow_color = Color(0.03, 0.3, 0.3, 1)
+shadow_color = Color(0.42, 0.23, 0.02, 1)
 shadow_size = 1
 shadow_offset = Vector2(0, 7)
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="pri_pressed"]
+skew = Vector2(0.18, 0)
 content_margin_left = 24.0
 content_margin_top = 19.0
 content_margin_right = 24.0
 content_margin_bottom = 15.0
-bg_color = Color(0.07, 0.5, 0.48, 1)
+bg_color = Color(0.82, 0.55, 0.12, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
@@ -155,7 +163,7 @@ corner_radius_top_left = 26
 corner_radius_top_right = 26
 corner_radius_bottom_right = 26
 corner_radius_bottom_left = 26
-shadow_color = Color(0.03, 0.3, 0.3, 1)
+shadow_color = Color(0.42, 0.23, 0.02, 1)
 shadow_size = 1
 shadow_offset = Vector2(0, 2)
 anti_aliasing_size = 1.5
@@ -221,6 +229,34 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(0.5, 0)
 
+[sub_resource type="StyleBoxFlat" id="nav"]
+bg_color = Color(0.05, 0.05, 0.16, 0.9)
+border_width_top = 3
+border_color = Color(0.95, 0.71, 0.27, 0.85)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+content_margin_left = 4.0
+content_margin_top = 8.0
+content_margin_right = 4.0
+content_margin_bottom = 8.0
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="nav_pressed"]
+bg_color = Color(0.12, 0.18, 0.5, 0.95)
+border_width_top = 3
+border_color = Color(1, 0.85, 0.45, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+content_margin_left = 4.0
+content_margin_top = 8.0
+content_margin_right = 4.0
+content_margin_bottom = 8.0
+
 [resource]
 default_font = ExtResource("vazir")
 default_font_size = 30
@@ -240,7 +276,7 @@ Button/styles/hover_pressed = SubResource("btn_pressed")
 Button/styles/normal = SubResource("btn_normal")
 Button/styles/pressed = SubResource("btn_pressed")
 PrimaryButton/base_type = &"Button"
-PrimaryButton/colors/font_outline_color = Color(0.02, 0.22, 0.22, 1)
+PrimaryButton/colors/font_outline_color = Color(0.36, 0.17, 0.0, 1)
 PrimaryButton/font_sizes/font_size = 50
 PrimaryButton/styles/hover = SubResource("pri_hover")
 PrimaryButton/styles/hover_pressed = SubResource("pri_pressed")
@@ -278,3 +314,11 @@ HSlider/icons/grabber_highlight = SubResource("knob")
 HSlider/styles/grabber_area = SubResource("slider_fill")
 HSlider/styles/grabber_area_highlight = SubResource("slider_fill")
 HSlider/styles/slider = SubResource("slider_track")
+SmallButton/base_type = &"Button"
+SmallButton/font_sizes/font_size = 24
+NavButton/base_type = &"Button"
+NavButton/font_sizes/font_size = 24
+NavButton/styles/normal = SubResource("nav")
+NavButton/styles/hover = SubResource("nav")
+NavButton/styles/pressed = SubResource("nav_pressed")
+NavButton/styles/hover_pressed = SubResource("nav_pressed")

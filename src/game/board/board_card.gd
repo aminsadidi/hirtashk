@@ -26,6 +26,8 @@ var _pressing: bool = false
 var _last_pos: Vector2 = Vector2.ZERO
 var _tilt: Vector2 = Vector2.ZERO
 var _shown_power: int = 0
+## کجی آرام وقتی کارت در دست نیست (مثلاً کارت ویترین منوی اصلی که آرام می‌چرخد).
+var idle_tilt: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -83,7 +85,7 @@ func _process(delta: float) -> void:
 	var holding: bool = current_state == DraggableState.HOLDING
 	var velocity: Vector2 = (global_position - _last_pos) / maxf(delta, 0.001)
 	_last_pos = global_position
-	var want: Vector2 = Vector2.ZERO
+	var want: Vector2 = idle_tilt
 	if holding:
 		want = (velocity * LEAN_PER_SPEED).limit_length(1.0)
 		rotation = lerpf(rotation, clampf(want.x * MAX_LEAN, -MAX_LEAN, MAX_LEAN), 0.25)

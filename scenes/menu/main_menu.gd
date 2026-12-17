@@ -11,6 +11,11 @@ const TUTORIAL_SCENE: String = "res://scenes/tutorial/tutorial.tscn"
 const SETTINGS_SCENE: String = "res://scenes/menu/settings_menu.tscn"
 const MATCHMAKING_SCENE: String = "res://scenes/online/matchmaking.tscn"
 const CONTACT_SCENE: String = "res://scenes/menu/contact_screen.tscn"
+## کارت ویترین وسط منو؛ بزرگ، شناور و آرام چرخان (مثل نمایش قهرمان در بازی‌های کارتی).
+const HERO_ID: String = "rostam"
+const HERO_SCALE: float = 2.5
+const FLOAT_PIXELS: float = 12.0
+const FLOAT_SECONDS: float = 2.4
 
 @onready var _title: Label = %Title
 @onready var _subtitle: Label = %Subtitle
@@ -26,6 +31,8 @@ const CONTACT_SCENE: String = "res://scenes/menu/contact_screen.tscn"
 @onready var _settings_button: Button = %SettingsButton
 @onready var _contact_button: Button = %ContactButton
 @onready var _quit_button: Button = %QuitButton
+@onready var _showcase: Control = %Showcase
+@onready var _hero: BoardCard = %HeroCard
 
 
 ## مسیر ذخیره و زمان (ثانیه‌ی یونیکس، منفی = ساعت سیستم)؛ تست‌ها عوض می‌کنند.
@@ -54,6 +61,64 @@ func _ready() -> void:
 	_event_label.text = event_text()
 	UiMotion.play_intro([_title, _subtitle, _story_button, _play_button, _online_button, _collection_button, _chests_button, _shop_button, _missions_button, _tutorial_button, _settings_button, _contact_button, _quit_button])
 	UiMotion.breathe.call_deferred(_title)
+	_show_hero()
+
+
+## کارت قهرمان با هاله‌ی طلایی پشتش، که بالا و پایین می‌رود و آرام کج می‌شود (پارالاکس لایه‌ها).
+func _show_hero() -> void:
+	var def: CardDef = PlayerData.content().cards.get(HERO_ID) as CardDef
+	if def == null:
+		_hero.hide()
+		return
+	_hero.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def}
+	_hero.show_info()
+	_hero.can_be_interacted_with = false
+	_hero.scale = Vector2.ONE * HERO_SCALE
+	var halo: TextureRect = TextureRect.new()
+	halo.texture = _halo_texture()
+	halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	halo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	halo.size = Vector2(520, 520)
+	halo.pivot_offset = halo.size / 2.0
+	_showcase.add_child(halo)
+	_showcase.move_child(halo, 0)
+	_showcase.resized.connect(_place_hero.bind(halo))
+	_place_hero(halo)
+	var pulse: Tween = halo.create_tween().set_loops()
+	pulse.tween_property(halo, "modulate:a", 0.55, FLOAT_SECONDS).set_trans(Tween.TRANS_SINE)
+	pulse.tween_property(halo, "modulate:a", 1.0, FLOAT_SECONDS).set_trans(Tween.TRANS_SINE)
+	var sway: Tween = _hero.create_tween().set_loops()
+	sway.tween_property(_hero, "idle_tilt", Vector2(0.6, -0.3), FLOAT_SECONDS * 1.5).set_trans(Tween.TRANS_SINE)
+	sway.tween_property(_hero, "idle_tilt", Vector2(-0.6, 0.3), FLOAT_SECONDS * 1.5).set_trans(Tween.TRANS_SINE)
+
+
+func _place_hero(halo: Control) -> void:
+	var card_size: Vector2 = _hero.size * HERO_SCALE
+	var top_left: Vector2 = (_showcase.size - card_size) / 2.0
+	halo.position = _showcase.size / 2.0 - halo.size / 2.0
+	var bob: Tween = _hero.get_meta("bob") as Tween if _hero.has_meta("bob") else null
+	if bob != null:
+		bob.kill()
+	_hero.position = top_left
+	bob = _hero.create_tween().set_loops()
+	bob.tween_property(_hero, "position:y", top_left.y - FLOAT_PIXELS, FLOAT_SECONDS).set_trans(Tween.TRANS_SINE)
+	bob.tween_property(_hero, "position:y", top_left.y + FLOAT_PIXELS, FLOAT_SECONDS).set_trans(Tween.TRANS_SINE)
+	_hero.set_meta("bob", bob)
+
+
+static func _halo_texture() -> Texture2D:
+	var gradient: Gradient = Gradient.new()
+	gradient.set_color(0, Color(1.0, 0.8, 0.4, 0.55))
+	gradient.add_point(0.45, Color(0.45, 0.45, 1.0, 0.18))
+	gradient.set_color(gradient.get_point_count() - 1, Color(0.3, 0.3, 1.0, 0.0))
+	var tex: GradientTexture2D = GradientTexture2D.new()
+	tex.gradient = gradient
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	tex.width = 256
+	tex.height = 256
+	return tex
 
 
 ## «رویداد هفته: دماوند — +۲۰ سکه برای برد»
