@@ -1,6 +1,6 @@
 class_name Juice
 extends RefCounted
-## جلوه‌های کوتاه و ظریف: لرزش صفحه و عدد شناور روی کارت.
+## جلوه‌های کوتاه: لرزش صفحه، عدد شناور، حلقه‌ی برق، فوران جرقه و نور صفحه.
 
 const SHAKE_SECONDS: float = 0.2
 const SHAKE_PIXELS: float = 6.0
@@ -10,6 +10,9 @@ const UP_COLOR: Color = Color(0.45, 1.0, 0.5)
 const DOWN_COLOR: Color = Color(1.0, 0.4, 0.4)
 const FLASH_SECONDS: float = 0.55
 const FLASH_COLOR: Color = Color(1.0, 0.85, 0.45)
+const BURST_AMOUNT: int = 36
+
+static var _spark: Texture2D
 
 
 ## متن عدد شناور: «+۲» یا «−۳» (علامت منفی واقعی).
@@ -74,3 +77,70 @@ static func flash_ring(host: Control, card: Control) -> void:
 	tween.tween_property(ring, "scale", Vector2(1.7, 1.7), FLASH_SECONDS).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.tween_property(ring, "modulate:a", 0.0, FLASH_SECONDS).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(ring.queue_free)
+
+
+## فوران جرقه‌های طلایی از کارت (لحظه‌ی رو شدن). با «جلوه‌های سبک» خاموش است.
+static func burst(host: Control, card: Control, color: Color = FLASH_COLOR) -> void:
+	if SettingsStore.load_from().light_effects:
+		return
+	var sparks: CPUParticles2D = CPUParticles2D.new()
+	sparks.one_shot = true
+	sparks.emitting = false
+	sparks.amount = BURST_AMOUNT
+	sparks.lifetime = 0.75
+	sparks.explosiveness = 1.0
+	sparks.texture = _spark_texture()
+	var extent: Vector2 = card.size * card.scale * 0.5
+	sparks.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	sparks.emission_rect_extents = extent
+	sparks.direction = Vector2.UP
+	sparks.spread = 180.0
+	sparks.initial_velocity_min = 140.0
+	sparks.initial_velocity_max = 340.0
+	sparks.gravity = Vector2(0, 380)
+	sparks.damping_min = 80.0
+	sparks.damping_max = 140.0
+	sparks.scale_amount_min = 0.25
+	sparks.scale_amount_max = 0.8
+	var ramp: Gradient = Gradient.new()
+	ramp.set_color(0, Color(1.0, 1.0, 0.92))
+	ramp.add_point(0.35, color)
+	ramp.set_color(ramp.get_point_count() - 1, Color(color, 0.0))
+	sparks.color_ramp = ramp
+	sparks.z_index = 58
+	host.add_child(sparks)
+	sparks.global_position = card.global_position + extent
+	sparks.emitting = true
+	sparks.finished.connect(sparks.queue_free)
+
+
+## روشن شدن کوتاه کل صفحه (ضربه‌ی نور).
+static func flash_screen(host: Control, color: Color = FLASH_COLOR, strength: float = 0.14) -> void:
+	if SettingsStore.load_from().light_effects:
+		return
+	var veil: ColorRect = ColorRect.new()
+	veil.color = Color(color, strength)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.z_index = 50
+	host.add_child(veil)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var tween: Tween = veil.create_tween()
+	tween.tween_property(veil, "color:a", 0.0, 0.22).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(veil.queue_free)
+
+
+## نقطه‌ی نرم نورانی برای جرقه‌ها (یک بار ساخته می‌شود).
+static func _spark_texture() -> Texture2D:
+	if _spark == null:
+		var gradient: Gradient = Gradient.new()
+		gradient.set_color(0, Color.WHITE)
+		gradient.set_color(1, Color(1, 1, 1, 0))
+		var tex: GradientTexture2D = GradientTexture2D.new()
+		tex.gradient = gradient
+		tex.fill = GradientTexture2D.FILL_RADIAL
+		tex.fill_from = Vector2(0.5, 0.5)
+		tex.fill_to = Vector2(0.5, 0.0)
+		tex.width = 32
+		tex.height = 32
+		_spark = tex
+	return _spark

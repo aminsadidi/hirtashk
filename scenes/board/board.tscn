@@ -106,7 +106,10 @@ theme_override_constants/separation = 10
 [node name="OpponentLabel" type="Label" parent="CardManager/Layout/TopBar/TopRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.8
+size_flags_vertical = 4
 theme_type_variation = &"HudLabel"
+horizontal_alignment = 1
 text = "BOARD_OPPONENT"
 vertical_alignment = 1
 

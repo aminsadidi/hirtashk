@@ -5,6 +5,7 @@ extends RefCounted
 const STEP: float = 0.25
 const REVEAL_SECONDS: float = 0.42
 const BUZZ_DESTROY_MS: int = 40
+const BUZZ_REVEAL_MS: int = 15
 const BUZZ_RAJAZ_MS: int = 60
 
 
@@ -35,6 +36,7 @@ static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db:
 				Sfx.play("destroy")
 				Haptics.buzz(BUZZ_DESTROY_MS)
 				Juice.shake(host)
+				Juice.burst(host, card, Juice.DOWN_COLOR)
 				tween = host.create_tween()
 				tween.tween_property(card, "modulate:a", 0.0, STEP)
 		if tween != null:
@@ -64,6 +66,9 @@ static func _reveal(host: Control, card: BoardCard) -> Tween:
 	tween.tween_property(card, "rotation", 0.0, REVEAL_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.chain().tween_callback(func() -> void:
 		Juice.flash_ring(host, card)
+		Juice.burst(host, card)
+		Juice.flash_screen(host)
+		Haptics.buzz(BUZZ_REVEAL_MS)
 		Juice.shake(host))
 	return tween
 
