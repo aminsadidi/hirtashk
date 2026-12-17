@@ -20,6 +20,8 @@ const WALLET_BG: Color = Color(0.05, 0.06, 0.16, 0.85)
 const WALLET_BORDER: Color = Color(1.0, 0.78, 0.35, 0.8)
 const WALLET_TEXT: Color = Color(1.0, 0.88, 0.5)
 const WALLET_COIN: Vector2 = Vector2(44, 44)
+const NAV_ICON_DIR: String = "res://assets/ui/icons/"
+const NAV_HEIGHT: float = 118.0
 
 @onready var _title: Label = %Title
 @onready var _subtitle: Label = %Subtitle
@@ -76,6 +78,7 @@ func _ready() -> void:
 	UiMotion.breathe.call_deferred(_title)
 	_show_hero()
 	_build_wallet()
+	_add_nav_icons()
 	_daily_button.pressed.connect(_on_daily_button)
 	UiMotion.add_press_bounce(_daily_button)
 	_maybe_show_daily()
@@ -140,6 +143,16 @@ static func _halo_texture() -> Texture2D:
 
 func _now() -> int:
 	return now if now >= 0 else int(Time.get_unix_time_from_system())
+
+
+## آیکن بالای متن هر دکمه‌ی نوار پایین.
+func _add_nav_icons() -> void:
+	var icons: Dictionary = {_shop_button: "shop", _chests_button: "chests", _collection_button: "collection", _missions_button: "missions", _tutorial_button: "tutorial"}
+	for button: Button in [_shop_button, _chests_button, _collection_button, _missions_button, _tutorial_button]:
+		button.icon = load(NAV_ICON_DIR + String(icons[button]) + ".png")
+		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.custom_minimum_size.y = NAV_HEIGHT
 
 
 ## کیف سکه بالای منو: سکه‌ی طلایی و موجودی (بعد از جایزه‌ی روزانه می‌تپد).
