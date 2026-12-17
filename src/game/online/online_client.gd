@@ -4,6 +4,8 @@ extends Node
 
 signal welcomed
 signal queued
+## اتاق دوستانه باز شد؛ code = کد ۶ نویسه‌ای.
+signal room_created(code: String)
 signal match_started(msg: Dictionary)
 signal opponent_locked(turn: int)
 signal rajaz_received(msg: Dictionary)
@@ -169,6 +171,8 @@ func handle_text(text: String) -> void:
 			_on_welcome()
 		"queued":
 			queued.emit()
+		"room_created":
+			room_created.emit(str(msg.get("code", "")))
 		"match_start":
 			if msg.get("view") is Dictionary:
 				token = str(msg.get("token", ""))

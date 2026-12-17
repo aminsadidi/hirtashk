@@ -160,3 +160,21 @@ func test_match_end_rewards_chest_once_on_temp_save() -> void:
 	var chest: Label = board.find_child("ChestLabel", true, false)
 	assert_str(chest.text).is_equal("صندوق چوبی گرفتی!")
 	assert_int(PlayerData.load().player.chests.slots.filter(func(x: Variant) -> bool: return x != null).size()).is_equal(1)
+
+
+func _online_session(vs_bot: bool) -> OnlineSession:
+	var offline: MatchSession = MatchSession.start(5, BotSim.DECK, BotSim.DECK, ["zal", "hirtashk"])
+	var msg: Dictionary = JSON.parse_string(OnlineHelper.start_msg(offline.state))
+	msg["vs_bot"] = vs_bot
+	var client: OnlineClient = auto_free(OnlineClient.new())
+	return OnlineSession.from_start(client, msg)
+
+
+func test_opponent_header_says_bot_only_for_server_bot() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var board: Board = _board(runner)
+	var label: Label = board.find_child("OpponentLabel", true, false)
+	board.attach(_online_session(true))
+	assert_str(label.text).is_equal(tr("BOARD_OPPONENT_BOT"))
+	board.attach(_online_session(false))
+	assert_str(label.text).is_equal(tr("BOARD_OPPONENT"))

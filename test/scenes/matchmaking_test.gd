@@ -40,13 +40,133 @@ func test_connecting_then_searching_sends_my_deck() -> void:
 	assert_bool(q.has("letter")).is_true()
 
 
-func test_bot_is_offered_after_20_seconds() -> void:
+func _label(node_name: String) -> Label:
+	return _screen.find_child(node_name, true, false) as Label
+
+
+func _button(node_name: String) -> Button:
+	return _screen.find_child(node_name, true, false) as Button
+
+
+func _status() -> String:
+	return _label("StatusLabel").text
+
+
+func test_queue_asks_for_server_bots() -> void:
 	_welcome()
-	var bot: Button = _screen.find_child("BotButton", true, false)
-	_screen._process(19.0)
-	assert_bool(bot.visible).is_false()
-	_screen._process(1.5)
-	assert_bool(bot.visible).is_true()
+	assert_bool(_fake.last("queue")["bots"]).is_true()
+
+
+func test_local_bot_offer_is_gone() -> void:
+	_welcome()
+	_screen._process(25.0)
+	assert_object(_screen.find_child("BotButton", true, false)).is_null()
+	assert_bool(_label("HintLabel").visible).is_false()
+
+
+func test_friend_menu_cancels_queue_and_offers_create_and_join() -> void:
+	_welcome()
+	_button("FriendButton").pressed.emit()
+	assert_int(_screen.state).is_equal(Matchmaking.State.FRIEND)
+	assert_str(_fake.last("cancel_queue")["t"]).is_equal("cancel_queue")
+	assert_bool(_button("CreateButton").visible).is_true()
+	assert_bool(_button("JoinChoiceButton").visible).is_true()
+
+
+func _create_room() -> void:
+	_welcome()
+	_button("FriendButton").pressed.emit()
+	_button("CreateButton").pressed.emit()
+	_client.handle_text('{"t":"room_created","code":"K7M2QX"}')
+
+
+func test_create_room_sends_loadout_and_shows_code() -> void:
+	_create_room()
+	var m: Dictionary = _fake.last("create_room")
+	assert_int((m["deck"] as Array).size()).is_equal(12)
+	assert_str(m["commander"]).is_not_empty()
+	assert_bool(m.has("letter")).is_true()
+	assert_int(_screen.state).is_equal(Matchmaking.State.ROOM)
+	assert_str((_screen.find_child("CodeEdit", true, false) as LineEdit).text).is_equal("K7M2QX")
+	assert_bool(_button("CopyButton").visible).is_true()
+
+
+func test_copy_puts_code_on_clipboard() -> void:
+	_create_room()
+	_button("CopyButton").pressed.emit()
+	if DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
+		assert_str(DisplayServer.clipboard_get()).is_equal("K7M2QX")
+
+
+func test_cancel_room_sends_cancel_room() -> void:
+	_create_room()
+	_screen._on_main_pressed()
+	assert_str(_fake.last("cancel_room")["t"]).is_equal("cancel_room")
+	assert_int(_screen.state).is_equal(Matchmaking.State.FRIEND)
+
+
+func test_room_match_start_goes_to_the_board_as_human_match() -> void:
+	_create_room()
+	var offline: MatchSession = MatchSession.start(5, BotSim.DECK, BotSim.DECK, ["zal", "hirtashk"])
+	var msg: Dictionary = JSON.parse_string(OnlineHelper.start_msg(offline.state))
+	msg["vs_bot"] = false
+	var got: Array = []
+	_client.match_started.connect(func(m: Dictionary) -> void: got.append(m))
+	_client.handle_text(JSON.stringify(msg))
+	assert_int(got.size()).is_equal(1)
+	assert_int(_screen.state).is_equal(Matchmaking.State.FOUND)
+
+
+func test_join_uppercases_and_trims_code() -> void:
+	_welcome()
+	_button("FriendButton").pressed.emit()
+	_button("JoinChoiceButton").pressed.emit()
+	assert_int(_screen.state).is_equal(Matchmaking.State.JOIN)
+	var edit: LineEdit = _screen.find_child("JoinEdit", true, false)
+	assert_int(edit.max_length).is_equal(6)
+	edit.text = "k7m2qx"
+	edit.max_length = 0 # جای خالی کناری با max_length جا نمی‌شد؛ فقط trim را می‌آزماییم
+	edit.text = " k7m2qx "
+	_button("JoinButton").pressed.emit()
+	var m: Dictionary = _fake.last("join_room")
+	assert_str(m["code"]).is_equal("K7M2QX")
+	assert_int((m["deck"] as Array).size()).is_equal(12)
+	assert_bool(m.has("commander") and m.has("letter")).is_true()
+
+
+func test_join_with_empty_code_sends_nothing() -> void:
+	_welcome()
+	_button("FriendButton").pressed.emit()
+	_button("JoinChoiceButton").pressed.emit()
+	_button("JoinButton").pressed.emit()
+	assert_dict(_fake.last("join_room")).is_empty()
+
+
+func test_join_errors_show_messages_and_stay_on_join() -> void:
+	_welcome()
+	_button("FriendButton").pressed.emit()
+	_button("JoinChoiceButton").pressed.emit()
+	var cases: Dictionary = {
+		"room_not_found": "MM_ERR_ROOM_NOT_FOUND", "room_full": "MM_ERR_ROOM_FULL", "room_expired": "MM_ERR_ROOM_EXPIRED",
+		"bad_deck": "MM_ERR_DECK", "bad_message": "MM_ERR_BAD_MESSAGE",
+	}
+	for code: String in cases:
+		_client.handle_text('{"t":"error","code":"%s","msg":""}' % code)
+		assert_str(_status()).is_equal(tr(cases[code]))
+		assert_int(_screen.state).is_equal(Matchmaking.State.JOIN)
+
+
+func test_room_expired_returns_creator_to_friend_menu() -> void:
+	_create_room()
+	_client.handle_text('{"t":"error","code":"room_expired","msg":""}')
+	assert_int(_screen.state).is_equal(Matchmaking.State.FRIEND)
+	assert_str(_status()).is_equal(tr("MM_ERR_ROOM_EXPIRED"))
+
+
+func test_leaving_with_open_room_cancels_it() -> void:
+	_create_room()
+	_screen._leave_queue()
+	assert_str(_fake.last("cancel_room")["t"]).is_equal("cancel_room")
 
 
 func test_unreachable_server_shows_error_and_retry_reconnects() -> void:

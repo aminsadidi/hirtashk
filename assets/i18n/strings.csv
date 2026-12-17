@@ -182,8 +182,22 @@ MM_WAITED_FMT,%s ثانیه
 MM_FOUND,حریف پیدا شد!
 MM_CANCEL,انصراف
 MM_RETRY,تلاش دوباره
-MM_BOT,بازی با ربات
-MM_BOT_HINT,حریفی پیدا نشد؛ اگر خواستی با ربات بازی کن
+MM_FRIEND,بازی با دوست
+MM_ROOM_CREATE,ساختن کد
+MM_ROOM_JOIN,ورود با کد
+MM_ROOM_ENTER,ورود
+MM_ROOM_COPY,کپی
+MM_ROOM_CANCEL,لغو
+MM_ROOM_CREATING,در حال ساختن اتاق…
+MM_ROOM_CODE_HINT,این کد را به دوستت بده تا وارد شود
+MM_ROOM_JOIN_HINT,کد ۶ حرفی دوستت را وارد کن
+MM_ROOM_COPIED,کد کپی شد
+MM_ROOM_JOINING,در حال ورود به اتاق…
+MM_ERR_ROOM_NOT_FOUND,اتاقی با این کد پیدا نشد
+MM_ERR_ROOM_FULL,این اتاق پر است یا بازی‌اش شروع شده
+MM_ERR_ROOM_EXPIRED,اتاق منقضی شد؛ دوباره بساز
+MM_ERR_BAD_MESSAGE,درخواست نامعتبر بود؛ کد را بررسی کن
+BOARD_OPPONENT_BOT,حریف: ربات
 MM_ERR_UNREACHABLE,اتصال برقرار نشد؛ اینترنت یا سرور را بررسی کن
 MM_ERR_LOST,ارتباط با سرور قطع شد
 MM_ERR_VERSION,نسخه‌ی بازی قدیمی است؛ آن را به‌روز کن
