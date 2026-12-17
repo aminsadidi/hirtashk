@@ -4,6 +4,7 @@ extends SubScreen
 
 enum State { CONNECTING, SEARCHING, FOUND, ERROR, FRIEND, CREATING, ROOM, JOIN }
 
+const ERROR_TEXT: Color = Color(1.0, 0.62, 0.5)
 const BOARD_SCENE: String = "res://scenes/board/board.tscn"
 const SEEKER_SHADER: Shader = preload("res://assets/shaders/seeker.gdshader")
 const SEEKER_SIZE: Vector2 = Vector2(260, 260)
@@ -179,6 +180,13 @@ func _show(new_state: State, status_key: String, button_key: String) -> void:
 	_join_edit.visible = new_state == State.JOIN
 	_join_button.visible = new_state == State.JOIN
 	_hint.visible = false
+	# خطا: پیام به رنگ گرم هشدار و «تلاش دوباره» دکمه‌ی اصلی طلایی
+	var failed: bool = new_state == State.ERROR
+	if failed:
+		_status.add_theme_color_override("font_color", ERROR_TEXT)
+	else:
+		_status.remove_theme_color_override("font_color")
+	_main_button.theme_type_variation = &"PrimaryButton" if failed else &""
 	_style_seeker()
 
 
