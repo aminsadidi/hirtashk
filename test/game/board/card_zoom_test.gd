@@ -16,11 +16,12 @@ func test_zoom_fills_fields_from_def() -> void:
 	var zoom: CardZoom = auto_free(SCENE.instantiate())
 	add_child(zoom)
 	zoom.show_def(def)
-	assert_str((zoom.find_child("NameLabel") as Label).text).is_equal("سهراب")
-	assert_str((zoom.find_child("MetaLabel") as Label).text).is_equal("اسطوره · قهرمان · حماسی")
-	assert_str((zoom.find_child("CostLabel") as Label).text).is_equal("فرّ: ۴")
-	assert_str((zoom.find_child("PowerLabel") as Label).text).is_equal("قدرت: ۷")
-	assert_str((zoom.find_child("TextLabel") as Label).text).is_equal("متن کامل توانایی")
+	var panel: Node = zoom.get_node("Stack/Panel") # کارت درشت بالای پنل هم برچسب‌های هم‌نام دارد
+	assert_str((panel.find_child("NameLabel") as Label).text).is_equal("سهراب")
+	assert_str((panel.find_child("MetaLabel") as Label).text).is_equal("اسطوره · قهرمان · حماسی")
+	assert_str((panel.find_child("CostLabel") as Label).text).is_equal("فرّ: ۴")
+	assert_str((panel.find_child("PowerLabel") as Label).text).is_equal("قدرت: ۷")
+	assert_str((panel.find_child("TextLabel") as Label).text).is_equal("متن کامل توانایی")
 
 
 func test_tap_closes_zoom() -> void:
