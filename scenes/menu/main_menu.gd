@@ -151,25 +151,10 @@ func _maybe_show_daily() -> void:
 
 
 func _day_cell(day: int, today: int) -> Control:
-	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(140, 150)
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var label: Label = Label.new()
-	var reward: String = tr("DAILY_CHEST") if day == DailyLogin.CYCLE else tr("DAILY_COINS_FMT") % Fa.digits(DailyLogin.COINS[day - 1])
-	var title: String = tr("DAILY_DAY_FMT") % Fa.digits(day)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 24)
-	label.text = title + "\n" + reward
-	if day < today:
-		label.text = title + " ✓\n" + reward
-		label.add_theme_color_override("font_color", Color(0.6, 1.0, 0.8))
-	elif day == today:
-		label.add_theme_color_override("font_color", Color(1, 0.85, 0.35))
-	else:
-		label.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
-	panel.add_child(label)
-	return panel
+	var last: bool = day == DailyLogin.CYCLE
+	var amount: String = tr("DAILY_CHEST") if last else tr("DAILY_COINS_FMT") % Fa.digits(DailyLogin.COINS[day - 1])
+	var state: String = "claimed" if day < today else ("today" if day == today else "later")
+	return RewardTile.make(tr("DAILY_DAY_FMT") % Fa.digits(day), amount, DailyLogin.CHEST_TYPE if last else "", state)
 
 
 func _on_daily_button() -> void:
