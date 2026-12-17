@@ -40,7 +40,8 @@ static func framed(base: StyleBox, rarity: String) -> StyleBox:
 
 
 ## ماده‌ی شیدر تازه برای چهره‌ی یک کارت (هر کارت ماده‌ی خودش را دارد).
-static func face_material(rarity: String, era: String, card_id: String, back: bool = false) -> ShaderMaterial:
+## light: جلوه‌های سبک (بدون برق و هاله)؛ پیش‌فرض از تنظیمات بازیکن.
+static func face_material(rarity: String, era: String, card_id: String, back: bool = false, light: bool = SettingsStore.load_from().light_effects) -> ShaderMaterial:
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = FACE_SHADER
 	mat.set_shader_parameter("is_back", back)
@@ -50,8 +51,8 @@ static func face_material(rarity: String, era: String, card_id: String, back: bo
 	mat.set_shader_parameter("metal_mid", metal[1])
 	mat.set_shader_parameter("metal_dark", metal[2])
 	mat.set_shader_parameter("glow_color", metal[3])
-	mat.set_shader_parameter("glow_strength", metal[4])
-	mat.set_shader_parameter("foil", metal[5])
+	mat.set_shader_parameter("glow_strength", 0.0 if light else metal[4])
+	mat.set_shader_parameter("foil", 0.0 if light else metal[5])
 	mat.set_shader_parameter("edge_color", RARITY_COLORS["epic"] if back else RARITY_COLORS.get(rarity, RARITY_COLORS["common"]))
 	var sky: Array = ERA_SCENERY.get(era, ERA_SCENERY["myth"])
 	mat.set_shader_parameter("sky_top", sky[0])

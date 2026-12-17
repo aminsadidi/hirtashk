@@ -17,8 +17,10 @@ static func delta_text(delta: int) -> String:
 	return ("+" if delta > 0 else "−") + Fa.digits(absi(delta))
 
 
-## host چند بار به‌سرعت جابه‌جا می‌شود و سر جایش برمی‌گردد.
+## host چند بار به‌سرعت جابه‌جا می‌شود و سر جایش برمی‌گردد (با «جلوه‌های سبک» خاموش است).
 static func shake(host: Control) -> void:
+	if SettingsStore.load_from().light_effects:
+		return
 	var home: Vector2 = host.get_meta("shake_home", host.position)
 	host.set_meta("shake_home", home) # لرزش‌های هم‌پوشان به همان جا برمی‌گردند
 	var tween: Tween = host.create_tween()

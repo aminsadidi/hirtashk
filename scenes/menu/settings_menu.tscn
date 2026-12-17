@@ -114,6 +114,12 @@ custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 text = "SETTINGS_HAPTICS"
 
+[node name="LightFxToggle" type="CheckButton" parent="Column/Panel/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+text = "SETTINGS_LIGHT_FX"
+
 [node name="Fill" type="Control" parent="Column"]
 layout_mode = 2
 size_flags_vertical = 3

@@ -41,6 +41,9 @@ func _ready() -> void:
 	_farman.setup(_farman_button, _renderer, locations)
 	_end_turn_button.pressed.connect(end_turn_pressed.emit)
 	_end_turn_button.pressed.connect(_end_turn)
+	UiMotion.add_press_bounce(_end_turn_button)
+	if SettingsStore.load_from().light_effects:
+		(($Background as CanvasItem).material as ShaderMaterial).set_shader_parameter("ember_count", 0)
 	_stake_bar.rajaz_pressed.connect(_on_rajaz)
 	_stake_bar.retreat_confirmed.connect(_on_retreat)
 	for i: int in locations.size():
@@ -73,8 +76,10 @@ func _say(line: String) -> void:
 	_bubble.say(line, _top_bar)
 
 
+## فرّ باقی‌مانده؛ وقتی همه‌اش خرج شد دکمه‌ی پایان نوبت می‌تپد.
 func set_farr(current: int, maximum: int) -> void:
 	_farr_label.text = tr("BOARD_FARR_FMT") % [Fa.digits(current), Fa.digits(maximum)]
+	UiMotion.nudge(_end_turn_button, maximum > 0 and current == 0 and not _end_turn_button.disabled)
 
 
 func set_turn(turn: int) -> void:
@@ -121,6 +126,8 @@ func _end_turn() -> void:
 
 
 func _set_busy(busy: bool) -> void:
+	if busy:
+		UiMotion.nudge(_end_turn_button, false)
 	_busy = busy
 	_end_turn_button.disabled = busy
 	if session != null:

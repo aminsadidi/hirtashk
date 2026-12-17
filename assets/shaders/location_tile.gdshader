@@ -120,8 +120,8 @@ void fragment() {
 	for (int side = 0; side < 2; side++) {
 		vec2 gp = p - vec2(tile_size.x * 0.5, side == 0 ? 0.0 : tile_size.y);
 		vec2 r = vec2(gp.x + gp.y, gp.x - gp.y) * 0.70710678;
-		float d = sd_box(r, vec2(13.5)) - 3.0;
 		bool wins = side == 0 ? lead < -0.5 : lead > 0.5;
+		float d = sd_box(r, vec2(wins ? 15.5 : 12.5)) - 3.0;
 		vec3 base = side == 0 ? vec3(0.82, 0.26, 0.17) : vec3(0.09, 0.62, 0.56);
 		vec3 dark = side == 0 ? vec3(0.45, 0.06, 0.03) : vec3(0.02, 0.3, 0.27);
 		vec3 fillc = wins ? mix(base, dark, smoothstep(-14.0, 14.0, gp.y)) : mix(vec3(0.36, 0.38, 0.52), vec3(0.15, 0.16, 0.28), smoothstep(-14.0, 14.0, gp.y));

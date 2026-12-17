@@ -51,3 +51,11 @@ func test_apply_sets_buses() -> void:
 func test_support_info_display() -> void:
 	assert_str(SupportInfo.display("")).is_equal(tr(SupportInfo.PENDING_KEY))
 	assert_str(SupportInfo.display("021 123")).is_equal("۰۲۱ ۱۲۳")
+
+
+func test_light_effects_round_trip_and_default_off() -> void:
+	assert_bool(SettingsStore.load_from("user://does_not_exist.cfg").light_effects).is_false()
+	var store: SettingsStore = SettingsStore.new()
+	store.light_effects = true
+	store.save_to(PATH)
+	assert_bool(SettingsStore.load_from(PATH).light_effects).is_true()
