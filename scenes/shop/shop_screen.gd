@@ -136,3 +136,17 @@ func _on_status(code: String) -> void:
 	else:
 		_status.text = tr(STATUS_KEYS[code])
 	_refresh()
+	if code == "success" or code == "restored":
+		_celebrate()
+
+
+## خرید موفق: جرقه‌ی طلایی و نور روی موجودی سکه، شمارنده می‌تپد.
+func _celebrate() -> void:
+	Juice.flash_screen(self, OFFER_GOLD, 0.18)
+	Juice.burst(self, _coins, OFFER_GOLD)
+	Haptics.buzz(25)
+	Sfx.play("power_up")
+	_coins.pivot_offset = _coins.size * 0.5
+	var tween: Tween = _coins.create_tween()
+	tween.tween_property(_coins, "scale", Vector2(1.35, 1.35), 0.15).set_trans(Tween.TRANS_BACK)
+	tween.tween_property(_coins, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
