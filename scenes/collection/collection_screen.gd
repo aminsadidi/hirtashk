@@ -36,6 +36,7 @@ var deck_cells: Array[Button] = []
 var deck_cards: Array[BoardCard] = []
 var deck: Array[String] = []
 var _era: String = ""
+var _wallet: Control
 var _deck_mode: bool = false
 var _commander_mode: bool = false
 ## تب «فرمانده»: id -> Button (فرمانده‌ها و نامه‌ها، با آخرین ساخت).
@@ -91,8 +92,9 @@ func _ready() -> void:
 	_close.pressed.connect(_overlay.hide)
 	for b: Button in [_cards_tab, _deck_tab, _commander_tab, _save_button, _level_up, _back, _close]:
 		UiMotion.add_press_bounce(b)
+	_wallet = WalletPill.wrap(_coins)
 	_refresh()
-	UiMotion.play_intro([%Title, _coins, _back])
+	UiMotion.play_intro([%Title, _wallet, _back])
 
 
 func _build_eras() -> void:
@@ -229,6 +231,7 @@ func _open_detail(id: String) -> void:
 func _do_level_up() -> void:
 	if save.player.collection.level_up(_selected) == "":
 		PlayerData.save(save, save_path)
+		WalletPill.bump(_wallet)
 	_refresh()
 	_refresh_detail()
 
