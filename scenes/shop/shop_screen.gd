@@ -19,6 +19,7 @@ var store: Store
 var save_path: String = ""
 var rows: Dictionary = {}  # sku -> {"button": Button}؛ متن دکمه همان قیمت است
 var last_status: String = ""
+var _wallet: Control
 
 @onready var _products: VBoxContainer = %Products
 @onready var _coins: Label = %CoinsLabel
@@ -31,6 +32,7 @@ func _ready() -> void:
 	if store == null:
 		store = Store.new(null, save_path)
 	_build_cards()
+	_wallet = WalletPill.wrap(_coins)
 	_back.pressed.connect(go_back)
 	_restore.pressed.connect(store.restore)
 	for b: Button in [_back, _restore]:
@@ -161,10 +163,7 @@ func _on_status(code: String) -> void:
 ## خرید موفق: جرقه‌ی طلایی و نور روی موجودی سکه، شمارنده می‌تپد.
 func _celebrate() -> void:
 	Juice.flash_screen(self, OFFER_GOLD, 0.18)
-	Juice.burst(self, _coins, OFFER_GOLD)
+	Juice.burst(self, _wallet, OFFER_GOLD)
 	Haptics.buzz(25)
 	Sfx.play("power_up")
-	_coins.pivot_offset = _coins.size * 0.5
-	var tween: Tween = _coins.create_tween()
-	tween.tween_property(_coins, "scale", Vector2(1.35, 1.35), 0.15).set_trans(Tween.TRANS_BACK)
-	tween.tween_property(_coins, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	WalletPill.bump(_wallet)

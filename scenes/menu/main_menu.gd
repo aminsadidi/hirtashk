@@ -16,10 +16,6 @@ const HERO_ID: String = "rostam"
 const HERO_SCALE: float = 2.5
 const FLOAT_PIXELS: float = 12.0
 const FLOAT_SECONDS: float = 2.4
-const WALLET_BG: Color = Color(0.05, 0.06, 0.16, 0.85)
-const WALLET_BORDER: Color = Color(1.0, 0.78, 0.35, 0.8)
-const WALLET_TEXT: Color = Color(1.0, 0.88, 0.5)
-const WALLET_COIN: Vector2 = Vector2(44, 44)
 const NAV_ICON_DIR: String = "res://assets/ui/icons/"
 const NAV_HEIGHT: float = 118.0
 
@@ -157,26 +153,8 @@ func _add_nav_icons() -> void:
 
 ## کیف سکه بالای منو: سکه‌ی طلایی و موجودی (بعد از جایزه‌ی روزانه می‌تپد).
 func _build_wallet() -> void:
-	var pill: PanelContainer = PanelContainer.new()
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = WALLET_BG
-	style.border_color = WALLET_BORDER
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(30)
-	style.content_margin_left = 10
-	style.content_margin_right = 18
-	pill.add_theme_stylebox_override("panel", style)
-	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	var coin: Control = RewardTile.coin()
-	coin.custom_minimum_size = WALLET_COIN
 	_wallet_label = Label.new()
-	_wallet_label.add_theme_font_size_override("font_size", 30)
-	_wallet_label.add_theme_color_override("font_color", WALLET_TEXT)
-	row.add_child(coin)
-	row.add_child(_wallet_label)
-	pill.add_child(row)
+	var pill: PanelContainer = WalletPill.wrap(_wallet_label)
 	var gap: Control = $Column/TopRow.get_node("TopGap")
 	$Column/TopRow.add_child(pill)
 	$Column/TopRow.move_child(pill, gap.get_index() + 1)
@@ -187,11 +165,7 @@ func _refresh_wallet(bump: bool) -> void:
 	var data: SaveData = save if save != null else PlayerData.load(save_path)
 	_wallet_label.text = Fa.digits(data.player.collection.coins)
 	if bump:
-		var pill: Control = _wallet_label.get_parent().get_parent() as Control
-		pill.pivot_offset = pill.size * 0.5
-		var tween: Tween = pill.create_tween()
-		tween.tween_property(pill, "scale", Vector2(1.25, 1.25), 0.15).set_trans(Tween.TRANS_BACK)
-		tween.tween_property(pill, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		WalletPill.bump(_wallet_label.get_parent().get_parent() as Control)
 
 
 ## پنجره‌ی جایزه‌ی روزانه: فقط بعد از آموزش و وقتی امروز هنوز گرفته نشده.
