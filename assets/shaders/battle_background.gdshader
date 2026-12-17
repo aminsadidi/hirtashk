@@ -69,8 +69,11 @@ void fragment() {
 
 	// کهکشان: نوار مورب کم‌رنگ
 	float band = abs(dot(q - vec2(0.0, 0.05), normalize(vec2(0.55, -1.0))));
-	float milky = exp(-band * band * 60.0) * (0.4 + 0.6 * fbm(q * 9.0));
-	col += vec3(0.45, 0.35, 0.75) * milky * 0.35 * (1.0 - smoothstep(0.35, 0.7, q.y));
+	// نویز فقط جایی که نوار دیده می‌شود (بیرون از آن سهمش صفر است؛ ارزان روی گوشی).
+	if (band < 0.3 && q.y < 0.7) {
+		float milky = exp(-band * band * 60.0) * (0.4 + 0.6 * fbm(q * 9.0));
+		col += vec3(0.45, 0.35, 0.75) * milky * 0.35 * (1.0 - smoothstep(0.35, 0.7, q.y));
+	}
 
 	// ستاره‌ها روی شبکه، هر خانه یک ستاره با چشمک
 	vec2 cell = floor(q * 90.0);
@@ -98,7 +101,7 @@ void fragment() {
 	col = mix(col, vec3(1.0, 0.95, 0.82), disc * (1.0 - bite));
 
 	// ابرها
-	if (detail > 0.5) {
+	if (detail > 0.5 && q.y > 0.08 && q.y < 0.72) {
 		float cl = fbm(vec2(q.x * 3.0 + t * 0.012, q.y * 7.0));
 		float mask = smoothstep(0.52, 0.8, cl) * (smoothstep(0.08, 0.25, q.y) * (1.0 - smoothstep(0.55, 0.72, q.y)));
 		vec3 cloud = mix(sky_mid.rgb * 1.6, horizon.rgb, smoothstep(0.3, 0.7, q.y) * 0.6);
@@ -117,7 +120,7 @@ void fragment() {
 	col = mix(col, vec3(0.85, 0.82, 0.95), snow * 0.8);
 	// مه روی کوه دور
 	float mist = exp(-abs(q.y - horizon_y + 0.02) * 22.0);
-	if (detail > 0.5) {
+	if (detail > 0.5 && mist > 0.01) {
 		mist *= 0.6 + 0.4 * fbm(vec2(q.x * 6.0 - t * 0.03, q.y * 20.0));
 	}
 	col = mix(col, mix(horizon.rgb, sky_mid.rgb, 0.4), mist * 0.55);
@@ -134,6 +137,9 @@ void fragment() {
 		vec2 c = vec2(i < 2 ? -0.01 + fi * 0.03 : aspect + 0.01 - (fi - 2.0) * 0.03, 0.2 + fi * 0.17);
 		c.y += sin(t * 0.5 + fi * 1.7) * 0.006;
 		float r = 0.035 + 0.015 * hash(vec2(fi, 2.0));
+		if (length((q - c) * vec2(1.0, 1.35)) > r * 1.3) {
+			continue; // دور از صخره: atan و نویز لازم نیست
+		}
 		float d = rock(q, c, r, fi * 3.1);
 		float body = smoothstep(0.002, -0.002, d);
 		vec3 rc = mix(vec3(0.16, 0.1, 0.28), vec3(0.06, 0.04, 0.12), smoothstep(-r, r, q.y - c.y));
