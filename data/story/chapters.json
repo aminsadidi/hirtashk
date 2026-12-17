@@ -1,6 +1,7 @@
 {
 	"chapters": [
 		"res://data/story/chapter_1.json",
-		"res://data/story/chapter_2.json"
+		"res://data/story/chapter_2.json",
+		"res://data/story/chapter_3.json"
 	]
 }

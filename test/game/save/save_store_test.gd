@@ -77,6 +77,12 @@ func test_wrong_types_and_clamping() -> void:
 	assert_int(d.losses).is_equal(0)
 
 
+func test_clamp_allows_chapter_3_completion() -> void:
+	_write(PATH, '{"version": 2, "story_khan": 21}')
+	assert_int(SaveStore.load_from(PATH).story_khan).is_equal(21)
+	assert_int(SaveData.MAX_KHAN).is_equal(21)
+
+
 func test_missing_version_migrates() -> void:
 	_write(PATH, '{"story_khan": 2, "wins": 3}')
 	assert_int(SaveStore.load_from(PATH).story_khan).is_equal(2)
