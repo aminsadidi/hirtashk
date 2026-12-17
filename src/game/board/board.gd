@@ -9,6 +9,7 @@ signal match_finished(winner: int)
 
 const MAX_TURNS: int = 6
 const TURN_SECONDS: float = 30.0
+const MATCHMAKING_SCENE: String = "res://scenes/online/matchmaking.tscn"
 const MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
 const RESULT_SCENE: PackedScene = preload("res://scenes/match/result_screen.tscn")
 const HIDDEN_NAME_KEY: String = "COMMON_HIDDEN_NAME"
@@ -58,6 +59,10 @@ func _ready() -> void:
 ## جلسه را وصل و وضعیتش را کامل نمایش می‌دهد؛ taunts (اختیاری) تیکه‌های حریف در بازی داستانی.
 func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 	session = new_session
+	if not session.updated.is_connected(_on_session_updated):
+		session.updated.connect(_on_session_updated)
+		session.opponent_ready.connect(_say.bind(tr("BOARD_OPPONENT_READY")))
+	_time_left = session.turn_seconds()
 	_renderer.clear()
 	_render()
 	_taunts = TauntTracker.new(taunts) if not taunts.is_empty() else null
@@ -109,13 +114,25 @@ func _end_turn() -> void:
 	if _busy or session == null or session.state.phase != MatchState.PHASE_ACTION:
 		return
 	_set_busy(true)
-	var events: Array[GameEvent] = session.end_turn()
+	if session.is_online():
+		_say(tr("BOARD_WAITING_OPPONENT"))
+	@warning_ignore("redundant_await")
+	var events: Array[GameEvent] = await session.end_turn_async()
 	_renderer.stage_opponent(session, events)
 	await EventAnimator.play(self, _renderer.cards, events, session.state.db)
 	_render()
 	_say(_taunts.check(session.state) if _taunts != null else "")
 	_set_busy(false)
-	_time_left = TURN_SECONDS
+	_time_left = session.turn_seconds()
+	if session.state.phase == MatchState.PHASE_ENDED:
+		_show_result()
+
+
+## تغییر از سرور بیرون از نوبت خودمان (رجز حریف، پایان مسابقه با قطع یا عقب‌نشینی حریف).
+func _on_session_updated() -> void:
+	if _busy:
+		return
+	_render()
 	if session.state.phase == MatchState.PHASE_ENDED:
 		_show_result()
 
@@ -180,11 +197,17 @@ func _show_result() -> void:
 
 ## بازی داستانی به نقشه برمی‌گردد، بازی سریع به منو.
 func _leave() -> void:
+	if session != null:
+		session.close()
 	get_tree().change_scene_to_file(StoryRun.MAP_SCENE if StoryRun.active() else MENU_SCENE)
 
 
 func _play_again() -> void:
-	get_tree().reload_current_scene()
+	if session.is_online():
+		session.close()
+		get_tree().change_scene_to_file(MATCHMAKING_SCENE)
+	else:
+		get_tree().reload_current_scene()
 
 
 func _notification(what: int) -> void:

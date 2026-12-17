@@ -63,7 +63,7 @@ static func from_dict(d: Dictionary) -> Pcg32:
 	var rng: Pcg32 = Pcg32.new()
 	assert(d["state"] is String and d["inc"] is String, "Pcg32.from_dict: state/inc must be hex strings")
 	rng.state = from_hex(d["state"])
-	rng.inc = from_hex(d["inc"])
+	rng.inc = from_hex(d["inc"]) | 1 # inc همیشه فرد است؛ با inc زوجِ خراب range_int تا ابد می‌چرخد
 	return rng
 
 

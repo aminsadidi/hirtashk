@@ -22,3 +22,23 @@ static func list_to_dicts(events: Array[GameEvent]) -> Array:
 	for e: GameEvent in events:
 		out.append(e.to_dict())
 	return out
+
+
+## از دیکشنری {type, data}؛ عددهای صحیح JSON (float) به int برمی‌گردند.
+static func from_dict(d: Dictionary) -> GameEvent:
+	var out: Dictionary = {}
+	var raw: Variant = d.get("data", {})
+	if raw is Dictionary:
+		for k: Variant in raw:
+			var v: Variant = raw[k]
+			out[k] = int(v) if v is float and is_equal_approx(v, roundf(v)) else v
+	return make(str(d.get("type", "")), out)
+
+
+static func list_from_dicts(items: Variant) -> Array[GameEvent]:
+	var out: Array[GameEvent] = []
+	if items is Array:
+		for d: Variant in items:
+			if d is Dictionary:
+				out.append(from_dict(d))
+	return out

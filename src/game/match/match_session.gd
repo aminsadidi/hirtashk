@@ -9,6 +9,13 @@ var pending: Array[PlayAction] = []
 ## بازیکن در این مسابقه دست‌کم یک بار رجز خوانده (برای مأموریت‌ها).
 var rajaz_called: bool = false
 
+## وضعیت از بیرون عوض شد (فقط آنلاین)؛ تخته دوباره نمایش می‌دهد.
+@warning_ignore("unused_signal")
+signal updated
+## حریف نوبتش را قفل کرد (فقط آنلاین).
+@warning_ignore("unused_signal")
+signal opponent_ready
+
 const BOT_RAJAZ_LEAD: int = 5
 
 static var _db: ContentDb
@@ -232,6 +239,25 @@ func _bot_rajaz() -> Array[GameEvent]:
 		return []
 	state = r.state
 	return r.events
+
+
+## نسخه‌ی صبرکردنی end_turn؛ آفلاین همان را برمی‌گرداند (تخته همیشه await می‌کند).
+func end_turn_async() -> Array[GameEvent]:
+	return end_turn()
+
+
+## ثانیه‌های نوبت برای شمارنده‌ی تخته.
+func turn_seconds() -> float:
+	return Board.TURN_SECONDS
+
+
+func is_online() -> bool:
+	return false
+
+
+## منابع جلسه را آزاد می‌کند (آنلاین: اتصال را می‌بندد).
+func close() -> void:
+	pass
 
 
 ## بات انتخاب می‌کند، نوبت حل می‌شود و (اگر مسابقه تمام نشده) نوبت بعد شروع می‌شود؛ رویدادهای هر دو برمی‌گردند.
