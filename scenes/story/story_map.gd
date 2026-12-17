@@ -8,6 +8,8 @@ const TEAL: Color = Color(0.6, 1.0, 0.92)
 ## جای افقی هر خوان روی مسیر مارپیچ (از ۱ تا ۶).
 const ZIGZAG: Array[int] = [Control.SIZE_SHRINK_CENTER, Control.SIZE_SHRINK_END, Control.SIZE_SHRINK_BEGIN, Control.SIZE_SHRINK_END, Control.SIZE_SHRINK_BEGIN, Control.SIZE_SHRINK_CENTER]
 const NODE_WIDTH: float = 300.0
+const BADGE: float = 62.0
+const BADGE_BOSS: float = 96.0
 
 ## پیشرفت بازیکن؛ اگر پیش از ورود به صحنه ست نشود از فایل ذخیره خوانده می‌شود.
 var save: SaveData
@@ -114,16 +116,32 @@ func _global(n: int) -> int:
 func _style(b: Button, n: int) -> void:
 	var title: String = str(story.khans[n - 1]["title_fa"]) if story.khans.size() >= n else ""
 	var g: int = _global(n)
-	b.text = "%s  %s" % [Fa.digits(n), title]
+	b.text = title
 	if n == BOSS:
 		b.add_theme_font_size_override("font_size", 56)
 	b.disabled = not StoryData.is_unlocked(g, save)
+	var state: String = "locked"
 	if g <= save.story_khan:
 		b.modulate = TEAL
-		b.text += "  ✓"
+		state = "done"
 	elif g == save.story_khan + 1:
 		b.theme_type_variation = &"PrimaryButton"
 		UiMotion.nudge.call_deferred(b, true)
+		state = "current"
+	_add_badge.call_deferred(b, n, state)
+
+
+## ستاره‌ی شماره در ابتدای دکمه (سمت راست)؛ متن از آن فاصله می‌گیرد.
+func _add_badge(b: Button, n: int, state: String) -> void:
+	var side: float = BADGE_BOSS if n == BOSS else BADGE
+	var badge: KhanBadge = KhanBadge.new(n, state, side)
+	b.add_child(badge)
+	b.resized.connect(func() -> void: badge.position = Vector2(b.size.x - side - 8.0, (b.size.y - side) * 0.5))
+	badge.position = Vector2(b.size.x - side - 8.0, (b.size.y - side) * 0.5)
+	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		var style: StyleBox = b.get_theme_stylebox(st).duplicate()
+		style.content_margin_right = side + 12.0
+		b.add_theme_stylebox_override(st, style)
 
 
 func _open_intro(n: int) -> void:
