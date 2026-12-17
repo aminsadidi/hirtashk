@@ -16,6 +16,8 @@ extends PanelContainer
 const PREVIEW_COLOR: Color = Color(1.0, 0.86, 0.45)
 ## وقتی کارتی کشیده می‌شود، لاین‌هایی که می‌پذیرند قاب طلایی تپنده می‌گیرند.
 const DROP_GLOW: Color = Color(1.0, 0.82, 0.4)
+## رو شدن سنگر کمی بعد از نوار «نوبت N» می‌آید تا دو لحظه روی هم نیفتند.
+const REVEAL_DELAY: float = 0.5
 
 var _mine: int = 0
 var _theirs: int = 0
@@ -39,8 +41,26 @@ func set_location_name(name_fa: String, shown_id: String = "") -> void:
 	_tile_art.set_meta("shown_id", shown_id)
 	_tile_art.material = LocationLook.tile_material(shown_id)
 	if not shown_id.is_empty():
-		var tween: Tween = create_tween()
-		tween.tween_method(_set_flash, 1.0, 0.0, 0.6)
+		_play_reveal()
+
+
+## لحظه‌ی رو شدن سنگر: کاشی مثل کارت برمی‌گردد، می‌کوبد، نور و جرقه می‌پاشد.
+func _play_reveal() -> void:
+	var tile: Control = _tile_art.get_parent() as Control
+	tile.pivot_offset = tile.size * 0.5
+	tile.scale = Vector2(0.0, 1.15)
+	var tween: Tween = create_tween()
+	tween.tween_interval(REVEAL_DELAY)
+	tween.tween_property(tile, "scale", Vector2(1.12, 1.12), 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(_reveal_impact.bind(tile))
+	tween.parallel().tween_method(_set_flash, 1.0, 0.0, 0.7)
+	tween.tween_property(tile, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _reveal_impact(tile: Control) -> void:
+	Sfx.play("card_reveal")
+	Juice.burst(self, tile, DROP_GLOW)
+	Haptics.buzz(20)
 
 
 func _set_flash(value: float) -> void:
