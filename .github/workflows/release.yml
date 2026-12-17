@@ -1,0 +1,98 @@
+name: Release
+
+# ساخت APK امضاشده برای مایکت. فقط با تگ v* (مثل v0.2.0) یا اجرای دستی.
+# همه‌ی کلیدها از GitHub Secrets می‌آیند و هرگز در ریپو نیستند (docs/release.md).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  release:
+    name: APK امضاشده
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    container:
+      image: barichello/godot-ci:4.8
+    env:
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      MYKET_PUBLIC_KEY: ${{ secrets.MYKET_PUBLIC_KEY }}
+      SERVER_URL: ${{ vars.SERVER_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        run: |
+          missing=""
+          for v in KEYSTORE_B64 KEY_ALIAS KEY_PASSWORD; do
+            [ -n "$(printenv $v)" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then echo "::error::Missing secrets:$missing (see docs/release.md)"; exit 1; fi
+          [ -n "$MYKET_PUBLIC_KEY" ] || echo "::warning::MYKET_PUBLIC_KEY not set: the shop will show 'unavailable'"
+          [ -n "$SERVER_URL" ] || echo "::warning::SERVER_URL not set: online play will show 'soon'"
+      - name: Setup Godot paths
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/ ~/.config/
+          [ -d ~/.config/godot ] || mv /root/.config/godot ~/.config/godot
+          [ -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable ] || \
+            mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+      - name: Install Android SDK parts the Gradle build needs
+        run: yes | sdkmanager --licenses > /dev/null; sdkmanager "platforms;android-36" "build-tools;36.1.0" > /dev/null
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-${{ hashFiles('export_presets.cfg') }}
+          restore-keys: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-
+      # کلید عمومی مایکت و آدرس سرور فقط در نسخه‌ی موقت CI در project.godot نوشته می‌شوند (در ریپو خالی‌اند).
+      # نسخه: version/name از تگ (v0.2.0 → 0.2.0) و version/code از شماره‌ی اجرا.
+      - name: Prepare build settings
+        run: |
+          python3 - <<'EOF'
+          import os, re
+          def q(s): return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
+          p = "project.godot"; s = open(p, encoding="utf-8").read()
+          for key, env in (("myket_public_key", "MYKET_PUBLIC_KEY"), ("server_url", "SERVER_URL")):
+              line = key + "=" + q(os.environ.get(env, ""))
+              s, n = re.subn(r"^" + key + "=.*$", lambda m: line, s, flags=re.M)
+              assert n == 1, key + " missing in project.godot"
+          open(p, "w", encoding="utf-8").write(s)
+          ref = os.environ.get("GITHUB_REF_NAME", "")
+          name = ref[1:] if re.fullmatch(r"v\d+\.\d+\.\d+", ref) else None
+          code = str(100 + int(os.environ["GITHUB_RUN_NUMBER"]))
+          p = "export_presets.cfg"; s = open(p, encoding="utf-8").read()
+          s = re.sub(r"^version/code=.*$", "version/code=" + code, s, flags=re.M)
+          if name: s = re.sub(r'^version/name=.*$', 'version/name="' + name + '"', s, flags=re.M)
+          open(p, "w", encoding="utf-8").write(s)
+          print("version code", code, "name", name or "(unchanged)")
+          EOF
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+      - name: Import project
+        run: godot --headless --import || true
+      - name: Export signed APK
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/release.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.ANDROID_KEY_ALIAS }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p build
+          for attempt in 1 2; do
+            godot --headless --install-android-build-template --export-release "Android" build/hirtashk.apk && break
+            echo "export failed (attempt $attempt), retrying"; sleep 20
+          done
+          test -s build/hirtashk.apk
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: hirtashk-release-apk
+          path: build/hirtashk.apk
+          if-no-files-found: error
