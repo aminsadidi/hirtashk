@@ -12,7 +12,7 @@ script = ExtResource("script")
 [node name="Content" type="VBoxContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 16
 
 [node name="OpponentArea" type="Control" parent="Content"]
 custom_minimum_size = Vector2(208, 288)

@@ -22,6 +22,11 @@ uniform bool has_art = false;
 uniform sampler2D art_texture : filter_linear_mipmap, repeat_disable;
 uniform vec4 art_rect = vec4(0.0, 0.0, 1.0, 1.0); // برش cover: offset.xy, scale.zw
 uniform float time_offset = 0.0;
+uniform vec2 tilt = vec2(0.0); // کج شدن زیر انگشت: جابه‌جایی تصویر و برق (عمق)
+// لایه‌ی جلو: پهلوان جدا از پس‌زمینه که از طاق و قاب بیرون می‌زند (کارت چندلایه).
+uniform bool has_figure = false;
+uniform sampler2D figure_texture : filter_linear_mipmap, repeat_disable;
+uniform vec4 figure_rect = vec4(-4.0, -14.0, 108.0, 136.0); // جای تصویر پهلوان به پیکسل کارت: x, y, w, h
 
 const vec4 PANEL = vec4(0.08, 0.045, 0.14, 1.0);
 const vec4 GOLD = vec4(0.96, 0.82, 0.48, 1.0);
@@ -117,23 +122,44 @@ vec3 scenery_color(vec2 p) {
 		}
 		c = mix(c, ground_color.rgb, trees);
 	}
-	// نیم‌تنه‌ی پهلوان با کلاه‌خود و نیزه: سایه‌نمای تیره با لبه‌ی روشن.
-	vec2 q = (p - vec2(46.0, 126.0)) / 0.85;
+	return c;
+}
+
+
+// پهلوان پیش‌فرض (بدون تصویر): نیم‌تنه با کلاه‌خود پَردار و نیزه‌ای که از بالای قاب بیرون می‌زند.
+// خروجی: فاصله‌ی علامت‌دار؛ مختصات p به پیکسل کارت.
+float sd_figure(vec2 p, float breathe) {
+	vec2 q = (p - vec2(54.0, 124.0)) / (1.15 + breathe * 0.01);
 	float body = sd_round_box(q - vec2(0.0, -12.0), vec2(31.0, 20.0), 16.0);
 	body = min(body, length((q - vec2(-21.0, -28.0)) * vec2(1.0, 1.3)) - 10.0);
 	body = min(body, length((q - vec2(21.0, -28.0)) * vec2(1.0, 1.3)) - 10.0);
 	body = min(body, sd_box(q - vec2(0.0, -38.0), vec2(5.5, 6.0)));
 	body = min(body, length(q - vec2(0.0, -50.0)) - 10.0);
-	float dome = max(length(q - vec2(0.0, -54.0)) - 12.0, q.y + 54.0);
-	body = min(body, dome);
-	body = min(body, sd_box(q - vec2(0.0, -69.0), vec2(max(0.0, 3.0 - (q.y + 74.0) * -0.0) * clamp((q.y + 74.0) / 10.0, 0.15, 1.0), 5.0)));
-	body = min(body, sd_box(q - vec2(31.0, -44.0), vec2(1.3, 50.0)));
-	body = min(body, sd_box(q - vec2(31.0, -100.0), vec2(max(0.0, 3.4 - abs(q.y + 100.0) * 0.5), 7.0)));
-	vec3 ink = vec3(0.07, 0.04, 0.12);
-	float rim = fill(body - 0.9) - fill(body);
-	c = mix(c, edge_color.rgb, rim * 0.8);
-	c = mix(c, ink, fill(body));
-	return c;
+	body = min(body, max(length(q - vec2(0.0, -54.0)) - 12.0, q.y + 54.0));
+	// تیغه‌ی کلاه‌خود و پر
+	body = min(body, sd_box(q - vec2(0.0, -70.0), vec2(1.6, 6.0)));
+	float plume = length((q - vec2(5.0 + (q.y + 78.0) * -0.6, -78.0)) * vec2(1.6, 1.0)) - 5.0;
+	body = min(body, plume);
+	// نیزه سمت چپ، نوکش از طاق بیرون می‌زند
+	body = min(body, sd_box(q - vec2(-33.0, -46.0), vec2(1.4, 48.0)));
+	body = min(body, sd_box(q - vec2(-33.0, -98.0), vec2(max(0.0, 3.6 - abs(q.y + 98.0) * 0.45), 8.0)));
+	return body * 1.15;
+}
+
+// رنگ پهلوان پیش‌فرض: جوهر تیره با نور لبه از سمت خورشید و سایه‌روشن ملایم.
+vec4 figure_color(vec2 p, float breathe) {
+	float d = sd_figure(p, breathe);
+	float a = fill(d);
+	if (a <= 0.0) {
+		return vec4(0.0);
+	}
+	// نور از سمت خورشید (بالا راست): لبه‌ی روبه‌نور روشن‌تر و پهن‌تر.
+	float lit = clamp((sd_figure(p + vec2(-2.0, 2.0), breathe) - d) * 0.8, 0.0, 1.0);
+	vec3 ink = mix(vec3(0.2, 0.11, 0.26), vec3(0.05, 0.03, 0.09), smoothstep(30.0, 125.0, p.y));
+	vec3 rim = mix(sky_bottom.rgb, vec3(1.0, 0.95, 0.85), 0.5);
+	float edge = 1.0 - smoothstep(0.0, 1.2 + lit * 2.2, -d);
+	vec3 col = mix(ink, rim, edge * (0.35 + lit * 0.65));
+	return vec4(col, a);
 }
 
 vec4 card_back(vec2 p) {
@@ -172,6 +198,7 @@ void fragment() {
 	}
 
 	vec4 card;
+	vec4 pop = vec4(0.0); // بخشی از پهلوان که از قاب بیرون زده
 	if (is_back) {
 		card = card_back(p);
 	} else {
@@ -184,16 +211,37 @@ void fragment() {
 
 		float win = sd_arch(p, 9.0, 91.0, 40.0, 10.0, 122.0);
 		vec3 scene_rgb;
-		vec2 wuv = vec2((p.x - 9.0) / 82.0, (p.y - 10.0) / 112.0);
+		vec2 par = p - tilt * 5.0;
+		vec2 wuv = vec2((par.x - 9.0) / 82.0, (par.y - 10.0) / 112.0);
 		if (has_art) {
-			scene_rgb = texture(art_texture, art_rect.xy + wuv * art_rect.zw).rgb;
+			scene_rgb = texture(art_texture, art_rect.xy + clamp(wuv, 0.0, 1.0) * art_rect.zw).rgb;
 		} else {
-			scene_rgb = scenery_color(p);
+			scene_rgb = scenery_color(par);
 		}
 		// تیرگی پایین طاق برای خوانایی نام
 		scene_rgb = mix(scene_rgb, PANEL.rgb, smoothstep(92.0, 116.0, p.y) * 0.88);
 		card = over(card, vec4(scene_rgb, 1.0), fill(win));
 		card = over(card, edge_color, fill(abs(win) - 0.7));
+
+		// لایه‌ی جلو با عمق بیشتر از پس‌زمینه؛ پایینش در طاق می‌ماند، بالایش از قاب بیرون می‌زند.
+		vec2 fp = p + tilt * 4.0;
+		float breathe = sin(t * 1.7);
+		vec4 fig = vec4(0.0);
+		if (has_figure) {
+			vec2 fuv = (fp - figure_rect.xy - vec2(0.0, breathe * 0.5)) / figure_rect.zw;
+			if (fuv.x >= 0.0 && fuv.x <= 1.0 && fuv.y >= 0.0 && fuv.y <= 1.0) {
+				fig = texture(figure_texture, fuv);
+				// پرده‌ی سبز تصویر نانو بنانا: سبز خالص شفاف می‌شود و لبه‌ها سبزی‌زدایی.
+				float green = fig.g - max(fig.r, fig.b);
+				fig.a *= 1.0 - smoothstep(0.18, 0.4, green);
+				fig.g = min(fig.g, max(fig.r, fig.b) + 0.04);
+			}
+		} else if (!has_art) {
+			fig = figure_color(fp, breathe);
+		}
+		// درون طاق کامل؛ بیرون طاق فقط بالای شانه‌ی طاق (سر، پر، نوک نیزه) روی قاب می‌آید.
+		card = over(card, vec4(fig.rgb, 1.0), fig.a * fill(win));
+		pop = vec4(fig.rgb, fig.a * (1.0 - fill(win)) * (1.0 - smoothstep(24.0, 40.0, p.y)));
 
 		// برق ورق طلا: نوار مورب که آرام از روی کارت رد می‌شود.
 		if (foil > 0.0) {
@@ -204,7 +252,16 @@ void fragment() {
 			card.rgb += mix(vec3(1.0, 0.93, 0.7), rainbow, 0.35) * band * foil * fill(outer);
 		}
 	}
+	// برق نور هنگام کج شدن کارت
+	float tl = length(tilt);
+	if (tl > 0.01) {
+		float glare = dot(p / card_size - 0.5, normalize(tilt + vec2(0.0001)));
+		card.rgb += vec3(1.0, 0.95, 0.85) * smoothstep(0.1, 0.5, glare) * tl * 0.45;
+	}
 	col = over(col, card, fill(outer));
+	if (pop.a > 0.0) {
+		col = over(col, vec4(pop.rgb, 1.0), pop.a);
+	}
 
 	if (!is_back) {
 		// ستاره‌ی هزینه (بالا راست)

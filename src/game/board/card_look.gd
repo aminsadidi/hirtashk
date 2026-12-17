@@ -59,17 +59,24 @@ static func face_material(rarity: String, era: String, card_id: String, back: bo
 	mat.set_shader_parameter("sky_bottom", sky[1])
 	mat.set_shader_parameter("ground_color", sky[2])
 	mat.set_shader_parameter("scenery", sky[3])
-	var art: Texture2D = art_for(card_id)
+	var art: Texture2D = art_for(card_id, "_bg")
+	if art == null:
+		art = art_for(card_id)
 	mat.set_shader_parameter("has_art", art != null)
 	if art != null:
 		mat.set_shader_parameter("art_texture", art)
 		mat.set_shader_parameter("art_rect", cover_rect(art.get_size(), Vector2(82, 112)))
+	var figure: Texture2D = art_for(card_id, "_fg")
+	mat.set_shader_parameter("has_figure", figure != null)
+	if figure != null:
+		mat.set_shader_parameter("figure_texture", figure)
 	return mat
 
 
-## تصویر نگارگری کارت اگر در assets/art/cards/<id>.png باشد؛ وگرنه null (منظره‌ی ساده‌ی شیدر).
-static func art_for(card_id: String) -> Texture2D:
-	var path: String = ART_DIR + card_id + ".png"
+## تصویر کارت از assets/art/cards/: <id>.png تک‌لایه، <id>_bg.png پس‌زمینه، <id>_fg.png پهلوان روی پرده‌ی سبز.
+## اگر نباشد null (منظره و پهلوان ساده‌ی شیدر).
+static func art_for(card_id: String, layer: String = "") -> Texture2D:
+	var path: String = ART_DIR + card_id + layer + ".png"
 	if card_id.is_empty() or not ResourceLoader.exists(path):
 		return null
 	return load(path) as Texture2D

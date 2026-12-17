@@ -76,6 +76,9 @@ func _update_card_states() -> void:
 	for card: Card in _held_cards:
 		card.show_front = true
 		card.can_be_interacted_with = false
+		if card.original_scale != Vector2.ONE: # از دست درشت آمده: با فنر کوچک می‌شود
+			card.original_scale = Vector2.ONE
+			card.create_tween().tween_property(card, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func get_target_pose_for(card: Card) -> Dictionary:

@@ -19,6 +19,7 @@ const MATCH_END_BUZZ_MS: int = 80
 @onready var hand: Hand = %Hand
 @onready var locations: Array[Node] = %Locations.get_children()
 @onready var _farr_label: Label = %FarrLabel
+@onready var _farr_orb: FarrOrb = %FarrOrb
 @onready var _turn_label: Label = %TurnLabel
 @onready var _timer_label: Label = %TimerLabel
 @onready var _stake_bar: StakeBar = %StakeBar
@@ -44,7 +45,7 @@ func _ready() -> void:
 	_end_turn_button.pressed.connect(_end_turn)
 	UiMotion.add_press_bounce(_end_turn_button)
 	if SettingsStore.load_from().light_effects:
-		(($Background as CanvasItem).material as ShaderMaterial).set_shader_parameter("ember_count", 0)
+		(($Background as CanvasItem).material as ShaderMaterial).set_shader_parameter("detail", 0.0)
 	_stake_bar.rajaz_pressed.connect(_on_rajaz)
 	_stake_bar.retreat_confirmed.connect(_on_retreat)
 	for i: int in locations.size():
@@ -83,7 +84,8 @@ func _say(line: String) -> void:
 
 ## فرّ باقی‌مانده؛ وقتی همه‌اش خرج شد دکمه‌ی پایان نوبت می‌تپد.
 func set_farr(current: int, maximum: int) -> void:
-	_farr_label.text = tr("BOARD_FARR_FMT") % [Fa.digits(current), Fa.digits(maximum)]
+	_farr_label.text = Fa.digits(current)
+	_farr_orb.show_farr(current, maximum)
 	UiMotion.nudge(_end_turn_button, maximum > 0 and current == 0 and not _end_turn_button.disabled)
 
 

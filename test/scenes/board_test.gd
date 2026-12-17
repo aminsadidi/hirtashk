@@ -66,7 +66,7 @@ func test_farr_and_turn_use_persian_digits() -> void:
 	var board: Board = _board(runner)
 	board.set_farr(2, 5)
 	board.set_turn(4)
-	assert_str((runner.find_child("FarrLabel") as Label).text).is_equal("فرّ: ۲/۵")
+	assert_str((runner.find_child("FarrLabel") as Label).text).is_equal("۲")
 	assert_str((runner.find_child("TurnLabel") as Label).text).is_equal("نوبت ۴ از ۶")
 
 

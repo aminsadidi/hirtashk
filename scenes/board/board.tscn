@@ -11,6 +11,18 @@
 [ext_resource type="Script" path="res://src/game/board/farman_bar.gd" id="farman_script"]
 
 [ext_resource type="Shader" path="res://assets/shaders/battle_background.gdshader" id="battle_bg_shader"]
+[ext_resource type="Script" path="res://src/game/board/battle_hand.gd" id="battle_hand"]
+[ext_resource type="Script" path="res://src/game/board/farr_orb.gd" id="farr_orb"]
+
+[sub_resource type="Curve" id="hand_rotation"]
+_limits = [-8.0, 8.0, 0.0, 1.0]
+_data = [Vector2(0, -7), 0.0, 14.0, 0, 1, Vector2(1, 7), 14.0, 0.0, 1, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="hand_vertical"]
+_limits = [0.0, 30.0, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.5, 22), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
 
 [sub_resource type="ShaderMaterial" id="battle_bg"]
 shader = ExtResource("battle_bg_shader")
@@ -77,19 +89,71 @@ offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
 [node name="TopBar" type="PanelContainer" parent="CardManager/Layout"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"TopBarPanel"
 
-[node name="OpponentLabel" type="Label" parent="CardManager/Layout/TopBar"]
+[node name="TopRow" type="HBoxContainer" parent="CardManager/Layout/TopBar"]
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="OpponentLabel" type="Label" parent="CardManager/Layout/TopBar/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudLabel"
 text = "BOARD_OPPONENT"
+vertical_alignment = 1
+
+[node name="TurnBox" type="VBoxContainer" parent="CardManager/Layout/TopBar/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -8
+
+[node name="TurnLabel" type="Label" parent="CardManager/Layout/TopBar/TopRow/TurnBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TurnLabel"
 horizontal_alignment = 1
+
+[node name="TimerLabel" type="Label" parent="CardManager/Layout/TopBar/TopRow/TurnBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallHudLabel"
+horizontal_alignment = 1
+
+[node name="StakeBar" type="HBoxContainer" parent="CardManager/Layout/TopBar/TopRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 2
+theme_override_constants/separation = 8
+script = ExtResource("stake_script")
+
+[node name="StakeLabel" type="Label" parent="CardManager/Layout/TopBar/TopRow/StakeBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StakeLabel"
+vertical_alignment = 1
+
+[node name="RajazButton" type="Button" parent="CardManager/Layout/TopBar/TopRow/StakeBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 56)
+layout_mode = 2
+theme_type_variation = &"RajazButton"
+theme_override_font_sizes/font_size = 26
+text = "BOARD_RAJAZ"
+
+[node name="RetreatDialog" type="ConfirmationDialog" parent="CardManager/Layout/TopBar/TopRow/StakeBar"]
+unique_name_in_owner = true
+title = "BOARD_RETREAT"
+dialog_text = "BOARD_RETREAT_CONFIRM"
 
 [node name="Locations" type="HBoxContainer" parent="CardManager/Layout"]
 unique_name_in_owner = true
@@ -109,87 +173,81 @@ location_id = "takht_jamshid"
 layout_mode = 2
 location_id = "persian_gulf"
 
-[node name="InfoBar" type="HBoxContainer" parent="CardManager/Layout"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="TurnLabel" type="Label" parent="CardManager/Layout/InfoBar"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"HudLabel"
-
-[node name="FarrLabel" type="Label" parent="CardManager/Layout/InfoBar"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"FarrLabel"
-
-[node name="TimerLabel" type="Label" parent="CardManager/Layout/InfoBar"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"HudLabel"
-
-[node name="EndTurnButton" type="Button" parent="CardManager/Layout/InfoBar"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "BOARD_END_TURN"
-
-[node name="StakeBar" type="HBoxContainer" parent="CardManager/Layout"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 8
-script = ExtResource("stake_script")
-
-[node name="StakeLabel" type="Label" parent="CardManager/Layout/StakeBar"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"HudLabel"
-
-[node name="FarmanButton" type="Button" parent="CardManager/Layout/StakeBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(190, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "FARMAN_BTN_FMT"
-script = ExtResource("farman_script")
-
-[node name="RajazButton" type="Button" parent="CardManager/Layout/StakeBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 0)
-layout_mode = 2
-theme_type_variation = &"RajazButton"
-text = "BOARD_RAJAZ"
-
-[node name="RetreatButton" type="Button" parent="CardManager/Layout/StakeBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(140, 0)
-layout_mode = 2
-theme_type_variation = &"GhostButton"
-text = "BOARD_RETREAT"
-
-[node name="RetreatDialog" type="ConfirmationDialog" parent="CardManager/Layout/StakeBar"]
-unique_name_in_owner = true
-title = "BOARD_RETREAT"
-dialog_text = "BOARD_RETREAT_CONFIRM"
-
 [node name="HandArea" type="Control" parent="CardManager/Layout"]
-custom_minimum_size = Vector2(0, 260)
+custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
+size_flags_vertical = 3
 mouse_filter = 2
 
 [node name="Hand" parent="CardManager/Layout/HandArea" instance=ExtResource("hand")]
 unique_name_in_owner = true
 layout_mode = 0
 layout_direction = 2
-offset_left = 348.0
-offset_top = 100.0
-offset_right = 348.0
-offset_bottom = 100.0
+offset_left = 350.0
+offset_top = 60.0
+offset_right = 350.0
+offset_bottom = 60.0
+script = ExtResource("battle_hand")
 max_hand_size = 7
-max_hand_spread = 400
+max_hand_spread = 540
+hand_rotation_curve = SubResource("hand_rotation")
+hand_vertical_curve = SubResource("hand_vertical")
+
+[node name="BottomRow" type="HBoxContainer" parent="CardManager/Layout"]
+custom_minimum_size = Vector2(0, 128)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="FarrOrb" type="Control" parent="CardManager/Layout/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("farr_orb")
+
+[node name="FarrLabel" type="Label" parent="CardManager/Layout/BottomRow/FarrOrb"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"FarrLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FarmanButton" type="Button" parent="CardManager/Layout/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 22
+text = "FARMAN_BTN_FMT"
+script = ExtResource("farman_script")
+
+[node name="SideButtons" type="VBoxContainer" parent="CardManager/Layout/BottomRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 6
+
+[node name="EndTurnButton" type="Button" parent="CardManager/Layout/BottomRow/SideButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(230, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "BOARD_END_TURN"
+
+[node name="RetreatButton" type="Button" parent="CardManager/Layout/BottomRow/SideButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"LinkButtonish"
+theme_override_font_sizes/font_size = 20
+text = "BOARD_RETREAT"
 
 [node name="TauntBubble" type="PanelContainer" parent="."]
 unique_name_in_owner = true

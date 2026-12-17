@@ -50,12 +50,13 @@ static func _keep_pivot_centered(item: Control) -> void:
 
 ## تا وقتی active باشد دکمه آرام می‌تپد و روشن‌تر می‌شود (مثل «حالا نوبت را تمام کن»)؛ false آن را آرام می‌کند.
 static func nudge(button: Control, active: bool) -> void:
-	var old: Tween = button.get_meta("nudge_tween", null) as Tween
+	var old: Tween = button.get_meta("nudge_tween") as Tween if button.has_meta("nudge_tween") else null
 	if old != null and old.is_valid():
 		if active:
 			return
 		old.kill()
-	button.set_meta("nudge_tween", null)
+	if button.has_meta("nudge_tween"):
+		button.remove_meta("nudge_tween")
 	if not active:
 		button.scale = Vector2.ONE
 		button.modulate = Color.WHITE
