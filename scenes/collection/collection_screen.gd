@@ -20,6 +20,7 @@ const CELL_TOP: float = 12.0
 const DETAIL_CARD_SCALE: float = 2.3
 const COPIES_FILL: Color = Color(0.25, 0.8, 0.7)
 const COPIES_READY: Color = Color(1.0, 0.8, 0.35)
+const ROW_MEDALLION: float = 88.0
 const ABILITY_COLOR: Color = Color(1.0, 0.9, 0.65)
 const LOCKED: Color = Color(0.42, 0.42, 0.55, 0.9)
 
@@ -339,6 +340,7 @@ func _build_commanders() -> void:
 		var b: Button = _choice_button(def.name_fa, tr("COMMANDER_DESC_" + id.to_upper()), row[1], id == chosen)
 		b.disabled = not Unlocks.commander_unlocked(id, save.story_khan)
 		b.pressed.connect(_pick_commander.bind(id))
+		_add_medallion(b, id, id == chosen, b.disabled)
 		commander_buttons[id] = b
 	if chosen != "hirtashk":
 		return
@@ -377,6 +379,19 @@ func _choice_button(title: String, desc: String, need_khan: int, equipped: bool)
 	b.modulate = Color.WHITE if unlocked else DIM
 	_commander_box.add_child(b)
 	return b
+
+
+## مدال فرمانده در ابتدای ردیف (سمت راست)؛ جایش با حاشیه‌ی متن خالی می‌ماند.
+func _add_medallion(b: Button, id: String, equipped: bool, locked: bool) -> void:
+	var m: CommanderMedallion = CommanderMedallion.make(ROW_MEDALLION)
+	m.set_commander(id)
+	m.set_state(equipped, locked)
+	b.add_child(m)
+	b.resized.connect(func() -> void: m.position = Vector2(b.size.x - ROW_MEDALLION - 10.0, (b.size.y - ROW_MEDALLION) * 0.5))
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		var style: StyleBox = b.get_theme_stylebox(state).duplicate()
+		style.content_margin_right = ROW_MEDALLION + 16.0
+		b.add_theme_stylebox_override(state, style)
 
 
 func _pick_commander(id: String) -> void:
