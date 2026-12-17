@@ -120,9 +120,9 @@ func test_era_bond_needs_three_cards_of_one_era() -> void:
 	TestFixture.to_board(s, 0, "parsi_archer", 0)
 	TestFixture.to_board(s, 0, "chapar", 0)
 	assert_int(RulesEngine.location_power(s, 0, 0)).is_equal(5)
-	TestFixture.to_board(s, 0, "shah_abbas", 0)
-	assert_int(RulesEngine.location_power(s, 0, 0)).is_equal(9 + Ongoing.ERA_BOND_POWER)
-	assert_int(RulesEngine.total_power(s, 0)).is_equal(12)
+	var shah: CardInstance = TestFixture.to_board(s, 0, "shah_abbas", 0)
+	assert_int(RulesEngine.location_power(s, 0, 0)).is_equal(5 + shah.power_base + Ongoing.ERA_BOND_POWER)
+	assert_int(RulesEngine.total_power(s, 0)).is_equal(5 + shah.power_base + Ongoing.ERA_BOND_POWER)
 
 
 func test_power_ongoing_survives_round_trip() -> void:
