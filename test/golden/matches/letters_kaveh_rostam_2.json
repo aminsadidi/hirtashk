@@ -129,7 +129,7 @@
 							"def_id": "simorgh",
 							"hidden_until": 0,
 							"owner": 0,
-							"power_base": 2,
+							"power_base": 3,
 							"power_mods": 0,
 							"power_ongoing": 0,
 							"uid": 3,
@@ -142,7 +142,7 @@
 							"def_id": "simorgh",
 							"hidden_until": 0,
 							"owner": 1,
-							"power_base": 2,
+							"power_base": 3,
 							"power_mods": 0,
 							"power_ongoing": 0,
 							"uid": 18,
@@ -260,7 +260,7 @@
 						"def_id": "shah_abbas",
 						"hidden_until": 0,
 						"owner": 0,
-						"power_base": 4,
+						"power_base": 5,
 						"power_mods": 0,
 						"power_ongoing": 0,
 						"uid": 12,
@@ -395,7 +395,7 @@
 		],
 		"rng": {
 			"inc": "000000000000006d",
-			"state": "78c56be345bbba77"
+			"state": "ee9231da0d3c7872"
 		},
 		"seed": "000000000000006c",
 		"stake": 16,
@@ -407,59 +407,59 @@
 		"kaveh_letter",
 		"rostam_letter"
 	],
-	"seed": 108,
+	"seed": 108.0,
 	"turns": [
 		{
 			"p0": [
 				{
-					"card_uid": 0,
+					"card_uid": 0.0,
 					"farman": true,
-					"location": 0
+					"location": 0.0
 				}
 			],
 			"p1": [
 				{
-					"card_uid": 13,
-					"location": 0
+					"card_uid": 13.0,
+					"location": 0.0
 				},
 				{
-					"card_uid": 0,
+					"card_uid": 0.0,
 					"farman": true,
-					"location": 0
+					"location": 0.0
 				}
 			],
 			"rajaz": [
-				0
+				0.0
 			]
 		},
 		{
 			"p0": [
 				{
-					"card_uid": 11,
-					"location": 1
+					"card_uid": 11.0,
+					"location": 1.0
 				}
 			],
 			"p1": [
 				{
-					"card_uid": 15,
-					"location": 0
+					"card_uid": 15.0,
+					"location": 0.0
 				}
 			],
 			"rajaz": [
-				1
+				1.0
 			]
 		},
 		{
 			"p0": [
 				{
-					"card_uid": 1,
-					"location": 2
+					"card_uid": 1.0,
+					"location": 2.0
 				}
 			],
 			"p1": [
 				{
-					"card_uid": 18,
-					"location": 1
+					"card_uid": 18.0,
+					"location": 1.0
 				}
 			],
 			"rajaz": []
@@ -467,35 +467,35 @@
 		{
 			"p0": [
 				{
-					"card_uid": 2,
-					"location": 1
+					"card_uid": 2.0,
+					"location": 1.0
 				}
 			],
 			"p1": [
 				{
-					"card_uid": 16,
-					"location": 2
+					"card_uid": 16.0,
+					"location": 2.0
 				}
 			],
 			"rajaz": [
-				0
+				0.0
 			]
 		},
 		{
 			"p0": [
 				{
-					"card_uid": 9,
-					"location": 1
+					"card_uid": 9.0,
+					"location": 1.0
 				},
 				{
-					"card_uid": 8,
-					"location": 2
+					"card_uid": 8.0,
+					"location": 2.0
 				}
 			],
 			"p1": [
 				{
-					"card_uid": 24,
-					"location": 1
+					"card_uid": 24.0,
+					"location": 1.0
 				}
 			],
 			"rajaz": []
@@ -503,22 +503,22 @@
 		{
 			"p0": [
 				{
-					"card_uid": 3,
-					"location": 1
+					"card_uid": 3.0,
+					"location": 1.0
 				},
 				{
-					"card_uid": 4,
-					"location": 2
+					"card_uid": 4.0,
+					"location": 2.0
 				}
 			],
 			"p1": [
 				{
-					"card_uid": 17,
-					"location": 2
+					"card_uid": 17.0,
+					"location": 2.0
 				},
 				{
-					"card_uid": 21,
-					"location": 0
+					"card_uid": 21.0,
+					"location": 0.0
 				}
 			],
 			"rajaz": []
