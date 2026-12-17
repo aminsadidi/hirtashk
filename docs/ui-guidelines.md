@@ -25,6 +25,7 @@ Every screen and every PR under `src/game/` and `scenes/` follows these. Goal: M
 - Root Controls `LAYOUT_DIRECTION_RTL`; mirror arrows and slide directions.
 - Never colour alone: the leading side's power gem is also larger; costs/powers always show the number.
 - All text via `tr()` keys in `assets/i18n/strings.csv`.
+- Text colours stay opaque (alpha 1): a translucent colour blends twice where joined Persian letters overlap and leaves light seams. Pre-blend against the background instead.
 
 ## Tutorial and sound (next)
 - Tutorial shows, not tells: a hand pointer drags the first card; at most 10 words per hint.
