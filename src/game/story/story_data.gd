@@ -2,7 +2,9 @@ class_name StoryData
 extends RefCounted
 ## بارگذاری و اعتبارسنجی فصل داستان از JSON؛ خطاها پیام خوانا هستند و کرش نمی‌کنند.
 
+const CHAPTERS: String = "res://data/story/chapters.json"
 const CHAPTER_1: String = "res://data/story/chapter_1.json"
+## تعداد خوان هر فصل؛ story_khan شمارش کل خوان‌های تمام‌شده در همه‌ی فصل‌هاست (فصل ۲ = خوان ۸ تا ۱۴).
 const KHAN_COUNT: int = 7
 const BOTS: Array[String] = ["random", "greedy", "hard"]
 const TAUNT_KEYS: Array[String] = ["start", "losing", "winning"]
@@ -14,6 +16,41 @@ var id: String = ""
 var title_fa: String = ""
 var khans: Array[Dictionary] = []
 var errors: Array[String] = []
+
+
+## مسیر فایل فصل‌ها به ترتیب، از data/story/chapters.json.
+static func chapter_paths() -> Array[String]:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CHAPTERS)) if FileAccess.file_exists(CHAPTERS) else null
+	var paths: Array[String] = []
+	if parsed is Dictionary and (parsed as Dictionary).get("chapters") is Array:
+		for p: Variant in (parsed as Dictionary)["chapters"]:
+			paths.append(str(p))
+	return paths
+
+
+## فصل شماره‌ی index (از ۰)؛ اگر نباشد، فصل خالی با خطا.
+static func load_index(index: int, db: ContentDb = null) -> StoryData:
+	var paths: Array[String] = chapter_paths()
+	if index < 0 or index >= paths.size():
+		var story: StoryData = StoryData.new()
+		story.errors.append("فصل %d در فهرست فصل‌ها نیست" % (index + 1))
+		return story
+	return load_chapter(paths[index], db)
+
+
+## شماره‌ی فصل (از ۰) خوانِ کلِ n (از ۱).
+static func chapter_of(khan: int) -> int:
+	return int(floorf(float(khan - 1) / KHAN_COUNT))
+
+
+## شماره‌ی خوان n در فصل خودش (۱ تا ۷).
+static func local_khan(khan: int) -> int:
+	return (khan - 1) % KHAN_COUNT + 1
+
+
+## فصل index باز است اگر همه‌ی فصل‌های قبلی تمام شده باشند.
+static func chapter_open(index: int, save: SaveData) -> bool:
+	return index >= 0 and save.story_khan >= index * KHAN_COUNT
 
 
 ## فصل را می‌خواند و با ContentDb می‌سنجد؛ db خالی یعنی خودش بارگذاری شود.
@@ -105,6 +142,6 @@ func taunt(n: int, key: String) -> String:
 	return str((t as Dictionary).get(key, "")) if t is Dictionary else ""
 
 
-## خوان n (۱ تا ۷) باز است اگر بازیکن تا خوان قبلی رسیده باشد.
+## خوان کلِ n (۱ تا ۷ در فصل ۱، ۸ تا ۱۴ در فصل ۲) باز است اگر بازیکن تا خوان قبلی رسیده باشد.
 static func is_unlocked(n: int, save: SaveData) -> bool:
 	return n >= 1 and n <= save.story_khan + 1

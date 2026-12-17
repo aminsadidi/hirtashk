@@ -46,6 +46,31 @@ theme_type_variation = &"AccentLabel"
 theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 
+[node name="ChapterRow" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PrevButton" type="Button" parent="Column/ChapterRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 60)
+layout_mode = 2
+text = "STORY_CHAPTER_PREV"
+
+[node name="ChapterLabel" type="Label" parent="Column/ChapterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AccentLabel"
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NextButton" type="Button" parent="Column/ChapterRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 60)
+layout_mode = 2
+text = "STORY_CHAPTER_NEXT"
+
 [node name="Ornament" type="Control" parent="Column"]
 custom_minimum_size = Vector2(360, 24)
 layout_mode = 2
@@ -57,7 +82,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 alignment = 1
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 
 [node name="BackButton" type="Button" parent="Column"]
 unique_name_in_owner = true
