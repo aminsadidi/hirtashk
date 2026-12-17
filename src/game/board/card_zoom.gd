@@ -3,7 +3,8 @@ extends Control
 ## نمای بزرگ کارت: خود کارت درشت با چرخش و کجی آرام (عمق لایه‌ها) و زیرش نام، مشخصات و متن توانایی.
 ## با لمس هرجا بسته می‌شود.
 
-const SCENE: PackedScene = preload("res://scenes/board/card_zoom.tscn")
+## با load (نه preload) تا چرخه‌ی board_card ← card_zoom ← board_card پیش نیاید.
+const SCENE_PATH: String = "res://scenes/board/card_zoom.tscn"
 const GROUP: StringName = &"card_zoom"
 const CARD_SCALE: float = 3.3
 const ENTER_SECONDS: float = 0.35
@@ -23,7 +24,7 @@ const SWAY_SECONDS: float = 2.6
 static func open(host: Node, def: CardDef) -> CardZoom:
 	if host.get_tree().get_first_node_in_group(GROUP) != null:
 		return null
-	var zoom: CardZoom = SCENE.instantiate() as CardZoom
+	var zoom: CardZoom = (load(SCENE_PATH) as PackedScene).instantiate() as CardZoom
 	host.get_tree().root.add_child(zoom)
 	zoom.show_def(def)
 	return zoom
