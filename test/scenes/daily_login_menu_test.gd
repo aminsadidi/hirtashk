@@ -1,0 +1,57 @@
+extends GdUnitTestSuite
+## پنجره‌ی جایزه‌ی روزانه در منوی اصلی.
+
+const MENU: String = "res://scenes/menu/main_menu.tscn"
+const PATH: String = "user://daily_menu_test.json"
+const NOW: int = 20000 * 86400 + 3600
+
+
+func after_test() -> void:
+	for p: String in [PATH, PATH + ".bak", PATH + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+
+
+func _menu(tutorial_done: bool, claimed_today: bool = false) -> GdUnitSceneRunner:
+	var d: SaveData = SaveData.new()
+	d.player = Profile.new_profile(1, PlayerData.content())
+	d.tutorial_done = tutorial_done
+	if claimed_today:
+		DailyLogin.claim(d, NOW)
+	PlayerData.save(d, PATH)
+	var menu: Control = auto_free(load(MENU).instantiate())
+	menu.set("save_path", PATH)
+	menu.set("now", NOW)
+	return scene_runner(menu)
+
+
+func test_dialog_shown_when_claim_available() -> void:
+	var runner: GdUnitSceneRunner = _menu(true)
+	assert_bool((runner.find_child("DailyOverlay") as Control).visible).is_true()
+	assert_int((runner.find_child("Days") as Control).get_child_count()).is_equal(7)
+
+
+func test_dialog_hidden_during_tutorial() -> void:
+	var runner: GdUnitSceneRunner = _menu(false)
+	assert_bool((runner.find_child("DailyOverlay") as Control).visible).is_false()
+
+
+func test_dialog_hidden_after_today_claimed() -> void:
+	var runner: GdUnitSceneRunner = _menu(true, true)
+	assert_bool((runner.find_child("DailyOverlay") as Control).visible).is_false()
+
+
+func test_claim_adds_coins_shows_result_and_closes() -> void:
+	var coins_before: int = PlayerData.load(PATH).player.collection.coins
+	var runner: GdUnitSceneRunner = _menu(true)
+	var button: Button = runner.find_child("ClaimButton")
+	button.pressed.emit()
+	var result: Label = runner.find_child("Result")
+	assert_bool(result.visible).is_true()
+	assert_str(result.text).is_equal(tr("DAILY_GOT_COINS_FMT") % Fa.digits(10))
+	var saved: SaveData = PlayerData.load(PATH)
+	assert_int(saved.player.collection.coins).is_equal(coins_before + 10)
+	assert_int(saved.login_streak).is_equal(1)
+	button.pressed.emit()
+	assert_bool((runner.find_child("DailyOverlay") as Control).visible).is_false()
+	assert_int(PlayerData.load(PATH).player.collection.coins).is_equal(coins_before + 10)
