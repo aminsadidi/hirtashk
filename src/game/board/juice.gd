@@ -16,6 +16,8 @@ const BANNER_HOLD: float = 0.7
 
 const NUMBER_FONT: Font = preload("res://assets/fonts/lalezar/Lalezar-Regular.ttf")
 const NUMBER_SIZE: int = 62
+const TOAST_Y: float = 0.09
+const TOAST_HOLD: float = 1.1
 
 static var _spark: Texture2D
 
@@ -188,3 +190,39 @@ static func sweep_banner(host: Control, text: String, color: Color = BANNER_COLO
 	tween.tween_property(strip, "position:x", home - 24.0, BANNER_HOLD).set_trans(Tween.TRANS_LINEAR)
 	tween.tween_property(strip, "position:x", -strip.size.x, 0.24).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 	tween.tween_callback(strip.queue_free)
+
+
+## نوار کوچک بالای صفحه که پایین می‌آید، کمی می‌ماند و محو می‌شود (پیام کوتاه نبرد).
+static func toast(host: Control, text: String, color: Color = BANNER_COLOR) -> void:
+	var pill: PanelContainer = PanelContainer.new()
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pill.z_index = 62
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.04, 0.03, 0.12, 0.92)
+	style.border_color = color
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(28)
+	style.content_margin_left = 28
+	style.content_margin_right = 28
+	style.content_margin_top = 6
+	style.content_margin_bottom = 10
+	style.shadow_color = Color(color, 0.4)
+	style.shadow_size = 14
+	pill.add_theme_stylebox_override("panel", style)
+	var label: Label = Label.new()
+	label.text = text
+	label.add_theme_font_override("font", NUMBER_FONT)
+	label.add_theme_font_size_override("font_size", 38)
+	label.add_theme_color_override("font_color", color.lightened(0.3))
+	pill.add_child(label)
+	host.add_child(pill)
+	pill.reset_size()
+	var x: float = (host.size.x - pill.size.x) / 2.0
+	pill.position = Vector2(x, host.size.y * TOAST_Y - 60.0)
+	pill.modulate.a = 0.0
+	var tween: Tween = pill.create_tween()
+	tween.tween_property(pill, "position:y", host.size.y * TOAST_Y, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(pill, "modulate:a", 1.0, 0.2)
+	tween.tween_interval(TOAST_HOLD)
+	tween.tween_property(pill, "modulate:a", 0.0, 0.3)
+	tween.tween_callback(pill.queue_free)

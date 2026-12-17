@@ -7,6 +7,8 @@ const REVEAL_SECONDS: float = 0.42
 const BUZZ_DESTROY_MS: int = 40
 const BUZZ_REVEAL_MS: int = 15
 const BUZZ_RAJAZ_MS: int = 60
+const ME_COLOR: Color = Color(0.3, 0.85, 0.78)
+const OPP_COLOR: Color = Color(1.0, 0.42, 0.35)
 
 
 ## cards: uid -> BoardCard. تا پایان همه‌ی رویدادها منتظر می‌ماند. host باید Control باشد (لرزش و عدد شناور).
@@ -17,6 +19,11 @@ static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db:
 			Sfx.play("rajaz") # جایگزین تا افکت اختصاصی بیاید
 			FarmanBanner.show(host, FarmanBanner.text_for(e, db))
 			await host.get_tree().create_timer(STEP).timeout
+			continue
+		if e.type == "reveal_order":
+			var me_first: bool = int(e.data.get("first", 0)) == 0
+			Juice.toast(host, TranslationServer.translate("BOARD_REVEAL_FIRST_ME" if me_first else "BOARD_REVEAL_FIRST_OPP"), ME_COLOR if me_first else OPP_COLOR)
+			await host.get_tree().create_timer(STEP * 2.0).timeout
 			continue
 		if e.type == "rajaz":
 			Sfx.play("rajaz")
