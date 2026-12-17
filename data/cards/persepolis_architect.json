@@ -5,7 +5,7 @@
 	"rarity": "rare",
 	"era": "kings",
 	"cost": 2,
-	"power": 1,
+	"power": 2,
 	"abilities": [
 		{
 			"trigger": "on_reveal",
