@@ -69,6 +69,8 @@ static func migrate(d: Dictionary) -> Dictionary:
 		version = 1
 	if version == 1:  # v2: profile و deck اضافه شد؛ نبودنشان در from_dict پیش‌فرض می‌گیرد
 		version = 2
+	if version == 2:  # v3: login_day و login_streak اضافه شد؛ نبودنشان در from_dict پیش‌فرض می‌گیرد
+		version = 3
 	out["version"] = version
 	return out
 

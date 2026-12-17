@@ -26,11 +26,19 @@ const CONTACT_SCENE: String = "res://scenes/menu/contact_screen.tscn"
 @onready var _settings_button: Button = %SettingsButton
 @onready var _contact_button: Button = %ContactButton
 @onready var _quit_button: Button = %QuitButton
+@onready var _daily_overlay: Control = %DailyOverlay
+@onready var _daily_panel: PanelContainer = %Panel
+@onready var _daily_days: GridContainer = %Days
+@onready var _daily_result: Label = %Result
+@onready var _daily_button: Button = %ClaimButton
 
 
 ## مسیر ذخیره و زمان (ثانیه‌ی یونیکس، منفی = ساعت سیستم)؛ تست‌ها عوض می‌کنند.
 var save_path: String = StoryRun.save_path
 var now: int = -1
+## پیشرفت بازیکن برای جایزه‌ی روزانه؛ فقط وقتی پنجره باز است ساخته می‌شود.
+var save: SaveData
+var _claimed: bool = false
 
 
 func _ready() -> void:
@@ -54,11 +62,78 @@ func _ready() -> void:
 	_event_label.text = event_text()
 	UiMotion.play_intro([_title, _subtitle, _story_button, _play_button, _online_button, _collection_button, _chests_button, _shop_button, _missions_button, _tutorial_button, _settings_button, _contact_button, _quit_button])
 	UiMotion.breathe.call_deferred(_title)
+	_daily_button.pressed.connect(_on_daily_button)
+	UiMotion.add_press_bounce(_daily_button)
+	_maybe_show_daily()
+
+
+func _now() -> int:
+	return now if now >= 0 else int(Time.get_unix_time_from_system())
+
+
+## پنجره‌ی جایزه‌ی روزانه: فقط بعد از آموزش و وقتی امروز هنوز گرفته نشده.
+func _maybe_show_daily() -> void:
+	if not SaveStore.load_from(save_path).tutorial_done:
+		return
+	save = PlayerData.load(save_path)
+	if not DailyLogin.can_claim(save, _now()):
+		return
+	var today: int = DailyLogin.next_streak(save, _now())
+	for i: int in DailyLogin.CYCLE:
+		_daily_days.add_child(_day_cell(i + 1, today))
+	_daily_overlay.show()
+	UiMotion.play_intro([_daily_panel])
+
+
+func _day_cell(day: int, today: int) -> Control:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.custom_minimum_size = Vector2(140, 150)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var label: Label = Label.new()
+	var reward: String = tr("DAILY_CHEST") if day == DailyLogin.CYCLE else tr("DAILY_COINS_FMT") % Fa.digits(DailyLogin.COINS[day - 1])
+	var title: String = tr("DAILY_DAY_FMT") % Fa.digits(day)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 24)
+	label.text = title + "\n" + reward
+	if day < today:
+		label.text = title + " ✓\n" + reward
+		label.add_theme_color_override("font_color", Color(0.6, 1.0, 0.8))
+	elif day == today:
+		label.add_theme_color_override("font_color", Color(1, 0.85, 0.35))
+	else:
+		label.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
+	panel.add_child(label)
+	return panel
+
+
+func _on_daily_button() -> void:
+	if _claimed:
+		_daily_overlay.hide()
+		return
+	var result: Dictionary = DailyLogin.claim(save, _now())
+	if result.is_empty():
+		_daily_overlay.hide()
+		return
+	PlayerData.save(save, save_path)
+	_claimed = true
+	_daily_days.hide()
+	_daily_result.text = _result_text(result)
+	_daily_result.show()
+	_daily_button.text = tr("CHESTS_GREAT")
+
+
+func _result_text(result: Dictionary) -> String:
+	if result["chest"] != "":
+		return tr("DAILY_GOT_CHEST_FMT") % tr("CHEST_" + String(result["chest"]).to_upper())
+	if result["chest_full"]:
+		return tr("DAILY_CHEST_FULL_FMT") % Fa.digits(result["coins"])
+	return tr("DAILY_GOT_COINS_FMT") % Fa.digits(result["coins"])
 
 
 ## «رویداد هفته: دماوند — +۲۰ سکه برای برد»
 func event_text() -> String:
-	var t: int = now if now >= 0 else int(Time.get_unix_time_from_system())
+	var t: int = _now()
 	var db: ContentDb = PlayerData.content()
 	var loc: LocationDef = db.locations[WeeklyEvent.location_for(t, db)]
 	return tr("MENU_EVENT_FMT") % [loc.name_fa, Fa.digits(WeeklyEvent.BONUS_COINS)]
@@ -89,4 +164,7 @@ func _quit() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		_quit()
+		if _daily_overlay.visible:
+			_daily_overlay.hide()
+		else:
+			_quit()

@@ -207,3 +207,11 @@ MM_ERR_FULL,سرور شلوغ است؛ کمی بعد دوباره تلاش کن
 MM_ERR_DECK,دسته‌ی تو در بازی آنلاین پذیرفته نشد
 MM_ERR_GENERIC,خطایی رخ داد؛ دوباره تلاش کن
 BOARD_RECONNECTING,اتصال قطع است؛ چند لحظه صبر کن…
+DAILY_TITLE,جایزه‌ی ورود روزانه
+DAILY_DAY_FMT,روز %s
+DAILY_COINS_FMT,%s سکه
+DAILY_CHEST,صندوق
+DAILY_CLAIM,دریافت
+DAILY_GOT_COINS_FMT,%s سکه گرفتی!
+DAILY_GOT_CHEST_FMT,صندوق %s گرفتی!
+DAILY_CHEST_FULL_FMT,جای خالی برای صندوق نبود؛ به‌جایش %s سکه گرفتی!

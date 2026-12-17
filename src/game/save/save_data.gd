@@ -2,7 +2,7 @@ class_name SaveData
 extends RefCounted
 ## Local player progress. Serialized by SaveStore as versioned JSON.
 
-const VERSION: int = 2
+const VERSION: int = 3
 const DECK_SIZE: int = 12
 ## کل خوان‌های همه‌ی فصل‌ها (سه فصل × ۷)؛ با افزودن فصل باید بالا برود (تست با chapters.json هماهنگ نگه می‌دارد).
 const MAX_KHAN: int = 21
@@ -25,6 +25,9 @@ var commander: String = Unlocks.DEFAULT_COMMANDER
 var letter: String = Unlocks.DEFAULT_LETTER
 ## توکن‌های خریدی که جایزه‌شان در همین ذخیره اعمال شده (آخرین چند تا)؛ دفتر خرید را از دوباره‌دادن در امان نگه می‌دارد.
 var granted_tokens: Array[String] = []
+## جایزه‌ی ورود روزانه: روز (وقت تهران) آخرین دریافت (-۱ = هیچ‌وقت) و شماره‌ی روز چرخه‌ی ۷ روزه (۰ تا ۷).
+var login_day: int = -1
+var login_streak: int = 0
 ## نسخه‌ی زنده‌ی پروفایل؛ ذخیره نمی‌شود و PlayerData آن را می‌سازد و پیش از نوشتن به profile برمی‌گرداند.
 var player: Profile
 
@@ -33,7 +36,8 @@ func to_dict() -> Dictionary:
 	return {"version": VERSION, "story_khan": story_khan, "wins": wins, "losses": losses,
 		"profile": profile.duplicate(true), "deck": deck.duplicate(),
 		"tutorial_done": tutorial_done, "missions": missions.duplicate(true),
-		"commander": commander, "letter": letter, "granted_tokens": granted_tokens.duplicate()}
+		"commander": commander, "letter": letter, "granted_tokens": granted_tokens.duplicate(),
+		"login_day": login_day, "login_streak": login_streak}
 
 
 ## Reads a dictionary leniently: wrong types fall back to defaults, values are clamped.
@@ -56,6 +60,8 @@ static func from_dict(d: Dictionary) -> SaveData:
 		for token: Variant in d["granted_tokens"]:
 			if token is String:
 				s.granted_tokens.append(token)
+	s.login_day = maxi(_int_or(d.get("login_day"), -1), -1)
+	s.login_streak = clampi(_int_or(d.get("login_streak"), 0), 0, DailyLogin.CYCLE)
 	return s
 
 
