@@ -2,6 +2,9 @@ class_name BoardRenderer
 extends RefCounted
 ## نمایش وضعیت جلسه روی تخته: کارت‌ها را با uid مقایسه می‌کند و فقط تفاوت را می‌چیند (افزودن، حذف، جابه‌جایی، به‌روزرسانی متن).
 
+const DRAW_SPAWN_OFFSET: float = 60.0
+const DRAW_SPAWN_TILT: float = 0.5
+
 ## uid -> BoardCard
 var cards: Dictionary = {}
 
@@ -80,6 +83,10 @@ func make_card(session: MatchSession, ci: CardInstance, target: CardContainer) -
 		return null
 	cards[ci.uid] = card
 	_refresh(session, card, ci)
+	if target == _hand:
+		# کارت تازه از لبه‌ی راست صفحه (جای دسته) به دست می‌پرد.
+		card.global_position = Vector2(_hand.get_viewport_rect().size.x + DRAW_SPAWN_OFFSET, _hand.global_position.y)
+		card.rotation = DRAW_SPAWN_TILT
 	target.update_card_ui() # مجموع قدرت سمت با اطلاعات نهایی
 	return card
 
