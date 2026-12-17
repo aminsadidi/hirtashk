@@ -21,6 +21,9 @@ const DETAIL_CARD_SCALE: float = 2.3
 const COPIES_FILL: Color = Color(0.25, 0.8, 0.7)
 const COPIES_READY: Color = Color(1.0, 0.8, 0.35)
 const ROW_MEDALLION: float = 88.0
+## دسته: ۱۲ کارت کوچک در ۶ ستون (دو ردیف).
+const DECK_COLUMNS: int = 6
+const DECK_CARD_SCALE: float = 0.98
 const ABILITY_COLOR: Color = Color(1.0, 0.9, 0.65)
 const LOCKED: Color = Color(0.42, 0.42, 0.55, 0.9)
 
@@ -30,6 +33,7 @@ var save_path: String = ""
 var db: ContentDb
 var cells: Dictionary = {}  # id -> Button (همیشه همه‌ی کارت‌ها؛ فیلتر فقط پنهان می‌کند)
 var deck_cells: Array[Button] = []
+var deck_cards: Array[BoardCard] = []
 var deck: Array[String] = []
 var _era: String = ""
 var _deck_mode: bool = false
@@ -121,15 +125,33 @@ func _build_cells() -> void:
 		_grid.add_child(b)
 		cells[id] = b
 		cell_cards[id] = _add_cell_card(b, db.cards[id])
+	_deck_grid.columns = DECK_COLUMNS
+	var filled: StyleBoxEmpty = StyleBoxEmpty.new()
+	var empty: StyleBoxFlat = StyleBoxFlat.new()
+	empty.bg_color = Color(1, 1, 1, 0.04)
+	empty.border_color = Color(1, 0.8, 0.45, 0.35)
+	empty.set_border_width_all(2)
+	empty.set_corner_radius_all(10)
 	for i: int in SaveData.DECK_SIZE:
 		var d: Button = Button.new()
-		d.custom_minimum_size = Vector2(0, 84)
+		d.custom_minimum_size = Vector2(0, 140.0 * DECK_CARD_SCALE)
 		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		d.add_theme_font_size_override("font_size", 24)
-		d.add_theme_font_override("font", get_theme_default_font())
+		for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+			d.add_theme_stylebox_override(state, filled)
+		d.add_theme_stylebox_override("disabled", empty)
 		d.pressed.connect(_remove_from_deck.bind(i))
 		_deck_grid.add_child(d)
 		deck_cells.append(d)
+		var card: BoardCard = BOARD_CARD.instantiate()
+		card.theme = CARD_THEME
+		card.layout_direction = Control.LAYOUT_DIRECTION_LTR
+		d.add_child(card)
+		_ignore_mouse(card)
+		card.can_be_interacted_with = false
+		card.size = Vector2(100, 140)
+		card.scale = Vector2.ONE * DECK_CARD_SCALE
+		d.resized.connect(func() -> void: card.position = Vector2((d.size.x - 100.0 * DECK_CARD_SCALE) / 2.0, 0.0))
+		deck_cards.append(card)
 
 
 ## چهره‌ی کارت بالای خانه؛ لمس را به دکمه می‌سپارد.
@@ -297,8 +319,13 @@ func _refresh() -> void:
 		_refresh_cell(id, col)
 	for i: int in deck_cells.size():
 		var has: bool = i < deck.size()
-		deck_cells[i].text = db.cards[deck[i]].name_fa if has else "—"
 		deck_cells[i].disabled = not has
+		deck_cards[i].visible = has
+		if has:
+			var def: CardDef = db.cards[deck[i]]
+			if deck_cards[i].card_info.get("id", "") != def.id:
+				deck_cards[i].card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def}
+				deck_cards[i].show_info()
 	var valid: bool = PlayerData.deck_valid(deck, col)
 	_deck_count.text = "%s/%s" % [Fa.digits(deck.size()), Fa.digits(SaveData.DECK_SIZE)]
 	_save_button.disabled = not valid
