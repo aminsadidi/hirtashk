@@ -1,6 +1,9 @@
 extends SubScreen
 ## صفحه‌ی تنظیمات: بلندی موسیقی و صداها، لرزش و جلوه‌های سبک. هر تغییر فوراً اعمال و ذخیره می‌شود.
 
+const PREVIEW_SFX: String = "button"
+const PREVIEW_BUZZ_MS: int = 30
+
 ## مسیر فایل تنظیمات؛ تست‌ها پیش از افزودن صحنه آن را عوض می‌کنند.
 var settings_path: String = SettingsStore.DEFAULT_PATH
 
@@ -30,9 +33,24 @@ func _ready() -> void:
 	_light_fx.toggled.connect(_on_light_fx_toggled)
 	_music_slider.value_changed.connect(_on_music_changed)
 	_sfx_slider.value_changed.connect(_on_sfx_changed)
+	_sfx_slider.drag_ended.connect(func(_changed: bool) -> void: Sfx.play(PREVIEW_SFX))
 	_back_button.pressed.connect(go_back)
 	UiMotion.add_press_bounce(_back_button)
+	for row: Control in [_music_slider.get_parent(), _sfx_slider.get_parent()]:
+		_frame_row(row)
 	UiMotion.play_intro([_title, _panel, _back_button])
+
+
+## ردیف اسلایدر در همان قاب ردیف کلیدها، تا همه‌ی ردیف‌ها یک‌دست باشند.
+func _frame_row(row: Control) -> void:
+	var frame: PanelContainer = PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", _vibration.get_theme_stylebox("normal"))
+	var parent: Node = row.get_parent()
+	var index: int = row.get_index()
+	parent.remove_child(row)
+	frame.add_child(row)
+	parent.add_child(frame)
+	parent.move_child(frame, index)
 
 
 func _on_music_changed(value: float) -> void:
@@ -48,6 +66,8 @@ func _on_sfx_changed(value: float) -> void:
 func _on_vibration_toggled(on: bool) -> void:
 	_store.vibration = on
 	_commit()
+	if on:
+		Haptics.buzz(PREVIEW_BUZZ_MS) # لرزش نمونه تا بازیکن حسش کند
 
 
 func _on_light_fx_toggled(on: bool) -> void:
