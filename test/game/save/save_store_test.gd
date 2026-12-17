@@ -72,7 +72,7 @@ func test_non_dictionary_json_gives_defaults() -> void:
 func test_wrong_types_and_clamping() -> void:
 	_write(PATH, '{"version": 1, "story_khan": 99, "wins": "many", "losses": -4}')
 	var d: SaveData = SaveStore.load_from(PATH)
-	assert_int(d.story_khan).is_equal(7)
+	assert_int(d.story_khan).is_equal(SaveData.MAX_KHAN)
 	assert_int(d.wins).is_equal(0)
 	assert_int(d.losses).is_equal(0)
 
