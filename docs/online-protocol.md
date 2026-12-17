@@ -57,7 +57,7 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `opponent_locked` | `turn` | the opponent has submitted (no content) |
 | `rajaz` | `view`, `events` | someone called rajaz (events say who) |
 | `turn` | `view`, `events`, `deadline_ms` | turn resolved; the next turn is open |
-| `match_end` | `view`, `events`, `winner` (0 = you, 1 = opponent, 2 = draw), `reason` | match over |
+| `match_end` | `view`, `events`, `winner` (0 = you, 1 = opponent, 2 = draw, -1 = no result), `reason` | match over |
 | `error` | `code`, `msg` | see codes below |
 | `pong` | – | reply to ping |
 
@@ -86,10 +86,16 @@ by the next `begin_turn` events. `match_start`/`turn` repeat for every turn; `ra
 ## Error codes
 
 `bad_message`, `bad_version`, `bad_deck`, `not_in_match`, `bad_turn`, `bad_actions`,
-`already_submitted`, `bad_token`, `server_full`.
+`already_submitted`, `bad_token`, `server_full`, `too_many_connections`, `rate_limited` (socket is then closed),
+`idle_timeout` (closed), `queue_full`.
+
+`match_end` with `reason: "server_shutdown"` has `winner: -1`: the server is restarting, the match has no result (the client must not
+count a win, loss or draw).
+
+`GET /health` on the same port returns JSON status (see README).
 
 ## Configuration
 
 - Client: project setting `hirtashk/server_url` (empty in the repo → the online button shows
   «به‌زودی»). Android needs the `INTERNET` permission only.
-- Server: `PORT` (default 8080). No secrets are needed for v1.
+- Server: `PORT` (default 8080) and the abuse-limit variables listed in the README. No secrets are needed for v1.

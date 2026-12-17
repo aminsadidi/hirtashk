@@ -37,3 +37,13 @@ func test_win_drops_chest_and_records_missions() -> void:
 
 func test_loss_drops_nothing() -> void:
 	assert_str(MatchRewards.apply(_finished(false), true, PATH, 1_800_000_000)).is_empty()
+
+
+## سرور مسابقه را بدون نتیجه بست (winner = -1): هیچ صندوق، مأموریت یا جایزه‌ای ثبت نمی‌شود.
+func test_no_result_records_nothing() -> void:
+	var s: MatchSession = _finished(false)
+	s.state.winner = -1
+	assert_str(MatchRewards.apply(s, false, PATH, 1_800_000_000)).is_empty()
+	var data: SaveData = PlayerData.load(PATH)
+	assert_bool(data.missions.is_empty()).is_true()
+	assert_str(ResultScreen.outcome(s.state)).is_equal("draw")

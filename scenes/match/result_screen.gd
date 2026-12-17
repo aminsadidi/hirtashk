@@ -36,7 +36,7 @@ func _ready() -> void:
 
 ## «win» / «loss» / «draw» از دید بازیکن ۰.
 static func outcome(state: MatchState) -> String:
-	if state.winner == MatchState.DRAW:
+	if state.winner == MatchState.DRAW or state.winner < 0: # بدون نتیجه مثل مساوی نشان داده می‌شود
 		return "draw"
 	return "win" if state.winner == 0 else "loss"
 
