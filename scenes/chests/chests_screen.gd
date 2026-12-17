@@ -10,6 +10,9 @@ const BOARD_CARD: PackedScene = preload("res://scenes/board/board_card.tscn")
 const CARD_THEME: Theme = preload("res://assets/theme/board_theme.tres")
 const REWARD_CARD_SCALE: float = 1.3
 const OPEN_SECONDS: float = 0.6
+const TAG_GOLD: Color = Color(1.0, 0.8, 0.36)
+const TAG_NEW: Color = Color(0.4, 0.9, 0.8)
+const TAG_EDGE: Color = Color(0.08, 0.06, 0.16)
 
 ## پیشرفت بازیکن و مسیر ذخیره؛ now (ثانیه‌ی یونیکس) برای تست است و اگر منفی باشد ساعت سیستم خوانده می‌شود.
 var save: SaveData
@@ -168,13 +171,8 @@ func _show_rewards() -> void:
 	_play_chest_open()
 	for child: Node in _lines.get_children():
 		child.free()
-	var items: Array[Control] = []
-	items.append(_line(tr("CHESTS_COINS_FMT") % Fa.digits(last_rewards["coins"]), Color(1, 0.85, 0.35)))
-	for c: Dictionary in last_rewards["cards"]:
-		var text: String = "%s  ×%s" % [_db.cards[c["id"]].name_fa, Fa.digits(c["copies"])]
-		if c["new"]:
-			text += "   " + tr("CHESTS_NEW")
-		items.append(_line(text, Color(0.6, 1.0, 0.8) if c["new"] else Color(1, 0.96, 0.86)))
+	var coins: Label = _line(tr("CHESTS_COINS_FMT") % Fa.digits(last_rewards["coins"]), Color(1, 0.85, 0.35))
+	var items: Array[Control] = [WalletPill.wrap(coins)]
 	_overlay.show()
 	UiMotion.play_intro([_panel])
 	UiMotion.play_intro(items)
@@ -234,7 +232,46 @@ func _show_reward_cards() -> void:
 		flip.tween_property(card, "scale:x", 0.0, 0.12)
 		flip.tween_callback(func() -> void: card.show_front = true)
 		flip.tween_property(card, "scale:x", REWARD_CARD_SCALE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		flip.tween_callback(_add_card_tags.bind(holder, int(c["copies"]), bool(c["new"])))
 		delay += 0.25
+
+
+## روی کارت برگشته: «×تعداد» طلایی پایین و نوار «جدید!» فیروزه‌ای بالا، با پرش کوچک.
+func _add_card_tags(holder: Control, copies: int, is_new: bool) -> void:
+	var tags: Array[Control] = [_tag("×" + Fa.digits(copies), TAG_GOLD, holder, 1.0)]
+	if is_new:
+		tags.append(_tag(tr("CHESTS_NEW"), TAG_NEW, holder, 0.0))
+	for tag: Control in tags:
+		tag.pivot_offset = tag.size / 2.0
+		tag.scale = Vector2.ZERO
+		tag.create_tween().tween_property(tag, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## برچسب گرد وسط بالای کارت (edge=0) یا روی لبه‌ی پایینش (edge=1).
+func _tag(text: String, color: Color, holder: Control, edge: float) -> Control:
+	var pill: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = color
+	style.border_color = TAG_EDGE
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(14)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	pill.add_theme_stylebox_override("panel", style)
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var label: Label = Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 24)
+	label.add_theme_color_override("font_color", TAG_EDGE)
+	pill.add_child(label)
+	holder.add_child(pill)
+	pill.size = pill.get_combined_minimum_size()
+	# کارت از مرکزش بزرگ شده: مرکز (۵۰، ۷۰)، نیم‌قد ۷۰×مقیاس.
+	var half: float = 70.0 * REWARD_CARD_SCALE
+	# پایین: روی لبه‌ی کارت؛ بالا: بالای کارت تا روی ستاره‌ی هزینه نیفتد.
+	var y: float = 70.0 + half - pill.size.y / 2.0 if edge > 0.5 else 70.0 - half - pill.size.y
+	pill.position = Vector2(50.0 - pill.size.x / 2.0, y)
+	return pill
 
 
 func _line(text: String, color: Color) -> Label:

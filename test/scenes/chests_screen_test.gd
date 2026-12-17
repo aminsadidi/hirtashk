@@ -67,7 +67,8 @@ func test_opening_ready_chest_shows_rewards() -> void:
 	var rewards: Dictionary = runner.scene().get("last_rewards")
 	assert_int(rewards["coins"]).is_between(80, 150)
 	assert_int((rewards["cards"] as Array).size()).is_equal(3)
-	assert_int((runner.find_child("Lines") as Control).get_child_count()).is_equal(4)
+	assert_int((runner.find_child("Lines") as Control).get_child_count()).is_equal(1) # کیف سکه؛ کارت‌ها با برچسب تعداد بالای آن
+	assert_int((runner.scene().get("_reward_cards") as Control).get_child_count()).is_equal(3)
 	assert_bool((_row(runner, 2)["button"] as Button).visible).is_false()
 	runner.scene().call("go_back") # ابتدا فقط جایزه‌ها بسته می‌شود
 	assert_bool(overlay.visible).is_false()
