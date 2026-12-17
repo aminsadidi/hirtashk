@@ -1,0 +1,215 @@
+{
+	"id": "chapter_3",
+	"title_fa": "سهراب و گردآفرید",
+	"khans": [
+		{
+			"id": "c3_khan_1",
+			"title_fa": "سپاه توران",
+			"intro_fa": "سهراب، جوانی نیرومند، از سرزمین توران راه می‌افتد تا پدرش رستم را پیدا کند. سپاهی بزرگ همراه اوست، اما راه ایران را باید با نبرد باز کرد.",
+			"bot": "greedy",
+			"commander": "zal",
+			"deck": [
+				"chapar",
+				"ayyar",
+				"alborz_archer",
+				"parsi_archer",
+				"jangali_fighter",
+				"zurkhaneh_pahlavan",
+				"mashruteh_fadai",
+				"javidan",
+				"takhti",
+				"sasanian_rider",
+				"divband",
+				"tahmineh"
+			],
+			"locations": [
+				"kavir_lut",
+				"tange_pars",
+				"bisotun",
+				"arg_bam"
+			],
+			"win_fa": "پیش‌قراولان توران عقب نشستند و راه برای رسیدن به مرز باز شد. سهراب هنوز فقط یک آرزو داشت: دیدن پدرش."
+		},
+		{
+			"id": "c3_khan_2",
+			"title_fa": "اسب سهراب",
+			"intro_fa": "سهراب اسبی تیزتک از نژاد رخش برمی‌گزیند تا با او به ایران برود. پیش از رسیدن به مرز، سواران تورانی باید از آزمونش بگذرند.",
+			"bot": "greedy",
+			"commander": "pourya_vali",
+			"deck": [
+				"ayyar",
+				"rakhsh",
+				"alborz_archer",
+				"parsi_archer",
+				"jangali_fighter",
+				"zurkhaneh_pahlavan",
+				"javidan",
+				"takhti",
+				"sasanian_rider",
+				"divband",
+				"tahmineh",
+				"sattar_khan"
+			],
+			"locations": [
+				"kavir_lut",
+				"damavand",
+				"tange_pars",
+				"bisotun"
+			],
+			"win_fa": "اسب تیزتک سهراب از همه جلو افتاد و سواران پشت سرش ماندند. مرز ایران دیگر نزدیک بود."
+		},
+		{
+			"id": "c3_khan_3",
+			"title_fa": "فریب افراسیاب",
+			"intro_fa": "افراسیاب پنهانی دو سردار با سهراب همراه کرده تا نگذارند پدر و پسر یکدیگر را بشناسند. آنها می‌خواهند از این جدایی سود ببرند.",
+			"bot": "greedy",
+			"commander": "artemisia",
+			"deck": [
+				"chapar",
+				"ayyar",
+				"javidan",
+				"shapur",
+				"yaqub_leys",
+				"sasanian_rider",
+				"divband",
+				"tahmineh",
+				"sattar_khan",
+				"bagher_khan",
+				"anushirvan",
+				"ariobarzan"
+			],
+			"locations": [
+				"arg_bam",
+				"bisotun",
+				"kavir_lut",
+				"tange_pars"
+			],
+			"win_fa": "سرداران فریبکار عقب کشیدند، اما سایه‌ی دروغشان بر راه سهراب ماند."
+		},
+		{
+			"id": "c3_khan_4",
+			"title_fa": "دژ سپید",
+			"intro_fa": "دژ سپید در مرز ایران ایستاده و هجیر، نگهبان آن، آماده‌ی دفاع است. سهراب با سپاهش به پای دیوارهای دژ می‌رسد.",
+			"bot": "greedy",
+			"commander": "gordafarid",
+			"deck": [
+				"javidan",
+				"shapur",
+				"yaqub_leys",
+				"sasanian_rider",
+				"ariobarzan",
+				"anushirvan",
+				"elephant_rider",
+				"topchi",
+				"simorgh",
+				"shah_abbas",
+				"nader_shah",
+				"sattar_khan"
+			],
+			"locations": [
+				"arg_bam",
+				"bisotun",
+				"tange_pars",
+				"takht_jamshid"
+			],
+			"win_fa": "دیوارهای دژ سپید لرزید و هجیر ناچار به گفت‌وگو با سهراب نشست. اما در دژ هنوز کسی بود که تسلیم نشده بود."
+		},
+		{
+			"id": "c3_khan_5",
+			"title_fa": "گردآفرید",
+			"intro_fa": "گردآفرید، دختر دلیر دژنشین، جامه‌ی رزم می‌پوشد و تنها به میدان می‌آید تا آبروی دژ را نگه دارد. سهراب با شگفتی با او روبه‌رو می‌شود.",
+			"bot": "hard",
+			"commander": "gordafarid",
+			"deck": [
+				"javidan",
+				"shapur",
+				"yaqub_leys",
+				"ariobarzan",
+				"anushirvan",
+				"elephant_rider",
+				"topchi",
+				"simorgh",
+				"shah_abbas",
+				"nader_shah",
+				"kourosh",
+				"esfandiyar"
+			],
+			"locations": [
+				"arg_bam",
+				"takht_jamshid",
+				"bisotun",
+				"tange_pars"
+			],
+			"win_fa": "گردآفرید کلاه‌خود را برداشت و همه دیدند که او دختری شجاع است. سهراب خندید و از دلاوری‌اش شگفت‌زده شد.",
+			"taunts": {
+				"start": "این دژ را با زور نمی‌گیری، جوان!",
+				"losing": "خوب جنگیدی... اما من هنوز راهی دارم.",
+				"winning": "دژ سپید را هیچ‌کس تسخیر نمی‌کند!"
+			}
+		},
+		{
+			"id": "c3_khan_6",
+			"title_fa": "حیله‌ی گردآفرید",
+			"intro_fa": "سهراب گردآفرید را تا دروازه‌ی دژ دنبال می‌کند، اما او با زیرکی به درون می‌گریزد و در را می‌بندد. سهراب می‌فهمد که این دژ هنوز رازهایی دارد.",
+			"bot": "hard",
+			"commander": "zal",
+			"deck": [
+				"rostam",
+				"rakhsh",
+				"esfandiyar",
+				"simorgh",
+				"fereydun",
+				"divband",
+				"arash",
+				"tahmineh",
+				"kourosh",
+				"elephant_rider",
+				"nader_shah",
+				"zurkhaneh_pahlavan"
+			],
+			"locations": [
+				"arg_bam",
+				"bisotun",
+				"kavir_lut"
+			],
+			"win_fa": "گردآفرید با زیرکی از چنگ سهراب رها شد و دژ سالم ماند. کیکاووس خبردار شد و رستم را به یاری فراخواند.",
+			"taunts": {
+				"start": "هر حیله‌ای که بخواهم، دارم!",
+				"losing": "این جوان از هر پهلوانی تیزتر است.",
+				"winning": "دروازه بسته شد و تو بیرون ماندی!"
+			}
+		},
+		{
+			"id": "c3_khan_7",
+			"title_fa": "رستم و سهراب",
+			"intro_fa": "رستم بی‌آنکه نامش را بگوید به میدان می‌آید و سهراب هم از پدر نشانی ندارد. این دو پهلوان بی‌خبر از هم، روبه‌روی هم می‌ایستند.",
+			"bot": "hard",
+			"commander": "pourya_vali",
+			"deck": [
+				"rostam",
+				"sohrab",
+				"rakhsh",
+				"esfandiyar",
+				"fereydun",
+				"simorgh",
+				"arash",
+				"divband",
+				"tahmineh",
+				"zurkhaneh_pahlavan",
+				"ayyar",
+				"elephant_rider"
+			],
+			"locations": [
+				"kavir_lut",
+				"takht_jamshid",
+				"damavand"
+			],
+			"win_fa": "رستم و سهراب سرانجام یکدیگر را شناختند، اما دیگر دیر شده بود. این داستان به ما می‌آموزد که شتاب و غرور در نبرد، تلخ‌ترین پشیمانی را می‌آورد.",
+			"taunts": {
+				"start": "نامم را نپرس؛ فقط بجنگ، پهلوان!",
+				"losing": "این دست‌ها... چرا این‌قدر آشنا هستند؟",
+				"winning": "هنوز تا پایان راه چیزی مانده است."
+			}
+		}
+	]
+}

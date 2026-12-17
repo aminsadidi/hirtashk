@@ -65,11 +65,11 @@ Pure logic in `src/core/progress/`, no nodes, no `Time`/`OS` calls: the current 
 
 ## Story chapters (`StoryData`, `src/game/story/story_data.gd`)
 
-- `data/story/chapters.json` = `{"chapters": [paths in order]}`; `StoryData.load_index(i)` loads chapter `i`. Each chapter file has exactly 7 khans (`KHAN_COUNT`); the 7th is the boss. Chapter 1 = «هفت‌خوان رستم», chapter 2 = «کاوه و فریدون» (`chapter_2.json`: Zahhak's guards and divs, 5 greedy khans then 2 hard, boss at Damavand).
-- `SaveData.story_khan` is the TOTAL number of khans cleared across chapters (chapter 1 = khans 1..7, chapter 2 = 8..14), so old saves, `Unlocks` and `HirtashkAge` keep working; no save version bump. Only the clamp ceiling `SaveData.MAX_KHAN` changed from 7 to 14. `StoryRun.current_khan` is the same global number; `StoryData.chapter_of / local_khan` split it.
+- `data/story/chapters.json` = `{"chapters": [paths in order]}`; `StoryData.load_index(i)` loads chapter `i`. Each chapter file has exactly 7 khans (`KHAN_COUNT`); the 7th is the boss. Chapter 1 = «هفت‌خوان رستم», chapter 2 = «کاوه و فریدون» (`chapter_2.json`: Zahhak's guards and divs, 5 greedy khans then 2 hard, boss at Damavand), chapter 3 = «سهراب و گردآفرید» (`chapter_3.json`: Sohrab's march, the White Castle and Gordafarid's trick, ending with the duel of Rostam and Sohrab told gently; khans 1-4 greedy, 5-7 hard with taunts, boss deck rostam/sohrab-heavy at Kavir-e Lut).
+- `SaveData.story_khan` is the TOTAL number of khans cleared across chapters (chapter 1 = khans 1..7, chapter 2 = 8..14, chapter 3 = 15..21), so old saves, `Unlocks` and `HirtashkAge` keep working; no save version bump. Only the clamp ceiling `SaveData.MAX_KHAN` grows with each chapter (7, 14, now 21); a test keeps it equal to chapters x 7, so adding a chapter file without raising it fails. `StoryRun.current_khan` is the same global number; `StoryData.chapter_of / local_khan` split it.
 - A chapter is open when the previous one is finished: `StoryData.chapter_open(i, save)` = `story_khan >= i * 7`. A khan is playable if its global number <= `story_khan + 1`.
 - Story map: shows the current chapter (default = first unfinished one) with «فصل قبل / فصل بعد» buttons and a «قفل است؛ فصل قبل را تمام کن» label on a locked chapter (its khans stay disabled).
-- Rewards per win are the same in every chapter (wins, chest). Unlock tables are unchanged: commanders at khans 2, 4, 5, 6 and letters at 3 and 7 all come from chapter 1; chapter 2 adds no new unlock. `HirtashkAge` is unchanged (جوان from khan 7); stages do not continue into chapter 2.
+- Rewards per win are the same in every chapter (wins, chest). Unlock tables are unchanged: commanders at khans 2, 4, 5, 6 and letters at 3 and 7 all come from chapter 1; chapters 2 and 3 add no new unlock. `HirtashkAge` is unchanged (جوان from khan 7); stages do not continue into chapters 2 and 3.
 
 ## Commanders, letters and Hirtashk's age
 

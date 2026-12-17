@@ -127,10 +127,10 @@ func test_story_session_exposes_taunts() -> void:
 
 func test_chapter_list_loads_in_order() -> void:
 	var paths: Array[String] = StoryData.chapter_paths()
-	assert_int(paths.size()).is_equal(2)
+	assert_int(paths.size()).is_equal(3)
 	assert_str(paths[0]).is_equal(StoryData.CHAPTER_1)
 	assert_int(SaveData.MAX_KHAN).is_equal(paths.size() * StoryData.KHAN_COUNT)
-	assert_array(StoryData.load_index(5).errors).is_not_empty()
+	assert_array(StoryData.load_index(3).errors).is_not_empty()
 
 
 func test_chapter_2_validates_against_content_db() -> void:
@@ -177,6 +177,54 @@ func test_khan_7_opens_chapter_2_and_14_finishes_it() -> void:
 	assert_int(save.story_khan).is_equal(14)
 	StoryRun.apply_result(save, 14, true)
 	assert_int(save.story_khan).is_equal(14)
+
+
+func test_chapter_3_validates_against_content_db() -> void:
+	var story: StoryData = StoryData.load_index(2)
+	assert_array(story.errors).is_empty()
+	assert_int(story.khans.size()).is_equal(7)
+	assert_str(story.title_fa).is_equal("سهراب و گردآفرید")
+	for n: int in range(StoryData.FIRST_TAUNT_KHAN, 8):
+		for key: String in StoryData.TAUNT_KEYS:
+			assert_str(story.taunt(n, key)).is_not_empty()
+
+
+func test_chapter_3_difficulty_and_boss() -> void:
+	var story: StoryData = StoryData.load_index(2)
+	for i: int in 4:
+		assert_str(story.khans[i]["bot"]).is_equal("greedy")
+	for i: int in range(4, 7):
+		assert_str(story.khans[i]["bot"]).is_equal("hard")
+	assert_array(story.khans[6]["deck"]).contains(["rostam", "sohrab"])
+	assert_int((story.khans[6]["locations"] as Array).size()).is_equal(3)
+
+
+func test_khan_14_opens_chapter_3_and_21_finishes_it() -> void:
+	var save: SaveData = SaveData.new()
+	save.story_khan = 13
+	assert_bool(StoryData.chapter_open(2, save)).is_false()
+	StoryRun.apply_result(save, 14, true)
+	assert_bool(StoryData.chapter_open(2, save)).is_true()
+	assert_bool(StoryData.is_unlocked(15, save)).is_true()
+	assert_bool(StoryData.is_unlocked(16, save)).is_false()
+	assert_int(StoryData.chapter_of(15)).is_equal(2)
+	assert_int(StoryData.local_khan(21)).is_equal(7)
+	save.story_khan = 20
+	StoryRun.apply_result(save, 21, true)
+	assert_int(save.story_khan).is_equal(21)
+	StoryRun.apply_result(save, 21, true)
+	assert_int(save.story_khan).is_equal(SaveData.MAX_KHAN)
+
+
+func test_chapter_3_khan_makes_story_session() -> void:
+	var old_khan: int = StoryRun.current_khan
+	var old_path: String = StoryRun.save_path
+	StoryRun.save_path = "user://story_ch3_test.json"
+	StoryRun.current_khan = 21
+	assert_object(StoryRun.make_session()).is_not_null()
+	assert_str(str(StoryRun.taunts.get("start", ""))).is_not_empty()
+	StoryRun.current_khan = old_khan
+	StoryRun.save_path = old_path
 
 
 func test_chapter_2_khan_makes_story_session() -> void:
