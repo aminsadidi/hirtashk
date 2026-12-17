@@ -137,3 +137,11 @@ func test_zero_rng_view_does_not_hang_local_sim() -> void:
 	var r: Pcg32 = Pcg32.from_dict({"state": "0000000000000000", "inc": "0000000000000000"})
 	for i: int in 20:
 		assert_int(r.range_int(0, 2)).is_between(0, 2)
+
+
+func test_vs_bot_flag_is_read_from_match_start() -> void:
+	assert_bool(_session.vs_bot).is_false()
+	var msg: Dictionary = JSON.parse_string(OnlineHelper.start_msg(_offline.state))
+	msg["vs_bot"] = true
+	var bot_session: OnlineSession = OnlineSession.from_start(_client, msg)
+	assert_bool(bot_session.vs_bot).is_true()
