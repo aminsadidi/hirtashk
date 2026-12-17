@@ -44,7 +44,7 @@
 							"def_id": "simorgh",
 							"hidden_until": 0,
 							"owner": 0,
-							"power_base": 2,
+							"power_base": 3,
 							"power_mods": 0,
 							"power_ongoing": 0,
 							"uid": 2,
@@ -68,7 +68,7 @@
 							"def_id": "shah_abbas",
 							"hidden_until": 0,
 							"owner": 1,
-							"power_base": 4,
+							"power_base": 5,
 							"power_mods": 0,
 							"power_ongoing": 0,
 							"uid": 24,
@@ -395,7 +395,7 @@
 		],
 		"rng": {
 			"inc": "000000000000006d",
-			"state": "315143f625195f31"
+			"state": "47f89e500f340b0a"
 		},
 		"seed": "0000000000000007",
 		"stake": 16,
@@ -407,38 +407,38 @@
 		"kaveh_letter",
 		"rostam_letter"
 	],
-	"seed": 7,
+	"seed": 7.0,
 	"turns": [
 		{
 			"p0": [
 				{
-					"card_uid": 0,
+					"card_uid": 0.0,
 					"farman": true,
-					"location": 0
+					"location": 0.0
 				}
 			],
 			"p1": [
 				{
-					"card_uid": 0,
+					"card_uid": 0.0,
 					"farman": true,
-					"location": 0
+					"location": 0.0
 				}
 			],
 			"rajaz": [
-				0
+				0.0
 			]
 		},
 		{
 			"p0": [
 				{
-					"card_uid": 5,
-					"location": 2
+					"card_uid": 5.0,
+					"location": 2.0
 				}
 			],
 			"p1": [
 				{
-					"card_uid": 23,
-					"location": 0
+					"card_uid": 23.0,
+					"location": 0.0
 				}
 			],
 			"rajaz": []
@@ -446,14 +446,14 @@
 		{
 			"p0": [
 				{
-					"card_uid": 2,
-					"location": 0
+					"card_uid": 2.0,
+					"location": 0.0
 				}
 			],
 			"p1": [
 				{
-					"card_uid": 22,
-					"location": 1
+					"card_uid": 22.0,
+					"location": 1.0
 				}
 			],
 			"rajaz": []
@@ -462,46 +462,46 @@
 			"p0": [],
 			"p1": [
 				{
-					"card_uid": 19,
-					"location": 1
+					"card_uid": 19.0,
+					"location": 1.0
 				}
 			],
 			"rajaz": [
-				0
+				0.0
 			]
 		},
 		{
 			"p0": [
 				{
-					"card_uid": 7,
-					"location": 1
+					"card_uid": 7.0,
+					"location": 1.0
 				}
 			],
 			"p1": [
 				{
-					"card_uid": 20,
-					"location": 1
+					"card_uid": 20.0,
+					"location": 1.0
 				},
 				{
-					"card_uid": 14,
-					"location": 2
+					"card_uid": 14.0,
+					"location": 2.0
 				}
 			],
 			"rajaz": [
-				0
+				0.0
 			]
 		},
 		{
 			"p0": [
 				{
-					"card_uid": 12,
-					"location": 1
+					"card_uid": 12.0,
+					"location": 1.0
 				}
 			],
 			"p1": [
 				{
-					"card_uid": 24,
-					"location": 0
+					"card_uid": 24.0,
+					"location": 0.0
 				}
 			],
 			"rajaz": []
