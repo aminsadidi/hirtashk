@@ -11,7 +11,7 @@ const MAX_LEAN: float = 0.35
 const LEAN_PER_SPEED: float = 0.0009
 const LIFT_SCALE: float = 1.12
 const COUNT_SECONDS: float = 0.35
-const UNAFFORDABLE: Color = Color(0.55, 0.55, 0.65)
+const UNAFFORDABLE: Color = Color(0.7, 0.7, 0.78)
 const COST_SHORT: Color = Color(1.0, 0.45, 0.4)
 
 @onready var _name_label: Label = %NameLabel

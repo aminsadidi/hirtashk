@@ -282,6 +282,6 @@ void fragment() {
 	}
 
 	float grey = dot(col.rgb, vec3(0.3, 0.59, 0.11));
-	col.rgb = mix(col.rgb, vec3(grey) * 0.6, dim * 0.75);
+	col.rgb = mix(col.rgb, vec3(grey) * 0.72, dim * 0.6);
 	COLOR = col;
 }
