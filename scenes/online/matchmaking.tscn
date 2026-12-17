@@ -75,17 +75,66 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-text = "MM_BOT_HINT"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="BotButton" type="Button" parent="Column/Panel/Body"]
+[node name="CodeEdit" type="LineEdit" parent="Column/Panel/Body"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+theme_override_colors/font_uneditable_color = Color(1, 0.84, 0.45, 1)
+text = "-"
+alignment = 1
+editable = false
+context_menu_enabled = false
+
+[node name="JoinEdit" type="LineEdit" parent="Column/Panel/Body"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+alignment = 1
+max_length = 6
+
+[node name="CopyButton" type="Button" parent="Column/Panel/Body"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+text = "MM_ROOM_COPY"
+
+[node name="JoinButton" type="Button" parent="Column/Panel/Body"]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
-text = "MM_BOT"
+text = "MM_ROOM_ENTER"
+
+[node name="CreateButton" type="Button" parent="Column/Panel/Body"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "MM_ROOM_CREATE"
+
+[node name="JoinChoiceButton" type="Button" parent="Column/Panel/Body"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+text = "MM_ROOM_JOIN"
+
+[node name="FriendButton" type="Button" parent="Column/Panel/Body"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+text = "MM_FRIEND"
 
 [node name="Fill" type="Control" parent="Column"]
 layout_mode = 2

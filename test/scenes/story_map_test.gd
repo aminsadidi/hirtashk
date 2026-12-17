@@ -55,7 +55,9 @@ func test_default_chapter_follows_progress() -> void:
 	assert_int(_map(0).scene().get("chapter")).is_equal(0)
 	assert_int(_map(6).scene().get("chapter")).is_equal(0)
 	assert_int(_map(7).scene().get("chapter")).is_equal(1)
-	assert_int(_map(14).scene().get("chapter")).is_equal(1)
+	assert_int(_map(13).scene().get("chapter")).is_equal(1)
+	assert_int(_map(14).scene().get("chapter")).is_equal(2)
+	assert_int(_map(21).scene().get("chapter")).is_equal(2)
 
 
 func test_chapter_2_nodes_and_lock_state() -> void:
@@ -77,7 +79,11 @@ func test_chapter_2_is_locked_until_chapter_1_is_done() -> void:
 	assert_str((runner.find_child("ChapterLabel") as Label).text).is_equal(map.tr("STORY_CHAPTER_LOCKED"))
 	for b: Button in map.get("khan_buttons"):
 		assert_bool(b.disabled).is_true()
+	assert_bool((runner.find_child("NextButton") as Button).disabled).is_false() # فصل ۳ بعدی است
+	(runner.find_child("NextButton") as Button).pressed.emit()
+	assert_int(map.get("chapter")).is_equal(2)
 	assert_bool((runner.find_child("NextButton") as Button).disabled).is_true()
+	(runner.find_child("PrevButton") as Button).pressed.emit()
 	(runner.find_child("PrevButton") as Button).pressed.emit()
 	assert_int(map.get("chapter")).is_equal(0)
 	assert_bool((runner.find_child("PrevButton") as Button).disabled).is_true()

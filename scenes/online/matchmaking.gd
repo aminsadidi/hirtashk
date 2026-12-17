@@ -1,20 +1,30 @@
 class_name Matchmaking
 extends SubScreen
-## صفحه‌ی پیدا کردن حریف آنلاین: اتصال، جست‌وجو، خطا با تلاش دوباره و پیشنهاد بازی با ربات بعد از ۲۰ ثانیه.
+## صفحه‌ی پیدا کردن حریف آنلاین: اتصال، جست‌وجو، خطا با تلاش دوباره و بازی با دوست (کد اتاق). ربات را خود سرور بعد از ۲۰ ثانیه می‌گذارد.
 
-enum State { CONNECTING, SEARCHING, FOUND, ERROR }
+enum State { CONNECTING, SEARCHING, FOUND, ERROR, FRIEND, CREATING, ROOM, JOIN }
 
 const BOARD_SCENE: String = "res://scenes/board/board.tscn"
-const BOT_OFFER_SECONDS: float = 20.0
+const CODE_LENGTH: int = 6
 const ERROR_KEYS: Dictionary = {
 	"bad_version": "MM_ERR_VERSION", "server_full": "MM_ERR_FULL", "bad_deck": "MM_ERR_DECK",
+}
+const ROOM_ERROR_KEYS: Dictionary = {
+	"room_not_found": "MM_ERR_ROOM_NOT_FOUND", "room_full": "MM_ERR_ROOM_FULL", "room_expired": "MM_ERR_ROOM_EXPIRED",
+	"bad_deck": "MM_ERR_DECK", "bad_message": "MM_ERR_BAD_MESSAGE",
 }
 
 @onready var _status: Label = %StatusLabel
 @onready var _timer_label: Label = %TimerLabel
 @onready var _hint: Label = %HintLabel
 @onready var _main_button: Button = %MainButton
-@onready var _bot_button: Button = %BotButton
+@onready var _friend_button: Button = %FriendButton
+@onready var _create_button: Button = %CreateButton
+@onready var _join_choice_button: Button = %JoinChoiceButton
+@onready var _code_edit: LineEdit = %CodeEdit
+@onready var _copy_button: Button = %CopyButton
+@onready var _join_edit: LineEdit = %JoinEdit
+@onready var _join_button: Button = %JoinButton
 
 ## تست‌ها قبل از add_child یک کلاینت با انتقال جعلی می‌دهند.
 var client: OnlineClient
@@ -24,14 +34,20 @@ var searched: float = 0.0
 
 func _ready() -> void:
 	_main_button.pressed.connect(_on_main_pressed)
-	_bot_button.pressed.connect(_play_bot)
-	UiMotion.add_press_bounce(_main_button)
-	UiMotion.add_press_bounce(_bot_button)
+	_friend_button.pressed.connect(_show_friend)
+	_create_button.pressed.connect(_create_room)
+	_join_choice_button.pressed.connect(_show_join)
+	_copy_button.pressed.connect(_copy_code)
+	_join_button.pressed.connect(_join_room)
+	_join_edit.text_changed.connect(_upper_join_text)
+	for button: Button in [_main_button, _friend_button, _create_button, _join_choice_button, _copy_button, _join_button]:
+		UiMotion.add_press_bounce(button)
 	if client == null:
 		client = OnlineClient.new()
 		add_child(client)
 	client.welcomed.connect(_on_welcomed)
 	client.match_started.connect(_on_match)
+	client.room_created.connect(_on_room_created)
 	client.connection_failed.connect(_fail.bind("MM_ERR_UNREACHABLE"))
 	client.connection_lost.connect(_fail.bind("MM_ERR_LOST"))
 	client.error_received.connect(_on_error)
@@ -43,9 +59,6 @@ func _process(delta: float) -> void:
 		return
 	searched += delta
 	_timer_label.text = tr("MM_WAITED_FMT") % Fa.digits(int(searched))
-	var offer: bool = searched >= BOT_OFFER_SECONDS
-	_bot_button.visible = offer
-	_hint.visible = offer
 
 
 func _connect() -> void:
@@ -54,10 +67,63 @@ func _connect() -> void:
 	client.connect_to_server()
 
 
-func _on_welcomed() -> void:
+## همان دسته، فرمان و نامه‌ی ذخیره‌شده برای صف و اتاق.
+func _loadout(t: String) -> Dictionary:
 	var save: SaveData = SaveStore.load_from(StoryRun.save_path)
-	client.send({"t": "queue", "deck": PlayerData.player_deck(), "commander": Unlocks.effective_commander(save), "letter": Unlocks.effective_letter(save)})
+	return {"t": t, "deck": PlayerData.player_deck(), "commander": Unlocks.effective_commander(save), "letter": Unlocks.effective_letter(save)}
+
+
+func _on_welcomed() -> void:
+	var q: Dictionary = _loadout("queue")
+	q["bots"] = true
+	client.send(q)
 	_show(State.SEARCHING, "MM_SEARCHING", "MM_CANCEL")
+
+
+func _show_friend(note_key: String = "") -> void:
+	if state == State.SEARCHING:
+		client.send({"t": "cancel_queue"})
+	_show(State.FRIEND, note_key if not note_key.is_empty() else "MM_FRIEND", "MM_CANCEL")
+
+
+func _create_room() -> void:
+	client.send(_loadout("create_room"))
+	_show(State.CREATING, "MM_ROOM_CREATING", "MM_ROOM_CANCEL")
+
+
+func _on_room_created(code: String) -> void:
+	if state != State.CREATING:
+		return
+	_show(State.ROOM, "MM_ROOM_CODE_HINT", "MM_ROOM_CANCEL")
+	_code_edit.text = code
+
+
+func _copy_code() -> void:
+	DisplayServer.clipboard_set(_code_edit.text)
+	_hint.text = tr("MM_ROOM_COPIED")
+	_hint.visible = true
+
+
+func _show_join(note_key: String = "") -> void:
+	_show(State.JOIN, note_key if not note_key.is_empty() else "MM_ROOM_JOIN_HINT", "MM_CANCEL")
+	_join_edit.text = ""
+	_join_edit.grab_focus()
+
+
+func _upper_join_text(text: String) -> void:
+	var caret: int = _join_edit.caret_column
+	_join_edit.text = text.to_upper()
+	_join_edit.caret_column = caret
+
+
+func _join_room() -> void:
+	var code: String = _join_edit.text.strip_edges().to_upper()
+	if code.is_empty():
+		return
+	var msg: Dictionary = _loadout("join_room")
+	msg["code"] = code
+	client.send(msg)
+	_status.text = tr("MM_ROOM_JOINING")
 
 
 func _on_match(msg: Dictionary) -> void:
@@ -81,8 +147,13 @@ func _on_match(msg: Dictionary) -> void:
 
 
 func _on_error(code: String, _text: String) -> void:
-	if state == State.CONNECTING or state == State.SEARCHING:
-		_fail(ERROR_KEYS.get(code, "MM_ERR_GENERIC"))
+	match state:
+		State.CONNECTING, State.SEARCHING:
+			_fail(ERROR_KEYS.get(code, "MM_ERR_GENERIC"))
+		State.CREATING, State.ROOM, State.FRIEND:
+			_show_friend(ROOM_ERROR_KEYS.get(code, "MM_ERR_GENERIC"))
+		State.JOIN:
+			_status.text = tr(ROOM_ERROR_KEYS.get(code, "MM_ERR_GENERIC"))
 
 
 func _fail(key: String) -> void:
@@ -96,28 +167,35 @@ func _show(new_state: State, status_key: String, button_key: String) -> void:
 	_main_button.visible = not button_key.is_empty()
 	_main_button.text = tr(button_key) if not button_key.is_empty() else ""
 	_timer_label.visible = new_state == State.SEARCHING
-	_bot_button.visible = false
+	_friend_button.visible = new_state == State.SEARCHING
+	_create_button.visible = new_state == State.FRIEND
+	_join_choice_button.visible = new_state == State.FRIEND
+	_code_edit.visible = new_state == State.ROOM
+	_copy_button.visible = new_state == State.ROOM
+	_join_edit.visible = new_state == State.JOIN
+	_join_button.visible = new_state == State.JOIN
 	_hint.visible = false
 
 
 func _on_main_pressed() -> void:
-	if state == State.ERROR:
-		_connect()
-	else:
-		go_back()
-
-
-## بازی با ربات: همان مسابقه‌ی سریع آفلاین.
-func _play_bot() -> void:
-	_leave_queue()
-	StoryRun.current_khan = -1
-	get_tree().change_scene_to_file(BOARD_SCENE)
+	match state:
+		State.ERROR:
+			_connect()
+		State.CREATING, State.ROOM:
+			client.send({"t": "cancel_room"})
+			_show_friend()
+		State.JOIN:
+			_show_friend()
+		_:
+			go_back()
 
 
 func _leave_queue() -> void:
 	if is_instance_valid(client):
 		if state == State.SEARCHING:
 			client.send({"t": "cancel_queue"})
+		elif state == State.CREATING or state == State.ROOM:
+			client.send({"t": "cancel_room"})
 		client.disconnect_from_server()
 
 

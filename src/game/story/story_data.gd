@@ -4,7 +4,7 @@ extends RefCounted
 
 const CHAPTERS: String = "res://data/story/chapters.json"
 const CHAPTER_1: String = "res://data/story/chapter_1.json"
-## تعداد خوان هر فصل؛ story_khan شمارش کل خوان‌های تمام‌شده در همه‌ی فصل‌هاست (فصل ۲ = خوان ۸ تا ۱۴).
+## تعداد خوان هر فصل؛ story_khan شمارش کل خوان‌های تمام‌شده در همه‌ی فصل‌هاست (فصل ۲ = خوان ۸ تا ۱۴، فصل ۳ = ۱۵ تا ۲۱).
 const KHAN_COUNT: int = 7
 const BOTS: Array[String] = ["random", "greedy", "hard"]
 const TAUNT_KEYS: Array[String] = ["start", "losing", "winning"]
@@ -142,6 +142,6 @@ func taunt(n: int, key: String) -> String:
 	return str((t as Dictionary).get(key, "")) if t is Dictionary else ""
 
 
-## خوان کلِ n (۱ تا ۷ در فصل ۱، ۸ تا ۱۴ در فصل ۲) باز است اگر بازیکن تا خوان قبلی رسیده باشد.
+## خوان کلِ n (۱ تا ۷ در فصل ۱، ۸ تا ۱۴ در فصل ۲، ۱۵ تا ۲۱ در فصل ۳) باز است اگر بازیکن تا خوان قبلی رسیده باشد.
 static func is_unlocked(n: int, save: SaveData) -> bool:
 	return n >= 1 and n <= save.story_khan + 1
