@@ -14,9 +14,13 @@ extends PanelContainer
 
 
 const PREVIEW_COLOR: Color = Color(1.0, 0.86, 0.45)
+## وقتی کارتی کشیده می‌شود، لاین‌هایی که می‌پذیرند قاب طلایی تپنده می‌گیرند.
+const DROP_GLOW: Color = Color(1.0, 0.82, 0.4)
 
 var _mine: int = 0
 var _theirs: int = 0
+var _drop_hint: bool = false
+var _hint_tween: Tween
 
 
 func _ready() -> void:
@@ -41,6 +45,31 @@ func set_location_name(name_fa: String, shown_id: String = "") -> void:
 
 func _set_flash(value: float) -> void:
 	(_tile_art.material as ShaderMaterial).set_shader_parameter("flash", value)
+
+
+## روشن کردن یا خاموش کردن نشانه‌ی «اینجا می‌شود گذاشت».
+func set_drop_hint(on: bool) -> void:
+	if on == _drop_hint:
+		return
+	_drop_hint = on
+	if _hint_tween != null:
+		_hint_tween.kill()
+	if not on:
+		remove_theme_stylebox_override("panel")
+		self_modulate = Color.WHITE
+		return
+	var style: StyleBox = get_theme_stylebox("panel").duplicate()
+	if style is StyleBoxFlat:
+		var flat: StyleBoxFlat = style as StyleBoxFlat
+		flat.border_color = DROP_GLOW
+		flat.set_border_width_all(3)
+		flat.shadow_color = Color(DROP_GLOW, 0.4)
+		flat.shadow_size = 16
+		flat.bg_color = Color(DROP_GLOW.darkened(0.7), 0.3)
+	add_theme_stylebox_override("panel", style)
+	_hint_tween = create_tween().set_loops()
+	_hint_tween.tween_property(self, "self_modulate", Color(1.25, 1.2, 1.0), 0.4).set_trans(Tween.TRANS_SINE)
+	_hint_tween.tween_property(self, "self_modulate", Color.WHITE, 0.4).set_trans(Tween.TRANS_SINE)
 
 
 ## مجموع قدرت از موتور (با پیوند دوره و کارت‌های پنهان)؛ جایگزین جمع ساده‌ی کارت‌ها.

@@ -21,3 +21,11 @@ func _update_card_states() -> void:
 		card.original_scale = HAND_SCALE
 		if card.current_state == DraggableObject.DraggableState.IDLE or card.current_state == DraggableObject.DraggableState.MOVING:
 			card.create_tween().tween_property(card, "scale", HAND_SCALE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## کارتی که الان زیر انگشت کشیده می‌شود، یا null.
+func held_card() -> Card:
+	for card: Card in _held_cards:
+		if card.current_state == DraggableObject.DraggableState.HOLDING:
+			return card
+	return null

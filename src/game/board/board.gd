@@ -100,12 +100,20 @@ func set_turn(turn: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_show_drop_hints()
 	if session == null or _busy or session.state.phase != MatchState.PHASE_ACTION:
 		return
 	_time_left -= delta
 	_timer_label.text = tr("BOARD_TIME_FMT") % Fa.digits(maxi(0, ceili(_time_left)))
 	if _time_left <= 0.0:
 		_end_turn()
+
+
+## هنگام کشیدن کارت، لاین‌هایی که آن را می‌پذیرند روشن می‌شوند.
+func _show_drop_hints() -> void:
+	var dragging: Card = (hand as BattleHand).held_card() if hand is BattleHand else null
+	for i: int in locations.size():
+		(locations[i] as LocationColumn).set_drop_hint(dragging != null and _can_drop(dragging, i))
 
 
 func _can_drop(card: Card, loc: int) -> bool:
