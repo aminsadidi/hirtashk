@@ -125,11 +125,12 @@ func test_arash_zeroes_self_and_buffs_other_allies() -> void:
 func test_ayyar_plus_two_if_no_other_card_next_turn() -> void:
 	var s: MatchState = TestFixture.plain_board(2)
 	var ay: CardInstance = _give(s, 0, "ayyar")
+	var base: int = ay.power_base
 	var s1: MatchState = RulesEngine.resolve_turn(s, _play([[ay.uid, 0]]), _none()).state
-	assert_int(_pw(s1, 0, ay)).is_equal(2)
+	assert_int(_pw(s1, 0, ay)).is_equal(base)
 	var s2: MatchState = RulesEngine.begin_turn(s1).state
 	var s3: MatchState = RulesEngine.resolve_turn(s2, _none(), _none()).state
-	assert_int(_pw(s3, 0, ay)).is_equal(4)
+	assert_int(_pw(s3, 0, ay)).is_equal(base + 2)
 
 
 func test_ayyar_no_bonus_if_other_card_played_here() -> void:
@@ -140,7 +141,7 @@ func test_ayyar_no_bonus_if_other_card_played_here() -> void:
 	_rich(s2)
 	var other: CardInstance = _give(s2, 0, "chapar")
 	var s3: MatchState = RulesEngine.resolve_turn(s2, _play([[other.uid, 0]]), _none()).state
-	assert_int(_pw(s3, 0, ay)).is_equal(2)
+	assert_int(_pw(s3, 0, ay)).is_equal(ay.power_base) # بدون +۲
 
 
 func test_alborz_archer_hits_enemy_here() -> void:
@@ -190,6 +191,7 @@ func test_yaqub_leys_plus_three_when_behind() -> void:
 
 func test_shapur_returns_enemy_card_to_its_hand() -> void:
 	var s: MatchState = TestFixture.plain_board(3)
+	_rich(s)
 	var foe: CardInstance = _put(s, 1, "rakhsh", 0)
 	var sh: CardInstance = _give(s, 0, "shapur")
 	var r: TurnResult = RulesEngine.resolve_turn(s, _play([[sh.uid, 0]]), _none())

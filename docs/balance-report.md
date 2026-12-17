@@ -145,3 +145,20 @@ matches=6000 seat0_rate=0.498 first_reveal_t6_rate=0.682 draw_rate=0.009 avg_tur
 | persian_gulf | 2151 | 65.0% | 63.0-67.0 |
 | takht_jamshid | 2154 | 64.0% | 61.9-66.0 |
 | bisotun | 2176 | 63.5% | 61.5-65.5 |
+
+## Balance v1 (applied)
+
+Changes: shah_abbas power 4→5, simorgh power 2→3, persepolis_architect power 1→2, ayyar power 2→1,
+shapur cost 3→4. Same method (6000 HardBot matches, seeds 20261..20264).
+
+| card | win rate when played, before | after |
+|---|---|---|
+| ayyar | 58.5% | 55.4% |
+| shapur | 57.5% | 53.6% |
+| persepolis_architect | 43.7% | 50.1% |
+| shah_abbas | 41.3% | 47.4% |
+| simorgh | 42.4% | 45.1% |
+
+Every changed card moved toward 50% and none is flagged. Seat 0 wins 50.5%, draws 1.2%.
+Still open: commanders (hirtashk 58.7%, zal 44.2%) — partly the bots' weak farman use; revisit after
+the bots use farman better.
