@@ -17,6 +17,8 @@ static func config(rec: Dictionary) -> MatchConfig:
 	c.db = db()
 	c.decks = [_strings(rec["decks"][0]), _strings(rec["decks"][1])]
 	c.commanders.assign(_strings(rec["commanders"]))
+	if rec.has("letters"):
+		c.letters.assign(_strings(rec["letters"]))
 	return c
 
 
