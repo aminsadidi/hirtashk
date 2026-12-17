@@ -16,6 +16,10 @@ const HERO_ID: String = "rostam"
 const HERO_SCALE: float = 2.5
 const FLOAT_PIXELS: float = 12.0
 const FLOAT_SECONDS: float = 2.4
+const WALLET_BG: Color = Color(0.05, 0.06, 0.16, 0.85)
+const WALLET_BORDER: Color = Color(1.0, 0.78, 0.35, 0.8)
+const WALLET_TEXT: Color = Color(1.0, 0.88, 0.5)
+const WALLET_COIN: Vector2 = Vector2(44, 44)
 
 @onready var _title: Label = %Title
 @onready var _subtitle: Label = %Subtitle
@@ -45,6 +49,7 @@ var save_path: String = StoryRun.save_path
 var now: int = -1
 ## پیشرفت بازیکن برای جایزه‌ی روزانه؛ فقط وقتی پنجره باز است ساخته می‌شود.
 var save: SaveData
+var _wallet_label: Label
 var _claimed: bool = false
 
 
@@ -70,6 +75,7 @@ func _ready() -> void:
 	UiMotion.play_intro([_title, _subtitle, _story_button, _play_button, _online_button, _collection_button, _chests_button, _shop_button, _missions_button, _tutorial_button, _settings_button, _contact_button, _quit_button])
 	UiMotion.breathe.call_deferred(_title)
 	_show_hero()
+	_build_wallet()
 	_daily_button.pressed.connect(_on_daily_button)
 	UiMotion.add_press_bounce(_daily_button)
 	_maybe_show_daily()
@@ -136,6 +142,45 @@ func _now() -> int:
 	return now if now >= 0 else int(Time.get_unix_time_from_system())
 
 
+## کیف سکه بالای منو: سکه‌ی طلایی و موجودی (بعد از جایزه‌ی روزانه می‌تپد).
+func _build_wallet() -> void:
+	var pill: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = WALLET_BG
+	style.border_color = WALLET_BORDER
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(30)
+	style.content_margin_left = 10
+	style.content_margin_right = 18
+	pill.add_theme_stylebox_override("panel", style)
+	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var coin: Control = RewardTile.coin()
+	coin.custom_minimum_size = WALLET_COIN
+	_wallet_label = Label.new()
+	_wallet_label.add_theme_font_size_override("font_size", 30)
+	_wallet_label.add_theme_color_override("font_color", WALLET_TEXT)
+	row.add_child(coin)
+	row.add_child(_wallet_label)
+	pill.add_child(row)
+	var gap: Control = $Column/TopRow.get_node("TopGap")
+	$Column/TopRow.add_child(pill)
+	$Column/TopRow.move_child(pill, gap.get_index() + 1)
+	_refresh_wallet(false)
+
+
+func _refresh_wallet(bump: bool) -> void:
+	var data: SaveData = save if save != null else PlayerData.load(save_path)
+	_wallet_label.text = Fa.digits(data.player.collection.coins)
+	if bump:
+		var pill: Control = _wallet_label.get_parent().get_parent() as Control
+		pill.pivot_offset = pill.size * 0.5
+		var tween: Tween = pill.create_tween()
+		tween.tween_property(pill, "scale", Vector2(1.25, 1.25), 0.15).set_trans(Tween.TRANS_BACK)
+		tween.tween_property(pill, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
 ## پنجره‌ی جایزه‌ی روزانه: فقط بعد از آموزش و وقتی امروز هنوز گرفته نشده.
 func _maybe_show_daily() -> void:
 	if not SaveStore.load_from(save_path).tutorial_done:
@@ -169,6 +214,7 @@ func _on_daily_button() -> void:
 	_claimed = true
 	_daily_days.hide()
 	_daily_result.text = _result_text(result)
+	_refresh_wallet(true)
 	_daily_result.show()
 	_daily_button.text = tr("CHESTS_GREAT")
 
