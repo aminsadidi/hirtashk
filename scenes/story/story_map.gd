@@ -1,5 +1,6 @@
 extends SubScreen
-## نقشه‌ی داستان: هفت خوان از پایین (۱) تا بالا (۷، دیو سپید)؛ خوان باز با لمس، معرفی و «نبرد».
+## نقشه‌ی داستان: هفت خوانِ فصل جاری از پایین (۱) تا بالا (۷، سرانجام)؛ با دکمه‌های فصل قبل/بعد جابه‌جا می‌شود.
+## فصل بعدی تا تمام شدن فصل قبل قفل است؛ خوان باز با لمس، معرفی و «نبرد».
 
 const BOARD_SCENE: String = "res://scenes/board/board.tscn"
 const BOSS: int = 7
@@ -8,11 +9,16 @@ const TEAL: Color = Color(0.6, 1.0, 0.92)
 ## پیشرفت بازیکن؛ اگر پیش از ورود به صحنه ست نشود از فایل ذخیره خوانده می‌شود.
 var save: SaveData
 var story: StoryData
+## فصل نمایش‌داده‌شده (از ۰)؛ پیش‌فرض اولین فصلِ تمام‌نشده.
+var chapter: int = -1
 var khan_buttons: Array[Button] = []
 var _selected: int = 0
 
 @onready var _title: Label = %Title
 @onready var _age: Label = %Age
+@onready var _chapter_label: Label = %ChapterLabel
+@onready var _prev: Button = %PrevButton
+@onready var _next: Button = %NextButton
 @onready var _path: VBoxContainer = %Path
 @onready var _back: Button = %BackButton
 @onready var _overlay: Control = %Overlay
@@ -27,14 +33,16 @@ var _selected: int = 0
 func _ready() -> void:
 	if save == null:
 		save = SaveStore.load_from(StoryRun.save_path)
-	story = StoryData.load_chapter()
-	_title.text = story.title_fa
 	_age.text = tr("STORY_AGE_FMT") % tr(HirtashkAge.key(save.wins, save.story_khan))
-	_build_path()
+	if chapter < 0:
+		chapter = mini(StoryData.chapter_of(save.story_khan + 1), _chapter_count() - 1)
+	_show_chapter(chapter)
 	_back.pressed.connect(go_back)
+	_prev.pressed.connect(_show_chapter.bind(-1, true))
+	_next.pressed.connect(_show_chapter.bind(1, true))
 	_fight.pressed.connect(_start_khan)
 	_close.pressed.connect(_overlay.hide)
-	for b: Button in [_back, _fight, _close]:
+	for b: Button in [_back, _fight, _close, _prev, _next]:
 		UiMotion.add_press_bounce(b)
 	var items: Array[Control] = [_title]
 	items.append_array(khan_buttons)
@@ -42,7 +50,30 @@ func _ready() -> void:
 	UiMotion.play_intro(items)
 
 
-## خوان ۷ بالاتر است، پس بچه‌ها به ترتیب معکوس اضافه می‌شوند.
+func _chapter_count() -> int:
+	return StoryData.chapter_paths().size()
+
+
+## فصل index را نشان می‌دهد؛ با relative فقط به اندازه‌ی گام جابه‌جا می‌شود.
+func _show_chapter(index: int, relative: bool = false) -> void:
+	if relative:
+		index = clampi(chapter + index, 0, _chapter_count() - 1)
+	chapter = index
+	story = StoryData.load_index(chapter)
+	_title.text = story.title_fa
+	var open: bool = StoryData.chapter_open(chapter, save)
+	_chapter_label.text = tr("STORY_CHAPTER_FMT") % [Fa.digits(chapter + 1), Fa.digits(_chapter_count())]
+	if not open:
+		_chapter_label.text = tr("STORY_CHAPTER_LOCKED")
+	_prev.disabled = chapter <= 0
+	_next.disabled = chapter >= _chapter_count() - 1
+	for c: Node in _path.get_children():
+		_path.remove_child(c)
+		c.queue_free()
+	_build_path()
+
+
+## خوان ۷ بالاتر است، پس بچه‌ها به ترتیب معکوس اضافه می‌شوند. n شماره‌ی خوان در فصل است.
 func _build_path() -> void:
 	for n: int in range(BOSS, 0, -1):
 		var b: Button = Button.new()
@@ -60,16 +91,22 @@ func _build_path() -> void:
 		khan_buttons.append(_path.get_node("Khan%d" % n) as Button)
 
 
+## شماره‌ی کلِ خوان n از فصل نمایش‌داده‌شده.
+func _global(n: int) -> int:
+	return chapter * StoryData.KHAN_COUNT + n
+
+
 func _style(b: Button, n: int) -> void:
 	var title: String = str(story.khans[n - 1]["title_fa"]) if story.khans.size() >= n else ""
+	var g: int = _global(n)
 	b.text = "%s  %s" % [Fa.digits(n), title]
 	if n == BOSS:
 		b.add_theme_font_size_override("font_size", 56)
-	b.disabled = not StoryData.is_unlocked(n, save)
-	if n <= save.story_khan:
+	b.disabled = not StoryData.is_unlocked(g, save)
+	if g <= save.story_khan:
 		b.modulate = TEAL
 		b.text += "  ✓"
-	elif n == save.story_khan + 1:
+	elif g == save.story_khan + 1:
 		b.theme_type_variation = &"PrimaryButton"
 
 
@@ -78,14 +115,14 @@ func _open_intro(n: int) -> void:
 	var k: Dictionary = story.khans[n - 1]
 	_intro_title.text = tr("STORY_KHAN_FMT") % [Fa.digits(n), str(k["title_fa"])]
 	_intro_text.text = str(k["intro_fa"])
-	_win_text.text = str(k["win_fa"]) if n <= save.story_khan else ""
-	_win_text.visible = n <= save.story_khan
+	_win_text.text = str(k["win_fa"]) if _global(n) <= save.story_khan else ""
+	_win_text.visible = _global(n) <= save.story_khan
 	_overlay.show()
 	UiMotion.play_intro([_panel])
 
 
 func _start_khan() -> void:
-	StoryRun.current_khan = _selected
+	StoryRun.current_khan = _global(_selected)
 	get_tree().change_scene_to_file(BOARD_SCENE)
 
 

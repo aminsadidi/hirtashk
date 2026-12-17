@@ -65,3 +65,4 @@ Main menu (Maaack template), save system, story chapter 1 (7 khan, bot fights + 
 - [x] **Hard bot** (opponent model)
 - [x] **Commander choice, Hirtashk letters and age**
 - [x] **Online play client (server in private repo)**
+- [x] **Story chapter 2 (Kaveh and Fereydun) + multi-chapter**

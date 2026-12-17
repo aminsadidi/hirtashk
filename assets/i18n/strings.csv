@@ -139,6 +139,10 @@ SHOP_STATUS_UNAVAILABLE_GENERIC,فروشگاه در دسترس نیست
 SHOP_TITLE,فروشگاه
 STORY_BATTLE,نبرد
 STORY_KHAN_FMT,خوان %s: %s
+STORY_CHAPTER_FMT,فصل %s از %s
+STORY_CHAPTER_LOCKED,قفل است؛ فصل قبل را تمام کن
+STORY_CHAPTER_PREV,فصل قبل
+STORY_CHAPTER_NEXT,فصل بعد
 TUTORIAL_DONE,آموزش تمام شد
 TUTORIAL_END_TURN,فرّ هر نوبت یکی بیشتر می‌شود؛ پایان نوبت را بزن
 TUTORIAL_FINISH,حالا خودت ادامه بده!
