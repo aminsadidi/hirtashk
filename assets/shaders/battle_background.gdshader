@@ -144,12 +144,19 @@ void fragment() {
 
 	// اخگرهای طلایی فرّ
 	if (detail > 0.5) {
+		// هر اخگر در ستون خودش؛ هر پیکسل فقط اخگر ستون خود و دو همسایه را حساب می‌کند (ارزان روی گوشی).
 		float glow = 0.0;
-		for (int i = 0; i < ember_count; i++) {
+		float w = aspect / float(max(ember_count, 1));
+		int k0 = int(floor(q.x / w));
+		for (int j = -1; j <= 1; j++) {
+			int i = k0 + j;
+			if (i < 0 || i >= ember_count) {
+				continue;
+			}
 			float fi = float(i);
 			float speed = 0.02 + hash(vec2(fi, 1.0)) * 0.035;
 			float y = 1.05 - mod(t * speed + hash(vec2(fi, 3.0)), 1.1);
-			float x = hash(vec2(fi, 7.0)) * aspect + sin(t * (0.5 + hash(vec2(fi, 9.0))) + fi) * 0.012;
+			float x = (fi + 0.2 + 0.6 * hash(vec2(fi, 7.0))) * w + sin(t * (0.5 + hash(vec2(fi, 9.0))) + fi) * 0.012;
 			float size = 0.0015 + hash(vec2(fi, 11.0)) * 0.0025;
 			float life = smoothstep(1.05, 0.85, y) * smoothstep(-0.05, 0.25, y);
 			float d = length(q - vec2(x, y));
