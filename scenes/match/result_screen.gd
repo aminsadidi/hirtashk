@@ -25,6 +25,7 @@ const WIN_ROW: Color = Color(1.0, 0.85, 0.4)
 const LOSS_ROW: Color = Color(1.0, 0.5, 0.45)
 const SLAM_SECONDS: float = 0.45
 const CONFETTI_AMOUNT: int = 60
+const ROW_TILE: Vector2 = Vector2(104, 60)
 const CHEST_ART_SIZE: Vector2 = Vector2(150, 120)
 
 @onready var _title: Label = %TitleLabel
@@ -159,15 +160,40 @@ func _show_chest_art(type: String) -> void:
 	ChestLook.style(art, type, "ready")
 
 
-func _make_row(state: MatchState, loc: int) -> Label:
+## ردیف هر سنگر: کاشی کوچک منظره‌ی سنگر و «نام: تو N، حریف M» به رنگ برنده.
+func _make_row(state: MatchState, loc: int) -> Control:
+	var revealed: bool = state.locations[loc].revealed
 	var def_id: String = state.locations[loc].def_id
-	var loc_name: String = (state.db.locations[def_id] as LocationDef).name_fa if state.locations[loc].revealed else tr("COMMON_HIDDEN_NAME")
+	var loc_name: String = (state.db.locations[def_id] as LocationDef).name_fa if revealed else tr("COMMON_HIDDEN_NAME")
 	var mine: int = RulesEngine.location_power(state, loc, 0)
 	var theirs: int = RulesEngine.location_power(state, loc, 1)
+	var color: Color = Color.WHITE if mine == theirs else (WIN_ROW if mine > theirs else LOSS_ROW)
+	var row: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(color.darkened(0.75), 0.55)
+	style.border_color = Color(color, 0.6)
+	style.border_width_bottom = 2
+	style.set_corner_radius_all(16)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
+	row.add_theme_stylebox_override("panel", style)
+	var line: HBoxContainer = HBoxContainer.new()
+	line.add_theme_constant_override("separation", 14)
+	var tile: ColorRect = ColorRect.new()
+	tile.custom_minimum_size = ROW_TILE
+	tile.material = LocationLook.tile_material(def_id if revealed else "")
+	(tile.material as ShaderMaterial).set_shader_parameter("tile_size", ROW_TILE)
+	(tile.material as ShaderMaterial).set_shader_parameter("margin", 0.0)
+	(tile.material as ShaderMaterial).set_shader_parameter("gems", false)
+	(tile.material as ShaderMaterial).set_shader_parameter("lead", signf(mine - theirs))
 	var label: Label = Label.new()
 	label.theme_type_variation = &"ValueLabel"
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.text = tr("RESULT_ROW_FMT") % [loc_name, Fa.digits(mine), Fa.digits(theirs)]
-	if mine != theirs:
-		label.add_theme_color_override("font_color", WIN_ROW if mine > theirs else LOSS_ROW)
-	return label
+	label.add_theme_color_override("font_color", color)
+	line.add_child(tile)
+	line.add_child(label)
+	row.add_child(line)
+	return row

@@ -10,6 +10,7 @@ uniform vec4 sky_top : source_color = vec4(0.18, 0.1, 0.4, 1.0);
 uniform vec4 sky_bottom : source_color = vec4(1.0, 0.7, 0.36, 1.0);
 uniform vec4 ground_color : source_color = vec4(0.17, 0.08, 0.25, 1.0);
 uniform float lead = 0.0; // ۱ بازیکن جلوست، -۱ حریف، ۰ مساوی
+uniform bool gems = true; // لوزی‌های قدرت (در کاشی کوچک صفحه‌ی نتیجه خاموش)
 uniform float flash = 0.0; // برق کوتاه هنگام رو شدن سنگر
 
 const vec3 GOLD = vec3(0.96, 0.82, 0.48);
@@ -117,7 +118,7 @@ void fragment() {
 	col.rgb += vec3(1.0, 0.9, 0.6) * flash * fill(arch);
 
 	// لوزی‌های قدرت
-	for (int side = 0; side < 2; side++) {
+	for (int side = 0; side < (gems ? 2 : 0); side++) {
 		vec2 gp = p - vec2(tile_size.x * 0.5, side == 0 ? 0.0 : tile_size.y);
 		vec2 r = vec2(gp.x + gp.y, gp.x - gp.y) * 0.70710678;
 		bool wins = side == 0 ? lead < -0.5 : lead > 0.5;
