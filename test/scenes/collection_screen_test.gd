@@ -105,7 +105,7 @@ func test_commander_tab_lists_five_with_lock_state() -> void:
 	assert_bool((buttons["gordafarid"] as Button).disabled).is_false()
 	assert_bool((buttons["pourya_vali"] as Button).disabled).is_true()
 	assert_str((buttons["pourya_vali"] as Button).text).contains("پس از خوان ۴")
-	assert_float((buttons["zal"] as Button).modulate.a).is_less(1.0)
+	assert_float((buttons["zal"] as Button).modulate.v).is_less(1.0) # قفل = تیره‌تر
 	assert_str((buttons["hirtashk"] as Button).text).contains("مجهز")
 	assert_str((buttons["gordafarid"] as Button).text).contains("گردآفرید")
 	assert_bool((runner.find_child("CommanderScroll") as Control).visible).is_true()

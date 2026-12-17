@@ -7,6 +7,8 @@ const COIN_SHADER: Shader = preload("res://assets/shaders/farr_orb.gdshader")
 const ICON_SIZE: Vector2 = Vector2(64, 64)
 const GOLD: Color = Color(1.0, 0.8, 0.36)
 const TEAL: Color = Color(0.4, 0.9, 0.8)
+const LATER_TEXT: Color = Color(0.66, 0.66, 0.72)
+const LATER_DIM: Color = Color(0.62, 0.62, 0.68)
 
 
 static func make(title: String, amount: String, chest_type: String, state: String) -> PanelContainer:
@@ -24,9 +26,9 @@ static func make(title: String, amount: String, chest_type: String, state: Strin
 		ChestLook.style(icon as ColorRect, chest_type, "ready" if state == "today" else "locked")
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(icon)
-	box.add_child(_label(amount, 24, GOLD if state != "later" else Color(1, 1, 1, 0.6)))
+	box.add_child(_label(amount, 24, GOLD if state != "later" else LATER_TEXT))
 	if state == "later":
-		panel.modulate = Color(1, 1, 1, 0.6)
+		panel.modulate = LATER_DIM # تیره‌تر، نه نیمه‌شفاف: متن فارسی شفاف روی اتصال حروف خط می‌اندازد
 	elif state == "today":
 		panel.resized.connect(func() -> void: panel.pivot_offset = panel.size / 2.0)
 		var pulse: Tween = panel.create_tween().set_loops()

@@ -8,7 +8,7 @@ const DISABLED_TEXT: Color = Color(0.6, 0.62, 0.7)
 const TRACK_COLOR: Color = Color(0.06, 0.07, 0.18, 0.95)
 const FILL_COLOR: Color = Color(0.25, 0.8, 0.7)
 const READY_BORDER: Color = Color(1.0, 0.78, 0.3)
-const CLAIMED_TINT: Color = Color(1, 1, 1, 0.55)
+const CLAIMED_TINT: Color = Color(0.55, 0.55, 0.62) # تیره، نه شفاف (اتصال حروف)
 
 ## پیشرفت بازیکن و مسیر ذخیره؛ now (ثانیه‌ی یونیکس) برای تست است و اگر منفی باشد ساعت سیستم خوانده می‌شود.
 var save: SaveData

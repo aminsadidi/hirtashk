@@ -7,7 +7,7 @@ const RARITY_NAMES: Dictionary = CardLook.RARITY_KEYS
 const RARITY_COLORS: Dictionary = {"common": Color(1, 0.96, 0.86), "rare": Color(0.55, 0.78, 1.0),
 	"epic": Color(0.85, 0.65, 1.0), "legendary": Color(1, 0.8, 0.3)}
 const REASONS: Dictionary = {"not_enough_copies": "COLLECTION_REASON_COPIES", "not_enough_coins": "COLLECTION_REASON_COINS", "max_level": "COLLECTION_REASON_MAX"}
-const DIM: Color = Color(1, 1, 1, 0.55)
+const DIM: Color = Color(0.55, 0.55, 0.62) # تیره، نه شفاف (اتصال حروف)
 const GREEN: Color = Color(0.6, 1.0, 0.8)
 ## هر خانه‌ی شبکه چهره‌ی واقعی کارت را نشان می‌دهد و سطح و نسخه‌ها زیرش می‌آید.
 const BOARD_CARD: PackedScene = preload("res://scenes/board/board_card.tscn")
