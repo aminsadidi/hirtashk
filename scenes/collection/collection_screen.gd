@@ -8,7 +8,6 @@ const RARITY_COLORS: Dictionary = {"common": Color(1, 0.96, 0.86), "rare": Color
 	"epic": Color(0.85, 0.65, 1.0), "legendary": Color(1, 0.8, 0.3)}
 const REASONS: Dictionary = {"not_enough_copies": "COLLECTION_REASON_COPIES", "not_enough_coins": "COLLECTION_REASON_COINS", "max_level": "COLLECTION_REASON_MAX"}
 const DIM: Color = Color(0.55, 0.55, 0.62) # تیره، نه شفاف (اتصال حروف)
-const GREEN: Color = Color(0.6, 1.0, 0.8)
 ## هر خانه‌ی شبکه چهره‌ی واقعی کارت را نشان می‌دهد و سطح و نسخه‌ها زیرش می‌آید.
 const BOARD_CARD: PackedScene = preload("res://scenes/board/board_card.tscn")
 const CARD_THEME: Theme = preload("res://assets/theme/board_theme.tres")
@@ -391,9 +390,12 @@ func _refresh_cell(id: String, col: Collection) -> void:
 	_fill_cell_bar(bar, col, id, lv)
 	var copies: String = tr("COLLECTION_MAX_COPIES") if lv >= Collection.MAX_LEVEL else "%s/%s" % [Fa.digits(col.cards[id]["copies"]), Fa.digits(Collection.COPIES[lv])]
 	b.text = tr("COLLECTION_CELL_FMT") % [Fa.digits(lv), copies]
-	b.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
+	var ready: bool = col.can_level_up(id) and not _deck_mode
+	if ready: # نوار پر نسخه‌ها را نشان می‌دهد؛ متن فقط خبر ارتقا را می‌دهد
+		b.text = tr("COLLECTION_CELL_READY_FMT") % Fa.digits(lv)
+	b.add_theme_color_override("font_color", COPIES_READY if ready else RARITY_COLORS[def.rarity])
 	b.disabled = _deck_mode and deck.has(id)
-	b.modulate = DIM if b.disabled else (GREEN if col.can_level_up(id) and not _deck_mode else Color.WHITE)
+	b.modulate = DIM if b.disabled else Color.WHITE # رنگ کردن کل خانه تصویر را گل‌آلود می‌کرد
 
 
 func _fill_cell_bar(bar: ProgressBar, col: Collection, id: String, lv: int) -> void:

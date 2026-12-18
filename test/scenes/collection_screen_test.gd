@@ -154,3 +154,14 @@ func test_cell_bar_shows_copies_and_card_follows_level() -> void:
 	col.level_up("kaveh")
 	runner.scene().call("_refresh")
 	assert_int(int((cards["kaveh"] as BoardCard).card_info["level"])).is_equal(2)
+
+
+func test_ready_cell_says_upgrade_in_gold_without_tinting_card() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	var cells: Dictionary = runner.scene().get("cells")
+	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
+	col.add_card("kaveh", 2)
+	runner.scene().call("_refresh")
+	var cell: Button = cells["kaveh"]
+	assert_str(cell.text).is_equal("ارتقا!  ·  سطح ۱")
+	assert_object(cell.modulate).is_equal(Color.WHITE)
