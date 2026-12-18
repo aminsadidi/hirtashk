@@ -132,6 +132,7 @@ SHOP_STATUS_FULL,جای خالی برای صندوق نداری؛ اول یکی 
 SHOP_STATUS_NOTHING_TO_RESTORE,خریدی برای بازیابی پیدا نشد
 SHOP_STATUS_OWNED,این بسته را قبلاً خریده‌ای
 SHOP_STATUS_PURCHASING,در حال خرید…
+SHOP_STATUS_REJECTED,خرید تأیید نشد. اگر پرداخت کرده‌اید با پشتیبانی تماس بگیرید.
 SHOP_STATUS_RESTORED,خریدها بازیابی شد
 SHOP_STATUS_SUCCESS,خرید موفق
 SHOP_STATUS_UNAVAILABLE,فروشگاه در دسترس نیست — مایکت نصب نیست

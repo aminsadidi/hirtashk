@@ -33,6 +33,8 @@ signal backup_saved(at: int)
 ## پاسخ restore؛ blob = null یعنی پشتیبانی نیست.
 signal restore_received(blob: Variant, at: int)
 signal leaderboard_received(msg: Dictionary)
+## پاسخ verify_purchase (docs/online-protocol.md).
+signal purchase_verified(msg: Dictionary)
 
 enum Phase { IDLE, CONNECTING, ONLINE, RECONNECTING }
 
@@ -220,6 +222,8 @@ func handle_text(text: String) -> void:
 			restore_received.emit(msg.get("blob") if msg.get("blob") is String else null, int(msg.get("at", 0)))
 		"leaderboard":
 			leaderboard_received.emit(msg)
+		"purchase_verified":
+			purchase_verified.emit(msg)
 		"report_ok":
 			_on_report_ok()
 		"queued":

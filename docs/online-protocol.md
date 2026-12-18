@@ -53,6 +53,7 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `backup` | `blob: string` (the save, at most 64 KiB = 65,536 bytes UTF-8) | store the save in the cloud |
 | `restore` | – | fetch the stored save |
 | `leaderboard` | – | this week's ranking |
+| `verify_purchase` | `sku: string`, `token: string` (the Myket purchase token) | ask the server to check a Myket purchase before the client grants the reward |
 | `ping` | – | keep-alive, only after 25 s without any other client message (the server closes a socket silent for 60 s) |
 
 `get_recovery`, `recover`, `backup`, `restore` and `leaderboard` need a welcomed connection and work in the lobby and during a match.
@@ -67,6 +68,7 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `backup_ok` | `at` (unix seconds) | the save is stored |
 | `restore_data` | `blob: string \| null`, `at` (unix seconds, absent when `blob` is null) | answer to `restore` |
 | `leaderboard` | `week: "2026-W51"`, `top: [{rank, name, rating, wins}]` (up to 50), `me: {rank, rating, wins} \| null` | answer to `leaderboard` |
+| `purchase_verified` | `sku`, `token`, `valid: bool`, `purchaseTime` (when valid) or `reason` (when not) | answer to `verify_purchase`. `reason` is one of `not_configured`, `not_found`, `not_purchased`, `token_used`, `unavailable`, `bad_request`. The server binds a valid token to the first profile (`pid`) that verifies it |
 | `queued` | – | waiting for an opponent |
 | `room_created` | `code` (6 chars) | your friend room is open; share the code |
 | `match_start` | `match_id`, `token` (for `resume`), `view`, `events`, `deadline_ms`, `vs_bot: bool`, `opponent: {name, rating}` | match begins, turn 1 is open. `vs_bot` is `true` when the opponent is a server bot, `false` for a human (also repeated on `resume`). `opponent` is the opponent's display name and current rating (for a bot: a generated name and a rating within 50 of yours); repeated on `resume`, not sent with `turn` |
