@@ -243,6 +243,9 @@ func end_turn_async() -> Array[GameEvent]:
 	while not WorkerThreadPool.is_task_completed(task):
 		await tree.process_frame
 	WorkerThreadPool.wait_for_task_completion(task)
+	if state != snapshot:
+		# بازیکن در این فاصله state را عوض کرد (مثلاً عقب‌نشینی): تصمیم کهنه است، از نو و هم‌زمان حساب کن.
+		return end_turn()
 	return _apply_decision(box[0])
 
 

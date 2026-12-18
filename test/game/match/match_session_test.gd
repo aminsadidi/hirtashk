@@ -149,3 +149,22 @@ func test_async_end_turn_equals_sync_for_expert_bot() -> void:
 	var async_states: Array[String] = await _play_out(true, 8)
 	assert_int(async_states.size()).is_equal(sync_states.size())
 	assert_array(async_states).is_equal(sync_states)
+
+
+func test_async_decision_is_dropped_if_the_player_retreats_meanwhile() -> void:
+	var cat: BotCatalog = BotCatalog.new()
+	var db: ContentDb = ContentDb.new()
+	db.load_all()
+	cat.load_all(db)
+	var s: MatchSession = _session(21)
+	s.bot = cat.make_bot(10, "balanced", 3)
+	var pending_call: Callable = func() -> Array[GameEvent]: return await s.end_turn_async()
+	var result: Array = [null]
+	var runner: Callable = func() -> void: result[0] = await pending_call.call()
+	runner.call()
+	s.retreat()  # پیش از پایان فکر بات
+	while result[0] == null:
+		await get_tree().process_frame
+	assert_str(s.state.phase).is_equal(MatchState.PHASE_ENDED)
+	assert_int(s.state.winner).is_equal(1)
+	assert_array(result[0]).is_empty()
