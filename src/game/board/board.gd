@@ -90,10 +90,20 @@ func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 	_add_opponent_medallion()
 	_time_left = session.turn_seconds()
 	_renderer.clear()
+	if _renderer.levels.is_empty():
+		_renderer.levels = card_levels(PlayerData.load().player.collection)
 	_render_after_drag = false
 	_render()
 	_taunts = TauntTracker.new(taunts) if not taunts.is_empty() else null
 	_say(_taunts.start_line() if _taunts != null else "")
+
+
+## سطح کارت‌های بازیکن (شناسه -> سطح)؛ کارت‌های خودش در نبرد هم تصویر رده‌ی خودشان را نشان می‌دهند.
+static func card_levels(collection: Collection) -> Dictionary:
+	var levels: Dictionary = {}
+	for id: String in collection.cards:
+		levels[id] = collection.level_of(id)
+	return levels
 
 
 ## «پهلوان ۱۲۳۴، امتیاز ۱۰۴۰»؛ بدون اطلاعات حریف همان «حریف». حریف ربات و انسان یکسان نشان داده می‌شوند.
