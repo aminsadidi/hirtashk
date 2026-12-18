@@ -2,25 +2,41 @@ class_name BattleHand
 extends Hand
 ## دست بازیکن با کارت‌های درشت (مثل بازی‌های کارتی موبایل). کارت در دست بزرگ‌تر است
 ## و وقتی روی سنگر می‌نشیند LocationSide آن را به اندازه‌ی عادی برمی‌گرداند.
-## فاصله‌ی کارت‌ها با تعدادشان تنظیم می‌شود تا ستاره‌ی هزینه زیر کارت بعدی نرود؛ فقط دست پر روی هم می‌افتد.
+## فاصله و اندازه‌ی کارت‌ها با تعدادشان تنظیم می‌شود تا ستاره‌ی هزینه زیر کارت بعدی نرود.
 
-const HAND_SCALE: Vector2 = Vector2(1.3, 1.3)
-## فاصله‌ی دلخواه دو کارت کنار هم (پهنای کارت درشت + کمی فاصله) و بیشترین پهنای دست.
-const CARD_STEP: float = 128.0
-const MAX_SPREAD: float = 700.0
+## بزرگ‌ترین و کوچک‌ترین بزرگنمایی کارت در دست.
+const SCALE_MAX: float = 1.3
+const SCALE_MIN: float = 1.1
+## پهنای کارت با ستاره‌ی هزینه‌ای که از لبه بیرون زده (پیش از بزرگنمایی) و پهنای قابل استفاده‌ی صفحه.
+const SLOT_WIDTH: float = 112.0
+const USABLE_WIDTH: float = 690.0
+
+
+## بزرگنمایی کارت‌ها برای این تعداد کارت در دست.
+static func scale_for(count: int) -> float:
+	return clampf(USABLE_WIDTH / (SLOT_WIDTH * maxi(count, 1)), SCALE_MIN, SCALE_MAX)
+
+
+## فاصله‌ی دو کارت کنار هم؛ اگر جا نشد کارت‌ها کمی روی هم می‌روند ولی دست از صفحه بیرون نمی‌زند.
+static func step_for(count: int) -> float:
+	var slot: float = SLOT_WIDTH * scale_for(count)
+	if count <= 1:
+		return slot
+	return minf(slot, (USABLE_WIDTH - slot) / float(count - 1))
 
 
 func _update_target_positions() -> void:
-	max_hand_spread = int(minf(CARD_STEP * (_held_cards.size() + 1), MAX_SPREAD))
+	max_hand_spread = int(step_for(_held_cards.size()) * (_held_cards.size() + 1))
 	super._update_target_positions()
 
 
 func _update_card_states() -> void:
 	super._update_card_states()
+	var hand_scale: Vector2 = Vector2.ONE * scale_for(_held_cards.size())
 	for card: Card in _held_cards:
-		card.original_scale = HAND_SCALE
+		card.original_scale = hand_scale
 		if card.current_state == DraggableObject.DraggableState.IDLE or card.current_state == DraggableObject.DraggableState.MOVING:
-			card.create_tween().tween_property(card, "scale", HAND_SCALE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			card.create_tween().tween_property(card, "scale", hand_scale, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## کارتی که الان زیر انگشت کشیده می‌شود، یا null.
