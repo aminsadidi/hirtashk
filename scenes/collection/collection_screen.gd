@@ -26,6 +26,11 @@ const DECK_COLUMNS: int = 6
 const DECK_CARD_SCALE: float = 0.98
 const ABILITY_COLOR: Color = Color(1.0, 0.9, 0.65)
 const LOCKED: Color = Color(0.42, 0.42, 0.55, 0.9)
+## قرص شمار دسته: لبه‌ی فیروزه‌ای وقتی دسته کامل است، طلایی وقتی هنوز کارت کم دارد.
+const COUNT_BG: Color = Color(0.06, 0.06, 0.18)
+const COUNT_FULL: Color = Color(0.3, 0.8, 0.75)
+const COUNT_SHORT: Color = Color(0.95, 0.68, 0.3)
+const COUNT_FONT: int = 32
 
 ## پیشرفت بازیکن (با player زنده)؛ اگر ست نشود از فایل خوانده می‌شود. save_path برای تست.
 var save: SaveData
@@ -64,6 +69,7 @@ var _keyword: Label
 @onready var _deck_box: VBoxContainer = %DeckBox
 @onready var _deck_grid: GridContainer = %DeckGrid
 @onready var _deck_count: Label = %DeckCount
+var _count_pill: PanelContainer
 @onready var _save_button: Button = %SaveButton
 @onready var _grid: GridContainer = %Grid
 @onready var _back: Button = %BackButton
@@ -82,6 +88,10 @@ func _ready() -> void:
 	if save == null:
 		save = PlayerData.load(save_path)
 	deck = save.deck.duplicate()
+	_count_pill = Pill.wrap(_deck_count, COUNT_BG, COUNT_SHORT)
+	_count_pill.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
+	_count_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_deck_count.add_theme_font_size_override("font_size", COUNT_FONT)
 	_build_eras()
 	_build_cells()
 	_cards_tab.pressed.connect(_set_mode.bind(false))
@@ -333,6 +343,9 @@ func _refresh() -> void:
 				deck_cards[i].show_info()
 	var valid: bool = PlayerData.deck_valid(deck, col)
 	_deck_count.text = "%s/%s" % [Fa.digits(deck.size()), Fa.digits(SaveData.DECK_SIZE)]
+	var edge: Color = COUNT_FULL if deck.size() == SaveData.DECK_SIZE else COUNT_SHORT
+	(_count_pill.get_theme_stylebox("panel") as StyleBoxFlat).border_color = edge
+	_deck_count.add_theme_color_override("font_color", edge.lightened(0.6))
 	_save_button.disabled = not valid
 
 
