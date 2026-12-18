@@ -114,6 +114,19 @@ custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 text = "SETTINGS_HAPTICS"
 
+[node name="ErrorReportsToggle" type="CheckButton" parent="Column/Panel/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+text = "SETTINGS_ERROR_REPORTS"
+
+[node name="ErrorReportsHint" type="Label" parent="Column/Panel/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "SETTINGS_ERROR_REPORTS_HINT"
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="Fill" type="Control" parent="Column"]
 layout_mode = 2
 size_flags_vertical = 3
