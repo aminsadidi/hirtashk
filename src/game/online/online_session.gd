@@ -12,8 +12,6 @@ var opponent_hand_count: int = 0
 ## [من، حریف]
 var deck_counts: Array[int] = [0, 0]
 var deadline_ms: int = 0
-## حریف ربات سرور است (باید به بازیکن گفته شود).
-var vs_bot: bool = false
 ## نام و امتیاز حریف از match_start.opponent؛ خالی / -۱ = ناشناخته (سرور قدیمی).
 var opponent_name: String = ""
 var opponent_rating: int = -1
@@ -60,7 +58,6 @@ func load_view(msg: Dictionary) -> bool:
 	var counts: Array = d.get("deck_counts", [0, 0])
 	deck_counts.assign([int(counts[0]), int(counts[1])] if counts.size() == 2 else [0, 0])
 	deadline_ms = int(msg.get("deadline_ms", deadline_ms))
-	vs_bot = bool(msg.get("vs_bot", vs_bot))
 	_load_opponent(msg.get("opponent"))
 	return true
 
