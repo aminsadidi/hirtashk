@@ -29,6 +29,7 @@ CHESTS_EMPTY,خالی
 CHESTS_EMPTY_HINT,با برد در بازی صندوق می‌گیری
 CHESTS_GREAT,عالی!
 CHESTS_LOCKED,قفل
+CHESTS_WAITING,قفل، پس از صندوقِ در حال باز شدن
 CHESTS_NAME_FMT,صندوق %s
 CHESTS_NEW,جدید!
 CHESTS_OPEN,باز کن

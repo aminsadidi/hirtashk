@@ -39,10 +39,12 @@ func test_slot_states_render() -> void:
 	assert_str((_row(runner, 0)["type"] as Label).text).is_equal("صندوق چوبی")
 	assert_str((_row(runner, 0)["state"] as Label).text).is_equal("در حال باز شدن ۰۲:۳۴:۱۰")
 	assert_bool((_row(runner, 0)["button"] as Button).disabled).is_true()
+	assert_bool((_row(runner, 0)["button"] as Button).visible).is_false() # زمان و نوار جای دکمه‌ی بی‌کار
 	assert_str((_row(runner, 1)["type"] as Label).text).is_equal("صندوق نقره‌ای")
-	assert_str((_row(runner, 1)["state"] as Label).text).is_equal("قفل")
+	assert_str((_row(runner, 1)["state"] as Label).text).is_equal("قفل، پس از صندوقِ در حال باز شدن")
 	assert_str((_row(runner, 1)["button"] as Button).text).is_equal("شروع باز کردن")
 	assert_bool((_row(runner, 1)["button"] as Button).disabled).is_true() # دیگری در حال باز شدن است
+	assert_bool((_row(runner, 1)["button"] as Button).visible).is_false()
 	assert_str((_row(runner, 2)["type"] as Label).text).is_equal("صندوق طلایی")
 	assert_str((_row(runner, 2)["state"] as Label).text).is_equal("آماده")
 	assert_bool((_row(runner, 2)["button"] as Button).disabled).is_false()

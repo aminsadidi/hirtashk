@@ -139,7 +139,7 @@ func _refresh_row(i: int, chests: ChestSlots, t: int, busy: bool) -> void:
 	type_label.add_theme_color_override("font_color", TYPE_COLORS[type])
 	match status:
 		"locked":
-			state_label.text = tr("CHESTS_LOCKED")
+			state_label.text = tr("CHESTS_WAITING") if busy else tr("CHESTS_LOCKED")
 			button.text = tr("CHESTS_START_OPEN")
 			button.disabled = busy
 		"unlocking":
@@ -151,6 +151,7 @@ func _refresh_row(i: int, chests: ChestSlots, t: int, busy: bool) -> void:
 			button.text = tr("CHESTS_OPEN")
 			button.disabled = false
 	button.theme_type_variation = &"PrimaryButton" if status == "ready" else &""
+	button.visible = not button.disabled # دکمه‌ی خاکستری بی‌کار شکسته به نظر می‌آمد؛ زمان و نوار کافی است
 
 
 func _on_slot(i: int) -> void:
