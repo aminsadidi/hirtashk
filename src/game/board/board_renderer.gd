@@ -10,6 +10,8 @@ const OPPONENT_SPAWN_HEIGHT: float = 200.0
 var cards: Dictionary = {}
 ## uid -> def_id نمایش‌داده‌شده ("hidden" برای پشت کارت)؛ تغییرش یعنی گره از نو ساخته شود.
 var _faces: Dictionary = {}
+## سطح کارت‌های بازیکن (شناسه -> سطح) برای تصویر رده؛ کارت‌های حریف رده‌ی ۱ می‌مانند.
+var levels: Dictionary = {}
 
 var _manager: CardManager
 var _hand: Hand
@@ -167,6 +169,8 @@ func _refresh(session: MatchSession, card: BoardCard, ci: CardInstance) -> void:
 	if card.card_info.get("hidden", false):
 		card.show_info()
 		return
+	if ci.owner == 0:
+		card.card_info["level"] = int(levels.get(ci.def_id, 1))
 	card.card_info["cost"] = RulesEngine.card_cost(session.state, ci)
 	card.card_info["power"] = ci.power()
 	card.show_info()

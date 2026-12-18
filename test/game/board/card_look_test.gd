@@ -68,3 +68,11 @@ func test_tier_marks_follow_level_and_light_mode() -> void:
 	assert_int(top.get_shader_parameter("tier")).is_equal(4)
 	assert_bool(top.get_shader_parameter("tier_fx")).is_true()
 	assert_bool(CardLook.face_material("common", "myth", "kaveh", false, true, 10).get_shader_parameter("tier_fx")).is_false()
+
+
+func test_board_passes_player_card_levels() -> void:
+	var col: Collection = Collection.new()
+	col.add_card("rostam")
+	col.cards["rostam"]["level"] = 7
+	col.add_card("kaveh")
+	assert_dict(Board.card_levels(col)).is_equal({"rostam": 7, "kaveh": 1})
