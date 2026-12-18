@@ -28,11 +28,11 @@ const RARITY_METAL: Dictionary = {
 	"epic": [Color(1.0, 0.96, 0.78), Color(0.91, 0.72, 0.29), Color(0.56, 0.37, 0.07), Color(1.0, 0.8, 0.35), 0.45, 1.0],
 	"legendary": [Color(0.66, 0.77, 1.0), Color(0.21, 0.34, 0.84), Color(0.05, 0.11, 0.4), Color(0.45, 0.75, 1.0), 0.9, 1.0],
 }
-## آسمان، زمین و نوع منظره‌ی هر دوره (۰ کوه، ۱ ستون، ۲ جنگل).
+## آسمان بالا و پایین هر دوره (پشت پهلوان یا نشان کارتِ بی‌نقاشی).
 const ERA_SCENERY: Dictionary = {
-	"myth": [Color(0.18, 0.1, 0.4), Color(1.0, 0.7, 0.36), Color(0.17, 0.08, 0.25), 0],
-	"kings": [Color(0.42, 0.14, 0.06), Color(0.97, 0.84, 0.54), Color(0.24, 0.09, 0.04), 1],
-	"modern": [Color(0.04, 0.21, 0.25), Color(0.79, 0.9, 0.65), Color(0.04, 0.16, 0.15), 2],
+	"myth": [Color(0.18, 0.1, 0.4), Color(1.0, 0.7, 0.36)],
+	"kings": [Color(0.42, 0.14, 0.06), Color(0.97, 0.84, 0.54)],
+	"modern": [Color(0.04, 0.21, 0.25), Color(0.79, 0.9, 0.65)],
 }
 const ERA_KEYS: Dictionary = {"myth": "CARD_ERA_MYTH", "kings": "CARD_ERA_KINGS", "modern": "CARD_ERA_MODERN"}
 const KIND_KEYS: Dictionary = {"hero": "CARD_KIND_HERO", "soldier": "CARD_KIND_SOLDIER"}
@@ -65,8 +65,6 @@ static func face_material(rarity: String, era: String, card_id: String, back: bo
 	var sky: Array = ERA_SCENERY.get(era, ERA_SCENERY["myth"])
 	mat.set_shader_parameter("sky_top", sky[0])
 	mat.set_shader_parameter("sky_bottom", sky[1])
-	mat.set_shader_parameter("ground_color", sky[2])
-	mat.set_shader_parameter("scenery", sky[3])
 	var tier: int = art_tier(level)
 	var art: Texture2D = tier_art(card_id, tier, "bg")
 	if art == null:

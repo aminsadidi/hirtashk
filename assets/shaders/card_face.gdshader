@@ -16,8 +16,6 @@ uniform float glow_strength : hint_range(0.0, 1.0) = 0.0;
 uniform float foil : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 sky_top : source_color = vec4(0.18, 0.1, 0.4, 1.0);
 uniform vec4 sky_bottom : source_color = vec4(1.0, 0.7, 0.36, 1.0);
-uniform vec4 ground_color : source_color = vec4(0.17, 0.08, 0.25, 1.0);
-uniform int scenery = 0; // ۰ کوه، ۱ ستون، ۲ جنگل
 uniform bool has_art = false;
 uniform sampler2D art_texture : filter_linear_mipmap, repeat_disable;
 uniform vec4 art_rect = vec4(0.0, 0.0, 1.0, 1.0); // برش cover: offset.xy, scale.zw
@@ -90,78 +88,20 @@ vec3 metal(float t) {
 	return mix(c, metal_mid.rgb, smoothstep(0.85, 1.0, s));
 }
 
-vec3 scenery_color(vec2 p) {
-	// p درون طاق: x از ۹ تا ۹۱، y از ۸ تا ۱۲۰.
-	float v = clamp((p.y - 8.0) / 112.0, 0.0, 1.0);
-	vec3 c = mix(sky_top.rgb, sky_bottom.rgb, smoothstep(0.05, 0.85, v));
-	vec2 sun = vec2(68.0, 52.0);
-	c = mix(c, vec3(1.0, 0.92, 0.7), fill(length(p - sun) - 11.0) * 0.85);
-	c += vec3(1.0, 0.85, 0.5) * 0.25 * exp(-length(p - sun) / 18.0);
-	if (scenery == 0) {
-		float m1 = 112.0 - max(0.0, 60.0 - abs(p.x - 38.0) * 1.3);
-		float m2 = 120.0 - max(0.0, 40.0 - abs(p.x - 78.0) * 1.1);
-		float snow = step(m1, p.y) * step(p.y, m1 + 7.0) * step(p.y, 66.0);
-		c = mix(c, mix(ground_color.rgb, sky_top.rgb, 0.35), step(m1, p.y));
-		c = mix(c, vec3(0.97), snow);
-		c = mix(c, ground_color.rgb, step(m2, p.y));
-	} else if (scenery == 1) {
-		float cols = 0.0;
-		for (int i = 0; i < 4; i++) {
-			float x = (i < 2) ? 16.0 + float(i) * 14.0 : 70.0 + float(i - 2) * 14.0;
-			float top = 58.0 + mod(float(i) * 7.0, 13.0);
-			cols = max(cols, fill(sd_box(p - vec2(x, top + 30.0), vec2(3.2, 30.0))));
-			cols = max(cols, fill(sd_box(p - vec2(x, top), vec2(7.0, 2.6))));
-		}
-		cols = max(cols, step(108.0, p.y));
-		c = mix(c, ground_color.rgb, cols);
-	} else {
-		float trees = step(110.0, p.y);
-		for (int i = 0; i < 5; i++) {
-			float x = 6.0 + float(i) * 22.0;
-			float top = 50.0 + mod(float(i) * 17.0, 26.0);
-			float w = (p.y - top) * 0.32;
-			trees = max(trees, step(abs(p.x - x), w) * step(top, p.y));
-		}
-		c = mix(c, ground_color.rgb, trees);
-	}
-	return c;
-}
-
-
-// پهلوان پیش‌فرض (بدون تصویر): نیم‌تنه با کلاه‌خود پَردار و نیزه‌ای که از بالای قاب بیرون می‌زند.
-// خروجی: فاصله‌ی علامت‌دار؛ مختصات p به پیکسل کارت.
-float sd_figure(vec2 p, float breathe) {
-	vec2 q = (p - vec2(54.0, 124.0)) / (1.15 + breathe * 0.01);
-	float body = sd_round_box(q - vec2(0.0, -12.0), vec2(31.0, 20.0), 16.0);
-	body = min(body, length((q - vec2(-21.0, -28.0)) * vec2(1.0, 1.3)) - 10.0);
-	body = min(body, length((q - vec2(21.0, -28.0)) * vec2(1.0, 1.3)) - 10.0);
-	body = min(body, sd_box(q - vec2(0.0, -38.0), vec2(5.5, 6.0)));
-	body = min(body, length(q - vec2(0.0, -50.0)) - 10.0);
-	body = min(body, max(length(q - vec2(0.0, -54.0)) - 12.0, q.y + 54.0));
-	// تیغه‌ی کلاه‌خود و پر
-	body = min(body, sd_box(q - vec2(0.0, -70.0), vec2(1.6, 6.0)));
-	float plume = length((q - vec2(5.0 + (q.y + 78.0) * -0.6, -78.0)) * vec2(1.6, 1.0)) - 5.0;
-	body = min(body, plume);
-	// نیزه سمت چپ، نوکش از طاق بیرون می‌زند
-	body = min(body, sd_box(q - vec2(-33.0, -46.0), vec2(1.4, 48.0)));
-	body = min(body, sd_box(q - vec2(-33.0, -98.0), vec2(max(0.0, 3.6 - abs(q.y + 98.0) * 0.45), 8.0)));
-	return body * 1.15;
-}
-
-// رنگ پهلوان پیش‌فرض: جوهر تیره با نور لبه از سمت خورشید و سایه‌روشن ملایم.
-vec4 figure_color(vec2 p, float breathe) {
-	float d = sd_figure(p, breathe);
-	float a = fill(d);
-	if (a <= 0.0) {
-		return vec4(0.0);
-	}
-	// نور از سمت خورشید (بالا راست): لبه‌ی روبه‌نور روشن‌تر و پهن‌تر.
-	float lit = clamp((sd_figure(p + vec2(-2.0, 2.0), breathe) - d) * 0.8, 0.0, 1.0);
-	vec3 ink = mix(vec3(0.2, 0.11, 0.26), vec3(0.05, 0.03, 0.09), smoothstep(30.0, 125.0, p.y));
-	vec3 rim = mix(sky_bottom.rgb, vec3(1.0, 0.95, 0.85), 0.5);
-	float edge = 1.0 - smoothstep(0.0, 1.2 + lit * 2.2, -d);
-	vec3 col = mix(ink, rim, edge * (0.35 + lit * 0.65));
-	return vec4(col, a);
+// کارتی که هنوز نقاشی ندارد: آسمان دوره با کاشی گره‌ی کم‌رنگ و ستاره‌ی طلایی تپنده در میان طاق
+// (جای سایه‌ی ساده‌ی پهلوان که کنار کارت‌های نقاشی‌شده خام دیده می‌شد).
+vec3 emblem_color(vec2 p, float t) {
+	vec3 sky = mix(sky_top.rgb, sky_bottom.rgb, smoothstep(10.0, 120.0, p.y));
+	sky = mix(sky * 0.55, sky, exp(-length(p - vec2(50.0, 50.0)) / 34.0));
+	vec2 tile = mod(p + 12.0, 24.0) - 12.0;
+	sky = mix(sky, GOLD.rgb, fill(abs(sd_star8(tile, 9.0)) - 0.5) * 0.16);
+	vec2 m = p - vec2(50.0, 50.0);
+	float pulse = 0.75 + 0.25 * sin(t * 1.6);
+	sky += GOLD.rgb * 0.45 * pulse * exp(-max(sd_star8(m, 20.0), 0.0) / 6.0);
+	sky = mix(sky, GOLD.rgb, fill(abs(sd_star8(m, 20.0)) - 1.3));
+	sky = mix(sky, mix(sky_top.rgb, vec3(0.04, 0.06, 0.2), 0.5), fill(sd_star8(m, 20.0) + 2.2));
+	sky = mix(sky, GOLD.rgb, fill(abs(length(m) - 8.5) - 1.1) * pulse);
+	return sky;
 }
 
 vec4 card_back(vec2 p) {
@@ -223,7 +163,7 @@ void fragment() {
 			scene_rgb = mix(sky_top.rgb * 0.55, sky_bottom.rgb, halo * 0.85);
 			scene_rgb *= 0.75 + 0.25 * smoothstep(130.0, 20.0, par.y);
 		} else {
-			scene_rgb = scenery_color(par);
+			scene_rgb = emblem_color(par, t);
 		}
 		// تیرگی پایین طاق برای خوانایی نام
 		scene_rgb = mix(scene_rgb, PANEL.rgb, smoothstep(92.0, 116.0, p.y) * 0.88);
@@ -243,8 +183,6 @@ void fragment() {
 				fig.a *= 1.0 - smoothstep(0.18, 0.4, green);
 				fig.g = min(fig.g, max(fig.r, fig.b) + 0.04);
 			}
-		} else if (!has_art) {
-			fig = figure_color(fp, breathe);
 		}
 		// درون طاق کامل؛ بیرون طاق فقط بالای شانه‌ی طاق (سر، پر، نوک نیزه) روی قاب می‌آید.
 		card = over(card, vec4(fig.rgb, 1.0), fig.a * fill(win));
