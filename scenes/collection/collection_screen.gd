@@ -288,7 +288,7 @@ func _refresh_detail() -> void:
 	_ability.visible = not def.text_fa.is_empty()
 	_name.text = tr("COLLECTION_NAME_FMT") % [def.name_fa, Fa.digits(lv)]
 	_name.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
-	_info.text = tr("COLLECTION_INFO_FMT") % [tr(RARITY_NAMES[def.rarity]), tr(ERA_NAMES[def.era]), Fa.digits(def.cost), Fa.digits(def.power)]
+	_info.text = tr("COLLECTION_INFO_FMT") % [tr(RARITY_NAMES[def.rarity]), tr(ERA_NAMES[def.era])] # هزینه و قدرت روی خود کارت پیداست
 	var err: String = col.check_level_up(_selected)
 	if err == "max_level":
 		_progress.text = tr("COLLECTION_MAX_LEVEL")
