@@ -50,6 +50,7 @@ var _detail_holder: Control
 var _detail_card: BoardCard
 var _copies_bar: ProgressBar
 var _ability: Label
+var _keyword: Label
 
 @onready var _coins: Label = %Coins
 @onready var _cards_tab: Button = %CardsTab
@@ -259,6 +260,7 @@ func _build_detail_extras() -> void:
 	_ability.add_theme_color_override("font_color", ABILITY_COLOR)
 	box.add_child(_ability)
 	box.move_child(_ability, _info.get_index() + 1)
+	_keyword = AbilityTag.make_before(_ability)
 	_copies_bar = ProgressBar.new()
 	_copies_bar.show_percentage = false
 	_copies_bar.custom_minimum_size = Vector2(0, 26)
@@ -282,7 +284,7 @@ func _refresh_detail() -> void:
 	var lv: int = col.level_of(_selected)
 	_detail_card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def}
 	_detail_card.show_info()
-	_ability.text = def.text_fa
+	AbilityTag.show(_keyword, _ability, def.text_fa)
 	_ability.visible = not def.text_fa.is_empty()
 	_name.text = tr("COLLECTION_NAME_FMT") % [def.name_fa, Fa.digits(lv)]
 	_name.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
