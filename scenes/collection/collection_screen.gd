@@ -174,7 +174,7 @@ func _add_cell_card(cell: Button, def: CardDef) -> BoardCard:
 	card.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	cell.add_child(card)
 	_ignore_mouse(card)
-	card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def}
+	card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": save.player.collection.level_of(def.id)}
 	card.show_info()
 	card.can_be_interacted_with = false
 	card.size = Vector2(100, 140)
@@ -292,7 +292,7 @@ func _refresh_detail() -> void:
 	var col: Collection = save.player.collection
 	var def: CardDef = db.cards[_selected]
 	var lv: int = col.level_of(_selected)
-	_detail_card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def}
+	_detail_card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": save.player.collection.level_of(def.id)}
 	_detail_card.show_info()
 	AbilityTag.show(_keyword, _ability, def.text_fa)
 	_ability.visible = not def.text_fa.is_empty()
@@ -339,7 +339,7 @@ func _refresh() -> void:
 		if has:
 			var def: CardDef = db.cards[deck[i]]
 			if deck_cards[i].card_info.get("id", "") != def.id:
-				deck_cards[i].card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def}
+				deck_cards[i].card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": save.player.collection.level_of(def.id)}
 				deck_cards[i].show_info()
 	var valid: bool = PlayerData.deck_valid(deck, col)
 	_deck_count.text = "%s/%s" % [Fa.digits(deck.size()), Fa.digits(SaveData.DECK_SIZE)]

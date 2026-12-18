@@ -51,7 +51,7 @@ func show_info() -> void:
 	var def: CardDef = card_info.get("def") as CardDef
 	var era: String = def.era if def != null else ""
 	var id: String = card_info.get("id", "")
-	_face_art.material = CardLook.face_material(rarity, era, id)
+	_face_art.material = CardLook.face_material(rarity, era, id, false, SettingsStore.light(), int(card_info.get("level", 1)))
 	_back_art.material = CardLook.face_material(rarity, era, id, true)
 
 

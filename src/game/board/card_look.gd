@@ -3,6 +3,9 @@ extends RefCounted
 ## ظاهر کارت: قاب فلزی هر کمیابی (سفالی، مسی، زرین، لاجوردی)، منظره‌ی درون طاق بر پایه‌ی دوره،
 ## و برچسب‌های فارسی دوره، نوع و کمیابی. شیدر card_face.gdshader این رنگ‌ها را می‌کشد.
 
+## هر چند سطح کارت یک رده‌ی تصویر تازه (رده‌های ۱ تا ۴).
+const LEVELS_PER_TIER: int = 3
+const MAX_TIER: int = 4
 const FACE_SHADER: Shader = preload("res://assets/shaders/card_face.gdshader")
 const ART_DIR: String = "res://assets/art/cards/"
 
@@ -41,7 +44,7 @@ static func framed(base: StyleBox, rarity: String) -> StyleBox:
 
 ## ماده‌ی شیدر تازه برای چهره‌ی یک کارت (هر کارت ماده‌ی خودش را دارد).
 ## light: جلوه‌های سبک (بدون برق و هاله)؛ پیش‌فرض از تنظیمات بازیکن.
-static func face_material(rarity: String, era: String, card_id: String, back: bool = false, light: bool = SettingsStore.light()) -> ShaderMaterial:
+static func face_material(rarity: String, era: String, card_id: String, back: bool = false, light: bool = SettingsStore.light(), level: int = 1) -> ShaderMaterial:
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = FACE_SHADER
 	mat.set_shader_parameter("is_back", back)
@@ -59,14 +62,15 @@ static func face_material(rarity: String, era: String, card_id: String, back: bo
 	mat.set_shader_parameter("sky_bottom", sky[1])
 	mat.set_shader_parameter("ground_color", sky[2])
 	mat.set_shader_parameter("scenery", sky[3])
-	var art: Texture2D = art_for(card_id, "_bg")
+	var tier: int = art_tier(level)
+	var art: Texture2D = tier_art(card_id, tier, "bg")
 	if art == null:
 		art = art_for(card_id)
 	mat.set_shader_parameter("has_art", art != null)
 	if art != null:
 		mat.set_shader_parameter("art_texture", art)
 		mat.set_shader_parameter("art_rect", cover_rect(art.get_size(), Vector2(82, 112)))
-	var figure: Texture2D = art_for(card_id, "_fg")
+	var figure: Texture2D = tier_art(card_id, tier, "fg")
 	mat.set_shader_parameter("has_figure", figure != null)
 	if figure != null:
 		mat.set_shader_parameter("figure_texture", figure)
@@ -80,6 +84,22 @@ static func art_for(card_id: String, layer: String = "") -> Texture2D:
 	if card_id.is_empty() or not ResourceLoader.exists(path):
 		return null
 	return load(path) as Texture2D
+
+
+## رده‌ی تصویر با سطح کارت: ۱-۳ رده‌ی ۱، ۴-۶ رده‌ی ۲، ۷-۹ رده‌ی ۳، سطح ۱۰ رده‌ی ۴ (پهلوانی که از قاب بیرون می‌زند).
+static func art_tier(level: int) -> int:
+	@warning_ignore("integer_division")
+	return clampi((level - 1) / LEVELS_PER_TIER + 1, 1, MAX_TIER)
+
+
+## تصویر یک لایه («bg» یا «fg») برای این رده؛ اگر رده‌ی بالا هنوز تصویر ندارد، رده‌ی پایین‌تر.
+## نام‌ها: رده‌ی ۱ <id>_bg.png، رده‌های بالاتر <id>_t<n>_bg.png (رده‌ی ۲ پهلوان تازه ندارد).
+static func tier_art(card_id: String, tier: int, layer: String) -> Texture2D:
+	for t: int in range(clampi(tier, 1, MAX_TIER), 0, -1):
+		var art: Texture2D = art_for(card_id, ("_" if t == 1 else "_t%d_" % t) + layer)
+		if art != null:
+			return art
+	return null
 
 
 ## برش «cover»: تصویر بدون کشیدگی کل پنجره را پر می‌کند و از وسط-بالا بریده می‌شود.

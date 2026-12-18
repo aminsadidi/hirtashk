@@ -1,0 +1,26 @@
+extends GdUnitTestSuite
+
+
+func test_art_tier_follows_card_level() -> void:
+	assert_int(CardLook.art_tier(1)).is_equal(1)
+	assert_int(CardLook.art_tier(3)).is_equal(1)
+	assert_int(CardLook.art_tier(4)).is_equal(2)
+	assert_int(CardLook.art_tier(6)).is_equal(2)
+	assert_int(CardLook.art_tier(7)).is_equal(3)
+	assert_int(CardLook.art_tier(9)).is_equal(3)
+	assert_int(CardLook.art_tier(10)).is_equal(4)
+
+
+func test_art_tier_is_clamped() -> void:
+	assert_int(CardLook.art_tier(0)).is_equal(1)
+	assert_int(CardLook.art_tier(25)).is_equal(CardLook.MAX_TIER)
+
+
+func test_missing_tier_art_falls_back_to_null_without_files() -> void:
+	assert_object(CardLook.tier_art("no_such_card", 4, "fg")).is_null()
+	assert_object(CardLook.tier_art("", 1, "bg")).is_null()
+
+
+func test_face_material_accepts_level() -> void:
+	var mat: ShaderMaterial = CardLook.face_material("legendary", "myth", "rostam", false, true, 10)
+	assert_object(mat).is_not_null()
