@@ -2,7 +2,8 @@ class_name Store
 extends RefCounted
 ## فروشگاه: فهرست محصول‌ها، انتخاب درگاه، خرید، ثبت بدون تکرار، مصرف و بازیابی.
 ## خرید فقط از راه مایکت (MyketBackend)؛ در ادیتور FakeBackend. وضعیت‌ها با status_changed می‌آیند:
-## purchasing | success | cancelled | failed | full | owned | unavailable | restored | nothing_to_restore
+## purchasing | success | cancelled | failed | full | owned | unavailable | restored | nothing_to_restore | rejected
+## پیش از جایزه‌ی هر توکنِ تازه، verifier (سرور بازی) می‌پرسد؛ فقط «نامعتبر» جایزه را رد می‌کند (rejected).
 
 signal status_changed(code: String)
 signal prices_changed
@@ -23,20 +24,22 @@ const PRODUCTS: Dictionary = {
 }
 
 var backend: StoreBackend
+var verifier: PurchaseVerifier
 var save_path: String = ""
 var ledger_path: String = PurchaseLedger.DEFAULT_PATH
 var prices: Dictionary = {}  # sku -> String
 var ready: bool = false
 
-var _busy: String = ""  # "" | "buy" | "restore" | "recover"
+var _busy: String = ""  # "" | "buy" | "restore" | "recover"؛ در حال تأیید خرید هم همان حالت قبلی می‌ماند
 var _buying: String = ""
 var _query_mode: String = ""  # حالتی که پرس‌وجوی در جریان را شروع کرده (_busy باید همین باشد تا پاک شود)
 var _restore_wanted: bool = false  # restore() هنگام بازیابی فشرده شد: پایانش باید وضعیت بدهد
 var _restored_any: bool = false
 
 
-func _init(p_backend: StoreBackend = null, p_save_path: String = "", p_ledger_path: String = PurchaseLedger.DEFAULT_PATH) -> void:
+func _init(p_backend: StoreBackend = null, p_save_path: String = "", p_ledger_path: String = PurchaseLedger.DEFAULT_PATH, p_verifier: PurchaseVerifier = null) -> void:
 	backend = p_backend if p_backend != null else pick_backend()
+	verifier = p_verifier if p_verifier != null else pick_verifier()
 	save_path = p_save_path
 	ledger_path = p_ledger_path
 	backend.connected.connect(_on_connected)
@@ -51,6 +54,13 @@ static func pick_backend() -> StoreBackend:
 	if not myket.is_available() and OS.has_feature("editor"):
 		return FakeBackend.new()
 	return myket
+
+
+## با آدرس سرور تنظیم‌شده، تأیید سرور؛ وگرنه verifier بی‌سرور (همیشه «نامعلوم»).
+static func pick_verifier() -> PurchaseVerifier:
+	if OnlineClient.server_url() != "":
+		return ServerPurchaseVerifier.new()
+	return PurchaseVerifier.new()
 
 
 ## تکی بودن (بسته‌ی شروع) و جای خالی صندوق را نمی‌بیند؛ فقط جایزه را اعمال می‌کند.
@@ -106,7 +116,7 @@ func block_reason(sku: String) -> String:
 ## خرید؛ پیش از پرداخت جای صندوق و تکراری نبودن را می‌سنجد.
 func buy(sku: String) -> void:
 	if is_busy():
-		if _busy == "recover":
+		if _busy == "recover" or _busy == "verify":
 			status_changed.emit("purchasing")  # رابط «منتظر بمان» نشان می‌دهد؛ خرید همزمان با بازیابی شروع نمی‌شود
 		return
 	var reason: String = block_reason(sku)
@@ -143,19 +153,33 @@ func _query(mode: String) -> void:
 	backend.query_owned()
 
 
-## جایزه را یک‌بار می‌دهد و مصرفی را مصرف می‌کند. "success" | "duplicate" | "full" | "unknown".
+## جایزه را یک‌بار می‌دهد و مصرفی را مصرف می‌کند. "success" | "duplicate" | "full" | "unknown" | "rejected".
+## توکن تازه پیش از جایزه با verifier سنجیده می‌شود (await)؛ "rejected" = سرور خرید را نامعتبر دانست:
+## جایزه نیست، توکن ثبت نمی‌شود و مایکت هم دست نمی‌خورد (مصرف نمی‌شود).
 func process(sku: String, token: String, grant_rewards: bool = true) -> String:
 	if not PRODUCTS.has(sku) or token == "":
 		return "unknown"
 	var ledger: PurchaseLedger = PurchaseLedger.load_from(ledger_path)
 	var result: String = "duplicate"
 	if not ledger.has(token):
+		if grant_rewards and not _is_granted(token):
+			@warning_ignore("redundant_await")  # verifier پایه ناهمگام نیست؛ سرور هست
+			var verdict: String = await verifier.verify(sku, token)
+			if verdict == PurchaseVerifier.INVALID:
+				_clear_pending(sku)
+				return "rejected"
+			ledger = PurchaseLedger.load_from(ledger_path)  # در انتظار سرور ممکن است عوض شده باشد
 		result = _apply(sku, token, ledger, grant_rewards)
 		if result != "success":
 			return result
 	if PRODUCTS[sku]["consumable"]:
 		backend.consume(sku, token)
 	return result
+
+
+## توکن در خودِ پروفایل داده‌شده ثبت است (خرابی میان ذخیره‌ی پروفایل و دفتر): دیگر به سرور نمی‌رود.
+func _is_granted(token: String) -> bool:
+	return PlayerData.load(save_path).granted_tokens.has(token)
 
 
 func _apply(sku: String, token: String, ledger: PurchaseLedger, grant_rewards: bool) -> String:
@@ -196,19 +220,24 @@ func _on_purchase_finished(result: Dictionary) -> void:
 	if _busy != "buy":
 		return
 	var sku: String = _buying
+	if not result.get("ok", false):
+		_busy = ""
+		_buying = ""
+		_clear_pending(sku)
+		if result.get("cancelled", false):
+			status_changed.emit("cancelled")
+		else:
+			status_changed.emit("failed")
+			if int(result.get("code", 0)) == ALREADY_OWNED_CODE:
+				_query("recover")
+		return
+	var paid: String = str(result.get("sku", ""))
+	var outcome: String = await process(paid if paid != "" else sku, str(result.get("token", "")))  # _busy می‌ماند تا تأیید تمام شود
 	_busy = ""
 	_buying = ""
-	if not result.get("ok", false):
-		_clear_pending(sku)
-	if result.get("cancelled", false):
-		status_changed.emit("cancelled")
-	elif not result.get("ok", false):
-		status_changed.emit("failed")
-		if int(result.get("code", 0)) == ALREADY_OWNED_CODE:
-			_query("recover")
+	if outcome == "rejected":
+		status_changed.emit("rejected")
 	else:
-		var paid: String = str(result.get("sku", ""))
-		var outcome: String = process(paid if paid != "" else sku, str(result.get("token", "")))
 		status_changed.emit("failed" if outcome == "unknown" else ("full" if outcome == "full" else "success"))
 
 
@@ -221,11 +250,8 @@ func _clear_pending(sku: String) -> void:
 func _on_owned(purchases: Array) -> void:
 	var mode: String = _query_mode
 	_query_mode = ""
-	if _busy == mode:
-		_busy = ""
-	if _restore_wanted:
-		_restore_wanted = false
-		mode = "restore"
+	var owns_busy: bool = _busy == mode  # تا پایانِ تأیید یکی‌یکی، _busy می‌ماند (خرید و بازیابی همزمان شروع نمی‌شود)
+	var rejected_any: bool = false
 	_restored_any = false
 	for p: Variant in purchases:
 		if not p is Dictionary:
@@ -237,10 +263,21 @@ func _on_owned(purchases: Array) -> void:
 			# یا توکنِ هرگز پردازش‌نشده) پرداخت بوده و جایزه نیامده است: جایزه داده می‌شود.
 			var ledger: PurchaseLedger = PurchaseLedger.load_from(ledger_path)
 			if not ledger.starter_pack or ledger.is_pending(sku):
-				_restored_any = process(sku, token) == "success" or _restored_any
+				var outcome: String = await process(sku, token)
+				_restored_any = outcome == "success" or _restored_any
+				rejected_any = outcome == "rejected" or rejected_any
 		elif PRODUCTS.has(sku):
-			_restored_any = process(sku, token) == "success" or _restored_any
+			var outcome: String = await process(sku, token)
+			_restored_any = outcome == "success" or _restored_any
+			rejected_any = outcome == "rejected" or rejected_any
+	if owns_busy:
+		_busy = ""
+	if _restore_wanted:
+		_restore_wanted = false
+		mode = "restore"
 	if _restored_any:
 		status_changed.emit("restored")
+	elif rejected_any:
+		status_changed.emit("rejected")
 	elif mode == "restore":
 		status_changed.emit("nothing_to_restore")

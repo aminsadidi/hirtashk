@@ -20,9 +20,23 @@ const SWAY_SECONDS: float = 2.6
 @onready var _card: BoardCard = %BigCard
 
 
+## بزرگ‌نما الان باز است؟
+static func is_open(tree: SceneTree) -> bool:
+	return tree.get_first_node_in_group(GROUP) != null
+
+
+## بزرگ‌نمای باز را می‌بندد؛ true اگر بازی بود (مثلاً دکمه‌ی بازگشت اندروید پیش از خروج از تخته).
+static func close_open(tree: SceneTree) -> bool:
+	var zoom: CardZoom = tree.get_first_node_in_group(GROUP) as CardZoom
+	if zoom == null:
+		return false
+	zoom.close()
+	return true
+
+
 ## پنل را روی ریشه‌ی درخت می‌گذارد (یکی در هر زمان). level رده‌ی تصویر کارت را تعیین می‌کند.
 static func open(host: Node, def: CardDef, level: int = 1) -> CardZoom:
-	if host.get_tree().get_first_node_in_group(GROUP) != null:
+	if is_open(host.get_tree()):
 		return null
 	var zoom: CardZoom = (load(SCENE_PATH) as PackedScene).instantiate() as CardZoom
 	host.get_tree().root.add_child(zoom)
@@ -61,6 +75,12 @@ func show_def(def: CardDef, level: int = 1) -> void:
 	UiMotion.play_intro([_panel])
 
 
+## فوراً از گروه خارج می‌شود تا تا پایان فریم جلوی بازشدن بعدی یا بستن دوباره را نگیرد.
+func close() -> void:
+	remove_from_group(GROUP)
+	queue_free()
+
+
 func _on_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
-		queue_free()
+		close()

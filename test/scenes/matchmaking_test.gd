@@ -216,3 +216,55 @@ func test_online_button_is_enabled_with_server_url() -> void:
 	var button: Button = runner.find_child("OnlineButton")
 	assert_bool(button.disabled).is_false()
 	assert_str(button.text).is_equal("MENU_ONLINE")
+
+
+func test_room_code_normalizer_accepts_persian_digits_and_spaces() -> void:
+	assert_str(Matchmaking.normalize_room_code(" ab۲۳ c٤٥ ")).is_equal("AB23C45")
+	assert_str(Matchmaking.normalize_room_code("k7\u200cm9")).is_equal("K7M9")
+	assert_str(Matchmaking.normalize_room_code("")).is_empty()
+
+
+func test_join_with_persian_digits_sends_ascii_code() -> void:
+	_welcome()
+	_screen._show_join()
+	(_screen.find_child("JoinEdit", true, false) as LineEdit).text = "ab۲۳۴۵"
+	_screen._join_room()
+	assert_str(_fake.last("join_room")["code"]).is_equal("AB2345")
+
+
+func test_join_with_short_code_is_refused_locally() -> void:
+	_welcome()
+	_screen._show_join()
+	(_screen.find_child("JoinEdit", true, false) as LineEdit).text = "AB2"
+	_screen._join_room()
+	assert_dict(_fake.last("join_room")).is_empty()
+	assert_str(_status()).is_equal(tr("MM_ERR_ROOM_NOT_FOUND"))
+
+
+func test_connection_lost_while_searching_requeues_quietly_then_shows_error() -> void:
+	_welcome()
+	assert_int(_screen.state).is_equal(Matchmaking.State.SEARCHING)
+	var opens: int = _fake.opens
+	for attempt: int in Matchmaking.MAX_AUTO_RETRIES:
+		_fake.state = WebSocketPeer.STATE_CLOSED # شبکه عوض شد / اپ از پس‌زمینه برگشت
+		_client._process(0.1)
+		assert_int(_screen.state).is_equal(Matchmaking.State.CONNECTING)
+		assert_int(_fake.opens).is_equal(opens + attempt + 1)
+		_client._process(0.1)
+		_fake.inbox.append('{"t":"welcome","v":1}')
+		_client._process(0.1)
+		assert_int(_screen.state).is_equal(Matchmaking.State.SEARCHING)
+	_fake.state = WebSocketPeer.STATE_CLOSED
+	_client._process(0.1)
+	assert_int(_screen.state).is_equal(Matchmaking.State.ERROR)
+	assert_str(_status()).is_equal(tr("MM_ERR_LOST"))
+
+
+func test_server_busy_and_limit_errors_have_persian_messages() -> void:
+	_welcome()
+	_client.handle_text('{"t":"error","code":"queue_full","msg":"x"}')
+	assert_str(_status()).is_equal(tr("MM_ERR_QUEUE_FULL"))
+	_screen._on_main_pressed()
+	_welcome()
+	_client.handle_text('{"t":"error","code":"rate_limited","msg":"x"}')
+	assert_str(_status()).is_equal(tr("MM_ERR_LIMIT"))

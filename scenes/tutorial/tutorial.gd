@@ -15,6 +15,8 @@ var flow: TutorialFlow = TutorialFlow.new()
 var board: Board
 var session: MatchSession
 var pointer: CoachPointer
+var _leaving: bool = false
+var _done: bool = false
 
 @onready var _coach: PanelContainer = %Coach
 @onready var _step_label: Label = %StepLabel
@@ -24,6 +26,7 @@ var pointer: CoachPointer
 
 
 func _ready() -> void:
+	StoryRun.reset()
 	session = MatchSession.start(SEED, BotSim.DECK, BotSim.DECK, COMMANDERS, PassiveBot.new())
 	board = BOARD_SCENE.instantiate() as Board
 	board.session = session  # تا تخته جلسه‌ی خودش را نسازد
@@ -39,8 +42,15 @@ func _ready() -> void:
 	pointer = CoachPointer.new()
 	add_child(pointer)
 	_refresh()
-	await get_tree().process_frame
-	await get_tree().process_frame
+	# با await روی process_frame نه: اگر صحنه پیش از این دو فریم آزاد شود، await روی نود آزادشده خطا می‌دهد.
+	get_tree().process_frame.connect(_attach_first_frame, CONNECT_ONE_SHOT)
+
+
+func _attach_first_frame() -> void:
+	get_tree().process_frame.connect(_attach_board, CONNECT_ONE_SHOT)
+
+
+func _attach_board() -> void:
 	board.attach(session)
 	await get_tree().create_timer(POINTER_DELAY).timeout
 	_point()
@@ -98,6 +108,13 @@ func _playable_card() -> Card:
 
 ## ذخیره‌ی «آموزش دیده شد». رد کردن به منو برمی‌گردد؛ پایان عادی پنل را کمی نشان می‌دهد و بازی ادامه دارد.
 func _finish(skipped: bool) -> void:
+	if skipped:
+		if _leaving:
+			return
+		_leaving = true
+	elif _done:
+		return
+	_done = true
 	var data: SaveData = SaveStore.load_from(save_path)
 	data.tutorial_done = true
 	SaveStore.save(data, save_path)
@@ -108,8 +125,13 @@ func _finish(skipped: bool) -> void:
 	_step_label.text = tr("TUTORIAL_DONE")
 	_next.hide()
 	_skip.hide()
-	await get_tree().create_timer(FINAL_TEXT_SECONDS).timeout
-	_coach.hide()
+	# تایمرِ فرزندِ همین نود: اگر بازیکن پیش از پایان برگردد و صحنه آزاد شود، await روی نود آزادشده نمی‌ماند.
+	var timer: Timer = Timer.new()
+	timer.one_shot = true
+	timer.wait_time = FINAL_TEXT_SECONDS
+	timer.timeout.connect(_coach.hide)
+	add_child(timer)
+	timer.start()
 
 
 func _notification(what: int) -> void:

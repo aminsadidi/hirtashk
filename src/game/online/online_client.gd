@@ -33,6 +33,12 @@ signal backup_saved(at: int)
 ## پاسخ restore؛ blob = null یعنی پشتیبانی نیست.
 signal restore_received(blob: Variant, at: int)
 signal leaderboard_received(msg: Dictionary)
+## پاسخ verify_purchase (docs/online-protocol.md).
+signal purchase_verified(msg: Dictionary)
+## حریف قطع شد (connected=false) یا برگشت؛ فقط وسط مسابقه.
+signal opponent_status(connected: bool)
+## سرور اعتبارنامه‌ی ذخیره‌شده را نشناخت و پروفایل تازه ساخت (پروفایل قبلی در account.prev_pid می‌ماند).
+signal profile_replaced
 
 enum Phase { IDLE, CONNECTING, ONLINE, RECONNECTING }
 
@@ -42,8 +48,12 @@ const PING_SECONDS: float = 25.0
 const CONNECT_SECONDS: float = 10.0
 const RECONNECT_SECONDS: float = 30.0
 const RETRY_SECONDS: float = 2.0
+## پس از پینگ، اگر این‌قدر هیچ پیامی از سرور نیامد اتصال مرده است (مثلاً تعویض Wi-Fi/داده) و دوباره وصل می‌شویم.
+const PONG_GRACE_SECONDS: float = 8.0
 const DEVICE_PATH: String = "user://device_id"
 const MAX_PER_FRAME: int = 64
+## سقف حجم پیام report (سرور بعد از welcome تا ۲۵۶ کیلوبایت می‌پذیرد).
+const MAX_REPORT_BYTES: int = 200 * 1024
 
 var transport: OnlineTransport = WsTransport.new()
 var url: String = server_url()
@@ -64,8 +74,10 @@ var _elapsed: float = 0.0 # از شروع اتصال یا قطعی
 var _attempt: float = 0.0 # از آخرین open
 var _ping_in: float = PING_SECONDS
 var _retry_in: float = 0.0
+var _pong_wait: float = 0.0 # >0: پینگ فرستاده شده و منتظر هر پیامی از سرور هستیم
 var _hello_sent: bool = false
 var _welcomed: bool = false
+var _welcome_wait: float = 0.0 # ثانیه‌های گذشته از ارسال hello تا welcome
 
 
 static func server_url() -> String:
@@ -94,6 +106,7 @@ func connect_to_server() -> void:
 	load_account()
 	phase = Phase.CONNECTING
 	_elapsed = 0.0
+	_retry_in = 0.0
 	_open_attempt()
 
 
@@ -117,13 +130,17 @@ func disconnect_from_server() -> void:
 	phase = Phase.IDLE
 	token = ""
 	_welcomed = false
+	_retry_in = 0.0
+	_report_sent = []
 
 
 func _open_attempt() -> void:
 	_attempt = 0.0
 	_ping_in = PING_SECONDS
+	_pong_wait = 0.0
 	_hello_sent = false
 	_welcomed = false
+	_welcome_wait = 0.0
 	if transport.open(url) != OK:
 		_dropped()
 
@@ -157,19 +174,45 @@ func _on_open(delta: float) -> void:
 			hello["pid"] = account.pid
 			hello["secret"] = account.secret
 		transport.send_text(JSON.stringify(hello))
+	if not _welcomed:
+		_welcome_wait += delta
+		if _welcome_wait > CONNECT_SECONDS:
+			_dropped() # سوکت باز است ولی welcome نیامد
+			return
 	for _i: int in MAX_PER_FRAME:
 		var text: Variant = transport.next_text()
 		if text == null:
 			break
+		_pong_wait = 0.0 # هر پیام یعنی اتصال زنده است
 		handle_text(String(text))
+		if phase == Phase.IDLE:
+			return # حین پردازش پیام قطع شد (مثلاً bad_version)
+	if _pong_wait > 0.0:
+		_pong_wait -= delta
+		if _pong_wait <= 0.0:
+			_dropped() # نیمه‌باز: سوکت باز است ولی سرور جواب نمی‌دهد
+			return
 	_ping_in -= delta
 	if _ping_in <= 0.0:
-		_ping_in = PING_SECONDS
-		send({"t": "ping"})
+		_probe()
+
+
+## پینگ و شروع انتظار برای پاسخ.
+func _probe() -> void:
+	_ping_in = PING_SECONDS
+	if send({"t": "ping"}) and _pong_wait <= 0.0:
+		_pong_wait = PONG_GRACE_SECONDS
+
+
+## بعد از برگشت اپ از پس‌زمینه سوکت شاید مرده باشد؛ همان لحظه می‌سنجیم، نه ۲۵ ثانیه بعد.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and can_send():
+		_probe()
 
 
 func _dropped() -> void:
 	transport.close()
+	_report_sent = []
 	var was_welcomed: bool = _welcomed
 	_welcomed = false
 	if token.is_empty():
@@ -191,6 +234,7 @@ func _dropped() -> void:
 
 func _give_up() -> void:
 	transport.close()
+	_report_sent = []
 	phase = Phase.IDLE
 	token = ""
 	_welcomed = false
@@ -220,6 +264,8 @@ func handle_text(text: String) -> void:
 			restore_received.emit(msg.get("blob") if msg.get("blob") is String else null, int(msg.get("at", 0)))
 		"leaderboard":
 			leaderboard_received.emit(msg)
+		"purchase_verified":
+			purchase_verified.emit(msg)
 		"report_ok":
 			_on_report_ok()
 		"queued":
@@ -232,6 +278,9 @@ func handle_text(text: String) -> void:
 				match_started.emit(msg)
 		"opponent_locked":
 			opponent_locked.emit(int(msg.get("turn", 0)))
+		"opponent_status":
+			if msg.get("connected") is bool:
+				opponent_status.emit(msg["connected"])
 		"rajaz":
 			rajaz_received.emit(msg)
 		"turn":
@@ -263,12 +312,17 @@ func _send_report() -> void:
 	var q: ErrorReportQueue = ErrorReportQueue.load_from(report_path)
 	if q.items.is_empty():
 		return
-	_report_sent = q.items.duplicate(true)
-	send(q.to_message())
+	var msg: Dictionary = q.to_message()
+	while (msg["items"] as Array).size() > 1 and JSON.stringify(msg).to_utf8_buffer().size() > MAX_REPORT_BYTES:
+		(msg["items"] as Array).pop_front() # قدیمی‌ترین‌ها اول حذف می‌شوند
+	if send(msg):
+		_report_sent = (msg["items"] as Array).duplicate(true)
 
 
 ## فقط همان مواردی که فرستاده شد از صف برداشته می‌شود (خطاهای تازه‌تر می‌مانند).
 func _on_report_ok() -> void:
+	if _report_sent.is_empty():
+		return # report_ok بدون گزارش در انتظار (بعد از خطا یا قطعی) نادیده گرفته می‌شود
 	var q: ErrorReportQueue = ErrorReportQueue.load_from(report_path)
 	var keep: Array = []
 	for it: Dictionary in q.items:
@@ -286,9 +340,12 @@ func _on_report_ok() -> void:
 
 
 func _on_error(code: String, text: String) -> void:
+	_report_sent = [] # شاید پاسخ به report بود؛ welcome بعدی دوباره تلاش می‌کند
 	error_received.emit(code, text)
 	if code == "bad_token" and not token.is_empty():
 		_give_up()
+	elif code == "bad_version":
+		disconnect_from_server() # سرور هم می‌بندد؛ بدون این، پیام «به‌روز کن» با «اتصال برقرار نشد» جایگزین می‌شد
 
 
 ## profile (و در صورت وجود secret، یعنی پروفایل تازه، اعتبارنامه) را در حساب نگه می‌دارد و می‌نویسد.
@@ -298,7 +355,10 @@ func _store_profile(msg: Dictionary) -> void:
 	var new_pid: String = str((raw as Dictionary).get("pid", "")) if raw is Dictionary else ""
 	var new_secret: String = str(msg.get("secret", "")) if msg.get("secret") is String else ""
 	if not new_secret.is_empty() and not new_pid.is_empty():
+		var replaced: bool = account.has_credentials() and account.pid != new_pid
 		account.set_credentials(new_pid, new_secret)
+		if replaced:
+			profile_replaced.emit()
 	if profile.is_empty() and new_secret.is_empty():
 		return
 	if not profile.is_empty():

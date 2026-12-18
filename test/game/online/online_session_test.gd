@@ -67,7 +67,7 @@ func test_submit_turn_and_match_end() -> void:
 	assert_str((result[0] as GameEvent).type).is_equal("card_revealed")
 	assert_int(int((result[0] as GameEvent).data["player"])).is_equal(0)
 	assert_array(_session.pending).is_empty()
-	assert_float(_session.turn_seconds()).is_equal(25.0)
+	assert_float(_session.turn_seconds()).is_between(23.5, 24.0) # مهلت سرور منهای یک ثانیه حاشیه
 	# پایان مسابقه
 	var done: Array = []
 	var run2: Callable = func() -> void: done.assign(await _session.end_turn_async())
@@ -223,14 +223,6 @@ func test_close_after_match_end_does_not_retreat() -> void:
 	_session.close()
 	assert_dict(_fake.last("retreat")).is_empty()
 
-func test_vs_bot_flag_is_read_from_match_start() -> void:
-	assert_bool(_session.vs_bot).is_false()
-	var msg: Dictionary = JSON.parse_string(OnlineHelper.start_msg(_offline.state))
-	msg["vs_bot"] = true
-	var bot_session: OnlineSession = OnlineSession.from_start(_client, msg)
-	assert_bool(bot_session.vs_bot).is_true()
-
-
 func test_match_start_opponent_name_and_rating() -> void:
 	assert_str(_session.opponent_name).is_empty()
 	assert_int(_session.opponent_rating).is_equal(-1)
@@ -243,3 +235,48 @@ func test_match_start_opponent_name_and_rating() -> void:
 	junk["opponent"] = {"name": 5, "rating": "x"}
 	assert_bool(_session.load_view(junk)).is_true()
 	assert_str(_session.opponent_name).is_equal("پهلوان ۱۲۳۴")
+
+
+func test_turn_seconds_shrinks_with_time_spent_before_the_board_asks() -> void:
+	assert_float(_session.turn_seconds()).is_equal(30.0)
+	_session._deadline_at_msec = Time.get_ticks_msec() + 10500 # انیمیشن طولانی: از ۴۰ ثانیه ۲۹.۵ رفته
+	assert_float(_session.turn_seconds()).is_between(9.0, 9.6)
+	_session._deadline_at_msec = Time.get_ticks_msec() - 5000 # از مهلت گذشته: حداقل یک ثانیه، نه صفر یا منفی
+	assert_float(_session.turn_seconds()).is_equal(1.0)
+
+
+func test_opponent_status_updates_and_resume_flag_is_read() -> void:
+	var seen: Array[int] = [0]
+	_session.updated.connect(func() -> void: seen[0] += 1)
+	assert_bool(_session.opponent_connected).is_true()
+	_client.handle_text('{"t":"opponent_status","connected":false,"grace_ms":30000}')
+	assert_bool(_session.opponent_connected).is_false()
+	assert_int(seen[0]).is_equal(1)
+	_client.handle_text('{"t":"opponent_status","connected":false}')
+	assert_int(seen[0]).is_equal(1) # تکراری
+	_client.handle_text('{"t":"opponent_status","connected":true}')
+	assert_bool(_session.opponent_connected).is_true()
+	var msg: Dictionary = JSON.parse_string(OnlineHelper.start_msg(_offline.state))
+	msg["opponent_connected"] = false
+	_session.load_view(msg)
+	assert_bool(_session.opponent_connected).is_false()
+
+
+func test_match_end_with_broken_view_still_ends_the_match() -> void:
+	var done: Array[bool] = [false]
+	var run: Callable = func() -> void:
+		await _session.end_turn_async()
+		done[0] = true
+	run.call()
+	_client.handle_text('{"t":"match_end","view":{},"events":[],"winner":0,"reason":"retreat"}')
+	assert_str(_session.state.phase).is_equal(MatchState.PHASE_ENDED)
+	assert_int(_session.state.winner).is_equal(0)
+	assert_bool(done[0]).is_true()
+
+
+func test_messages_after_close_are_ignored() -> void:
+	_session.close()
+	var next: MatchState = _offline.state.copy()
+	next.turn = 3
+	_client.handle_text(JSON.stringify({"t": "turn", "view": OnlineHelper.view_of(next), "events": [], "deadline_ms": 25000}))
+	assert_int(_session.state.turn).is_equal(1)

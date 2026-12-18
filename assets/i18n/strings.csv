@@ -139,6 +139,7 @@ SHOP_STATUS_FULL,جای خالی برای صندوق نداری؛ اول یکی 
 SHOP_STATUS_NOTHING_TO_RESTORE,خریدی برای بازیابی پیدا نشد
 SHOP_STATUS_OWNED,این بسته را قبلاً خریده‌ای
 SHOP_STATUS_PURCHASING,در حال خرید…
+SHOP_STATUS_REJECTED,خرید تأیید نشد. اگر پرداخت کرده‌اید با پشتیبانی تماس بگیرید.
 SHOP_STATUS_RESTORED,خریدها بازیابی شد
 SHOP_STATUS_SUCCESS,خرید موفق
 SHOP_STATUS_UNAVAILABLE,فروشگاه در دسترس نیست — مایکت نصب نیست
@@ -206,14 +207,18 @@ MM_ERR_ROOM_NOT_FOUND,اتاقی با این کد پیدا نشد
 MM_ERR_ROOM_FULL,این اتاق پر است یا بازی‌اش شروع شده
 MM_ERR_ROOM_EXPIRED,اتاق منقضی شد؛ دوباره بساز
 MM_ERR_BAD_MESSAGE,درخواست نامعتبر بود؛ کد را بررسی کن
-BOARD_OPPONENT_BOT,حریف: ربات
 MM_ERR_UNREACHABLE,اتصال برقرار نشد؛ اینترنت یا سرور را بررسی کن
 MM_ERR_LOST,ارتباط با سرور قطع شد
 MM_ERR_VERSION,نسخه‌ی بازی قدیمی است؛ آن را به‌روز کن
 MM_ERR_FULL,سرور شلوغ است؛ کمی بعد دوباره تلاش کن
 MM_ERR_DECK,دسته‌ی تو در بازی آنلاین پذیرفته نشد
 MM_ERR_GENERIC,خطایی رخ داد؛ دوباره تلاش کن
+MM_ERR_QUEUE_FULL,صف بازی پر است؛ کمی بعد دوباره تلاش کن
+MM_ERR_LIMIT,درخواست‌های زیادی فرستاده شد؛ کمی صبر کن و دوباره تلاش کن
 BOARD_RECONNECTING,اتصال قطع است؛ چند لحظه صبر کن…
+BOARD_DROP_FARR,فرّ این نوبتت برای این کارت کافی نیست.
+BOARD_DROP_FULL,این سنگر جای خالی ندارد.
+BOARD_DROP_INVALID,این کارت را نمی‌شود اینجا گذاشت.
 DAILY_TITLE,جایزه‌ی ورود روزانه
 DAILY_DAY_FMT,روز %s
 DAILY_COINS_FMT,%s سکه
@@ -223,7 +228,6 @@ DAILY_GOT_COINS_FMT,%s سکه گرفتی!
 DAILY_GOT_CHEST_FMT,صندوق %s گرفتی!
 DAILY_CHEST_FULL_FMT,جای خالی برای صندوق نبود؛ به‌جایش %s سکه گرفتی!
 BOARD_OPPONENT_RATED_FMT,%s، امتیاز %s
-BOARD_OPPONENT_BOT_TAG_FMT,%s (ربات)
 MENU_ACCOUNT,حساب من
 ACCOUNT_TITLE,حساب من
 ACCOUNT_CONNECTING,در حال اتصال به سرور…
@@ -244,6 +248,8 @@ ACCOUNT_RECOVERED,حساب بازیابی شد
 ACCOUNT_ERR_BAD_CODE,این کد درست نیست
 ACCOUNT_ERR_LIMIT,تلاش‌های زیادی شد؛ کمی بعد دوباره امتحان کن
 ACCOUNT_ERR_GENERIC,خطایی رخ داد؛ دوباره تلاش کن
+ACCOUNT_ERR_VERSION,نسخه‌ی بازی قدیمی است؛ آن را به‌روز کن
+ACCOUNT_ERR_FULL,سرور شلوغ است؛ کمی بعد دوباره تلاش کن
 ACCOUNT_BACKUP_BUTTON,پشتیبان‌گیری ابری
 ACCOUNT_BACKUP_DONE,پشتیبان ذخیره شد
 ACCOUNT_BACKUP_AT_FMT,آخرین پشتیبان: %s
@@ -268,6 +274,8 @@ LB_ME_FMT,رتبه‌ی تو: %s، امتیاز %s، %s برد
 LB_ME_NONE,هنوز در این هفته بازی رتبه‌دار نکرده‌ای
 LB_EMPTY,این هفته هنوز کسی بازی رتبه‌دار نکرده است
 LB_OFFLINE,برای دیدن جدول به اینترنت وصل شو
+LB_ERR_VERSION,نسخه‌ی بازی قدیمی است؛ آن را به‌روز کن
+LB_ERR_GENERIC,دریافت جدول ممکن نشد؛ کمی بعد دوباره تلاش کن
 LB_LOADING,در حال دریافت جدول…
 SETTINGS_ERROR_REPORTS,ارسال گزارش خطا (ناشناس)
 SETTINGS_ERROR_REPORTS_HINT,اگر روشن باشد، متن خطاهای بازی و شماره‌ی نسخه هنگام بازی آنلاین به سرور فرستاده می‌شود تا ایرادها را درست کنیم. هیچ اطلاعات شخصی فرستاده نمی‌شود.

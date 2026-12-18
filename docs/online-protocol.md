@@ -53,6 +53,7 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `backup` | `blob: string` (the save, at most 64 KiB = 65,536 bytes UTF-8) | store the save in the cloud |
 | `restore` | – | fetch the stored save |
 | `leaderboard` | – | this week's ranking |
+| `verify_purchase` | `sku: string`, `token: string` (the Myket purchase token) | ask the server to check a Myket purchase before the client grants the reward |
 | `ping` | – | keep-alive, only after 25 s without any other client message (the server closes a socket silent for 60 s) |
 
 `get_recovery`, `recover`, `backup`, `restore` and `leaderboard` need a welcomed connection and work in the lobby and during a match.
@@ -67,10 +68,12 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `backup_ok` | `at` (unix seconds) | the save is stored |
 | `restore_data` | `blob: string \| null`, `at` (unix seconds, absent when `blob` is null) | answer to `restore` |
 | `leaderboard` | `week: "2026-W51"`, `top: [{rank, name, rating, wins}]` (up to 50), `me: {rank, rating, wins} \| null` | answer to `leaderboard` |
+| `purchase_verified` | `sku`, `token`, `valid: bool`, `purchaseTime` (when valid) or `reason` (when not) | answer to `verify_purchase`. `reason` is one of `not_configured`, `not_found`, `not_purchased`, `token_used`, `unavailable`, `bad_request`. The server binds a valid token to the first profile (`pid`) that verifies it |
 | `queued` | – | waiting for an opponent |
 | `room_created` | `code` (6 chars) | your friend room is open; share the code |
-| `match_start` | `match_id`, `token` (for `resume`), `view`, `events`, `deadline_ms`, `vs_bot: bool`, `opponent: {name, rating}` | match begins, turn 1 is open. `vs_bot` is `true` when the opponent is a server bot, `false` for a human (also repeated on `resume`). `opponent` is the opponent's display name and current rating (for a bot: a generated name and a rating within 50 of yours); repeated on `resume`, not sent with `turn` |
+| `match_start` | `match_id`, `token` (for `resume`), `view`, `events`, `deadline_ms`, `opponent: {name, rating}` | match begins, turn 1 is open. The message is the same for a human and a server bot (the client is not told which; older servers also sent `vs_bot`, which the client ignores). `opponent` is the opponent's display name and current rating (for a bot: a generated name and a rating within 50 of yours); repeated on `resume`, not sent with `turn` |
 | `opponent_locked` | `turn` | the opponent has submitted (no content) |
+| `opponent_status` | `connected: bool`, `grace_ms` (with `false`) | the opponent's socket dropped (30 s to `resume`) or returned; `match_start` on `resume` also carries `opponent_connected`. Additive: old clients ignore it |
 | `rajaz` | `view`, `events` | someone called rajaz (events say who) |
 | `turn` | `view`, `events`, `deadline_ms` | turn resolved; the next turn is open |
 | `match_end` | `view`, `events`, `winner` (0 = you, 1 = opponent, 2 = draw, -1 = no result), `reason` | match over |
@@ -78,6 +81,8 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `pong` | – | reply to ping |
 
 `deadline_ms` is the time left to submit, in milliseconds (server clock not exposed).
+
+If the match ended while you were offline, `resume` is answered with that player's `match_end` (kept 2 min) instead of `bad_token`. If both players miss two turns in a row the match ends with `winner: -1`, `reason: "abandoned"` (no result).
 
 `resume` is answered with a `match_start` carrying the current view (`events: []`, the same `token`,
 the remaining `deadline_ms`) plus `locked` / `opponent_locked` booleans. A second `resume` for the same token
@@ -100,14 +105,14 @@ by the next `begin_turn` events. `match_start`/`turn` repeat for every turn; `ra
   (the longer waiter's time counts); the closest ratings are paired first, and the queue is re-checked every second. New
   players all start at 1000, so they pair at once. A player who has waited `BOT_AFTER_MS` (default 20 s, env
   overridable) in the queue with no human opponent is paired with a **server bot** (unless they sent
-  `bots: false`); the client sees `vs_bot: true` in `match_start` and must show that to the player.
+  `bots: false`); `match_start` looks exactly like a human match (no bot flag).
   The bot is the GreedyBot (TypeScript port, identical choices to the
   GDScript `GreedyBot`): it plays a copy of the player's deck/commander/letter, submits right after each turn opens
   (the player gets `opponent_locked` at once), never calls `rajaz` and never retreats; it does not use the
-  commander's farman. A bot match is a normal match (same timers, `resume`, `match_end`) and is logged with `vs_bot: true`.
+  commander's farman. A bot match is a normal match (same timers, `resume`, `match_end`) and is logged server-side with `vs_bot: true` (never sent to the client).
 - Friend rooms: `create_room{deck, commander, letter}` → `room_created{code}`. The code is 6 characters from
   `23456789ABCDEFGHJKMNPQRSTUVWXYZ` (no 0/O/1/I/L), unique among rooms that are open or running. The friend sends
-  `join_room{code, deck, commander, letter}` (code is case-insensitive); both players then get `match_start` with `vs_bot: false`.
+  `join_room{code, deck, commander, letter}` (code is case-insensitive); both players then get `match_start`.
   A connection may hold at most one open room (a second `create_room` gets `bad_message`), and cannot create/join a room
   while queued or in a match (and cannot `queue` while it has an open room). `cancel_room` closes it; closing the socket does too.
   A room that nobody joined within `ROOM_TTL_MS` (default 10 min) is removed and the creator gets `error{code:"room_expired"}`.

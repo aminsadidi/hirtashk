@@ -206,3 +206,12 @@ func test_no_server_url_is_offline_without_connecting() -> void:
 
 func test_normalize_code() -> void:
 	assert_str(AccountScreen.normalize_code(" abcd-efgh jkmn ")).is_equal("ABCDEFGHJKMN")
+
+
+func test_old_version_message_is_not_replaced_by_offline() -> void:
+	_open("")
+	_client._process(0.1)
+	_recv('{"t":"error","code":"bad_version","msg":"server speaks v2"}')
+	_client._process(1.0)
+	assert_str(_status()).is_equal(tr("ACCOUNT_ERR_VERSION"))
+	assert_bool(_screen.online).is_false()

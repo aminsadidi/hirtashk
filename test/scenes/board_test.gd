@@ -170,11 +170,11 @@ func _online_session(vs_bot: bool) -> OnlineSession:
 	return OnlineSession.from_start(client, msg)
 
 
-func test_opponent_header_says_bot_only_for_server_bot() -> void:
+func test_opponent_header_never_says_bot() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(BOARD)
 	var board: Board = _board(runner)
 	var label: Label = board.find_child("OpponentLabel", true, false)
-	board.attach(_online_session(true))
-	assert_str(label.text).is_equal(tr("BOARD_OPPONENT_BOT"))
+	board.attach(_online_session(true))  # an old server that still sends vs_bot
+	assert_str(label.text).is_equal(tr("BOARD_OPPONENT"))
 	board.attach(_online_session(false))
 	assert_str(label.text).is_equal(tr("BOARD_OPPONENT"))

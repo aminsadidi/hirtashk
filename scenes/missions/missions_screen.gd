@@ -114,7 +114,7 @@ func _bar_style(color: Color, border: Color = Color.TRANSPARENT) -> StyleBoxFlat
 ## قاب مأموریتِ آماده‌ی گرفتن: حاشیه‌ی طلایی با هاله.
 func _refresh() -> void:
 	var t: int = _now()
-	if int(save.missions.get("day", -1)) != Missions.day_of(t):  # نیمه‌شب گذشته
+	if int(save.missions.get("day", -1)) < Missions.day_of(t):  # نیمه‌شب گذشته
 		_ensure_today()
 	_timer_label.text = tr("MISSIONS_REFRESH_FMT") % format_time(Missions.seconds_left(t))
 	for i: int in Missions.COUNT:

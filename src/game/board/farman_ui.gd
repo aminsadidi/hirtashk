@@ -6,6 +6,9 @@ const GLOW: Color = Color(0.95, 0.78, 0.35)
 const DIM: Color = Color(0.45, 0.45, 0.45)
 const INFO_SECONDS: float = 2.5
 
+## وضعیت انتخاب هدف یا صف فرمان عوض شد (تخته قفل کشیدن کارت‌ها را از نو می‌سنجد).
+signal targeting_changed
+
 var targeting: FarmanTargeting
 
 var _button: FarmanBar
@@ -97,6 +100,7 @@ func _redraw() -> void:
 				_glow_cards(targeting.cards())
 		FarmanTargeting.Mode.PICK_LOCATION:
 			_glow_locations(targeting.locations())
+	targeting_changed.emit()
 
 
 func _glow_cards(uids: Array[int]) -> void:

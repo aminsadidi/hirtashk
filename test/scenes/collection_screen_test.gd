@@ -186,3 +186,16 @@ func test_level_up_into_new_tier_announces_new_art() -> void:
 	runner.scene().call("_do_level_up") # ۳ به ۴: رده‌ی ۲
 	assert_int(col.level_of("kaveh")).is_equal(4)
 	assert_array(_toast_texts(runner.scene())).contains(["چهره‌ی تازه‌ی پهلوان!"])
+
+
+func test_saved_deck_with_unknown_card_does_not_crash() -> void:
+	var screen: Control = auto_free(load(SCREEN).instantiate())
+	var save: SaveData = SaveData.new()
+	save.player = Profile.new_profile(1, PlayerData.content())
+	save.deck = Profile.STARTER.duplicate()
+	save.deck[3] = "removed_card_id"
+	screen.set("save", save)
+	screen.set("save_path", PATH)
+	var runner: GdUnitSceneRunner = scene_runner(screen)
+	assert_int((runner.scene().get("deck") as Array).size()).is_equal(11)
+	assert_bool((runner.find_child("SaveButton") as Button).disabled).is_true()

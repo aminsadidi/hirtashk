@@ -21,7 +21,7 @@ const OPP_MEDALLION: float = 58.0
 const OFFLINE_RETRY_SECONDS: float = 2.0
 
 @onready var card_manager: CardManager = %CardManager
-@onready var hand: Hand = %Hand
+@onready var hand: PlayerHand = %Hand
 @onready var locations: Array[Node] = %Locations.get_children()
 @onready var _farr_label: Label = %FarrLabel
 @onready var _farr_orb: FarrOrb = %FarrOrb
@@ -43,6 +43,8 @@ var _left: bool = false
 var _time_left: float = TURN_SECONDS
 var _shown_turn: int = 0
 var _opp_medallion: CommanderMedallion
+## نمایش دوباره‌ی عقب‌افتاده تا کشیدن کارت تمام شود.
+var _render_after_drag: bool = false
 
 
 func _ready() -> void:
@@ -50,6 +52,9 @@ func _ready() -> void:
 	_farman = FarmanUi.new()
 	add_child(_farman)
 	_farman.setup(_farman_button, _renderer, locations)
+	_farman.targeting_changed.connect(_apply_locks)
+	hand.can_take = _can_move
+	hand.card_returned.connect(_on_card_returned)
 	_end_turn_button.pressed.connect(end_turn_pressed.emit)
 	_end_turn_button.pressed.connect(_end_turn)
 	UiMotion.add_press_bounce(_end_turn_button)
@@ -60,7 +65,9 @@ func _ready() -> void:
 	for i: int in locations.size():
 		var side: LocationSide = (locations[i] as LocationColumn).player_side
 		side.can_drop = _can_drop.bind(i)
+		side.can_move = _can_move
 		side.card_played.connect(_on_card_played.bind(i))
+		side.drop_rejected.connect(_on_drop_rejected.bind(i))
 	set_turn(1)
 	set_farr(0, 0)
 	await get_tree().process_frame # صبر برای چیدمان کامل ظرف‌ها
@@ -83,22 +90,20 @@ func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 	_add_opponent_medallion()
 	_time_left = session.turn_seconds()
 	_renderer.clear()
+	_render_after_drag = false
 	_render()
 	_taunts = TauntTracker.new(taunts) if not taunts.is_empty() else null
 	_say(_taunts.start_line() if _taunts != null else "")
 
 
-## «پهلوان ۱۲۳۴، امتیاز ۱۰۴۰»؛ برای ربات سرور «… (ربات)»؛ بدون اطلاعات حریف همان «حریف» / «حریف: ربات».
+## «پهلوان ۱۲۳۴، امتیاز ۱۰۴۰»؛ بدون اطلاعات حریف همان «حریف». حریف ربات و انسان یکسان نشان داده می‌شوند.
 func _opponent_text() -> String:
 	var online: OnlineSession = session as OnlineSession
-	if online == null:
+	if online == null or online.opponent_name.is_empty():
 		return tr("BOARD_OPPONENT")
-	if online.opponent_name.is_empty():
-		return tr("BOARD_OPPONENT_BOT" if online.vs_bot else "BOARD_OPPONENT")
-	var text: String = online.opponent_name
 	if online.opponent_rating >= 0:
-		text = tr("BOARD_OPPONENT_RATED_FMT") % [online.opponent_name, Fa.digits(online.opponent_rating)]
-	return tr("BOARD_OPPONENT_BOT_TAG_FMT") % text if online.vs_bot else text
+		return tr("BOARD_OPPONENT_RATED_FMT") % [online.opponent_name, Fa.digits(online.opponent_rating)]
+	return online.opponent_name
 
 
 ## نمایش دوباره‌ی افزایشی: کارت‌های بدون تغییر همان گره‌ها می‌مانند.
@@ -126,6 +131,8 @@ func set_turn(turn: int) -> void:
 
 func _process(delta: float) -> void:
 	_show_drop_hints()
+	if _render_after_drag and not _renderer.is_dragging():
+		_render()
 	if session == null or _busy or session.state.phase != MatchState.PHASE_ACTION:
 		return
 	_time_left -= delta
@@ -141,21 +148,104 @@ func _show_drop_hints() -> void:
 		(locations[i] as LocationColumn).set_drop_hint(dragging != null and _can_drop(dragging, i))
 
 
+## کارت‌ها فقط وقتی کشیده یا رها می‌شوند که نوبت باز است: در حل نوبت، پس از پایان مسابقه و هنگام انتخاب هدف فرمان نه.
+func _interaction_open() -> bool:
+	if session == null or _busy or _left or session.state.phase != MatchState.PHASE_ACTION:
+		return false
+	return _farman.targeting == null or not _farman.targeting.is_targeting()
+
+
+## uid کارت؛ کارتِ تازه‌ساخته تا پر شدن اطلاعاتش -۱ است.
+func _uid_of(card: Card) -> int:
+	return int(card.card_info.get("uid", -1))
+
+
+## کارت گذاشته‌شده‌ی همین نوبت هنوز جابه‌جا یا پس‌گرفتنی است؛ کارت‌های نوبت‌های قبل قفل‌اند.
+func _can_move(card: Card) -> bool:
+	return _interaction_open() and session.is_pending(_uid_of(card))
+
+
 func _can_drop(card: Card, loc: int) -> bool:
-	return not _busy and session != null and session.can_play(int(card.card_info["uid"]), loc)
+	if not _interaction_open():
+		return false
+	var uid: int = _uid_of(card)
+	return session.can_move(uid, loc) if session.is_pending(uid) else session.can_play(uid, loc)
 
 
 func _on_card_played(card: Card, loc: int) -> void:
-	var uid: int = int(card.card_info["uid"])
-	if session.play(uid, loc):
+	var uid: int = _uid_of(card)
+	var ok: bool = session.move_pending(uid, loc) if session.is_pending(uid) else session.play(uid, loc)
+	_free_card_history()
+	if ok:
 		Sfx.play("card_place")
 		Juice.flash_ring(self, card)
 		Haptics.buzz(PLACE_BUZZ_MS)
-		_show_farr()
-		PowerPreview.show(locations, session.preview())
-		_farman.refresh(session, _busy)
+		_after_pending_change()
 	else:
 		_render()
+
+
+## کارت گذاشته‌شده‌ی این نوبت دوباره به دست آمد.
+func _on_card_returned(card: Card) -> void:
+	_free_card_history()
+	if session.unplay(_uid_of(card)):
+		Sfx.play("card_place")
+		_after_pending_change()
+	else:
+		_render()
+
+
+## کارت روی سنگر رها شد ولی جا نگرفت؛ دلیلش را کوتاه می‌گوید (رها کردن روی همان سنگر خودِ کارت بی‌صدا برمی‌گردد).
+func _on_drop_rejected(card: Card, loc: int) -> void:
+	if session == null or _busy:
+		return
+	var uid: int = _uid_of(card)
+	if session.pending_location(uid) == loc:
+		return
+	var key: String = "BOARD_DROP_INVALID"
+	if (locations[loc] as LocationColumn).player_side.get_card_count() >= LocationSide.MAX_CARDS:
+		key = "BOARD_DROP_FULL"
+	elif _card_cost(uid) > session.farr_left() + (_card_cost(uid) if session.is_pending(uid) else 0):
+		key = "BOARD_DROP_FARR"
+	_say(tr(key))
+
+
+func _card_cost(uid: int) -> int:
+	var ci: CardInstance = RulesEngine.find_in(session.state.players[0].hand, uid)
+	return RulesEngine.card_cost(session.state, ci) if ci != null else 0
+
+
+## فریم‌ورک برای هر رها کردن یک HistoryElement (از نوع Object، بدون شمارش مرجع) می‌سازد و هرگز آزاد نمی‌کند؛
+## ما undo فریم‌ورک را به کار نمی‌بریم، پس بلافاصله آزادشان می‌کنیم تا در طول مسابقه نشت نکنند.
+func _free_card_history() -> void:
+	for element: HistoryElement in card_manager.history:
+		element.free()
+	card_manager.history.clear()
+
+
+## بعد از گذاشتن، جابه‌جایی یا پس‌گرفتن کارت: فرّ، پیش‌نمایش قدرت، فرمان و قفل‌ها.
+func _after_pending_change() -> void:
+	_show_farr()
+	_show_preview()
+	_farman.refresh(session, _busy)
+	_apply_locks()
+
+
+func _show_preview() -> void:
+	if session.pending.is_empty():
+		for column: LocationColumn in locations:
+			column.restore_totals()
+	else:
+		PowerPreview.show(locations, session.preview())
+
+
+## قفل کشیدن را به همه‌ی کارت‌های دست و تخته می‌رساند.
+func _apply_locks() -> void:
+	if session == null:
+		return
+	hand.locked = not _interaction_open()
+	for column: LocationColumn in locations:
+		column.player_side.refresh_locks()
 
 
 func _end_turn() -> void:
@@ -197,6 +287,9 @@ func _set_busy(busy: bool) -> void:
 	if busy:
 		UiMotion.nudge(_end_turn_button, false)
 	_busy = busy
+	if busy:
+		_renderer.cancel_drags() # مثلاً زمان وسط کشیدن تمام شد؛ کارت به دست یا جایگاهش برمی‌گردد
+	_apply_locks()
 	_end_turn_button.disabled = busy
 	_end_turn_button.text = tr("BOARD_RESOLVING") if busy else tr("BOARD_END_TURN") # در حین نبرد دکمه می‌گوید چه می‌گذرد
 	if session != null:
@@ -240,7 +333,12 @@ func _add_opponent_medallion() -> void:
 
 
 func _render() -> void:
+	if _renderer.is_dragging():
+		_render_after_drag = true # کارتِ در دست نباید زیر دست بازیکن جابه‌جا یا حذف شود
+		return
+	_render_after_drag = false
 	_renderer.render(session)
+	_show_preview()
 	set_turn(session.state.turn)
 	_show_farr()
 	_stake_bar.refresh(session, _busy)
@@ -256,6 +354,8 @@ func _settle() -> void:
 	await get_tree().process_frame
 	if is_inside_tree():
 		_renderer.relayout()
+		_apply_locks()
+		_show_preview()
 
 
 func _show_farr() -> void:
@@ -270,8 +370,8 @@ func _show_farr() -> void:
 func _show_result(verdicts: bool = true) -> void:
 	_set_busy(true)
 	# جایزه و ثبت داستان پیش از انیمیشن، تا بستن بازی در میانه چیزی را گم نکند.
-	var chest: String = MatchRewards.apply(session, StoryRun.active())
-	if StoryRun.active():
+	var chest: String = MatchRewards.apply(session, session.story)
+	if session.story:
 		StoryRun.record(session.state.winner)
 	if verdicts:
 		await _play_verdicts()
@@ -284,7 +384,7 @@ func _show_result(verdicts: bool = true) -> void:
 	Sfx.play("win" if session.state.winner == 0 else "lose")
 	Haptics.buzz(MATCH_END_BUZZ_MS)
 	screen.again_pressed.connect(_play_again)
-	if StoryRun.active():
+	if session.story:
 		screen.set_menu_label(tr("BOARD_MAP"))
 	screen.menu_pressed.connect(_leave)
 	match_finished.emit(session.state.winner)
@@ -305,9 +405,10 @@ func _leave() -> void:
 	if _left:
 		return
 	_left = true
+	_renderer.cancel_drags()
 	if session != null:
 		session.close()  # آنلاین: اگر مسابقه تمام نشده retreat می‌فرستد
-	get_tree().change_scene_to_file(StoryRun.MAP_SCENE if StoryRun.active() else MENU_SCENE)
+	get_tree().change_scene_to_file(StoryRun.MAP_SCENE if session != null and session.story else MENU_SCENE)
 
 
 func _play_again() -> void:
@@ -318,6 +419,15 @@ func _play_again() -> void:
 		get_tree().reload_current_scene()
 
 
+## بازگشت اندروید: اول بزرگ‌نما بسته می‌شود، بعد کشیدنِ در جریان لغو می‌شود، بعد انتخاب هدف فرمان؛ آخر خروج.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not _farman.cancel_targeting():
-		_leave()
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if CardZoom.close_open(get_tree()):
+			return
+		if _renderer.is_dragging():
+			_renderer.cancel_drags()
+		elif not _farman.cancel_targeting():
+			_leave()
+	elif what == NOTIFICATION_EXIT_TREE:
+		CardZoom.close_open(get_tree())
+		_free_card_history()

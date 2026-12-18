@@ -8,6 +8,8 @@ var bot: Bot
 var pending: Array[PlayAction] = []
 ## بازیکن در این مسابقه دست‌کم یک بار رجز خوانده (برای مأموریت‌ها).
 var rajaz_called: bool = false
+## فقط جلسه‌ی ساخته‌شده از StoryRun.make_session داستانی است (نتیجه‌اش ثبت می‌شود و تخته به نقشه برمی‌گردد).
+var story: bool = false
 
 ## وضعیت از بیرون عوض شد (فقط آنلاین)؛ تخته دوباره نمایش می‌دهد.
 @warning_ignore("unused_signal")
@@ -17,6 +19,8 @@ signal updated
 signal opponent_ready
 
 static var _db: ContentDb
+## تحلیل ناهمگام بات در جریان است (end_turn_async)؛ تا پایانش حرکت و نوبت دوباره پذیرفته نمی‌شود.
+var _thinking: bool = false
 
 
 ## مسابقه‌ی تازه می‌سازد و نوبت ۱ را شروع می‌کند؛ اگر پیکربندی نامعتبر باشد null.
@@ -60,7 +64,7 @@ func can_play(uid: int, loc: int) -> bool:
 
 
 func play(uid: int, loc: int) -> bool:
-	if not can_play(uid, loc):
+	if _thinking or not can_play(uid, loc):
 		return false
 	pending.append(PlayAction.make(uid, loc))
 	return true
@@ -68,12 +72,57 @@ func play(uid: int, loc: int) -> bool:
 
 ## بازگرداندن کارت به دست؛ false اگر در حرکت‌های این نوبت نبود.
 func unplay(uid: int) -> bool:
+	if _thinking:
+		return false
+	var i: int = _pending_index(uid)
+	if i < 0:
+		return false
+	pending.remove_at(i)
+	_drop_invalid_farman()
+	return true
+
+
+## کارت uid در این نوبت گذاشته شده و هنوز رو نشده (هنوز می‌شود جابه‌جا یا پس گرفت)؟
+func is_pending(uid: int) -> bool:
+	return _pending_index(uid) >= 0
+
+
+## سنگری که کارت uid در این نوبت روی آن گذاشته شده؛ -۱ اگر در حرکت‌های این نوبت نیست.
+func pending_location(uid: int) -> int:
+	var i: int = _pending_index(uid)
+	return pending[i].location if i >= 0 else -1
+
+
+## آیا کارت گذاشته‌شده‌ی این نوبت را می‌شود به سنگر دیگری برد؟ (کل حرکت‌ها دوباره اعتبارسنجی می‌شوند)
+func can_move(uid: int, loc: int) -> bool:
+	if _thinking:
+		return false
+	var i: int = _pending_index(uid)
+	if i < 0 or pending[i].location == loc:
+		return false
+	return RulesEngine.validate_actions(state, 0, _with_location(i, loc)).is_empty()
+
+
+## کارت گذاشته‌شده‌ی این نوبت را به سنگر دیگر می‌برد؛ جای آن در ترتیب رو شدن عوض نمی‌شود.
+## اگر نامعتبر بود هیچ تغییری نمی‌کند و false برمی‌گردد.
+func move_pending(uid: int, loc: int) -> bool:
+	if not can_move(uid, loc):
+		return false
+	pending = _with_location(_pending_index(uid), loc)
+	return true
+
+
+func _pending_index(uid: int) -> int:
 	for i: int in pending.size():
 		if pending[i].card_uid == uid and not pending[i].farman:
-			pending.remove_at(i)
-			_drop_invalid_farman()
-			return true
-	return false
+			return i
+	return -1
+
+
+func _with_location(index: int, loc: int) -> Array[PlayAction]:
+	var trial: Array[PlayAction] = pending.duplicate()
+	trial[index] = PlayAction.make(pending[index].card_uid, loc)
+	return trial
 
 
 ## فرمان بازیکن در pending هست؟
@@ -234,8 +283,11 @@ func retreat() -> void:
 ## نسخه‌ی صبرکردنی end_turn؛ تحلیل سنگین بات خبره روی WorkerThreadPool اجرا می‌شود تا فریم قفل نشود
 ## (موتور خالص است و به درخت صحنه دست نمی‌زند؛ تا پایان کار نخ، نخ اصلی به بات و state دست نمی‌زند). نتیجه با end_turn یکی است.
 func end_turn_async() -> Array[GameEvent]:
+	if _thinking:
+		return [] # دابل‌کلیک: نوبت دوم نباید روی نوبت بعد بنشیند
 	if not bot is ExpertBot or state.phase != MatchState.PHASE_ACTION:
 		return end_turn()
+	_thinking = true
 	var box: Array[Dictionary] = [{}]
 	var snapshot: MatchState = state
 	var task: int = WorkerThreadPool.add_task(func() -> void: box[0] = _bot_decide(snapshot))
@@ -243,6 +295,7 @@ func end_turn_async() -> Array[GameEvent]:
 	while not WorkerThreadPool.is_task_completed(task):
 		await tree.process_frame
 	WorkerThreadPool.wait_for_task_completion(task)
+	_thinking = false
 	if state != snapshot:
 		# بازیکن در این فاصله state را عوض کرد (مثلاً عقب‌نشینی): تصمیم کهنه است، از نو و هم‌زمان حساب کن.
 		return end_turn()

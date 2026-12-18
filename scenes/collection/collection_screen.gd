@@ -91,7 +91,7 @@ func _ready() -> void:
 	db = PlayerData.content()
 	if save == null:
 		save = PlayerData.load(save_path)
-	deck = save.deck.duplicate()
+	deck = save.deck.filter(func(id: String) -> bool: return db.cards.has(id)) # کارت حذف‌شده از داده، صفحه را نمی‌شکند
 	_count_pill = Pill.wrap(_deck_count, COUNT_BG, COUNT_SHORT)
 	_count_pill.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
 	_count_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER

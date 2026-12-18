@@ -11,11 +11,16 @@ const SEEKER_SIZE: Vector2 = Vector2(260, 260)
 const CODE_LENGTH: int = 6
 const ERROR_KEYS: Dictionary = {
 	"bad_version": "MM_ERR_VERSION", "server_full": "MM_ERR_FULL", "bad_deck": "MM_ERR_DECK",
+	"queue_full": "MM_ERR_QUEUE_FULL", "too_many_connections": "MM_ERR_LIMIT", "rate_limited": "MM_ERR_LIMIT",
 }
+## قطع ناگهانی وسط جست‌وجو (قفل شدن گوشی، تعویض Wi-Fi/داده) این‌قدر بی‌صدا دوباره صف می‌بندد؛ بعدش خطا نشان می‌دهد.
+const MAX_AUTO_RETRIES: int = 2
 const ROOM_ERROR_KEYS: Dictionary = {
 	"room_not_found": "MM_ERR_ROOM_NOT_FOUND", "room_full": "MM_ERR_ROOM_FULL", "room_expired": "MM_ERR_ROOM_EXPIRED",
-	"bad_deck": "MM_ERR_DECK", "bad_message": "MM_ERR_BAD_MESSAGE",
+	"bad_deck": "MM_ERR_DECK", "bad_message": "MM_ERR_BAD_MESSAGE", "rate_limited": "MM_ERR_LIMIT",
 }
+const PERSIAN_DIGITS: String = "۰۱۲۳۴۵۶۷۸۹"
+const ARABIC_DIGITS: String = "٠١٢٣٤٥٦٧٨٩"
 
 @onready var _status: Label = %StatusLabel
 @onready var _timer_label: Label = %TimerLabel
@@ -34,6 +39,7 @@ var client: OnlineClient
 var state: State = State.CONNECTING
 var searched: float = 0.0
 var _seeker: ColorRect
+var _auto_retries: int = 0
 
 
 func _ready() -> void:
@@ -54,7 +60,7 @@ func _ready() -> void:
 	client.match_started.connect(_on_match)
 	client.room_created.connect(_on_room_created)
 	client.connection_failed.connect(_fail.bind("MM_ERR_UNREACHABLE"))
-	client.connection_lost.connect(_fail.bind("MM_ERR_LOST"))
+	client.connection_lost.connect(_on_lost)
 	client.error_received.connect(_on_error)
 	_connect()
 
@@ -76,6 +82,15 @@ func _connect() -> void:
 func _loadout(t: String) -> Dictionary:
 	var save: SaveData = SaveStore.load_from(StoryRun.save_path)
 	return {"t": t, "deck": PlayerData.player_deck(), "commander": Unlocks.effective_commander(save), "letter": Unlocks.effective_letter(save)}
+
+
+func _on_lost() -> void:
+	if state == State.SEARCHING and _auto_retries < MAX_AUTO_RETRIES:
+		_auto_retries += 1
+		client.disconnect_from_server()
+		_connect()
+		return
+	_fail("MM_ERR_LOST")
 
 
 func _on_welcomed() -> void:
@@ -121,9 +136,26 @@ func _upper_join_text(text: String) -> void:
 	_join_edit.caret_column = caret
 
 
+## کد اتاق را از ورودی کاربر می‌سازد: حروف بزرگ و رقم‌های فارسی/عربی (کیبورد فارسی) ASCII می‌شوند و فاصله حذف می‌شود.
+static func normalize_room_code(text: String) -> String:
+	var out: String = ""
+	for ch: String in text.to_upper():
+		var i: int = PERSIAN_DIGITS.find(ch)
+		if i < 0:
+			i = ARABIC_DIGITS.find(ch)
+		if i >= 0:
+			out += str(i)
+		elif ch.strip_edges() != "" and ch != "\u200c":
+			out += ch
+	return out
+
+
 func _join_room() -> void:
-	var code: String = _join_edit.text.strip_edges().to_upper()
+	var code: String = normalize_room_code(_join_edit.text)
 	if code.is_empty():
+		return
+	if code.length() != CODE_LENGTH:
+		_status.text = tr("MM_ERR_ROOM_NOT_FOUND")
 		return
 	var msg: Dictionary = _loadout("join_room")
 	msg["code"] = code
@@ -137,7 +169,8 @@ func _on_match(msg: Dictionary) -> void:
 		_fail("MM_ERR_GENERIC")
 		return
 	_show(State.FOUND, "MM_FOUND", "")
-	StoryRun.current_khan = -1
+	_auto_retries = 0
+	StoryRun.reset()
 	client.reparent(get_tree().root) # با تخته زنده می‌ماند؛ session.close() آزادش می‌کند
 	var board: Board = (load(BOARD_SCENE) as PackedScene).instantiate() as Board
 	board.session = session
@@ -214,6 +247,7 @@ func _style_seeker() -> void:
 func _on_main_pressed() -> void:
 	match state:
 		State.ERROR:
+			_auto_retries = 0
 			_connect()
 		State.CREATING, State.ROOM:
 			client.send({"t": "cancel_room"})

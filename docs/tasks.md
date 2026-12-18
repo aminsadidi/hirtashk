@@ -48,6 +48,7 @@ Mark a task `[x]` in the same PR that finishes it.
 
 - [x] **12 Board scene**: portrait board, 3 locations x 4 slots per side, hand using card-framework, farr display, end-turn button, RTL Persian, placeholder card art (name, cost, power).
 - [x] **13 Turn loop UI**: drag card to location (validate via engine), end turn, bot plays, animate engine events (reveal, number change, destroy), 30 s turn timer.
+  - Controls: a card played this turn (still pending) can be dragged to another location (`MatchSession.move_pending`) or back to the hand (`unplay`) until End Turn; earlier cards, the opponent side, and everything while the turn resolves, a farman target is being picked, or the match is over are locked. Hold 0.4 s / right-click zooms a card; tapping a locked board card zooms it; Android back closes zoom, then cancels a drag, then leaves.
 - [x] **14 Result screen + rajaz/retreat buttons**, Persian digits, replay button.
 - [ ] **15 Phone test**: debug APK from CI installs and a full match runs on a real Android phone; fix touch/size issues.
 

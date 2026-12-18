@@ -29,6 +29,7 @@ func _ready() -> void:
 	client.leaderboard_received.connect(show_board)
 	client.connection_failed.connect(_offline)
 	client.connection_lost.connect(_offline)
+	client.error_received.connect(_on_error)
 	if client.url.is_empty():
 		_offline()
 	else:
@@ -38,6 +39,12 @@ func _ready() -> void:
 
 func _offline() -> void:
 	_status.text = tr("LB_OFFLINE")
+	_status.show()
+
+
+## بدون این، خطای سرور (نسخه‌ی قدیمی، محدودیت) صفحه را بی‌پیام و خالی می‌گذاشت.
+func _on_error(code: String, _text: String) -> void:
+	_status.text = tr("LB_ERR_VERSION" if code == "bad_version" else "LB_ERR_GENERIC")
 	_status.show()
 
 
