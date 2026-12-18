@@ -93,7 +93,7 @@ static func art_tier(level: int) -> int:
 
 
 ## تصویر یک لایه («bg» یا «fg») برای این رده؛ اگر رده‌ی بالا هنوز تصویر ندارد، رده‌ی پایین‌تر.
-## نام‌ها: رده‌ی ۱ <id>_bg.png، رده‌های بالاتر <id>_t<n>_bg.png (رده‌ی ۲ پهلوان تازه ندارد).
+## نام‌ها: رده‌ی ۱ <id>_bg.png و <id>_fg.png، رده‌های بالاتر <id>_t<n>_bg.png و <id>_t<n>_fg.png.
 static func tier_art(card_id: String, tier: int, layer: String) -> Texture2D:
 	for t: int in range(clampi(tier, 1, MAX_TIER), 0, -1):
 		var art: Texture2D = art_for(card_id, ("_" if t == 1 else "_t%d_" % t) + layer)

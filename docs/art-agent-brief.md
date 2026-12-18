@@ -56,14 +56,14 @@ locations:   ^[a-z_]+_v[0-9]{2}\.png$                         e.g. damavand_v02.
 
 - `t1`..`t4` = upgrade tier (section 5). `bg` = background plate, `fg` = character on green.
 - `v01`, `v02`, ... = variant number, always two digits, never reused. A fixed/edited image gets a new number; write the number it was made from in `notes`.
-- Tier 2 has only `bg`.
+- Every tier has both `bg` and `fg`.
 
 Final names (copies of the chosen candidate, nothing else in `final/`):
 
 | Tier | Background | Character |
 |---|---|---|
 | 1 | `final/cards/<id>_bg.png` | `final/cards/<id>_fg.png` |
-| 2 | `final/cards/<id>_t2_bg.png` | (reuses tier 1 character) |
+| 2 | `final/cards/<id>_t2_bg.png` | `final/cards/<id>_t2_fg.png` |
 | 3 | `final/cards/<id>_t3_bg.png` | `final/cards/<id>_t3_fg.png` |
 | 4 | `final/cards/<id>_t4_bg.png` | `final/cards/<id>_t4_fg.png` |
 
@@ -147,11 +147,13 @@ Premium collectible card game splash art, bold stylized semi-realistic digital p
 | Tier | Card levels | Background | Character |
 |---|---|---|---|
 | 1 Recruit | 1-3 | base scene | base pose, head in top 12% |
-| 2 Veteran | 4-6 | same place, dramatic golden-hour/storm sky, gold embers, faint glowing tile patterns | same as tier 1 (no new image) |
-| 3 Champion | 7-9 | night version with turquoise-gold aurora | same face, upgraded gold-trimmed gear, turquoise 'farr' light lines |
-| 4 Legend | 10 | sky torn open by gold/turquoise 'farr' light | **break-out hero shot**: bigger, closer, signature action bursting out of the top of the frame |
+| 2 Veteran | 4-6 | same place, dramatic golden-hour/storm sky, gold embers, faint glowing tile patterns | crimson war cape, bronze armor pieces, upgraded weapon, one trophy item |
+| 3 Champion | 7-9 | night version with turquoise-gold aurora | gold-and-lapis ornate armor, tall crest or crown, masterwork glowing weapon, turquoise light ribbons, bigger cape |
+| 4 Legend | 10 | sky torn open by gold/turquoise 'farr' light | **mythic transformation + break-out**: light wings, crown/halo of light, weapon in farr fire, glowing eyes, bigger and closer, signature action bursting out of the top of the frame |
 
-The same character must be recognizable in all tiers: same face, hair, beard, body type and colors. Tiers only add richness, light and power.
+**Every tier must change the character visibly.** A player who levels a card up must see the difference at a glance, even on a 100 px card in the hand: the silhouette must change (cape, crest, crown, wings), not only the colors. If a candidate for tier 2, 3 or 4 looks almost the same as the tier below, reject it. For animals and creatures (rakhsh, simorgh, elephant_rider, the horses of chapar and sasanian_rider), put the upgrades on the barding, harness, saddle, crest and feathers instead of clothes.
+
+How to make tiers: generate tiers 2, 3 and 4 **as image edits of the chosen tier 1 `fg`** (attach it as the reference/input image), so the face, body and colors stay the same person. Keep the same pose and framing for tiers 2 and 3 so the upgrade is easy to compare; tier 4 uses the new break-out pose. Before saving the finals of a card, place its tiers side by side and check that each one is clearly more powerful than the one before.
 
 ## 6. Variants and choosing the final
 
@@ -168,7 +170,7 @@ The same character must be recognizable in all tiers: same face, hair, beard, bo
 ## 7. Prompt rules
 
 - Use each prompt below **as is**, one prompt per image. Do not merge the background and the character into one image.
-- For tiers 3 and 4 of a character, attach the chosen tier 1 `fg` of that card as the identity reference image.
+- For tiers 2, 3 and 4 of a character, make an image edit of the chosen tier 1 `fg` of that card (attach it as the input/reference image), as section 5 says.
 - If the model refuses a historical figure, keep the description but drop the name (for example "a 19th-century Persian reform chancellor in a Qajar coat and tall hat") and note it.
 
 ## 8. Phases (do them in this order)
@@ -178,16 +180,16 @@ The same character must be recognizable in all tiers: same face, hair, beard, bo
 2. **Tier 4 for the 8 legendary cards** (the most visible break-out art).
 3. **Commanders and Hirtashk age stages** (section 10).
 4. **Tier 4 for the other 31 cards.**
-5. **Tier 3 for all cards**, then **tier 2 backgrounds** for all cards.
+5. **Tier 3 for all cards**, then **tier 2 (bg and fg)** for all cards.
 6. **Locations** (section 11).
 
 After each phase, make sure every slot of the phase has a file in `final/` and the manifest is up to date.
 
-Image count for the full job: 39 cards x 17 images (tier 1: 5, tier 2: 2, tier 3: 5, tier 4: 5) = 663, plus 36 for commanders and 18 for locations, about **717 images**. If the budget runs out, stop at the end of a phase, not in the middle.
+Image count for the full job: 39 cards x 20 images (each tier: 2 bg + 3 fg) = 780, plus 36 for commanders and 18 for locations, about **834 images**. If the budget runs out, stop at the end of a phase, not in the middle.
 
 ## 9. Cards
 
-Each card has three fields: **CHARACTER**, **SCENE** and **ACTION**. Build every prompt for a card by pasting its fields into these 7 templates, word for word. (A second file, `hirtashk-art-all-prompts.md`, has every prompt already filled in, if you prefer copy-paste.)
+Each card has three fields: **CHARACTER**, **SCENE** and **ACTION**. Build every prompt for a card by pasting its fields into these 8 templates, word for word. (A second file, `hirtashk-art-all-prompts.md`, has every prompt already filled in, if you prefer copy-paste.)
 
 
 **Template t1_bg** → candidates `{id}_t1_bg_v01.png`, `_v02`, ..., final `{id}_bg.png`
@@ -205,14 +207,19 @@ Premium collectible card game splash art, bold stylized semi-realistic digital p
 Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Background plate only, NO people, NO animals, NO characters, NO figures. Vertical 2:3 portrait (1024x1536). Horizon in the lower third; strongest light and detail in the upper two-thirds; the bottom quarter darker and calm. Soft depth haze between near, middle and far layers. Scene: {SCENE}. Upgraded version of the same place: dramatic golden-hour or storm sky, deeper perspective, floating gold embers, faint Persian tile and girih patterns glowing in the clouds, richer detail. No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI, no modern objects, no flags or political symbols.
 ```
 
+**Template t2_fg** → candidates `{id}_t2_fg_v01.png`, `_v02`, ..., final `{id}_t2_fg.png (edit of the final tier 1 fg)`
+```
+Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Single character cutout. Waist-up, three-quarter view, leaning toward the viewer, energetic diagonal pose. The top of the head and any raised weapon, crown or wings sit inside the top 12% of the image; the body is cut at the waist exactly at the bottom edge; nothing touches the left or right edges. Character: {CHARACTER}. TIER 2 VETERAN UPGRADE of the character in the reference image: same person, same face, same pose and framing, but clearly better equipped. Required visible changes: (1) a long war cape in deep crimson with a gold-embroidered border flowing behind the shoulders, changing the silhouette; (2) polished bronze shoulder guards and bracers replacing plain ones; (3) the main weapon or held item upgraded with gold inlay and a crimson cloth tassel; (4) one trophy item added on the body (a gold medallion on the chest or a feather on the helmet). No glow yet. The change must be obvious even as a 100-pixel thumbnail. Background: perfectly flat solid pure chroma green #00FF00 filling everything behind the character, no shadow on the background, no floor, no gradient, no green anywhere on the character (no green clothes, gems, glow or reflections), clean sharp edges, no motion blur on the outline. Vertical 2:3 portrait (1024x1536). No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI, no modern objects, no flags or political symbols.
+```
+
 **Template t3_bg** → candidates `{id}_t3_bg_v01.png`, `_v02`, ..., final `{id}_t3_bg.png`
 ```
 Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Background plate only, NO people, NO animals, NO characters, NO figures. Vertical 2:3 portrait (1024x1536). Horizon in the lower third; strongest light and detail in the upper two-thirds; the bottom quarter darker and calm. Soft depth haze between near, middle and far layers. Scene: {SCENE}. Night version of the same place: deep lapis night sky with a turquoise and gold aurora of light ribbons, glowing windows or fires, stars, magical atmosphere. No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI, no modern objects, no flags or political symbols.
 ```
 
-**Template t3_fg** → candidates `{id}_t3_fg_v01.png`, `_v02`, ..., final `{id}_t3_fg.png (attach final tier 1 fg as reference)`
+**Template t3_fg** → candidates `{id}_t3_fg_v01.png`, `_v02`, ..., final `{id}_t3_fg.png (edit of the final tier 1 fg)`
 ```
-Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Single character cutout. Waist-up, three-quarter view, leaning toward the viewer, energetic diagonal pose. The top of the head and any raised weapon, crown or wings sit inside the top 12% of the image; the body is cut at the waist exactly at the bottom edge; nothing touches the left or right edges. Character: {CHARACTER}. Same character and same face as the reference image, upgraded: gold-trimmed richer armor and fabric, small battle scars of experience (no blood), thin turquoise light lines of 'farr' energy flowing around the body, more confident expression. Background: perfectly flat solid pure chroma green #00FF00 filling everything behind the character, no shadow on the background, no floor, no gradient, no green anywhere on the character (no green clothes, gems, glow or reflections), clean sharp edges, no motion blur on the outline. Vertical 2:3 portrait (1024x1536). No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI, no modern objects, no flags or political symbols.
+Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Single character cutout. Waist-up, three-quarter view, leaning toward the viewer, energetic diagonal pose. The top of the head and any raised weapon, crown or wings sit inside the top 12% of the image; the body is cut at the waist exactly at the bottom edge; nothing touches the left or right edges. Character: {CHARACTER}. TIER 3 CHAMPION UPGRADE of the character in the reference image: same person and face, same pose and framing. Required visible changes: (1) full ornate armor or royal robe in gold and lapis blue with Persian tile patterns (no letters); (2) a tall headpiece: gold helmet crest, crown or feathered plume that clearly raises the silhouette; (3) the main weapon or held item becomes a masterwork with a glowing turquoise gem and turquoise light patterns; (4) thin turquoise 'farr' light ribbons swirling around the arms; (5) the cape larger, lapis blue with gold edges, billowing wide. More confident expression. The change from tier 2 must be obvious even as a 100-pixel thumbnail. Background: perfectly flat solid pure chroma green #00FF00 filling everything behind the character, no shadow on the background, no floor, no gradient, no green anywhere on the character (no green clothes, gems, glow or reflections), clean sharp edges, no motion blur on the outline. Vertical 2:3 portrait (1024x1536). No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI, no modern objects, no flags or political symbols.
 ```
 
 **Template t4_bg** → candidates `{id}_t4_bg_v01.png`, `_v02`, ..., final `{id}_t4_bg.png`
@@ -220,9 +227,9 @@ Premium collectible card game splash art, bold stylized semi-realistic digital p
 Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Background plate only, NO people, NO animals, NO characters, NO figures. Vertical 2:3 portrait (1024x1536). Horizon in the lower third; strongest light and detail in the upper two-thirds; the bottom quarter darker and calm. Soft depth haze between near, middle and far layers. Scene: {SCENE}. Legendary version of the same place: the sky torn open by swirling gold and turquoise 'farr' light, a giant faint Persian sun-and-star medallion in the clouds, floating light particles, epic scale. No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI, no modern objects, no flags or political symbols.
 ```
 
-**Template t4_fg** → candidates `{id}_t4_fg_v01.png`, `_v02`, ..., final `{id}_t4_fg.png (attach final tier 1 fg as reference)`
+**Template t4_fg** → candidates `{id}_t4_fg_v01.png`, `_v02`, ..., final `{id}_t4_fg.png (edit of the final tier 1 fg)`
 ```
-Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Single character cutout, hero shot for the maximum upgrade. The character is larger and closer than usual and fills about 90% of the image height. The head and the action element reach into the top 6% of the image; one arm, weapon, wing or cloth may reach to within 3% of the left or right edge but never touches it; the body is cut at the waist or chest exactly at the bottom edge. Strong foreshortening toward the viewer. Nothing is cropped: the whole head and action element stay inside the image (the game itself makes them break out of the card frame). Character: {CHARACTER}. Pose: {ACTION}. Same character and same face as the reference image, at full legendary power: ornate gold and lapis gear, glowing turquoise eyes or accents, a halo of gold sparks and turquoise light trails around the action. Background: perfectly flat solid pure chroma green #00FF00 filling everything behind the character, no shadow on the background, no floor, no gradient, no green anywhere on the character (no green clothes, gems, glow or reflections), clean sharp edges, no motion blur on the outline. Vertical 2:3 portrait (1024x1536). No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI, no modern objects, no flags or political symbols.
+Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Single character cutout, hero shot for the maximum upgrade. The character is larger and closer than usual and fills about 90% of the image height. The head and the action element reach into the top 6% of the image; one arm, weapon, wing or cloth may reach to within 3% of the left or right edge but never touches it; the body is cut at the waist or chest exactly at the bottom edge. Strong foreshortening toward the viewer. Nothing is cropped: the whole head and action element stay inside the image (the game itself makes them break out of the card frame). Character: {CHARACTER}. Pose: {ACTION}. TIER 4 LEGEND TRANSFORMATION of the character in the reference image: same person and face, now at mythic full power. Required visible changes: (1) huge wings made of gold and turquoise light, shaped like Simorgh feathers, spreading behind the shoulders (light shapes, not real wings, unless the character is already a creature); (2) a radiant gold crown or halo of light above the head; (3) the main weapon or held item blazing with turquoise and gold 'farr' fire; (4) glowing turquoise eyes; (5) armor in white-gold and lapis with glowing lines; (6) sparks and light trails around the action. The character must look like a god-tier version of tier 1 at first glance. Background: perfectly flat solid pure chroma green #00FF00 filling everything behind the character, no shadow on the background, no floor, no gradient, no green anywhere on the character (no green clothes, gems, glow or reflections), clean sharp edges, no motion blur on the outline. Vertical 2:3 portrait (1024x1536). No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI, no modern objects, no flags or political symbols.
 ```
 
 ### Card list (in production order)
