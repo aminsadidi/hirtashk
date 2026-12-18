@@ -15,6 +15,8 @@ var sfx_volume: int = 80
 var vibration: bool = true
 ## جلوه‌های سبک برای گوشی‌های ضعیف: بدون برق ورق طلا، هاله، اخگر و لرزش صفحه.
 var light_effects: bool = false
+## گزارش ناشناس خطا به سرور (متن خطا و نسخه‌ی بازی، بدون داده‌ی شخصی). پیش‌فرض خاموش: فقط با رضایت بازیکن.
+var error_reports: bool = false
 
 ## «جلوه‌های سبک» در حافظه، تا کارت‌ها و جلوه‌ها هر بار فایل تنظیمات را نخوانند (۱- = هنوز خوانده نشده).
 static var _light_cache: int = -1
@@ -31,6 +33,8 @@ static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
 		store.vibration = vib if typeof(vib) == TYPE_BOOL else true
 		var light: Variant = file.get_value(_GAME, "light_effects", false)
 		store.light_effects = light if typeof(light) == TYPE_BOOL else false
+		var rep: Variant = file.get_value(_GAME, "error_reports", false)
+		store.error_reports = rep if typeof(rep) == TYPE_BOOL else false
 	return store
 
 
@@ -49,6 +53,7 @@ func save_to(path: String = DEFAULT_PATH) -> Error:
 	file.set_value(_SECTION, "sfx_volume", sfx_volume)
 	file.set_value(_GAME, "vibration", vibration)
 	file.set_value(_GAME, "light_effects", light_effects)
+	file.set_value(_GAME, "error_reports", error_reports)
 	return file.save(path)
 
 

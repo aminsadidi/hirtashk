@@ -15,6 +15,7 @@ var _store: SettingsStore
 @onready var _sfx_value: Label = %SfxValue
 @onready var _vibration: CheckButton = %VibrationToggle
 @onready var _light_fx: CheckButton = %LightFxToggle
+@onready var _error_reports: CheckButton = %ErrorReportsToggle
 @onready var _back_button: Button = %BackButton
 @onready var _title: Label = %Title
 @onready var _panel: PanelContainer = $Column/Panel
@@ -28,9 +29,11 @@ func _ready() -> void:
 	_sfx_slider.set_value_no_signal(_store.sfx_volume)
 	_vibration.set_pressed_no_signal(_store.vibration)
 	_light_fx.set_pressed_no_signal(_store.light_effects)
+	_error_reports.set_pressed_no_signal(_store.error_reports)
 	_refresh_labels()
 	_vibration.toggled.connect(_on_vibration_toggled)
 	_light_fx.toggled.connect(_on_light_fx_toggled)
+	_error_reports.toggled.connect(_on_error_reports_toggled)
 	_music_slider.value_changed.connect(_on_music_changed)
 	_sfx_slider.value_changed.connect(_on_sfx_changed)
 	_sfx_slider.drag_ended.connect(func(_changed: bool) -> void: Sfx.play(PREVIEW_SFX))
@@ -72,6 +75,11 @@ func _on_vibration_toggled(on: bool) -> void:
 
 func _on_light_fx_toggled(on: bool) -> void:
 	_store.light_effects = on
+	_commit()
+
+
+func _on_error_reports_toggled(on: bool) -> void:
+	_store.error_reports = on
 	_commit()
 
 
