@@ -1,0 +1,14 @@
+{
+	"start_level": 3,
+	"skill_min": 1000,
+	"skill_max": 1400,
+	"k_normal": 48,
+	"k_boss": 16,
+	"streak_cap": 4,
+	"streak_step": 14,
+	"normal_band": 3,
+	"boss_losses_per_step": 2,
+	"boss_max_drop": 2,
+	"boss_max_raise": 1,
+	"boss_raise_margin": 40
+}

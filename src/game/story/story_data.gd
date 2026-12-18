@@ -16,6 +16,8 @@ var id: String = ""
 var title_fa: String = ""
 var khans: Array[Dictionary] = []
 var errors: Array[String] = []
+var _catalog: BotCatalog
+var _difficulty: StoryDifficulty
 
 
 ## مسیر فایل فصل‌ها به ترتیب، از data/story/chapters.json.
@@ -59,6 +61,8 @@ static func load_chapter(path: String = CHAPTER_1, db: ContentDb = null) -> Stor
 	if db == null:
 		db = ContentDb.new()
 		db.load_all()
+	story._catalog = BotCatalog.new()
+	story._catalog.load_all(db)
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 	if not parsed is Dictionary:
 		story.errors.append("%s: فایل خوانده نشد یا JSON نامعتبر است" % path)
@@ -75,12 +79,12 @@ static func load_chapter(path: String = CHAPTER_1, db: ContentDb = null) -> Stor
 		if not k is Dictionary:
 			story.errors.append("خوان %d: باید شیء باشد" % (i + 1))
 			continue
-		story.errors.append_array(_check_khan(i + 1, k, db))
+		story.errors.append_array(_check_khan(i + 1, k, db, story._catalog))
 		story.khans.append(k)
 	return story
 
 
-static func _check_khan(n: int, k: Dictionary, db: ContentDb) -> Array[String]:
+static func _check_khan(n: int, k: Dictionary, db: ContentDb, catalog: BotCatalog = null) -> Array[String]:
 	var errs: Array[String] = []
 	var tag: String = "خوان %d" % n
 	for key: String in TEXT_KEYS:
@@ -88,6 +92,7 @@ static func _check_khan(n: int, k: Dictionary, db: ContentDb) -> Array[String]:
 			errs.append("%s: فیلد %s خالی است" % [tag, key])
 	if not BOTS.has(str(k.get("bot", ""))):
 		errs.append("%s: بات نامعتبر" % tag)
+	errs.append_array(_check_difficulty(tag, k, catalog))
 	if not db.commanders.has(str(k.get("commander", ""))):
 		errs.append("%s: فرمانده نامعتبر" % tag)
 	var deck: Array = k.get("deck", []) if k.get("deck") is Array else []
@@ -103,6 +108,23 @@ static func _check_khan(n: int, k: Dictionary, db: ContentDb) -> Array[String]:
 		if not db.locations.has(str(l)):
 			errs.append("%s: سنگر ناشناس %s" % [tag, str(l)])
 	errs.append_array(_check_taunts(n, k))
+	return errs
+
+
+## level (۱ تا ۱۰) الزامی؛ boss بولین اختیاری؛ personality اختیاری و باید در فهرست شخصیت‌ها باشد.
+static func _check_difficulty(tag: String, k: Dictionary, catalog: BotCatalog) -> Array[String]:
+	var errs: Array[String] = []
+	var lv: Variant = k.get("level")
+	if not (lv is int or (lv is float and float(lv) == floorf(lv))) or int(lv) < 1 or int(lv) > BotProfile.MAX_LEVEL:
+		errs.append("%s: level باید ۱ تا %d باشد" % [tag, BotProfile.MAX_LEVEL])
+	if k.has("boss") and not k["boss"] is bool:
+		errs.append("%s: boss باید بولین باشد" % tag)
+	if k.has("personality") and catalog != null:
+		var found: bool = false
+		for pe: Dictionary in catalog.personalities:
+			found = found or pe.get("id") == k["personality"]
+		if not found:
+			errs.append("%s: شخصیت ناشناس" % tag)
 	return errs
 
 
@@ -127,13 +149,41 @@ static func _unique(items: Array) -> int:
 	return seen.size()
 
 
-## بات خوان n (۱ تا ۷)؛ بذر برای بات تصادفی.
-func make_bot(n: int, seed_value: int) -> Bot:
-	if str(khans[n - 1]["bot"]) == "random":
-		return RandomBot.new(seed_value)
-	if str(khans[n - 1]["bot"]) == "hard":
-		return HardBot.new(seed_value)
-	return GreedyBot.new()
+## سطح پایه‌ی خوان n (۱ تا ۷ در فصل).
+func base_level(n: int) -> int:
+	return int(khans[n - 1]["level"])
+
+
+func is_boss(n: int) -> bool:
+	return khans[n - 1].get("boss", false) == true
+
+
+## جدول سختی تطبیقی؛ null اگر داده‌ها نامعتبر باشند.
+func difficulty() -> StoryDifficulty:
+	if _difficulty == null:
+		_difficulty = StoryDifficulty.load_default()
+	return _difficulty
+
+
+## سطح این نبرد برای خوان محلی n و خوان کل global_khan، بر پایه‌ی مهارت پنهان ذخیره؛ بدون جدول معتبر همان سطح پایه.
+func level_for(n: int, global_khan: int, save: SaveData) -> int:
+	var d: StoryDifficulty = difficulty()
+	if d == null:
+		return base_level(n)
+	return d.level_for(base_level(n), is_boss(n), save.story_skill, save.story_streak, int(save.boss_losses.get(str(global_khan), 0)))
+
+
+## شخصیت خوان n: مقدار داده یا انتخاب قطعی با بذر.
+func personality_for(n: int, seed_value: int) -> String:
+	var fixed: String = str(khans[n - 1].get("personality", ""))
+	if not fixed.is_empty():
+		return fixed
+	return str(_catalog.personalities[Pcg32.new(seed_value).range_int(0, _catalog.personalities.size() - 1)]["id"])
+
+
+## بات خبره‌ی خوان n با سطح level (۰ = سطح پایه)؛ بذر برای شخصیت و تصمیم‌های بات.
+func make_bot(n: int, seed_value: int, level: int = 0) -> Bot:
+	return _catalog.make_bot(level if level > 0 else base_level(n), personality_for(n, seed_value), seed_value)
 
 
 ## تیکه‌ی حریف خوان n برای key = start / losing / winning؛ "" اگر نباشد.
