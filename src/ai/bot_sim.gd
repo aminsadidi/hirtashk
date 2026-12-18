@@ -8,13 +8,14 @@ const DECK: Array[String] = ["kaveh", "rakhsh", "esfandiyar", "rostam", "parsi_a
 static var _db: ContentDb
 
 
-static func play(bot0: Bot, bot1: Bot, seed_value: int) -> MatchState:
+## decks: اختیاری، دسته‌ی هر دو بازیکن (خالی = DECK برای هر دو).
+static func play(bot0: Bot, bot1: Bot, seed_value: int, decks: Array = []) -> MatchState:
 	if _db == null:
 		_db = ContentDb.new()
 		_db.load_all()
 	var cfg: MatchConfig = MatchConfig.new()
 	cfg.db = _db
-	cfg.decks = [DECK.duplicate(), DECK.duplicate()]
+	cfg.decks = decks.duplicate(true) if not decks.is_empty() else [DECK.duplicate(), DECK.duplicate()]
 	var s: MatchState = RulesEngine.new_match(cfg, seed_value)
 	if s == null:
 		push_error("BotSim: config نامعتبر")

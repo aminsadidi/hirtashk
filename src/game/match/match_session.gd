@@ -16,8 +16,6 @@ signal updated
 @warning_ignore("unused_signal")
 signal opponent_ready
 
-const BOT_RAJAZ_LEAD: int = 5
-
 static var _db: ContentDb
 
 
@@ -233,9 +231,9 @@ func retreat() -> void:
 		pending = []
 
 
-## بات وقتی حداقل ۵ امتیاز در قدرت کل جلو است رجز می‌خواند.
+## بات رجز می‌خواند اگر wants_rajaz بگوید (پایه: حداقل ۵ امتیاز جلو در قدرت کل).
 func _bot_rajaz() -> Array[GameEvent]:
-	if RulesEngine.total_power(state, 1) - RulesEngine.total_power(state, 0) < BOT_RAJAZ_LEAD:
+	if not bot.wants_rajaz(state, 1):
 		return []
 	var r: TurnResult = RulesEngine.rajaz(state, 1)
 	if not r.ok():
@@ -274,6 +272,13 @@ func end_turn() -> Array[GameEvent]:
 	if state.phase != MatchState.PHASE_ACTION:
 		return events
 	events.append_array(_bot_rajaz())
+	if bot.wants_retreat(state, 1):
+		var give_up: TurnResult = RulesEngine.retreat(state, 1)
+		if give_up.ok():
+			pending = []
+			state = give_up.state
+			events.append_array(give_up.events)
+			return events
 	var bot_actions: Array[PlayAction] = bot.choose(state, 1)
 	if not RulesEngine.validate_actions(state, 1, bot_actions).is_empty():
 		bot_actions = []
