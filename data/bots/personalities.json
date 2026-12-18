@@ -1,0 +1,52 @@
+{
+	"personalities": [
+		{
+			"id": "balanced",
+			"name_fa": "متعادل",
+			"w_lead": 9000,
+			"w_margin": 1000,
+			"w_total": 250,
+			"w_hold": 350,
+			"w_concentrate": 0,
+			"w_spread": 0,
+			"w_unknown": 850,
+			"bluff_mult_permille": 1000
+		},
+		{
+			"id": "aggressive",
+			"name_fa": "تهاجمی",
+			"w_lead": 4500,
+			"w_margin": 1100,
+			"w_total": 400,
+			"w_hold": 100,
+			"w_concentrate": 0,
+			"w_spread": 0,
+			"w_unknown": 900,
+			"bluff_mult_permille": 1000
+		},
+		{
+			"id": "trickster",
+			"name_fa": "حقه‌باز",
+			"w_lead": 3500,
+			"w_margin": 700,
+			"w_total": 150,
+			"w_hold": 320,
+			"w_concentrate": 900,
+			"w_spread": 0,
+			"w_unknown": 750,
+			"bluff_mult_permille": 2500
+		},
+		{
+			"id": "defensive",
+			"name_fa": "مدافع",
+			"w_lead": 4000,
+			"w_margin": 800,
+			"w_total": 200,
+			"w_hold": 220,
+			"w_concentrate": 0,
+			"w_spread": 1500,
+			"w_unknown": 850,
+			"bluff_mult_permille": 400
+		}
+	]
+}

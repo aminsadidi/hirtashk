@@ -1,0 +1,29 @@
+{
+	"tier_elo": {"1": -183, "2": -69, "3": 0, "4": 91, "5": 125},
+	"decks": [
+		{"id": "low_curve", "tier": 1, "style": "weak_curve",
+		 "cards": ["arash", "ariobarzan", "qaem_magham", "tahmineh", "alborz_archer", "ayyar", "chapar", "parsi_archer", "kaveh", "amir_kabir", "simorgh", "persepolis_architect"]},
+		{"id": "clunky_control", "tier": 1, "style": "defensive_control",
+		 "cards": ["arash", "ariobarzan", "shapur", "simorgh", "anushirvan", "amir_kabir", "tahmineh", "alborz_archer", "persepolis_architect", "qaem_magham", "ayyar", "parsi_archer"]},
+		{"id": "scattered_mix", "tier": 2, "style": "mixed_curve",
+		 "cards": ["jangali_fighter", "mashruteh_fadai", "zurkhaneh_pahlavan", "tangestani_rifleman", "raisali_delvari", "mirza_kuchak_khan", "takhti", "tahmineh", "sasanian_rider", "shapur", "javidan", "divband"]},
+		{"id": "slow_kings", "tier": 2, "style": "late_bomb",
+		 "cards": ["elephant_rider", "arash", "shapur", "ariobarzan", "fereydun", "kourosh", "simorgh", "amir_kabir", "persepolis_architect", "alborz_archer", "ayyar", "tahmineh"]},
+		{"id": "starter_mixed", "tier": 3, "style": "mixed_curve",
+		 "cards": ["kaveh", "rakhsh", "esfandiyar", "rostam", "parsi_archer", "javidan", "shah_abbas", "dariush", "chapar", "sattar_khan", "amir_kabir", "topchi"]},
+		{"id": "mixed_curve", "tier": 3, "style": "mixed_curve",
+		 "cards": ["sattar_khan", "bagher_khan", "takhti", "javidan", "divband", "yaqub_leys", "esfandiyar", "shah_abbas", "topchi", "kourosh", "chapar", "kaveh"]},
+		{"id": "late_bomb", "tier": 4, "style": "late_bomb",
+		 "cards": ["rostam", "dariush", "elephant_rider", "fereydun", "topchi", "shah_abbas", "chapar", "kaveh", "qaem_magham", "ayyar", "javidan", "sattar_khan"]},
+		{"id": "myth_heavy", "tier": 4, "style": "myth_heavy",
+		 "cards": ["rostam", "rakhsh", "sohrab", "esfandiyar", "fereydun", "kaveh", "tahmineh", "divband", "simorgh", "zurkhaneh_pahlavan", "ayyar", "alborz_archer"]},
+		{"id": "modern_swarm", "tier": 5, "style": "modern_swarm",
+		 "cards": ["sattar_khan", "bagher_khan", "mashruteh_fadai", "takhti", "jangali_fighter", "mirza_kuchak_khan", "chapar", "qaem_magham", "topchi", "bibi_maryam", "tangestani_rifleman", "raisali_delvari"]},
+		{"id": "kings_bond", "tier": 3, "style": "kings_bond",
+		 "cards": ["dariush", "kourosh", "shah_abbas", "nader_shah", "javidan", "parsi_archer", "persepolis_architect", "anushirvan", "yaqub_leys", "sasanian_rider", "elephant_rider", "shapur"]},
+		{"id": "myth_rostam", "tier": 5, "style": "myth_heavy",
+		 "cards": ["rostam", "rakhsh", "esfandiyar", "fereydun", "kaveh", "zurkhaneh_pahlavan", "divband", "simorgh", "ayyar", "tahmineh", "sohrab", "alborz_archer"]},
+		{"id": "modern_elite", "tier": 4, "style": "modern_swarm",
+		 "cards": ["sattar_khan", "bagher_khan", "mashruteh_fadai", "takhti", "topchi", "bibi_maryam", "chapar", "kaveh", "javidan", "shah_abbas", "kourosh", "divband"]}
+	]
+}
