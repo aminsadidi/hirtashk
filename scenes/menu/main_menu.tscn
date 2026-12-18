@@ -52,6 +52,13 @@ layout_mode = 2
 theme_type_variation = &"SmallButton"
 text = "MENU_CONTACT"
 
+[node name="AccountButton" type="Button" parent="Column/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_type_variation = &"SmallButton"
+text = "MENU_ACCOUNT"
+
 [node name="TopGap" type="Control" parent="Column/TopRow"]
 layout_mode = 2
 size_flags_horizontal = 3

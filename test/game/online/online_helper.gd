@@ -22,14 +22,26 @@ static func view_of(s: MatchState) -> Dictionary:
 	return d
 
 
-static func connected_client(fake: FakeTransport) -> OnlineClient:
+const ACCOUNT_PATH: String = "user://online_test_account.json"
+
+
+## حساب آزمایشی را می‌نویسد (account خالی = فایل حذف می‌شود).
+static func set_account(account: Dictionary) -> void:
+	if account.is_empty():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(ACCOUNT_PATH))
+		return
+	FileAccess.open(ACCOUNT_PATH, FileAccess.WRITE).store_string(JSON.stringify(account))
+
+
+static func connected_client(fake: FakeTransport, welcome: String = '{"t":"welcome","v":1}') -> OnlineClient:
 	var c: OnlineClient = OnlineClient.new()
 	c.transport = fake
 	c.device_path = "user://online_test_device"
+	c.account_path = ACCOUNT_PATH
 	c.url = "ws://test"
 	c.connect_to_server()
 	c._process(0.1)
-	fake.inbox.append('{"t":"welcome","v":1}')
+	fake.inbox.append(welcome)
 	c._process(0.1)
 	return c
 

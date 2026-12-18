@@ -13,6 +13,7 @@ const TUTORIAL_SCENE: String = "res://scenes/tutorial/tutorial.tscn"
 const SETTINGS_SCENE: String = "res://scenes/menu/settings_menu.tscn"
 const MATCHMAKING_SCENE: String = "res://scenes/online/matchmaking.tscn"
 const CONTACT_SCENE: String = "res://scenes/menu/contact_screen.tscn"
+const ACCOUNT_SCENE: String = "res://scenes/menu/account_screen.tscn"
 ## کارت ویترین وسط منو؛ بزرگ، شناور و آرام چرخان (مثل نمایش قهرمان در بازی‌های کارتی).
 const HERO_ID: String = "rostam"
 const HERO_SCALE: float = 2.5
@@ -42,6 +43,7 @@ const SOON_TILT: float = 8.0
 @onready var _event_label: Label = %EventLabel
 @onready var _settings_button: Button = %SettingsButton
 @onready var _contact_button: Button = %ContactButton
+@onready var _account_button: Button = %AccountButton
 @onready var _quit_button: Button = %QuitButton
 @onready var _daily_overlay: Control = %DailyOverlay
 @onready var _daily_panel: PanelContainer = %Panel
@@ -77,12 +79,13 @@ func _ready() -> void:
 	_tutorial_button.pressed.connect(_open.bind(TUTORIAL_SCENE))
 	_settings_button.pressed.connect(_open.bind(SETTINGS_SCENE))
 	_contact_button.pressed.connect(_open.bind(CONTACT_SCENE))
+	_account_button.pressed.connect(_open.bind(ACCOUNT_SCENE))
 	_quit_button.pressed.connect(_quit)
-	for button: Button in [_story_button, _play_button, _online_button, _collection_button, _chests_button, _shop_button, _missions_button, _tutorial_button, _settings_button, _contact_button, _quit_button]:
+	for button: Button in [_story_button, _play_button, _online_button, _collection_button, _chests_button, _shop_button, _missions_button, _tutorial_button, _settings_button, _contact_button, _account_button, _quit_button]:
 		UiMotion.add_press_bounce(button)
 	_event_label.text = event_text()
 	_add_event_scenery()
-	UiMotion.play_intro([_title, _subtitle, _story_button, _play_button, _online_button, _collection_button, _chests_button, _shop_button, _missions_button, _tutorial_button, _settings_button, _contact_button, _quit_button])
+	UiMotion.play_intro([_title, _subtitle, _story_button, _play_button, _online_button, _collection_button, _chests_button, _shop_button, _missions_button, _tutorial_button, _settings_button, _contact_button, _account_button, _quit_button])
 	UiMotion.breathe.call_deferred(_title)
 	_show_hero()
 	_build_wallet()

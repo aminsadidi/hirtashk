@@ -24,12 +24,12 @@ static func _path(path: String) -> String:
 static func load(path: String = "") -> SaveData:
 	var p: String = _path(path)
 	var data: SaveData = SaveStore.load_from(p)
-	if not data.profile.is_empty() and not _profile_ok(data.profile):
+	if not data.profile.is_empty() and not profile_ok(data.profile):
 		_keep_corrupt(p)
 		var backup: SaveData = SaveStore.load_file(p + ".bak")
-		if backup != null and _profile_ok(backup.profile):
+		if backup != null and profile_ok(backup.profile):
 			data = backup
-	if _profile_ok(data.profile):
+	if profile_ok(data.profile):
 		data.player = Profile.from_dict(data.profile, content())
 	else:
 		data.player = Profile.new_profile(int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec(), content())
@@ -49,7 +49,7 @@ static func save(data: SaveData, path: String = "") -> Error:
 	return SaveStore.save(data, _path(path))
 
 
-static func _profile_ok(d: Dictionary) -> bool:
+static func profile_ok(d: Dictionary) -> bool:
 	for key: String in PROFILE_KEYS:
 		if not d.has(key):
 			return false
