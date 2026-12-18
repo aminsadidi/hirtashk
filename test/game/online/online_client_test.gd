@@ -45,10 +45,19 @@ func test_bad_json_is_ignored() -> void:
 	assert_str(_client.token).is_empty()
 
 
-func test_ping_every_15_seconds() -> void:
-	_client._process(14.0)
+func test_ping_after_25_silent_seconds() -> void:
+	_client._process(24.0)
 	assert_dict(_fake.last("ping")).is_empty()
 	_client._process(1.5)
+	assert_str(_fake.last("ping")["t"]).is_equal("ping")
+
+
+func test_any_sent_message_postpones_the_ping() -> void:
+	_client._process(20.0)
+	_client.send({"t": "leaderboard"})
+	_client._process(20.0)
+	assert_dict(_fake.last("ping")).is_empty()
+	_client._process(5.5)
 	assert_str(_fake.last("ping")["t"]).is_equal("ping")
 
 
