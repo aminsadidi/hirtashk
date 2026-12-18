@@ -26,6 +26,7 @@ point_count = 3
 
 [sub_resource type="ShaderMaterial" id="battle_bg"]
 shader = ExtResource("battle_bg_shader")
+shader_parameter/moon_pos = Vector2(0.3, 0.035)
 
 [sub_resource type="StyleBoxFlat" id="bubble_style"]
 bg_color = Color(0.1, 0.1, 0.2, 0.94)
