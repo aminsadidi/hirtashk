@@ -13,6 +13,7 @@ extends PanelContainer
 @onready var _tile_art: ColorRect = %TileArt
 
 
+const FLIP_HALF: float = 0.14
 const PREVIEW_COLOR: Color = Color(1.0, 0.86, 0.45)
 ## وقتی کارتی کشیده می‌شود، لاین‌هایی که می‌پذیرند قاب طلایی تپنده می‌گیرند.
 const DROP_GLOW: Color = Color(1.0, 0.82, 0.4)
@@ -39,22 +40,31 @@ func _ready() -> void:
 
 ## نام سنگر؛ shown_id شناسه‌ی سنگر رو‌شده است (خالی = پنهان) و منظره‌ی کاشی را عوض می‌کند.
 func set_location_name(name_fa: String, shown_id: String = "") -> void:
-	_name_label.text = name_fa
 	if _tile_art.get_meta("shown_id", "") == shown_id:
+		_name_label.text = name_fa
 		return
 	_tile_art.set_meta("shown_id", shown_id)
-	_tile_art.material = LocationLook.tile_material(shown_id)
-	if not shown_id.is_empty():
-		_play_reveal()
+	var revealed: Material = LocationLook.tile_material(shown_id)
+	if shown_id.is_empty():
+		_name_label.text = name_fa
+		_tile_art.material = revealed
+		return
+	_play_reveal(revealed, name_fa)
 
 
-## لحظه‌ی رو شدن سنگر: کاشی مثل کارت برمی‌گردد، می‌کوبد، نور و جرقه می‌پاشد.
-func _play_reveal() -> void:
+## لحظه‌ی رو شدن سنگر: کاشی پنهان («؟») سر جایش می‌ماند، بعد مثل کارت برمی‌گردد و روی دیگرش را نشان می‌دهد،
+## می‌کوبد و نور و جرقه می‌پاشد.
+func _play_reveal(revealed: Material, name_fa: String) -> void:
 	var tile: Control = _tile_art.get_parent() as Control
 	tile.pivot_offset = tile.size * 0.5
-	tile.scale = Vector2(0.0, 1.15)
+	_name_label.text = name_fa # متن همین حالا درست است؛ فقط تا لحظه‌ی برگشتن دیده نمی‌شود
+	_name_label.visible = false
 	var tween: Tween = create_tween()
 	tween.tween_interval(REVEAL_DELAY)
+	tween.tween_property(tile, "scale", Vector2(0.0, 1.15), FLIP_HALF).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void:
+		_tile_art.material = revealed
+		_name_label.visible = true)
 	tween.tween_property(tile, "scale", Vector2(1.12, 1.12), 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.tween_callback(_reveal_impact.bind(tile))
 	tween.parallel().tween_method(_set_flash, 1.0, 0.0, 0.7)
