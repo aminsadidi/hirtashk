@@ -46,7 +46,7 @@ content_margin_right = 8.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxFlat" id="slot"]
-bg_color = Color(0.62, 0.8, 1, 0.025)
+bg_color = Color(0.62, 0.8, 1, 0)
 corner_radius_top_left = 9
 corner_radius_top_right = 9
 corner_radius_bottom_right = 9

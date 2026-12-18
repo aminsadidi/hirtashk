@@ -117,6 +117,7 @@ func set_drop_hint(on: bool) -> void:
 	_drop_hint = on
 	if _hint_tween != null:
 		_hint_tween.kill()
+	player_side.set_slot_glow(on)
 	if not on:
 		remove_theme_stylebox_override("panel")
 		self_modulate = Color.WHITE
