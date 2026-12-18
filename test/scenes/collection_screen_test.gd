@@ -136,3 +136,16 @@ func test_letters_shown_for_hirtashk_and_equip_persists() -> void:
 func test_age_label_in_header() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	assert_str((runner.find_child("Age") as Label).text).is_equal("سن هیرتاشک: نوزاد")
+
+
+func test_saved_deck_with_unknown_card_does_not_crash() -> void:
+	var screen: Control = auto_free(load(SCREEN).instantiate())
+	var save: SaveData = SaveData.new()
+	save.player = Profile.new_profile(1, PlayerData.content())
+	save.deck = Profile.STARTER.duplicate()
+	save.deck[3] = "removed_card_id"
+	screen.set("save", save)
+	screen.set("save_path", PATH)
+	var runner: GdUnitSceneRunner = scene_runner(screen)
+	assert_int((runner.scene().get("deck") as Array).size()).is_equal(11)
+	assert_bool((runner.find_child("SaveButton") as Button).disabled).is_true()

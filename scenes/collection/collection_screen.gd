@@ -55,7 +55,7 @@ func _ready() -> void:
 	db = PlayerData.content()
 	if save == null:
 		save = PlayerData.load(save_path)
-	deck = save.deck.duplicate()
+	deck = save.deck.filter(func(id: String) -> bool: return db.cards.has(id)) # کارت حذف‌شده از داده، صفحه را نمی‌شکند
 	_build_eras()
 	_build_cells()
 	_cards_tab.pressed.connect(_set_mode.bind(false))
