@@ -11,6 +11,9 @@ const NODE_WIDTH: float = 300.0
 const BADGE: float = 62.0
 const BADGE_BOSS: float = 96.0
 const INTRO_BADGE: float = 110.0
+const BOSS_EDGE: Color = Color(0.95, 0.32, 0.22)
+const BOSS_BG: Color = Color(0.16, 0.04, 0.06)
+const BOSS_TITLE: Color = Color(1.0, 0.55, 0.42)
 
 ## پیشرفت بازیکن؛ اگر پیش از ورود به صحنه ست نشود از فایل ذخیره خوانده می‌شود.
 var save: SaveData
@@ -154,8 +157,25 @@ func _open_intro(n: int) -> void:
 	_win_text.text = str(k["win_fa"]) if _global(n) <= save.story_khan else ""
 	_win_text.visible = _global(n) <= save.story_khan
 	_show_intro_badge(n)
+	_style_boss_intro(n == BOSS)
 	_overlay.show()
 	UiMotion.play_intro([_panel])
+
+
+## خوان رئیس: قاب و عنوان شنگرفی با درخشش سرخ، تا نبرد بزرگ از بقیه جدا باشد.
+func _style_boss_intro(boss: bool) -> void:
+	_panel.remove_theme_stylebox_override("panel")
+	_intro_title.remove_theme_color_override("font_color")
+	if not boss:
+		return
+	var style: StyleBoxFlat = (_panel.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
+	style.border_color = BOSS_EDGE
+	style.set_border_width_all(4)
+	style.shadow_color = Color(BOSS_EDGE, 0.5)
+	style.shadow_size = 22
+	style.bg_color = BOSS_BG
+	_panel.add_theme_stylebox_override("panel", style)
+	_intro_title.add_theme_color_override("font_color", BOSS_TITLE)
 
 
 ## ستاره‌ی بزرگ شماره‌ی خوان بالای عنوان پنجره‌ی معرفی، که با فنر کوچک فرود می‌آید.
@@ -164,12 +184,12 @@ func _show_intro_badge(n: int) -> void:
 		_intro_badge.queue_free()
 	var g: int = _global(n)
 	var state: String = "done" if g <= save.story_khan else ("current" if g == save.story_khan + 1 else "locked")
-	_intro_badge = KhanBadge.new(n, state, INTRO_BADGE)
+	_intro_badge = KhanBadge.new(n, state, INTRO_BADGE * (1.25 if n == BOSS else 1.0))
 	_intro_badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var column: Node = _intro_title.get_parent()
 	column.add_child(_intro_badge)
 	column.move_child(_intro_badge, _intro_title.get_index())
-	_intro_badge.pivot_offset = Vector2.ONE * INTRO_BADGE * 0.5
+	_intro_badge.pivot_offset = _intro_badge.size * 0.5
 	_intro_badge.scale = Vector2.ZERO
 	_intro_badge.rotation = -0.6
 	var pop: Tween = _intro_badge.create_tween().set_parallel()
