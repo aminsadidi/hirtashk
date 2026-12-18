@@ -1,0 +1,208 @@
+extends GdUnitTestSuite
+## «حساب من»: کد بازیابی، ورود با کد، پشتیبان ابری و بازیابی آن، و نمایش آفلاین، با انتقال جعلی.
+
+const SCREEN: String = "res://scenes/menu/account_screen.tscn"
+const SAVE: String = "user://account_screen_test_save.json"
+const WELCOME: String = '{"t":"welcome","v":1,"profile":{"pid":"abc123def456","name":"پهلوان ۱۲۳۴","rating":1040,"wins":3,"losses":2,"draws":1}}'
+
+var _fake: FakeTransport
+var _client: OnlineClient
+var _screen: AccountScreen
+
+
+func before_test() -> void:
+	_cleanup()
+	_fake = FakeTransport.new()
+
+
+func after_test() -> void:
+	_cleanup()
+
+
+func _cleanup() -> void:
+	OnlineHelper.set_account({})
+	for p: String in [SAVE, SAVE + ".bak", SAVE + ".tmp", SAVE + ".corrupt"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+func _open(welcome: String = WELCOME) -> void:
+	PlayerData.save(PlayerData.load(SAVE), SAVE)
+	_client = auto_free(OnlineClient.new())
+	_client.transport = _fake
+	_client.url = "ws://test"
+	_client.device_path = "user://online_test_device"
+	_client.account_path = OnlineHelper.ACCOUNT_PATH
+	_screen = auto_free(load(SCREEN).instantiate())
+	_screen.client = _client
+	_screen.save_path = SAVE
+	_screen.leave_after_restore = false
+	scene_runner(_screen)
+	if not welcome.is_empty():
+		_client._process(0.1)
+		_fake.inbox.append(welcome)
+		_client._process(0.1)
+
+
+func _recv(text: String) -> void:
+	_fake.inbox.append(text)
+	_client._process(0.1)
+
+
+func _label(n: String) -> Label:
+	return _screen.find_child(n, true, false) as Label
+
+
+func _button(n: String) -> Button:
+	return _screen.find_child(n, true, false) as Button
+
+
+func _status() -> String:
+	return _label("StatusLabel").text
+
+
+func _confirm_yes() -> void:
+	assert_bool((_screen.find_child("ConfirmOverlay", true, false) as Control).visible).is_true()
+	_button("ConfirmYes").pressed.emit()
+
+
+func _save_dict(khan: int) -> Dictionary:
+	var data: SaveData = PlayerData.load(SAVE)
+	data.story_khan = khan
+	data.profile = data.player.to_dict()
+	return data.to_dict()
+
+
+func test_shows_profile_after_welcome() -> void:
+	_open()
+	assert_str(_label("NameLabel").text).contains("پهلوان ۱۲۳۴")
+	assert_str(_label("RatingLabel").text).contains("۱۰۴۰")
+	assert_str(_label("RecordLabel").text).is_equal("برد ۳، باخت ۲، مساوی ۱")
+	assert_bool(_button("BackupButton").disabled).is_false()
+
+
+func test_recovery_code_is_shown_with_warning() -> void:
+	_open()
+	_button("RecoveryButton").pressed.emit()
+	assert_str(_fake.last("get_recovery")["t"]).is_equal("get_recovery")
+	_recv('{"t":"recovery","code":"ABCD-EFGH-JKMN"}')
+	var edit: LineEdit = _screen.find_child("CodeEdit", true, false)
+	assert_str(edit.text).is_equal("ABCD-EFGH-JKMN")
+	assert_bool(edit.editable).is_false()
+	assert_bool((_screen.find_child("RecoveryPanel", true, false) as Control).visible).is_true()
+	assert_str(_label("WarningLabel").text).is_equal("ACCOUNT_RECOVERY_WARNING") # برچسب کلید را نگه می‌دارد و Godot هنگام نمایش ترجمه می‌کند
+
+
+func test_recover_confirms_then_replaces_account() -> void:
+	_open()
+	(_screen.find_child("RecoverEdit", true, false) as LineEdit).text = "abcd efgh-jkmn"
+	_button("RecoverEnterButton").pressed.emit()
+	assert_dict(_fake.last("recover")).is_empty()
+	_confirm_yes()
+	assert_str(_fake.last("recover")["code"]).is_equal("ABCDEFGHJKMN")
+	_recv('{"t":"recovered","pid":"zzz999yyy888","secret":"11112222111122221111222211112222","profile":{"name":"پهلوان ۹۹۹۹","rating":1234,"wins":5,"losses":2,"draws":1}}')
+	assert_str(_label("NameLabel").text).contains("پهلوان ۹۹۹۹")
+	assert_str(_label("RatingLabel").text).contains("۱۲۳۴")
+	assert_str(_status()).is_equal(tr("ACCOUNT_RECOVERED"))
+	assert_str(AccountStore.load_from(OnlineHelper.ACCOUNT_PATH).pid).is_equal("zzz999yyy888")
+
+
+func test_recover_declined_sends_nothing() -> void:
+	_open()
+	(_screen.find_child("RecoverEdit", true, false) as LineEdit).text = "ABCD-EFGH-JKMN"
+	_button("RecoverEnterButton").pressed.emit()
+	_button("ConfirmNo").pressed.emit()
+	assert_dict(_fake.last("recover")).is_empty()
+
+
+func test_recover_errors_are_persian() -> void:
+	_open()
+	(_screen.find_child("RecoverEdit", true, false) as LineEdit).text = "ABCD"
+	_button("RecoverEnterButton").pressed.emit()
+	assert_str(_status()).is_equal(tr("ACCOUNT_ERR_BAD_CODE"))
+	assert_dict(_fake.last("recover")).is_empty()
+	_recv('{"t":"error","code":"bad_code","msg":"x"}')
+	assert_str(_status()).is_equal(tr("ACCOUNT_ERR_BAD_CODE"))
+	_recv('{"t":"error","code":"rate_limited","msg":"x"}')
+	assert_str(_status()).is_equal(tr("ACCOUNT_ERR_LIMIT"))
+	assert_str(_label("NameLabel").text).contains("پهلوان ۱۲۳۴")
+
+
+func test_backup_sends_full_save_and_shows_time() -> void:
+	_open()
+	_button("BackupButton").pressed.emit()
+	var msg: Dictionary = _fake.last("backup")
+	var parsed: Variant = JSON.parse_string(msg["blob"])
+	assert_bool(parsed is Dictionary).is_true()
+	assert_int(int(parsed["version"])).is_equal(SaveData.VERSION)
+	assert_bool(AccountScreen.parse_backup(msg["blob"]) != null).is_true()
+	_recv('{"t":"backup_ok","at":1700000000}')
+	assert_str(_status()).is_equal(tr("ACCOUNT_BACKUP_DONE"))
+	assert_str(_label("BackupLabel").text).contains("۲۰۲۳-۱۱-۱۵ ۰۱:۴۳")
+
+
+func test_backup_too_large_is_refused_locally() -> void:
+	var data: SaveData = PlayerData.load(SAVE)
+	data.missions = {"junk": "a".repeat(70000)}
+	PlayerData.save(data, SAVE)
+	_open()
+	_button("BackupButton").pressed.emit()
+	assert_dict(_fake.last("backup")).is_empty()
+	assert_str(_status()).is_equal(tr("ACCOUNT_ERR_TOO_BIG"))
+
+
+func test_restore_without_backup_says_not_found() -> void:
+	_open()
+	_button("RestoreButton").pressed.emit()
+	assert_str(_fake.last("restore")["t"]).is_equal("restore")
+	_recv('{"t":"restore_data","blob":null}')
+	assert_str(_status()).is_equal("پشتیبانی پیدا نشد")
+	assert_bool((_screen.find_child("ConfirmOverlay", true, false) as Control).visible).is_false()
+
+
+func test_restore_valid_writes_save_and_keeps_bak() -> void:
+	_open()
+	var was: int = SaveStore.load_from(SAVE).story_khan
+	var blob: String = JSON.stringify(_save_dict(was + 4))
+	_button("RestoreButton").pressed.emit()
+	_recv(JSON.stringify({"t": "restore_data", "blob": blob, "at": 1700000000}))
+	assert_int(SaveStore.load_from(SAVE).story_khan).is_equal(was)
+	_confirm_yes()
+	assert_int(SaveStore.load_file(SAVE).story_khan).is_equal(was + 4)
+	assert_int(SaveStore.load_file(SAVE + ".bak").story_khan).is_equal(was)
+	assert_str(_status()).is_equal(tr("ACCOUNT_RESTORE_DONE"))
+
+
+func test_restore_invalid_is_refused_and_save_untouched() -> void:
+	_open()
+	var original: String = FileAccess.get_file_as_string(SAVE)
+	for bad: String in ["not json", "[1,2]", '{"version":3,"profile":{}}', '{"version":99,"profile":{}}']:
+		_button("RestoreButton").pressed.emit()
+		_recv(JSON.stringify({"t": "restore_data", "blob": bad, "at": 5}))
+		_confirm_yes()
+		assert_str(_status()).is_equal(tr("ACCOUNT_ERR_RESTORE_BAD"))
+		assert_str(FileAccess.get_file_as_string(SAVE)).is_equal(original)
+	assert_bool(FileAccess.file_exists(SAVE + ".bak")).is_false()
+
+
+func test_offline_shows_cached_profile_and_message() -> void:
+	OnlineHelper.set_account({"pid": "abc123def456", "secret": "aa", "profile": {"name": "پهلوان ۴۲۴۲", "rating": 1100, "wins": 7, "losses": 1, "draws": 0}})
+	_fake.open_result = ERR_CANT_CONNECT
+	_open("")
+	assert_str(_status()).is_equal(tr("ACCOUNT_OFFLINE"))
+	assert_str(_label("NameLabel").text).contains("پهلوان ۴۲۴۲")
+	assert_str(_label("RatingLabel").text).contains("۱۱۰۰")
+	assert_bool(_button("BackupButton").disabled).is_true()
+	assert_bool(_button("BackButton").disabled).is_false()
+
+
+func test_no_server_url_is_offline_without_connecting() -> void:
+	_open("")
+	_screen.client.url = ""
+	_screen._go_offline()
+	assert_str(_status()).is_equal(tr("ACCOUNT_OFFLINE"))
+	assert_str(_label("NameLabel").text).is_equal(tr("ACCOUNT_NO_PROFILE"))
+
+
+func test_normalize_code() -> void:
+	assert_str(AccountScreen.normalize_code(" abcd-efgh jkmn ")).is_equal("ABCDEFGHJKMN")

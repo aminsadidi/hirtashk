@@ -38,7 +38,7 @@ read the player's own hand, the board and farr, so they keep working on a view.
 
 | t | fields | when |
 |---|--------|------|
-| `hello` | `v: 1`, `device: string` (random id made on first launch, no personal data) | first message |
+| `hello` | `v: 1`, `device: string` (random id made on first launch, no personal data), optional `pid: string`, `secret: string` (the profile credentials from an earlier `welcome`) | first message |
 | `queue` | `deck: [12 card ids]`, `commander: string`, `letter: string` (`""` if none), optional `bots: bool` (default `true`; `false` = never match me with a server bot) | find a match |
 | `cancel_queue` | – | leave the queue |
 | `create_room` | `deck`, `commander`, `letter` (same as `queue`) | open a friend room |
@@ -48,16 +48,28 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `rajaz` | `turn: int` | call rajaz (before submitting) |
 | `retreat` | – | give up the match |
 | `resume` | `token: string` | after reconnecting |
+| `get_recovery` | – | ask for this profile's recovery code |
+| `recover` | `code: string` (with or without dashes, any case) | take over a profile on a new device |
+| `backup` | `blob: string` (the save, at most 64 KiB = 65,536 bytes UTF-8) | store the save in the cloud |
+| `restore` | – | fetch the stored save |
+| `leaderboard` | – | this week's ranking |
 | `ping` | – | keep-alive, every 15 s |
+
+`get_recovery`, `recover`, `backup`, `restore` and `leaderboard` need a welcomed connection and work in the lobby and during a match.
 
 ## Server → client
 
 | t | fields | meaning |
 |---|--------|---------|
-| `welcome` | `v: 1` | hello accepted |
+| `welcome` | `v: 1`, `profile: {pid, name, rating, wins, losses, draws}`, `secret` (only when the profile was just created) | hello accepted |
+| `recovery` | `code` (`XXXX-XXXX-XXXX`) | answer to `get_recovery` |
+| `recovered` | `pid`, `secret` (new), `profile` (as in `welcome`) | answer to `recover`; this connection now is that profile |
+| `backup_ok` | `at` (unix seconds) | the save is stored |
+| `restore_data` | `blob: string \| null`, `at` (unix seconds, absent when `blob` is null) | answer to `restore` |
+| `leaderboard` | `week: "2026-W51"`, `top: [{rank, name, rating, wins}]` (up to 50), `me: {rank, rating, wins} \| null` | answer to `leaderboard` |
 | `queued` | – | waiting for an opponent |
 | `room_created` | `code` (6 chars) | your friend room is open; share the code |
-| `match_start` | `match_id`, `token` (for `resume`), `view`, `events`, `deadline_ms`, `vs_bot: bool` | match begins, turn 1 is open. `vs_bot` is `true` when the opponent is a server bot, `false` for a human (also repeated on `resume`) |
+| `match_start` | `match_id`, `token` (for `resume`), `view`, `events`, `deadline_ms`, `vs_bot: bool`, `opponent: {name, rating}` | match begins, turn 1 is open. `vs_bot` is `true` when the opponent is a server bot, `false` for a human (also repeated on `resume`). `opponent` is the opponent's display name and current rating (for a bot: a generated name and a rating within 50 of yours); repeated on `resume`, not sent with `turn` |
 | `opponent_locked` | `turn` | the opponent has submitted (no content) |
 | `rajaz` | `view`, `events` | someone called rajaz (events say who) |
 | `turn` | `view`, `events`, `deadline_ms` | turn resolved; the next turn is open |
@@ -84,10 +96,12 @@ by the next `begin_turn` events. `match_start`/`turn` repeat for every turn; `ra
   has not submitted is submitted with no actions.
 - Disconnect: the player has 30 s to reconnect and `resume`. If not, it counts as `retreat`.
   Two missed turns in a row (no submit at all) also count as `retreat`.
-- Matchmaking: first come, first served. A player who has waited `BOT_AFTER_MS` (default 20 s, env
+- Matchmaking: two humans in the queue are paired when their rating difference is at most `100 + 50 * floor(waited_s / 5)`
+  (the longer waiter's time counts); the closest ratings are paired first, and the queue is re-checked every second. New
+  players all start at 1000, so they pair at once. A player who has waited `BOT_AFTER_MS` (default 20 s, env
   overridable) in the queue with no human opponent is paired with a **server bot** (unless they sent
   `bots: false`); the client sees `vs_bot: true` in `match_start` and must show that to the player.
-  Two humans always pair immediately. The bot is the GreedyBot (TypeScript port, identical choices to the
+  The bot is the GreedyBot (TypeScript port, identical choices to the
   GDScript `GreedyBot`): it plays a copy of the player's deck/commander/letter, submits right after each turn opens
   (the player gets `opponent_locked` at once), never calls `rajaz` and never retreats; it does not use the
   commander's farman. A bot match is a normal match (same timers, `resume`, `match_end`) and is logged with `vs_bot: true`.
@@ -100,11 +114,45 @@ by the next `begin_turn` events. `match_start`/`turn` repeat for every turn; `ra
   While the room's match runs, the code stays reserved: another `join_room` gets `room_full`; after the match ends it is
   `room_not_found`. Joining your own room gets `bad_message`. A bad deck on join gets `bad_deck` and leaves the room open.
 
+## Profiles, rating, backup, leaderboard
+
+- **Profile.** `hello` without `pid`/`secret` (or with ones that do not match a stored profile) creates a guest profile:
+  `pid` = 12 chars `[a-z0-9]`, `secret` = 32 hex chars, `name` = `"پهلوان "` + 4 Persian digits (۰-۹), rating 1000. The server
+  stores only a SHA-256 of the secret. `welcome.secret` is sent **only** for a newly created profile: the client must save
+  `pid` and `secret` (a wrong secret silently yields a new profile, so the client sees a different `pid` and a `secret`).
+  A new profile is kept in server memory only until it matters (first `get_recovery`, `backup`, or finished rated/bot match); a guest that never does any of these is forgotten, and a later `hello` with its pid gets a fresh profile. If an IP already stored 30 new profiles in the last hour, further ones are never stored: `get_recovery`/`backup` then answer `rate_limited`. `recover` is also limited to 10 attempts per IP per 10 minutes. The name is generated, never typed. No real name, e-mail, phone, IP or device id is stored in the profile.
+  Messages sent right after `hello` are handled after `welcome`.
+- **Rating.** Elo, K = 32, start 1000, for matches between two humans paired by `queue`. Winner by the match result
+  (a `retreat`, disconnect past the reconnect window or two missed turns is a loss for that player; a draw is a draw).
+  `server_shutdown` (winner -1) changes nothing. **Bot matches and friend-room matches change no rating** and are not on the
+  leaderboard (bot results are only counted server-side). `profile` in `welcome` shows `rating/wins/losses/draws` (PvP only).
+  Anti-cheat: a queue match is rated only if both players have finished at least 3 matches (bot, friend or PvP), they are
+  not on the same IP (IPv6: same /64), and it did not end by retreat/forfeit before turn 3. Other PvP matches change no
+  rating, wins or losses. A turn is forfeited after two missed turns **in a row**.
+- **Recovery.** `get_recovery` → `recovery{code}`: 12 chars from `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, shown as
+  `XXXX-XXXX-XXXX`; created on the first call and the same afterwards. `recover{code}` (dashes/case ignored) →
+  `recovered{pid, secret, profile}` with a **new** secret: the old secret (and so the old device) no longer logs in, and
+  the connection continues as that profile. Unknown code → `error{bad_code}`. More than 5 `recover` attempts per
+  connection per minute → `error{rate_limited}` (the socket stays open).
+- **Backup.** `backup{blob}` stores the string for the connection's profile (replacing the previous one) and answers
+  `backup_ok{at}`; a blob over 65,536 bytes gets `too_large`, a non-string `bad_message`. `restore` → `restore_data{blob, at}`
+  or `restore_data{blob: null}`. A `backup` frame may be up to 256 KB on the wire; every other message is still limited to 16 KB.
+- **Leaderboard.** Weekly (ISO week, UTC, e.g. `2026-W51`). Every rated match updates the entry (name, current rating,
+  weekly wins) of both players; players are ranked by rating, then weekly wins. `top` has at most 50 entries; `me` is
+  `null` if you have not played a rated match this week. At most about 10,000 entries are kept per week (the lowest
+  rated are dropped); a new week starts empty.
+
+## Compatibility
+
+New fields (`hello.pid/secret`, `welcome.profile/secret`, `match_start.opponent`) are optional/additive and the new
+messages are new `t` values, so the protocol stays **v1**: an old client works unchanged (it ignores the extra fields) and
+gets a fresh anonymous profile on each connection.
+
 ## Error codes
 
 `bad_message`, `bad_version`, `bad_deck`, `not_in_match`, `bad_turn`, `bad_actions`,
-`already_submitted`, `bad_token`, `server_full`, `too_many_connections`, `rate_limited` (socket is then closed),
-`idle_timeout` (closed), `queue_full`, `room_not_found` (also `cancel_room` without a room), `room_full`, `room_expired`.
+`already_submitted`, `bad_token`, `server_full`, `too_many_connections`, `rate_limited` (socket is then closed, except for `recover` attempts),
+`idle_timeout` (closed), `queue_full`, `bad_code`, `too_large`, `room_not_found` (also `cancel_room` without a room), `room_full`, `room_expired`.
 
 `match_end` with `reason: "server_shutdown"` has `winner: -1`: the server is restarting, the match has no result (the client must not
 count a win, loss or draw).
@@ -115,4 +163,4 @@ count a win, loss or draw).
 
 - Client: project setting `hirtashk/server_url` (empty in the repo → the online button shows
   «به‌زودی»). Android needs the `INTERNET` permission only.
-- Server: `PORT` (default 8080) and the abuse-limit variables listed in the README. No secrets are needed for v1.
+- Server: `PORT` (default 8080) and the abuse-limit variables listed in the README. No server secrets are needed. Node keeps profiles in `DATA_FILE` (default `./data/store.json`); the Cloudflare Worker uses Durable Object storage.
