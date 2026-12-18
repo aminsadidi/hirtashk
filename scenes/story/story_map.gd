@@ -13,6 +13,7 @@ var story: StoryData
 var chapter: int = -1
 var khan_buttons: Array[Button] = []
 var _selected: int = 0
+var _starting: bool = false
 
 @onready var _title: Label = %Title
 @onready var _age: Label = %Age
@@ -111,6 +112,8 @@ func _style(b: Button, n: int) -> void:
 
 
 func _open_intro(n: int) -> void:
+	if story.khans.size() < n: # فصل خراب یا ناقص
+		return
 	_selected = n
 	var k: Dictionary = story.khans[n - 1]
 	_intro_title.text = tr("STORY_KHAN_FMT") % [Fa.digits(n), str(k["title_fa"])]
@@ -122,6 +125,9 @@ func _open_intro(n: int) -> void:
 
 
 func _start_khan() -> void:
+	if _starting or _selected < 1 or not StoryData.is_unlocked(_global(_selected), save):
+		return
+	_starting = true # دابل‌کلیک «نبرد» دو بار صحنه را عوض نکند
 	StoryRun.current_khan = _global(_selected)
 	get_tree().change_scene_to_file(BOARD_SCENE)
 

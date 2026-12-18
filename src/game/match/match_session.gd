@@ -17,6 +17,8 @@ signal updated
 signal opponent_ready
 
 static var _db: ContentDb
+## تحلیل ناهمگام بات در جریان است (end_turn_async)؛ تا پایانش حرکت و نوبت دوباره پذیرفته نمی‌شود.
+var _thinking: bool = false
 
 
 ## مسابقه‌ی تازه می‌سازد و نوبت ۱ را شروع می‌کند؛ اگر پیکربندی نامعتبر باشد null.
@@ -60,7 +62,7 @@ func can_play(uid: int, loc: int) -> bool:
 
 
 func play(uid: int, loc: int) -> bool:
-	if not can_play(uid, loc):
+	if _thinking or not can_play(uid, loc):
 		return false
 	pending.append(PlayAction.make(uid, loc))
 	return true
@@ -68,6 +70,8 @@ func play(uid: int, loc: int) -> bool:
 
 ## بازگرداندن کارت به دست؛ false اگر در حرکت‌های این نوبت نبود.
 func unplay(uid: int) -> bool:
+	if _thinking:
+		return false
 	for i: int in pending.size():
 		if pending[i].card_uid == uid and not pending[i].farman:
 			pending.remove_at(i)
@@ -234,8 +238,11 @@ func retreat() -> void:
 ## نسخه‌ی صبرکردنی end_turn؛ تحلیل سنگین بات خبره روی WorkerThreadPool اجرا می‌شود تا فریم قفل نشود
 ## (موتور خالص است و به درخت صحنه دست نمی‌زند؛ تا پایان کار نخ، نخ اصلی به بات و state دست نمی‌زند). نتیجه با end_turn یکی است.
 func end_turn_async() -> Array[GameEvent]:
+	if _thinking:
+		return [] # دابل‌کلیک: نوبت دوم نباید روی نوبت بعد بنشیند
 	if not bot is ExpertBot or state.phase != MatchState.PHASE_ACTION:
 		return end_turn()
+	_thinking = true
 	var box: Array[Dictionary] = [{}]
 	var snapshot: MatchState = state
 	var task: int = WorkerThreadPool.add_task(func() -> void: box[0] = _bot_decide(snapshot))
@@ -243,6 +250,7 @@ func end_turn_async() -> Array[GameEvent]:
 	while not WorkerThreadPool.is_task_completed(task):
 		await tree.process_frame
 	WorkerThreadPool.wait_for_task_completion(task)
+	_thinking = false
 	if state != snapshot:
 		# بازیکن در این فاصله state را عوض کرد (مثلاً عقب‌نشینی): تصمیم کهنه است، از نو و هم‌زمان حساب کن.
 		return end_turn()
