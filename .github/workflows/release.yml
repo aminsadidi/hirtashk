@@ -54,24 +54,7 @@ jobs:
       # نسخه: version/name از تگ (v0.2.0 → 0.2.0) و version/code از شماره‌ی اجرا.
       - name: Prepare build settings
         run: |
-          python3 - <<'EOF'
-          import os, re
-          def q(s): return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
-          p = "project.godot"; s = open(p, encoding="utf-8").read()
-          for key, env in (("myket_public_key", "MYKET_PUBLIC_KEY"), ("server_url", "SERVER_URL")):
-              line = key + "=" + q(os.environ.get(env, ""))
-              s, n = re.subn(r"^" + key + "=.*$", lambda m: line, s, flags=re.M)
-              assert n == 1, key + " missing in project.godot"
-          open(p, "w", encoding="utf-8").write(s)
-          ref = os.environ.get("GITHUB_REF_NAME", "")
-          name = ref[1:] if re.fullmatch(r"v\d+\.\d+\.\d+", ref) else None
-          code = str(100 + int(os.environ["GITHUB_RUN_NUMBER"]))
-          p = "export_presets.cfg"; s = open(p, encoding="utf-8").read()
-          s = re.sub(r"^version/code=.*$", "version/code=" + code, s, flags=re.M)
-          if name: s = re.sub(r'^version/name=.*$', 'version/name="' + name + '"', s, flags=re.M)
-          open(p, "w", encoding="utf-8").write(s)
-          print("version code", code, "name", name or "(unchanged)")
-          EOF
+          sh tools/prepare_release.sh
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
       - name: Import project
         run: godot --headless --import || true

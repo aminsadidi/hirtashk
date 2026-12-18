@@ -37,8 +37,12 @@ server API with the developer access token) belongs to the private server later.
 - Grant happens once per purchase token (ledger in `user://purchases.json`), then consumables are consumed
   (Myket `consume(sku)`). Unconsumed consumables found on connect/restore with an unseen token are granted once
   and consumed (recovers a crash between payment and grant); already-processed tokens are only consumed.
-- Restore («بازیابی خریدها»): owned `starter_pack` with a missing local flag restores the flag only
-  (no coins/chest again). Consumables are never re-granted.
+- Before `purchase(sku)` a pending marker for the sku is saved in the ledger; the token of every granted purchase
+  is also kept in the save itself (`SaveData.granted_tokens`), written together with the reward, so a crash
+  between the two files can neither double-grant nor lose a grant.
+- Restore («بازیابی خریدها») and the check on connect: an owned `starter_pack` whose token was never granted
+  (pending marker, or a fresh install whose save never got it) is granted once; one already granted only sets
+  the local flag. Consumables are never re-granted.
 
 ## Android export
 
