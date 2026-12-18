@@ -9,7 +9,7 @@ const SCALE_MAX: float = 1.3
 const SCALE_MIN: float = 1.1
 ## پهنای کارت با ستاره‌ی هزینه‌ای که از لبه بیرون زده (پیش از بزرگنمایی) و پهنای قابل استفاده‌ی صفحه.
 const SLOT_WIDTH: float = 112.0
-const USABLE_WIDTH: float = 690.0
+const USABLE_WIDTH: float = 660.0 # حاشیه برای چرخش کارت‌های دو سر دست
 
 
 ## بزرگنمایی کارت‌ها برای این تعداد کارت در دست.
