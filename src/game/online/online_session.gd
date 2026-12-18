@@ -5,6 +5,8 @@ extends MatchSession
 signal _resolved(events: Array[GameEvent])
 
 const ZERO_HEX: String = "0000000000000000"
+## تأخیر شبکه: شمارنده‌ی تخته کمی زودتر از مهلت سرور تمام می‌شود تا ارسال خودکار دیر نرسد.
+const SERVER_MARGIN_SECONDS: float = 1.0
 
 var client: OnlineClient
 var match_id: String = ""
@@ -15,6 +17,10 @@ var deadline_ms: int = 0
 ## نام و امتیاز حریف از match_start.opponent؛ خالی / -۱ = ناشناخته (سرور قدیمی).
 var opponent_name: String = ""
 var opponent_rating: int = -1
+## حریف الان وصل است (false = قطع شده و تا ۳۰ ثانیه فرصت دارد برگردد).
+var opponent_connected: bool = true
+var _deadline_at_msec: int = 0
+var _closed: bool = false
 var _submitted: bool = false
 var _submitted_turn: int = 0
 
@@ -32,6 +38,7 @@ static func from_start(online_client: OnlineClient, msg: Dictionary) -> OnlineSe
 	online_client.opponent_locked.connect(s._on_locked)
 	online_client.match_started.connect(s._on_restart)
 	online_client.error_received.connect(s._on_error)
+	online_client.opponent_status.connect(s._on_opponent_status)
 	online_client.gave_up.connect(s._on_gave_up)
 	return s
 
@@ -57,7 +64,11 @@ func load_view(msg: Dictionary) -> bool:
 	opponent_hand_count = int(d.get("opponent_hand_count", 0))
 	var counts: Array = d.get("deck_counts", [0, 0])
 	deck_counts.assign([int(counts[0]), int(counts[1])] if counts.size() == 2 else [0, 0])
-	deadline_ms = int(msg.get("deadline_ms", deadline_ms))
+	if msg.get("deadline_ms") is float or msg.get("deadline_ms") is int:
+		deadline_ms = int(msg["deadline_ms"])
+		_deadline_at_msec = Time.get_ticks_msec() + deadline_ms
+	if msg.get("opponent_connected") is bool:
+		opponent_connected = msg["opponent_connected"]
 	_load_opponent(msg.get("opponent"))
 	return true
 
@@ -76,12 +87,17 @@ func is_online() -> bool:
 	return true
 
 
+## زمان نمایشی: حداکثر ۳۰ ثانیه، ولی از مهلت واقعی سرور (که از لحظه‌ی رسیدن پیام می‌گذرد، مثلاً در انیمیشن) کمتر نیست.
 func turn_seconds() -> float:
-	return minf(Board.TURN_SECONDS, deadline_ms / 1000.0) if deadline_ms > 0 else Board.TURN_SECONDS
+	if deadline_ms <= 0:
+		return Board.TURN_SECONDS
+	var left: float = (_deadline_at_msec - Time.get_ticks_msec()) / 1000.0 - SERVER_MARGIN_SECONDS
+	return clampf(left, 1.0, Board.TURN_SECONDS)
 
 
 ## اگر مسابقه تمام نشده، پیش از قطع retreat می‌فرستد تا حریف ۳۰ ثانیه منتظر نماند.
 func close() -> void:
+	_closed = true
 	if is_instance_valid(client):
 		if state.phase != MatchState.PHASE_ENDED and not client.token.is_empty():
 			client.send({"t": "retreat"})
@@ -127,14 +143,16 @@ func _send_submit() -> void:
 
 
 func _on_turn(msg: Dictionary) -> void:
-	if not load_view(msg):
+	if _closed or not load_view(msg):
 		return
 	_finish_turn(GameEvent.list_from_dicts(msg.get("events")))
 
 
 func _on_end(msg: Dictionary) -> void:
-	if not load_view(msg):
+	if _closed:
 		return
+	# نمای خراب هم نباید تخته را برای همیشه منتظر بگذارد: مسابقه با نتیجه‌ی سرور تمام می‌شود.
+	load_view(msg)
 	state.phase = MatchState.PHASE_ENDED
 	state.winner = int(msg.get("winner", state.winner))
 	if state.end_reason.is_empty():
@@ -144,7 +162,7 @@ func _on_end(msg: Dictionary) -> void:
 
 ## رجز (از هر دو طرف): نمای تازه جایگزین می‌شود ولی حرکت‌های در انتظار می‌مانند.
 func _on_rajaz(msg: Dictionary) -> void:
-	if load_view(msg):
+	if not _closed and load_view(msg):
 		updated.emit()
 
 
@@ -152,10 +170,17 @@ func _on_locked(_turn: int) -> void:
 	opponent_ready.emit()
 
 
+func _on_opponent_status(connected: bool) -> void:
+	if _closed or opponent_connected == connected:
+		return
+	opponent_connected = connected
+	updated.emit()
+
+
 ## بعد از resume سرور match_start تازه می‌فرستد: locked = پیش‌تر قفل کرده‌ام (منتظر turn می‌مانم)،
 ## opponent_locked = حریف قفل کرده. اگر submit من به سرور نرسیده بود و نوبت همان است، دوباره فرستاده می‌شود.
 func _on_restart(msg: Dictionary) -> void:
-	if not load_view(msg):
+	if _closed or not load_view(msg):
 		return
 	if msg.get("opponent_locked") is bool and msg["opponent_locked"]:
 		opponent_ready.emit()

@@ -107,3 +107,11 @@ func test_reply_for_another_token_is_ignored() -> void:
 func test_connection_failure_is_unknown() -> void:
 	fake.open_result = ERR_CANT_CONNECT
 	assert_str(await _verifier().verify("coins_small", "t1")).is_equal("unknown")
+
+
+func test_server_error_before_the_reply_is_unknown_at_once() -> void:
+	fake.inbox.append(WELCOME)
+	fake.inbox.append('{"t":"error","code":"bad_version","msg":"x"}')
+	var started: int = Time.get_ticks_msec()
+	assert_str(await _verifier(5.0).verify("coins_small", "t1")).is_equal("unknown")
+	assert_int(Time.get_ticks_msec() - started).is_less(3000) # نه ۱۰ ثانیه انتظار

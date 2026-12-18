@@ -73,6 +73,7 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `room_created` | `code` (6 chars) | your friend room is open; share the code |
 | `match_start` | `match_id`, `token` (for `resume`), `view`, `events`, `deadline_ms`, `opponent: {name, rating}` | match begins, turn 1 is open. The message is the same for a human and a server bot (the client is not told which; older servers also sent `vs_bot`, which the client ignores). `opponent` is the opponent's display name and current rating (for a bot: a generated name and a rating within 50 of yours); repeated on `resume`, not sent with `turn` |
 | `opponent_locked` | `turn` | the opponent has submitted (no content) |
+| `opponent_status` | `connected: bool`, `grace_ms` (with `false`) | the opponent's socket dropped (30 s to `resume`) or returned; `match_start` on `resume` also carries `opponent_connected`. Additive: old clients ignore it |
 | `rajaz` | `view`, `events` | someone called rajaz (events say who) |
 | `turn` | `view`, `events`, `deadline_ms` | turn resolved; the next turn is open |
 | `match_end` | `view`, `events`, `winner` (0 = you, 1 = opponent, 2 = draw, -1 = no result), `reason` | match over |
@@ -80,6 +81,8 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `pong` | – | reply to ping |
 
 `deadline_ms` is the time left to submit, in milliseconds (server clock not exposed).
+
+If the match ended while you were offline, `resume` is answered with that player's `match_end` (kept 2 min) instead of `bad_token`. If both players miss two turns in a row the match ends with `winner: -1`, `reason: "abandoned"` (no result).
 
 `resume` is answered with a `match_start` carrying the current view (`events: []`, the same `token`,
 the remaining `deadline_ms`) plus `locked` / `opponent_locked` booleans. A second `resume` for the same token
