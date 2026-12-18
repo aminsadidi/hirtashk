@@ -35,6 +35,10 @@ signal restore_received(blob: Variant, at: int)
 signal leaderboard_received(msg: Dictionary)
 ## پاسخ verify_purchase (docs/online-protocol.md).
 signal purchase_verified(msg: Dictionary)
+## حریف قطع شد (connected=false) یا برگشت؛ فقط وسط مسابقه.
+signal opponent_status(connected: bool)
+## سرور اعتبارنامه‌ی ذخیره‌شده را نشناخت و پروفایل تازه ساخت (پروفایل قبلی در account.prev_pid می‌ماند).
+signal profile_replaced
 
 enum Phase { IDLE, CONNECTING, ONLINE, RECONNECTING }
 
@@ -44,6 +48,8 @@ const PING_SECONDS: float = 25.0
 const CONNECT_SECONDS: float = 10.0
 const RECONNECT_SECONDS: float = 30.0
 const RETRY_SECONDS: float = 2.0
+## پس از پینگ، اگر این‌قدر هیچ پیامی از سرور نیامد اتصال مرده است (مثلاً تعویض Wi-Fi/داده) و دوباره وصل می‌شویم.
+const PONG_GRACE_SECONDS: float = 8.0
 const DEVICE_PATH: String = "user://device_id"
 const MAX_PER_FRAME: int = 64
 
@@ -66,6 +72,7 @@ var _elapsed: float = 0.0 # از شروع اتصال یا قطعی
 var _attempt: float = 0.0 # از آخرین open
 var _ping_in: float = PING_SECONDS
 var _retry_in: float = 0.0
+var _pong_wait: float = 0.0 # >0: پینگ فرستاده شده و منتظر هر پیامی از سرور هستیم
 var _hello_sent: bool = false
 var _welcomed: bool = false
 
@@ -96,6 +103,7 @@ func connect_to_server() -> void:
 	load_account()
 	phase = Phase.CONNECTING
 	_elapsed = 0.0
+	_retry_in = 0.0
 	_open_attempt()
 
 
@@ -119,11 +127,13 @@ func disconnect_from_server() -> void:
 	phase = Phase.IDLE
 	token = ""
 	_welcomed = false
+	_retry_in = 0.0
 
 
 func _open_attempt() -> void:
 	_attempt = 0.0
 	_ping_in = PING_SECONDS
+	_pong_wait = 0.0
 	_hello_sent = false
 	_welcomed = false
 	if transport.open(url) != OK:
@@ -163,11 +173,31 @@ func _on_open(delta: float) -> void:
 		var text: Variant = transport.next_text()
 		if text == null:
 			break
+		_pong_wait = 0.0 # هر پیام یعنی اتصال زنده است
 		handle_text(String(text))
+		if phase == Phase.IDLE:
+			return # حین پردازش پیام قطع شد (مثلاً bad_version)
+	if _pong_wait > 0.0:
+		_pong_wait -= delta
+		if _pong_wait <= 0.0:
+			_dropped() # نیمه‌باز: سوکت باز است ولی سرور جواب نمی‌دهد
+			return
 	_ping_in -= delta
 	if _ping_in <= 0.0:
-		_ping_in = PING_SECONDS
-		send({"t": "ping"})
+		_probe()
+
+
+## پینگ و شروع انتظار برای پاسخ.
+func _probe() -> void:
+	_ping_in = PING_SECONDS
+	if send({"t": "ping"}) and _pong_wait <= 0.0:
+		_pong_wait = PONG_GRACE_SECONDS
+
+
+## بعد از برگشت اپ از پس‌زمینه سوکت شاید مرده باشد؛ همان لحظه می‌سنجیم، نه ۲۵ ثانیه بعد.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and can_send():
+		_probe()
 
 
 func _dropped() -> void:
@@ -236,6 +266,9 @@ func handle_text(text: String) -> void:
 				match_started.emit(msg)
 		"opponent_locked":
 			opponent_locked.emit(int(msg.get("turn", 0)))
+		"opponent_status":
+			if msg.get("connected") is bool:
+				opponent_status.emit(msg["connected"])
 		"rajaz":
 			rajaz_received.emit(msg)
 		"turn":
@@ -293,6 +326,8 @@ func _on_error(code: String, text: String) -> void:
 	error_received.emit(code, text)
 	if code == "bad_token" and not token.is_empty():
 		_give_up()
+	elif code == "bad_version":
+		disconnect_from_server() # سرور هم می‌بندد؛ بدون این، پیام «به‌روز کن» با «اتصال برقرار نشد» جایگزین می‌شد
 
 
 ## profile (و در صورت وجود secret، یعنی پروفایل تازه، اعتبارنامه) را در حساب نگه می‌دارد و می‌نویسد.
@@ -302,7 +337,10 @@ func _store_profile(msg: Dictionary) -> void:
 	var new_pid: String = str((raw as Dictionary).get("pid", "")) if raw is Dictionary else ""
 	var new_secret: String = str(msg.get("secret", "")) if msg.get("secret") is String else ""
 	if not new_secret.is_empty() and not new_pid.is_empty():
+		var replaced: bool = account.has_credentials() and account.pid != new_pid
 		account.set_credentials(new_pid, new_secret)
+		if replaced:
+			profile_replaced.emit()
 	if profile.is_empty() and new_secret.is_empty():
 		return
 	if not profile.is_empty():

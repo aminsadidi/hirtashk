@@ -8,6 +8,7 @@ const CODE_LENGTH: int = 12
 const MAX_BLOB_BYTES: int = 65536
 const ERROR_KEYS: Dictionary = {
 	"bad_code": "ACCOUNT_ERR_BAD_CODE", "rate_limited": "ACCOUNT_ERR_LIMIT", "too_large": "ACCOUNT_ERR_TOO_BIG",
+	"bad_version": "ACCOUNT_ERR_VERSION", "too_many_connections": "ACCOUNT_ERR_LIMIT", "server_full": "ACCOUNT_ERR_FULL",
 }
 
 ## تست‌ها قبل از add_child یک کلاینت با انتقال جعلی می‌دهند.
@@ -89,7 +90,8 @@ func _set_online(value: bool) -> void:
 
 func _go_offline() -> void:
 	_set_online(false)
-	_status.text = tr("ACCOUNT_OFFLINE")
+	if _status.text not in [tr("ACCOUNT_ERR_VERSION"), tr("ACCOUNT_ERR_FULL")]:
+		_status.text = tr("ACCOUNT_OFFLINE")
 
 
 func _on_welcomed() -> void:
@@ -126,6 +128,8 @@ static func format_time(unix: int) -> String:
 
 func _on_error(code: String, _text: String) -> void:
 	_status.text = tr(ERROR_KEYS.get(code, "ACCOUNT_ERR_GENERIC"))
+	if code == "bad_version" or code == "server_full" or code == "too_many_connections":
+		_set_online(false) # سرور اتصال را می‌بندد؛ پیام علت نباید با «آفلاین» جایگزین شود
 
 
 # --- کد بازیابی ---

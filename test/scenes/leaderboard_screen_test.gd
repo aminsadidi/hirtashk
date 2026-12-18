@@ -77,3 +77,12 @@ func test_me_null_shows_not_played_message() -> void:
 func test_offline_message() -> void:
 	_open(true)
 	assert_str((_screen.find_child("StatusLabel", true, false) as Label).text).is_equal(tr("LB_OFFLINE"))
+
+
+func test_server_error_is_shown_instead_of_a_blank_page() -> void:
+	_open()
+	_client._process(0.1)
+	_fake.inbox.append('{"t":"error","code":"bad_version","msg":"x"}')
+	_client._process(0.1)
+	assert_str((_screen.find_child("StatusLabel", true, false) as Label).text).is_equal(tr("LB_ERR_VERSION"))
+	assert_bool((_screen.find_child("StatusLabel", true, false) as Label).visible).is_true()
