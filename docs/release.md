@@ -35,8 +35,14 @@ signed with the same key; if it is lost, the app cannot be updated.
 
 ## Versions
 
-- `version/name` comes from the tag (`v0.2.0` → `0.2.0`).
+- `version/name` comes from the tag (`v0.2.0` → `0.2.0`); the same goes into `application/config/version`
+  (shown in anonymous error reports).
 - `version/code` is `100 + run number`, so it always grows.
+- `tools/prepare_release.sh` writes these and the two values above (Myket key, server URL) into the CI checkout only.
+  It is POSIX `sh` + `awk`, because the `godot-ci` image has no Python.
+
+A step-by-step beta guide in Persian (keystore, secrets, server, tag, Myket panel, store text, phone test) is in
+`docs/beta-fa.md`.
 
 ## Before uploading to Myket
 
