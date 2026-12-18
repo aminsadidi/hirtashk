@@ -49,7 +49,10 @@ static func start_default() -> MatchSession:
 	var seed_value: int = int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec()
 	var pool: Array[String] = WeeklyEvent.event_pool(int(Time.get_unix_time_from_system()), PlayerData.content())
 	var save: SaveData = SaveStore.load_from(StoryRun.save_path)
-	return start(seed_value, PlayerData.player_deck(), BotSim.DECK, [Unlocks.effective_commander(save), "hirtashk"], null, pool, [Unlocks.effective_letter(save), ""])
+	var session: MatchSession = start(seed_value, PlayerData.player_deck(), BotSim.DECK, [Unlocks.effective_commander(save), "hirtashk"], null, pool, [Unlocks.effective_letter(save), ""])
+	if session == null:  # ذخیره‌ای با فرمانده/نامه/سنگر ناشناخته: بازی پیش‌فرض
+		session = start(seed_value, BotSim.DECK, BotSim.DECK, [Unlocks.DEFAULT_COMMANDER, "hirtashk"])
+	return session
 
 
 func can_play(uid: int, loc: int) -> bool:
@@ -253,6 +256,11 @@ func turn_seconds() -> float:
 
 func is_online() -> bool:
 	return false
+
+
+## آیا الان می‌شود حرکت یا رجز فرستاد؟ (آنلاین: فقط وقتی اتصال برقرار است)
+func can_submit() -> bool:
+	return true
 
 
 ## منابع جلسه را آزاد می‌کند (آنلاین: اتصال را می‌بندد).

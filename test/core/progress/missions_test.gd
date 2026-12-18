@@ -86,7 +86,7 @@ func test_claim_once_adds_coins() -> void:
 func test_day_rollover_resets_but_same_day_keeps_progress() -> void:
 	var d: Dictionary = Missions.ensure({}, T0, 3)
 	d["list"][0]["progress"] = 1
-	Missions.ensure(d, T0 + 80000 - 5000, 3)  # هنوز همان روز
+	Missions.ensure(d, T0 + 60000, 3)  # هنوز همان روز (T0 ساعت ۱۷:۵۳ تهران)
 	assert_int(d["list"][0]["progress"]).is_equal(1)
 	Missions.ensure(d, T0 + 86400, 3)
 	assert_int(d["day"]).is_equal(Missions.day_of(T0) + 1)
@@ -111,8 +111,16 @@ func test_float_json_and_garbage_state_are_handled() -> void:
 
 
 func test_seconds_left() -> void:
-	assert_int(Missions.seconds_left(86400 * 5)).is_equal(86400)
-	assert_int(Missions.seconds_left(86400 * 5 + 86399)).is_equal(1)
+	var midnight: int = 86400 * 5 - DayClock.TEHRAN_OFFSET # نیمه‌شب تهران
+	assert_int(Missions.seconds_left(midnight)).is_equal(86400)
+	assert_int(Missions.seconds_left(midnight + 86399)).is_equal(1)
+
+
+func test_day_flips_at_tehran_midnight_not_utc_midnight() -> void:
+	var utc_midnight: int = 20000 * 86400
+	assert_int(Missions.day_of(utc_midnight)).is_equal(Missions.day_of(utc_midnight - 1)) # ۰۳:۳۰ تهران: روز عوض نمی‌شود
+	var tehran_midnight: int = utc_midnight + 86400 - DayClock.TEHRAN_OFFSET
+	assert_int(Missions.day_of(tehran_midnight)).is_equal(Missions.day_of(tehran_midnight - 1) + 1)
 
 
 func test_summarize_final_state() -> void:

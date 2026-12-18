@@ -28,5 +28,7 @@ func next_text() -> Variant:
 	return _peer.get_packet().get_string_from_utf8()
 
 
+## پیش از بستن یک poll می‌زند تا پیام‌های در صف (مثل retreat) فرستاده شوند.
 func close() -> void:
+	_peer.poll()
 	_peer.close()

@@ -1,6 +1,6 @@
 class_name DailyLogin
 extends RefCounted
-## جایزه‌ی ورود روزانه: چرخه‌ی ۷ روزه. روز = روز UTC (ثانیه‌ی یونیکس / ۸۶۴۰۰)؛ زمان از بیرون می‌آید.
+## جایزه‌ی ورود روزانه: چرخه‌ی ۷ روزه. روز = روز به وقت تهران (DayClock)؛ زمان از بیرون می‌آید.
 
 const CYCLE: int = 7
 const COINS: Array[int] = [10, 15, 20, 25, 30, 40]
@@ -10,8 +10,7 @@ const FULL_SLOTS_COINS: int = 60
 
 
 static func day_of(now: int) -> int:
-	@warning_ignore("integer_division")
-	return now / 86400
+	return DayClock.day_of(now)
 
 
 ## امروز می‌شود گرفت؟ (نه دوبار در یک روز، نه با ساعتِ عقب‌رفته)

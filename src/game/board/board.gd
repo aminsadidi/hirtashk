@@ -14,6 +14,7 @@ const MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
 const RESULT_SCENE: PackedScene = preload("res://scenes/match/result_screen.tscn")
 const HIDDEN_NAME_KEY: String = "COMMON_HIDDEN_NAME"
 const MATCH_END_BUZZ_MS: int = 80
+const OFFLINE_RETRY_SECONDS: float = 2.0
 
 @onready var card_manager: CardManager = %CardManager
 @onready var hand: Hand = %Hand
@@ -33,6 +34,7 @@ var _renderer: BoardRenderer
 var _farman: FarmanUi
 var _taunts: TauntTracker
 var _busy: bool = false
+var _left: bool = false
 var _time_left: float = TURN_SECONDS
 
 
@@ -59,6 +61,10 @@ func _ready() -> void:
 
 ## جلسه را وصل و وضعیتش را کامل نمایش می‌دهد؛ taunts (اختیاری) تیکه‌های حریف در بازی داستانی.
 func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
+	if new_session == null:  # جلسه ساخته نشد (داده‌ی ناسازگار): به منو برمی‌گردیم نه کرش
+		push_error("Board.attach: session is null")
+		_leave()
+		return
 	session = new_session
 	if not session.updated.is_connected(_on_session_updated):
 		session.updated.connect(_on_session_updated)
@@ -115,13 +121,21 @@ func _on_card_played(card: Card, loc: int) -> void:
 func _end_turn() -> void:
 	if _busy or session == null or session.state.phase != MatchState.PHASE_ACTION:
 		return
+	if not session.can_submit():
+		_say(tr("BOARD_RECONNECTING"))
+		_time_left = OFFLINE_RETRY_SECONDS
+		return
 	_set_busy(true)
 	if session.is_online():
 		_say(tr("BOARD_WAITING_OPPONENT"))
 	@warning_ignore("redundant_await")
 	var events: Array[GameEvent] = await session.end_turn_async()
+	if not _alive():
+		return
 	_renderer.stage_opponent(session, events)
 	await EventAnimator.play(self, _renderer.cards, events, session.state.db)
+	if not _alive():
+		return
 	_render()
 	_say(_taunts.check(session.state) if _taunts != null else "")
 	_set_busy(false)
@@ -147,11 +161,20 @@ func _set_busy(busy: bool) -> void:
 		_farman.refresh(session, busy)
 
 
+## بعد از هر await: تخته هنوز زنده و در درخت است (مثلاً با بازگشت اندروید نرفته باشد).
+func _alive() -> bool:
+	return is_instance_valid(self) and is_inside_tree() and not _left
+
+
 func _on_rajaz() -> void:
-	if not _busy and session.rajaz():
+	if _busy:
+		return
+	if session.rajaz():
 		Sfx.play("rajaz")
 		Haptics.buzz(EventAnimator.BUZZ_RAJAZ_MS)
 		_stake_bar.refresh(session, _busy)
+	elif not session.can_submit():
+		_say(tr("BOARD_RECONNECTING"))
 
 
 func _on_retreat() -> void:
@@ -199,8 +222,11 @@ func _show_result() -> void:
 
 ## بازی داستانی به نقشه برمی‌گردد، بازی سریع به منو.
 func _leave() -> void:
+	if _left:
+		return
+	_left = true
 	if session != null:
-		session.close()
+		session.close()  # آنلاین: اگر مسابقه تمام نشده retreat می‌فرستد
 	get_tree().change_scene_to_file(StoryRun.MAP_SCENE if StoryRun.active() else MENU_SCENE)
 
 
