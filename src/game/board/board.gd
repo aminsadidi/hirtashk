@@ -175,6 +175,7 @@ func _set_busy(busy: bool) -> void:
 	if session != null:
 		_stake_bar.refresh(session, busy)
 		_farman.refresh(session, busy)
+		_show_farr()
 
 
 func _on_rajaz() -> void:
@@ -226,7 +227,8 @@ func _show_farr() -> void:
 	if hand is BattleHand:
 		for card: Card in (hand as BattleHand).cards():
 			if card is BoardCard:
-				(card as BoardCard).set_affordable(int(card.card_info.get("cost", 0)) <= session.farr_left())
+				# در حین نبرد دست قفل است؛ کم‌رنگ‌کردنش فقط دست را مرده نشان می‌دهد.
+				(card as BoardCard).set_affordable(_busy or int(card.card_info.get("cost", 0)) <= session.farr_left())
 
 
 func _show_result(verdicts: bool = true) -> void:
