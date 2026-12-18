@@ -322,11 +322,11 @@ func _show_result() -> void:
 	var screen: ResultScreen = RESULT_SCENE.instantiate() as ResultScreen
 	add_child(screen)
 	screen.show_result(session.state)
-	screen.show_chest(MatchRewards.apply(session, StoryRun.active()))
+	screen.show_chest(MatchRewards.apply(session, session.story))
 	Sfx.play("win" if session.state.winner == 0 else "lose")
 	Haptics.buzz(MATCH_END_BUZZ_MS)
 	screen.again_pressed.connect(_play_again)
-	if StoryRun.active():
+	if session.story:
 		StoryRun.record(session.state.winner)
 		screen.set_menu_label(tr("BOARD_MAP"))
 	screen.menu_pressed.connect(_leave)
@@ -341,7 +341,7 @@ func _leave() -> void:
 	_renderer.cancel_drags()
 	if session != null:
 		session.close()  # آنلاین: اگر مسابقه تمام نشده retreat می‌فرستد
-	get_tree().change_scene_to_file(StoryRun.MAP_SCENE if StoryRun.active() else MENU_SCENE)
+	get_tree().change_scene_to_file(StoryRun.MAP_SCENE if session != null and session.story else MENU_SCENE)
 
 
 func _play_again() -> void:

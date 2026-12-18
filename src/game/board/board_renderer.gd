@@ -4,6 +4,8 @@ extends RefCounted
 
 ## uid -> BoardCard
 var cards: Dictionary = {}
+## uid -> def_id نمایش‌داده‌شده ("hidden" برای پشت کارت)؛ تغییرش یعنی گره از نو ساخته شود.
+var _faces: Dictionary = {}
 
 var _manager: CardManager
 var _hand: Hand
@@ -24,6 +26,7 @@ func clear() -> void:
 		column.player_side.clear_cards()
 		column.opponent_side.clear_cards()
 	cards.clear()
+	_faces.clear()
 
 
 func render(session: MatchSession) -> void:
@@ -100,10 +103,12 @@ func stage_opponent(session: MatchSession, events: Array[GameEvent]) -> void:
 
 
 func make_card(session: MatchSession, ci: CardInstance, target: CardContainer) -> BoardCard:
-	var card: BoardCard = _manager.card_factory.create_card(ci.def_id, target) as BoardCard
+	var face: String = _face(session.state, ci)
+	var card: BoardCard = _manager.card_factory.create_card(face, target) as BoardCard
 	if card == null:
 		return null
 	cards[ci.uid] = card
+	_faces[ci.uid] = face
 	_refresh(session, card, ci)
 	target.update_card_ui() # مجموع قدرت سمت با اطلاعات نهایی
 	return card
@@ -111,6 +116,9 @@ func make_card(session: MatchSession, ci: CardInstance, target: CardContainer) -
 
 func _place(session: MatchSession, ci: CardInstance, target: CardContainer) -> void:
 	var card: BoardCard = cards.get(ci.uid) as BoardCard
+	if card != null and _faces.get(ci.uid, "") != _face(session.state, ci):
+		_discard(ci.uid) # پنهان ← آشکار (یا def_id عوض شد): گره از نو ساخته می‌شود
+		card = null
 	if card == null or not is_instance_valid(card):
 		make_card(session, ci, target)
 		return
@@ -125,8 +133,21 @@ func _place(session: MatchSession, ci: CardInstance, target: CardContainer) -> v
 	_refresh(session, card, ci)
 
 
+## چهره‌ی کارت برای بازیکن: کارت پنهان‌شده‌ی حریف "hidden" است. نمای آنلاین خودش "hidden" می‌فرستد؛
+## در بازی آفلاین state کارت واقعی را دارد و باید اینجا پنهان شود تا قدرتش لو نرود.
+func _face(state: MatchState, ci: CardInstance) -> String:
+	if ci.def_id == ContentCardFactory.HIDDEN_ID:
+		return ContentCardFactory.HIDDEN_ID
+	if ci.is_hidden(state.turn) and RulesEngine.board_card(state, 1, ci.uid) != null:
+		return ContentCardFactory.HIDDEN_ID
+	return ci.def_id
+
+
 func _refresh(session: MatchSession, card: BoardCard, ci: CardInstance) -> void:
 	card.card_info["uid"] = ci.uid
+	if card.card_info.get("hidden", false):
+		card.show_info()
+		return
 	card.card_info["cost"] = RulesEngine.card_cost(session.state, ci)
 	card.card_info["power"] = ci.power()
 	card.show_info()
@@ -135,6 +156,7 @@ func _refresh(session: MatchSession, card: BoardCard, ci: CardInstance) -> void:
 func _discard(uid: int) -> void:
 	var card: BoardCard = cards[uid] as BoardCard
 	cards.erase(uid)
+	_faces.erase(uid)
 	if card == null or not is_instance_valid(card):
 		return
 	card.cancel_drag()

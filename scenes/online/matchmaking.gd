@@ -165,7 +165,7 @@ func _on_match(msg: Dictionary) -> void:
 		return
 	_show(State.FOUND, "MM_FOUND", "")
 	_auto_retries = 0
-	StoryRun.current_khan = -1
+	StoryRun.reset()
 	client.reparent(get_tree().root) # با تخته زنده می‌ماند؛ session.close() آزادش می‌کند
 	var board: Board = (load(BOARD_SCENE) as PackedScene).instantiate() as Board
 	board.session = session

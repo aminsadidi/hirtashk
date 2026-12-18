@@ -338,7 +338,8 @@ static func board_card(s: MatchState, p: int, uid: int) -> CardInstance:
 
 
 static func card_cost(s: MatchState, c: CardInstance) -> int:
-	return maxi(0, (s.db.cards[c.def_id] as CardDef).cost + c.cost_mod)
+	var def: CardDef = s.db.cards.get(c.def_id) as CardDef # نمای آنلاین: کارت پنهان حریف "hidden" تعریف ندارد
+	return 0 if def == null else maxi(0, def.cost + c.cost_mod)
 
 
 ## تعداد خانه‌ی بازیکن p در سنگر loc (slots سنگر + خانه‌های اضافه‌ی او).

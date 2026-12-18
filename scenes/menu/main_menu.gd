@@ -153,7 +153,7 @@ func _story_target() -> String:
 
 ## بازی سریع: حالت داستانی خاموش می‌شود.
 func _quick_match() -> void:
-	StoryRun.current_khan = -1
+	StoryRun.reset()
 	_open(BOARD_SCENE)
 
 

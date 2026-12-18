@@ -23,6 +23,7 @@ var _done: bool = false
 
 
 func _ready() -> void:
+	StoryRun.reset()
 	session = MatchSession.start(SEED, BotSim.DECK, BotSim.DECK, COMMANDERS, PassiveBot.new())
 	board = BOARD_SCENE.instantiate() as Board
 	board.session = session  # تا تخته جلسه‌ی خودش را نسازد
