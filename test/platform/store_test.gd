@@ -117,16 +117,100 @@ func test_starter_pack_only_once() -> void:
 	assert_int(_profile().collection.coins).is_equal(300)
 
 
-func test_restore_sets_missing_starter_flag_without_regranting() -> void:
+func test_restore_with_unprocessed_starter_token_grants_once() -> void:
+	# ریشه‌ی باگ: پرداخت شده ولی هیچ رکوردی نیست (نصب تازه) = جایزه باید برسد
 	fake.owned = [{"sku": Store.STARTER_PACK, "token": "old-starter"}]
 	store.restore()
 	assert_bool(PurchaseLedger.load_from(LEDGER).starter_pack).is_true()
-	assert_int(_profile().collection.coins).is_equal(0)
+	assert_int(_profile().collection.coins).is_equal(300)
 	assert_str(statuses[-1]).is_equal("restored")
 	store.restore()
 	assert_str(statuses[-1]).is_equal("nothing_to_restore")
+	assert_int(_profile().collection.coins).is_equal(300)
 	store.buy(Store.STARTER_PACK)
 	assert_str(statuses[-1]).is_equal("owned")
+
+
+func test_true_restore_with_granted_record_does_not_regrant() -> void:
+	store.buy(Store.STARTER_PACK)
+	fake.owned = [{"sku": Store.STARTER_PACK, "token": "other-token"}]
+	store.restore()
+	assert_int(_profile().collection.coins).is_equal(300)
+	assert_str(statuses[-1]).is_equal("nothing_to_restore")
+
+
+func test_lost_callback_starter_pack_is_granted_on_recovery() -> void:
+	fake.mode = "lost"
+	store.buy(Store.STARTER_PACK)
+	assert_bool(PurchaseLedger.load_from(LEDGER).is_pending(Store.STARTER_PACK)).is_true()
+	assert_int(_profile().collection.coins).is_equal(0)
+	# برنامه مرده و دوباره باز شده: فروشگاه تازه با همان فایل‌ها
+	var again: Store = Store.new(fake, SAVE, LEDGER)
+	again.start()
+	assert_int(_profile().collection.coins).is_equal(300)
+	assert_str(_profile().chests.slots[0]["type"]).is_equal("silver")
+	var ledger: PurchaseLedger = PurchaseLedger.load_from(LEDGER)
+	assert_bool(ledger.starter_pack).is_true()
+	assert_bool(ledger.is_pending(Store.STARTER_PACK)).is_false()
+	again.restore()
+	assert_int(_profile().collection.coins).is_equal(300)
+
+
+func test_cancel_clears_pending_marker() -> void:
+	fake.mode = "cancel"
+	store.buy(Store.STARTER_PACK)
+	assert_bool(PurchaseLedger.load_from(LEDGER).is_pending(Store.STARTER_PACK)).is_false()
+
+
+func test_crash_between_profile_save_and_ledger_save_neither_double_grants_nor_loses() -> void:
+	# شبیه‌سازی: پروفایل با جایزه نوشته شد ولی دفتر هنوز نه
+	var data: SaveData = PlayerData.load(SAVE)
+	Store.grant(Store.COINS_SMALL, data.player)
+	data.add_granted("tok-crash")
+	PlayerData.save(data, SAVE)
+	assert_str(store.process(Store.COINS_SMALL, "tok-crash")).is_equal("success")
+	assert_int(_profile().collection.coins).is_equal(100)
+	assert_bool(PurchaseLedger.load_from(LEDGER).has("tok-crash")).is_true()
+	# و خرابی پیش از ذخیره‌ی پروفایل: هیچ رکوردی نیست، جایزه بعداً کامل می‌رسد
+	assert_str(store.process(Store.COINS_SMALL, "tok-fresh")).is_equal("success")
+	assert_int(_profile().collection.coins).is_equal(200)
+
+
+func test_busy_during_recovery_and_buy_is_not_started() -> void:
+	var slow: SlowOwnedBackend = SlowOwnedBackend.new()
+	var s: Store = Store.new(slow, SAVE, LEDGER)
+	var got: Array[String] = []
+	s.status_changed.connect(func(code: String) -> void: got.append(code))
+	s.start()
+	assert_bool(s.is_busy()).is_true()
+	s.buy(Store.COINS_SMALL)
+	assert_int(slow.purchase_calls).is_equal(0)
+	assert_array(got).is_equal(["purchasing"])
+	slow.finish()
+	assert_bool(s.is_busy()).is_false()
+	s.buy(Store.COINS_SMALL)
+	assert_int(_profile().collection.coins).is_equal(100)
+
+
+func test_restore_during_recovery_still_reports_a_status() -> void:
+	var slow: SlowOwnedBackend = SlowOwnedBackend.new()
+	var s: Store = Store.new(slow, SAVE, LEDGER)
+	var got: Array[String] = []
+	s.status_changed.connect(func(code: String) -> void: got.append(code))
+	s.start()
+	s.restore()
+	assert_array(got).is_empty()
+	slow.finish()
+	assert_array(got).is_equal(["nothing_to_restore"])
+	assert_bool(s.is_busy()).is_false()
+
+
+class SlowOwnedBackend extends FakeBackend:
+	func query_owned() -> void:
+		pass
+
+	func finish() -> void:
+		owned_loaded.emit(owned.duplicate(true))
 
 
 func test_restore_does_not_regrant_processed_consumable() -> void:

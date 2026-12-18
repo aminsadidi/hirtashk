@@ -76,7 +76,7 @@ func test_missions_screen_shows_three_rows_and_countdown() -> void:
 	await await_millis(100)
 	var rows: Array = screen.get("rows")
 	assert_int(rows.size()).is_equal(3)
-	assert_str((runner.find_child("RefreshLabel") as Label).text).is_equal("تازه شدن در ۱۹:۰۰:۰۰")
+	assert_str((runner.find_child("RefreshLabel") as Label).text).is_equal("تازه شدن در ۱۵:۳۰:۰۰") # NOW = ۰۸:۳۰ تهران؛ نیمه‌شب تهران ۱۵:۳۰ بعد
 	for row: Dictionary in rows:
 		assert_bool((row["button"] as Button).disabled).is_true()
 	assert_int(data.missions["list"].size()).is_equal(3)

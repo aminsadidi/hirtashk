@@ -6,6 +6,7 @@ const VERSION: int = 3
 const DECK_SIZE: int = 12
 ## کل خوان‌های همه‌ی فصل‌ها (سه فصل × ۷)؛ با افزودن فصل باید بالا برود (تست با chapters.json هماهنگ نگه می‌دارد).
 const MAX_KHAN: int = 21
+const MAX_GRANTED_TOKENS: int = 32
 
 ## Total khans cleared across all story chapters (0..21; chapter 2 = 8..14, chapter 3 = 15..21).
 var story_khan: int = 0
@@ -22,7 +23,9 @@ var missions: Dictionary = {}
 ## فرمانده‌ی انتخاب‌شده و نامه‌ی هیرتاشک (باز بودنشان را Unlocks از story_khan می‌سنجد).
 var commander: String = Unlocks.DEFAULT_COMMANDER
 var letter: String = Unlocks.DEFAULT_LETTER
-## جایزه‌ی ورود روزانه: روز UTC آخرین دریافت (-۱ = هیچ‌وقت) و شماره‌ی روز چرخه‌ی ۷ روزه (۰ تا ۷).
+## توکن‌های خریدی که جایزه‌شان در همین ذخیره اعمال شده (آخرین چند تا)؛ دفتر خرید را از دوباره‌دادن در امان نگه می‌دارد.
+var granted_tokens: Array[String] = []
+## جایزه‌ی ورود روزانه: روز (وقت تهران) آخرین دریافت (-۱ = هیچ‌وقت) و شماره‌ی روز چرخه‌ی ۷ روزه (۰ تا ۷).
 var login_day: int = -1
 var login_streak: int = 0
 ## نسخه‌ی زنده‌ی پروفایل؛ ذخیره نمی‌شود و PlayerData آن را می‌سازد و پیش از نوشتن به profile برمی‌گرداند.
@@ -33,7 +36,7 @@ func to_dict() -> Dictionary:
 	return {"version": VERSION, "story_khan": story_khan, "wins": wins, "losses": losses,
 		"profile": profile.duplicate(true), "deck": deck.duplicate(),
 		"tutorial_done": tutorial_done, "missions": missions.duplicate(true),
-		"commander": commander, "letter": letter,
+		"commander": commander, "letter": letter, "granted_tokens": granted_tokens.duplicate(),
 		"login_day": login_day, "login_streak": login_streak}
 
 
@@ -53,9 +56,19 @@ static func from_dict(d: Dictionary) -> SaveData:
 		s.commander = d["commander"]
 	if d.get("letter") is String and d["letter"] != "":
 		s.letter = d["letter"]
+	if d.get("granted_tokens") is Array:
+		for token: Variant in d["granted_tokens"]:
+			if token is String:
+				s.granted_tokens.append(token)
 	s.login_day = maxi(_int_or(d.get("login_day"), -1), -1)
 	s.login_streak = clampi(_int_or(d.get("login_streak"), 0), 0, DailyLogin.CYCLE)
 	return s
+
+
+func add_granted(token: String) -> void:
+	granted_tokens.append(token)
+	if granted_tokens.size() > MAX_GRANTED_TOKENS:
+		granted_tokens = granted_tokens.slice(granted_tokens.size() - MAX_GRANTED_TOKENS)
 
 
 ## دسته‌ی نامعتبر (نه آرایه‌ی ۱۲ رشته‌ای) به دسته‌ی شروع برمی‌گردد.
@@ -72,8 +85,4 @@ static func _deck_or_default(value: Variant) -> Array[String]:
 
 ## JSON numbers parse as float, so accept an int or a whole-number float.
 static func _int_or(value: Variant, fallback: int) -> int:
-	if value is int:
-		return value
-	if value is float and is_finite(value) and absf(value) < 1e15 and value == floorf(value):
-		return int(value)
-	return fallback
+	return Lenient.int_or(value, fallback)

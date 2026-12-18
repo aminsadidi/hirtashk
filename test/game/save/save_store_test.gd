@@ -125,3 +125,20 @@ func test_old_save_without_commander_migrates_and_bad_types_default() -> void:
 	var bad: SaveData = SaveData.from_dict({"commander": 5, "letter": ""})
 	assert_str(bad.commander).is_equal("hirtashk")
 	assert_str(bad.letter).is_equal("simorgh_letter")
+
+
+func test_newer_version_file_is_untouched_and_not_rotated() -> void:
+	var text: String = '{"version": 99, "story_khan": 5}'
+	_write(PATH, text)
+	assert_int(SaveStore.load_from(PATH).story_khan).is_equal(0)
+	assert_int(SaveStore.save(_make(1, 1, 1), PATH)).is_equal(ERR_LOCKED)
+	assert_str(FileAccess.get_file_as_string(PATH)).is_equal(text)
+	assert_bool(FileAccess.file_exists(PATH + ".bak")).is_false()
+
+
+func test_unreadable_main_does_not_replace_good_backup() -> void:
+	SaveStore.save(_make(4, 0, 0), PATH)
+	SaveStore.save(_make(4, 1, 0), PATH) # .bak = khan 4
+	_write(PATH, "garbage")
+	assert_int(SaveStore.save(_make(5, 0, 0), PATH)).is_equal(OK)
+	assert_int(SaveStore.load_file(PATH + ".bak").story_khan).is_equal(4)

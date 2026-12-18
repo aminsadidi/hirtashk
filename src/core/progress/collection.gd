@@ -57,9 +57,19 @@ func to_dict() -> Dictionary:
 	return {"cards": cards.duplicate(true), "coins": coins}
 
 
+## خوانشِ بخشنده: فیلد نبودنِ یک کارت یا نوع نادرست آن کرش نمی‌کند (سطح ۱..MAX_LEVEL، نسخه ≥ ۰،
+## ورودی غیردیکشنری حذف می‌شود).
 static func from_dict(d: Dictionary) -> Collection:
 	var c: Collection = Collection.new()
-	c.coins = int(d["coins"])
-	for id: String in d["cards"]:
-		c.cards[id] = {"level": int(d["cards"][id]["level"]), "copies": int(d["cards"][id]["copies"])}
+	c.coins = maxi(Lenient.int_or(d.get("coins"), 0), 0)
+	var raw: Variant = d.get("cards")
+	if not raw is Dictionary:
+		return c
+	for id: Variant in raw:
+		var entry: Variant = raw[id]
+		if not id is String or not entry is Dictionary:
+			continue
+		var e: Dictionary = entry
+		c.cards[id] = {"level": clampi(Lenient.int_or(e.get("level"), 1), 1, MAX_LEVEL),
+			"copies": maxi(Lenient.int_or(e.get("copies"), 0), 0)}
 	return c

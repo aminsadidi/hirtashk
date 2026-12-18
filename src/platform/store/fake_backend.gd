@@ -2,7 +2,7 @@ class_name FakeBackend
 extends StoreBackend
 ## درگاه آزمایشی برای ادیتور و تست: همه‌چیز فوری و بدون شبکه.
 
-## "success" | "cancel" | "fail": نتیجه‌ی خرید بعدی.
+## "success" | "cancel" | "fail" | "lost": نتیجه‌ی خرید بعدی ("lost" = پرداخت شد ولی پاسخ هرگز نرسید).
 var mode: String = "success"
 ## اگر خالی نباشد همین توکن برای هر خرید می‌آید (برای آزمون تکرار).
 var fixed_token: String = ""
@@ -22,6 +22,10 @@ func init(skus: Array[String]) -> void:
 
 func purchase(sku: String) -> void:
 	purchase_calls += 1
+	if mode == "lost":
+		_counter += 1
+		owned.append({"sku": sku, "token": "fake-%d" % _counter})
+		return
 	if mode != "success":
 		purchase_finished.emit({"ok": false, "cancelled": mode == "cancel", "sku": sku, "token": "", "code": 0})
 		return
