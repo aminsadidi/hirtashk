@@ -53,7 +53,7 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `backup` | `blob: string` (the save, at most 64 KiB = 65,536 bytes UTF-8) | store the save in the cloud |
 | `restore` | – | fetch the stored save |
 | `leaderboard` | – | this week's ranking |
-| `ping` | – | keep-alive, every 15 s |
+| `ping` | – | keep-alive, only after 25 s without any other client message (the server closes a socket silent for 60 s) |
 
 `get_recovery`, `recover`, `backup`, `restore` and `leaderboard` need a welcomed connection and work in the lobby and during a match.
 
