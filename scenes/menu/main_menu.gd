@@ -5,6 +5,7 @@ const STORY_SCENE: String = "res://scenes/story/story_map.tscn"
 const COLLECTION_SCENE: String = "res://scenes/collection/collection_screen.tscn"
 const CHESTS_SCENE: String = "res://scenes/chests/chests_screen.tscn"
 const GRAND_EDGE: Color = Color(1.0, 0.78, 0.35, 0.85)
+const GRAND_CHEST: Vector2 = Vector2(130, 100)
 const SHOP_SCENE: String = "res://scenes/shop/shop_screen.tscn"
 const BOARD_SCENE: String = "res://scenes/board/board.tscn"
 const MISSIONS_SCENE: String = "res://scenes/missions/missions_screen.tscn"
@@ -194,6 +195,9 @@ func _add_grand_prize(today: int) -> void:
 	if today != DailyLogin.CYCLE:
 		style.border_color = GRAND_EDGE
 		style.set_border_width_all(3)
+	# صندوق درشت‌تر در ردیف پهن (همان نسبت ۱٫۳ نماد کاشی، پس aspect شیدر عوض نمی‌شود)
+	var chest: Control = _grand_prize.get_child(0).get_child(1) as Control
+	chest.custom_minimum_size = GRAND_CHEST
 	var parent: Node = _daily_days.get_parent()
 	parent.add_child(_grand_prize)
 	parent.move_child(_grand_prize, _daily_days.get_index() + 1)
