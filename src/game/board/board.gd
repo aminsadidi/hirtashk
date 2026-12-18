@@ -17,6 +17,7 @@ const VERDICT_HOLD: float = 0.6
 const RESULT_SCENE: PackedScene = preload("res://scenes/match/result_screen.tscn")
 const HIDDEN_NAME_KEY: String = "COMMON_HIDDEN_NAME"
 const MATCH_END_BUZZ_MS: int = 80
+const OPP_MEDALLION: float = 58.0
 
 @onready var card_manager: CardManager = %CardManager
 @onready var hand: Hand = %Hand
@@ -39,6 +40,7 @@ var _taunts: TauntTracker
 var _busy: bool = false
 var _time_left: float = TURN_SECONDS
 var _shown_turn: int = 0
+var _opp_medallion: CommanderMedallion
 
 
 func _ready() -> void:
@@ -72,6 +74,7 @@ func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 		session.updated.connect(_on_session_updated)
 		session.opponent_ready.connect(_say.bind(tr("BOARD_OPPONENT_READY")))
 	_opponent_label.text = tr("BOARD_OPPONENT_BOT" if session is OnlineSession and (session as OnlineSession).vs_bot else "BOARD_OPPONENT")
+	_add_opponent_medallion()
 	_time_left = session.turn_seconds()
 	_renderer.clear()
 	_render()
@@ -188,12 +191,26 @@ func _on_retreat() -> void:
 	_show_result(false)
 
 
+## مدال کوچک فرمانده‌ی حریف کنار نامش (یک بار)، تا بازیکن بداند با چه فرمانی روبه‌روست.
+func _add_opponent_medallion() -> void:
+	if _opp_medallion != null:
+		return
+	_opp_medallion = CommanderMedallion.make(OPP_MEDALLION)
+	_opp_medallion.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var row: Node = _opponent_label.get_parent()
+	row.add_child(_opp_medallion)
+	row.move_child(_opp_medallion, _opponent_label.get_index() + 1)
+
+
 func _render() -> void:
 	_renderer.render(session)
 	set_turn(session.state.turn)
 	_show_farr()
 	_stake_bar.refresh(session, _busy)
 	_farman.refresh(session, _busy)
+	var opponent: PlayerState = session.state.players[1]
+	_opp_medallion.set_commander(opponent.commander_id)
+	_opp_medallion.set_state(false, opponent.farman_used) # فرمانش را که داد خاکستری می‌شود
 	_settle()
 
 
