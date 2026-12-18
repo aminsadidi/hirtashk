@@ -12,6 +12,8 @@ var save_path: String = StoryRun.save_path
 var flow: TutorialFlow = TutorialFlow.new()
 var board: Board
 var session: MatchSession
+var _leaving: bool = false
+var _done: bool = false
 
 @onready var _coach: PanelContainer = %Coach
 @onready var _step_label: Label = %StepLabel
@@ -32,8 +34,15 @@ func _ready() -> void:
 	for b: Button in [_next, _skip]:
 		UiMotion.add_press_bounce(b)
 	_refresh()
-	await get_tree().process_frame
-	await get_tree().process_frame
+	# با await روی process_frame نه: اگر صحنه پیش از این دو فریم آزاد شود، await روی نود آزادشده خطا می‌دهد.
+	get_tree().process_frame.connect(_attach_first_frame, CONNECT_ONE_SHOT)
+
+
+func _attach_first_frame() -> void:
+	get_tree().process_frame.connect(_attach_board, CONNECT_ONE_SHOT)
+
+
+func _attach_board() -> void:
 	board.attach(session)
 
 
@@ -60,6 +69,13 @@ func _refresh() -> void:
 
 ## ذخیره‌ی «آموزش دیده شد». رد کردن به منو برمی‌گردد؛ پایان عادی پنل را کمی نشان می‌دهد و بازی ادامه دارد.
 func _finish(skipped: bool) -> void:
+	if skipped:
+		if _leaving:
+			return
+		_leaving = true
+	elif _done:
+		return
+	_done = true
 	var data: SaveData = SaveStore.load_from(save_path)
 	data.tutorial_done = true
 	SaveStore.save(data, save_path)
@@ -70,8 +86,13 @@ func _finish(skipped: bool) -> void:
 	_step_label.text = tr("TUTORIAL_DONE")
 	_next.hide()
 	_skip.hide()
-	await get_tree().create_timer(FINAL_TEXT_SECONDS).timeout
-	_coach.hide()
+	# تایمرِ فرزندِ همین نود: اگر بازیکن پیش از پایان برگردد و صحنه آزاد شود، await روی نود آزادشده نمی‌ماند.
+	var timer: Timer = Timer.new()
+	timer.one_shot = true
+	timer.wait_time = FINAL_TEXT_SECONDS
+	timer.timeout.connect(_coach.hide)
+	add_child(timer)
+	timer.start()
 
 
 func _notification(what: int) -> void:

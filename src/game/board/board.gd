@@ -85,17 +85,14 @@ func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 	_say(_taunts.start_line() if _taunts != null else "")
 
 
-## «پهلوان ۱۲۳۴، امتیاز ۱۰۴۰»؛ برای ربات سرور «… (ربات)»؛ بدون اطلاعات حریف همان «حریف» / «حریف: ربات».
+## «پهلوان ۱۲۳۴، امتیاز ۱۰۴۰»؛ بدون اطلاعات حریف همان «حریف». حریف ربات و انسان یکسان نشان داده می‌شوند.
 func _opponent_text() -> String:
 	var online: OnlineSession = session as OnlineSession
-	if online == null:
+	if online == null or online.opponent_name.is_empty():
 		return tr("BOARD_OPPONENT")
-	if online.opponent_name.is_empty():
-		return tr("BOARD_OPPONENT_BOT" if online.vs_bot else "BOARD_OPPONENT")
-	var text: String = online.opponent_name
 	if online.opponent_rating >= 0:
-		text = tr("BOARD_OPPONENT_RATED_FMT") % [online.opponent_name, Fa.digits(online.opponent_rating)]
-	return tr("BOARD_OPPONENT_BOT_TAG_FMT") % text if online.vs_bot else text
+		return tr("BOARD_OPPONENT_RATED_FMT") % [online.opponent_name, Fa.digits(online.opponent_rating)]
+	return online.opponent_name
 
 
 ## نمایش دوباره‌ی افزایشی: کارت‌های بدون تغییر همان گره‌ها می‌مانند.

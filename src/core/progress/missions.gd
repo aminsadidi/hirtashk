@@ -38,8 +38,10 @@ static func def_of(id: String) -> Dictionary:
 static func ensure(d: Dictionary, now: int, seed_value: int = 0) -> Dictionary:
 	d["seed"] = _num(d.get("seed"), seed_value)
 	var list: Array = _clean(d.get("list"))
-	if _num(d.get("day"), -1) == day_of(now) and not list.is_empty():
-		d["day"] = day_of(now)
+	var saved_day: int = _num(d.get("day"), -1)
+	# ساعت عقب‌رفته (روز ذخیره‌شده در آینده): همان مأموریت‌ها می‌مانند تا با برگشتن ساعت دوباره ساخته و جایزه‌اش دوباره داده نشود.
+	if saved_day >= day_of(now) and not list.is_empty():
+		d["day"] = saved_day
 		d["list"] = list
 		return d
 	d["day"] = day_of(now)

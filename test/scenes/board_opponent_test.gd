@@ -38,16 +38,16 @@ func test_human_opponent_shows_name_and_rating() -> void:
 	assert_str(_label(board).text).is_equal("پهلوان ۱۲۳۴، امتیاز ۱۰۴۰")
 
 
-func test_bot_opponent_keeps_the_bot_tag() -> void:
+func test_bot_opponent_looks_like_a_human() -> void:
 	var board: Board = scene_runner(BOARD).scene() as Board
-	board.attach(_session(true, {"name": "پهلوان ۵۵۵۵", "rating": 1010}))
-	assert_str(_label(board).text).is_equal("پهلوان ۵۵۵۵، امتیاز ۱۰۱۰ (ربات)")
-	assert_str(_label(board).text).contains("ربات")
+	board.attach(_session(true, {"name": "پهلوان ۵۵۵۵", "rating": 1010}))  # even if an old server says vs_bot
+	assert_str(_label(board).text).is_equal("پهلوان ۵۵۵۵، امتیاز ۱۰۱۰")
+	assert_str(_label(board).text).not_contains("ربات")
 
 
 func test_missing_opponent_info_falls_back() -> void:
 	var board: Board = scene_runner(BOARD).scene() as Board
 	board.attach(_session(true, null))
-	assert_str(_label(board).text).is_equal(tr("BOARD_OPPONENT_BOT"))
+	assert_str(_label(board).text).is_equal(tr("BOARD_OPPONENT"))
 	board.attach(_session(false, null))
 	assert_str(_label(board).text).is_equal(tr("BOARD_OPPONENT"))

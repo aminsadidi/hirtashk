@@ -20,7 +20,7 @@ func _screen(unlocking: bool = true) -> GdUnitSceneRunner:
 	chests.add("silver")
 	chests.add("gold")
 	if unlocking:
-		chests.slots[0] = {"type": "wood", "state": "unlocking", "ready_at": NOW + 9250}
+		chests.slots[0] = {"type": "wood", "state": "unlocking", "ready_at": NOW + 850}
 	chests.slots[2] = {"type": "gold", "state": "unlocking", "ready_at": NOW - 5}
 	var screen: Control = auto_free(load(SCREEN).instantiate())
 	screen.set("save", save)
@@ -37,7 +37,7 @@ func test_slot_states_render() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	assert_int((runner.scene().get("rows") as Array).size()).is_equal(4)
 	assert_str((_row(runner, 0)["type"] as Label).text).is_equal("صندوق چوبی")
-	assert_str((_row(runner, 0)["state"] as Label).text).is_equal("در حال باز شدن ۰۲:۳۴:۱۰")
+	assert_str((_row(runner, 0)["state"] as Label).text).is_equal("در حال باز شدن ۰۰:۱۴:۱۰")
 	assert_bool((_row(runner, 0)["button"] as Button).disabled).is_true()
 	assert_str((_row(runner, 1)["type"] as Label).text).is_equal("صندوق نقره‌ای")
 	assert_str((_row(runner, 1)["state"] as Label).text).is_equal("قفل")

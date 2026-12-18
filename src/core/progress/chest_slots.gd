@@ -44,15 +44,24 @@ func status(slot: int, now: int) -> String:
 	if slots[slot] == null:
 		return "empty"
 	var s: Dictionary = slots[slot]
-	if s["state"] == "unlocking" and now >= s["ready_at"]:
-		s["state"] = "ready"
+	if s["state"] == "unlocking":
+		_clamp_ready_at(s, now)
+		if now >= s["ready_at"]:
+			s["state"] = "ready"
 	return s["state"]
 
 
 func seconds_left(slot: int, now: int) -> int:
 	if slots[slot] == null or slots[slot]["state"] == "locked":
 		return 0
+	if slots[slot]["state"] == "unlocking":
+		_clamp_ready_at(slots[slot], now)
 	return maxi(0, int(slots[slot]["ready_at"]) - now)
+
+
+## ساعت دستگاه که روزی جلو بوده و بعد برگشته نباید صندوق را سال‌ها قفل نگه دارد: انتظار هیچ‌وقت از زمان کامل باز شدن بیشتر نمی‌شود.
+func _clamp_ready_at(s: Dictionary, now: int) -> void:
+	s["ready_at"] = mini(int(s["ready_at"]), now + int(UNLOCK_SECONDS[s["type"]]))
 
 
 func take(slot: int) -> void:
