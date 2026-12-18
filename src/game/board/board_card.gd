@@ -150,4 +150,4 @@ func _moved() -> bool:
 func _open_zoom() -> void:
 	var def: CardDef = card_info.get("def") as CardDef
 	if def != null:
-		CardZoom.open(self, def)
+		CardZoom.open(self, def, int(card_info.get("level", 1)))

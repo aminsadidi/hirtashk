@@ -20,13 +20,13 @@ const SWAY_SECONDS: float = 2.6
 @onready var _card: BoardCard = %BigCard
 
 
-## پنل را روی ریشه‌ی درخت می‌گذارد (یکی در هر زمان).
-static func open(host: Node, def: CardDef) -> CardZoom:
+## پنل را روی ریشه‌ی درخت می‌گذارد (یکی در هر زمان). level رده‌ی تصویر کارت را تعیین می‌کند.
+static func open(host: Node, def: CardDef, level: int = 1) -> CardZoom:
 	if host.get_tree().get_first_node_in_group(GROUP) != null:
 		return null
 	var zoom: CardZoom = (load(SCENE_PATH) as PackedScene).instantiate() as CardZoom
 	host.get_tree().root.add_child(zoom)
-	zoom.show_def(def)
+	zoom.show_def(def, level)
 	return zoom
 
 
@@ -36,7 +36,7 @@ func _ready() -> void:
 
 
 ## فیلدها را از تعریف کارت پر می‌کند.
-func show_def(def: CardDef) -> void:
+func show_def(def: CardDef, level: int = 1) -> void:
 	_name_label.text = def.name_fa
 	_meta_label.text = " · ".join([
 		tr(CardLook.ERA_KEYS.get(def.era, "")), tr(CardLook.KIND_KEYS.get(def.kind, "")), tr(CardLook.RARITY_KEYS.get(def.rarity, ""))])
@@ -44,7 +44,7 @@ func show_def(def: CardDef) -> void:
 	_power_label.text = tr("CARD_POWER_FMT") % Fa.digits(def.power)
 	AbilityTag.show(AbilityTag.make_before(_text_label), _text_label, def.text_fa)
 	_panel.add_theme_stylebox_override("panel", CardLook.framed(_panel.get_theme_stylebox("panel"), def.rarity))
-	_card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def}
+	_card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": level}
 	_card.show_info()
 	_card.can_be_interacted_with = false
 	_card.size = Vector2(100, 140)

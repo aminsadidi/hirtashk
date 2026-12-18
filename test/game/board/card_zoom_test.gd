@@ -32,3 +32,13 @@ func test_tap_closes_zoom() -> void:
 	click.pressed = true
 	zoom.gui_input.emit(click)
 	assert_bool(zoom.is_queued_for_deletion()).is_true()
+
+
+func test_zoom_keeps_card_level_for_tier_art() -> void:
+	var def: CardDef = CardDef.new()
+	def.rarity = "legendary"
+	var zoom: CardZoom = auto_free(SCENE.instantiate())
+	add_child(zoom)
+	zoom.show_def(def, 10)
+	var big: BoardCard = zoom.find_child("BigCard") as BoardCard
+	assert_int(int(big.card_info.get("level", 0))).is_equal(10)
