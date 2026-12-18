@@ -23,6 +23,11 @@ const NAV_HEIGHT: float = 118.0
 ## اندازه‌ی منظره‌ی سنگر در بنر رویداد هفته.
 const EVENT_SCENERY: Vector2 = Vector2(150, 84)
 const EVENT_FONT: int = 23
+## برچسب «به‌زودی» روی دکمه‌ی آنلاین (رنگ‌های مات).
+const SOON_BG: Color = Color(0.55, 0.12, 0.1)
+const SOON_EDGE: Color = Color(0.96, 0.74, 0.32)
+const SOON_TEXT: Color = Color(1.0, 0.92, 0.78)
+const SOON_TILT: float = 8.0
 
 @onready var _title: Label = %Title
 @onready var _subtitle: Label = %Subtitle
@@ -64,7 +69,7 @@ func _ready() -> void:
 	_online_button.pressed.connect(_open.bind(MATCHMAKING_SCENE))
 	_online_button.disabled = OnlineClient.server_url().is_empty()
 	if _online_button.disabled:
-		_online_button.text = tr("MENU_ONLINE_SOON")
+		_add_soon_tag.call_deferred()
 	_collection_button.pressed.connect(_open.bind(COLLECTION_SCENE))
 	_chests_button.pressed.connect(_open.bind(CHESTS_SCENE))
 	_shop_button.pressed.connect(_open.bind(SHOP_SCENE))
@@ -247,6 +252,25 @@ func event_text() -> String:
 	var db: ContentDb = PlayerData.content()
 	var loc: LocationDef = db.locations[WeeklyEvent.location_for(t, db)]
 	return tr("MENU_EVENT_FMT") % [loc.name_fa, Fa.digits(WeeklyEvent.BONUS_COINS)]
+
+
+## روی دکمه‌ی آنلاینِ هنوز بسته نام حالت می‌ماند و برچسب کج «به‌زودی» گوشه‌اش می‌نشیند.
+func _add_soon_tag() -> void:
+	var tag: Label = Label.new()
+	tag.name = "SoonTag"
+	tag.text = tr("MENU_ONLINE_SOON")
+	tag.add_theme_font_size_override("font_size", 20)
+	tag.add_theme_color_override("font_color", SOON_TEXT)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_online_button.add_child(tag)
+	var pill: PanelContainer = Pill.wrap(tag, SOON_BG, SOON_EDGE)
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.owner = self
+	pill.owner = self
+	pill.reset_size()
+	pill.pivot_offset = pill.size / 2.0
+	pill.rotation_degrees = SOON_TILT
+	pill.position = Vector2(_online_button.size.x - pill.size.x - 14.0, -pill.size.y * 0.45)
 
 
 ## منظره‌ی کوچک سنگر رویداد کنار متن بنر، تا رویداد هفته دیدنی باشد نه فقط یک خط نوشته.
