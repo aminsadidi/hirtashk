@@ -20,6 +20,9 @@ const FLOAT_PIXELS: float = 12.0
 const FLOAT_SECONDS: float = 2.4
 const NAV_ICON_DIR: String = "res://assets/ui/icons/"
 const NAV_HEIGHT: float = 118.0
+## اندازه‌ی منظره‌ی سنگر در بنر رویداد هفته.
+const EVENT_SCENERY: Vector2 = Vector2(150, 84)
+const EVENT_FONT: int = 23
 
 @onready var _title: Label = %Title
 @onready var _subtitle: Label = %Subtitle
@@ -73,6 +76,7 @@ func _ready() -> void:
 	for button: Button in [_story_button, _play_button, _online_button, _collection_button, _chests_button, _shop_button, _missions_button, _tutorial_button, _settings_button, _contact_button, _quit_button]:
 		UiMotion.add_press_bounce(button)
 	_event_label.text = event_text()
+	_add_event_scenery()
 	UiMotion.play_intro([_title, _subtitle, _story_button, _play_button, _online_button, _collection_button, _chests_button, _shop_button, _missions_button, _tutorial_button, _settings_button, _contact_button, _quit_button])
 	UiMotion.breathe.call_deferred(_title)
 	_show_hero()
@@ -243,6 +247,30 @@ func event_text() -> String:
 	var db: ContentDb = PlayerData.content()
 	var loc: LocationDef = db.locations[WeeklyEvent.location_for(t, db)]
 	return tr("MENU_EVENT_FMT") % [loc.name_fa, Fa.digits(WeeklyEvent.BONUS_COINS)]
+
+
+## منظره‌ی کوچک سنگر رویداد کنار متن بنر، تا رویداد هفته دیدنی باشد نه فقط یک خط نوشته.
+func _add_event_scenery() -> void:
+	var db: ContentDb = PlayerData.content()
+	var scenery: ColorRect = ColorRect.new()
+	var mat: ShaderMaterial = LocationLook.tile_material(WeeklyEvent.location_for(_now(), db))
+	mat.set_shader_parameter("gems", false)
+	mat.set_shader_parameter("tile_size", EVENT_SCENERY)
+	mat.set_shader_parameter("margin", 4.0)
+	scenery.material = mat
+	scenery.custom_minimum_size = EVENT_SCENERY
+	scenery.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	scenery.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	var banner: Node = _event_label.get_parent()
+	banner.add_child(row)
+	row.add_child(scenery)
+	_event_label.reparent(row, false)
+	_event_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_event_label.add_theme_font_size_override("font_size", EVENT_FONT)
+	for node: Node in [row, scenery, _event_label]:
+		node.owner = self # find_child فقط گره‌های دارای owner را می‌یابد
 
 
 ## بار اول (آموزش دیده نشده) داستان با آموزش شروع می‌شود.
