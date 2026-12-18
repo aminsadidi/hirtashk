@@ -50,3 +50,10 @@ func held_card() -> Card:
 		if card.current_state == DraggableObject.DraggableState.HOLDING:
 			return card
 	return null
+
+
+## در دست شلوغ کارت چپ روی کارت راست می‌افتد تا ستاره‌ی هزینه (گوشه‌ی بالا-راست) همیشه دیده شود.
+func _update_target_z_index() -> void:
+	var count: int = _held_cards.size()
+	for i: int in count:
+		_held_cards[i].stored_z_index = count - 1 - i
