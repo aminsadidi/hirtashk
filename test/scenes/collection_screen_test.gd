@@ -136,3 +136,21 @@ func test_letters_shown_for_hirtashk_and_equip_persists() -> void:
 func test_age_label_in_header() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	assert_str((runner.find_child("Age") as Label).text).is_equal("سن هیرتاشک: نوزاد")
+
+
+func test_cell_bar_shows_copies_and_card_follows_level() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	var bars: Dictionary = runner.scene().get("cell_bars")
+	var cards: Dictionary = runner.scene().get("cell_cards")
+	assert_bool((bars["simorgh"] as ProgressBar).visible).is_false()
+	var bar: ProgressBar = bars["kaveh"]
+	assert_bool(bar.visible).is_true()
+	assert_float(bar.value).is_equal(0.0)
+	assert_float(bar.max_value).is_equal(2.0)
+	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
+	col.add_card("kaveh", 2)
+	runner.scene().call("_refresh")
+	assert_float(bar.value).is_equal(2.0)
+	col.level_up("kaveh")
+	runner.scene().call("_refresh")
+	assert_int(int((cards["kaveh"] as BoardCard).card_info["level"])).is_equal(2)

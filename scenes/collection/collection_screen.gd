@@ -13,8 +13,11 @@ const GREEN: Color = Color(0.6, 1.0, 0.8)
 const BOARD_CARD: PackedScene = preload("res://scenes/board/board_card.tscn")
 const CARD_THEME: Theme = preload("res://assets/theme/board_theme.tres")
 const CELL_CARD_SCALE: float = 1.5
-const CELL_TEXT_HEIGHT: float = 56.0
+const CELL_TEXT_HEIGHT: float = 66.0
 const CELL_TOP: float = 12.0
+const CELL_BAR: Vector2 = Vector2(120.0, 12.0)
+const CELL_BAR_GAP: float = 14.0 # زیر سپر قدرت که از پایین کارت بیرون زده
+const CELL_BAR_EDGE: Color = Color(1.0, 0.8, 0.45, 0.55)
 ## کارت به‌دست‌نیامده: پشت کارت تیره.
 ## کارت بزرگ بالای پنجره‌ی جزئیات.
 const DETAIL_CARD_SCALE: float = 2.3
@@ -51,6 +54,7 @@ var _selected: String = ""
 var _era_buttons: Array[Button] = []
 ## id -> BoardCard درون هر خانه
 var cell_cards: Dictionary = {}
+var cell_bars: Dictionary = {}  # id -> ProgressBar: نوار نسخه‌ها تا ارتقای بعدی زیر هر کارت
 var _detail_holder: Control
 var _detail_card: BoardCard
 var _copies_bar: ProgressBar
@@ -126,7 +130,7 @@ func _build_cells() -> void:
 		var cb: CardDef = db.cards[b]
 		return a < b if ca.cost == cb.cost else ca.cost < cb.cost)
 	var cell_style: StyleBoxEmpty = StyleBoxEmpty.new()
-	cell_style.content_margin_top = 140.0 * CELL_CARD_SCALE + CELL_TOP + 6.0
+	cell_style.content_margin_top = 140.0 * CELL_CARD_SCALE + CELL_TOP + CELL_BAR_GAP + 4.0 + CELL_BAR.y
 	for id: String in ids:
 		var b: Button = Button.new()
 		b.custom_minimum_size = Vector2(0, 140.0 * CELL_CARD_SCALE + CELL_TEXT_HEIGHT)
@@ -138,6 +142,7 @@ func _build_cells() -> void:
 		_grid.add_child(b)
 		cells[id] = b
 		cell_cards[id] = _add_cell_card(b, db.cards[id])
+		cell_bars[id] = _add_cell_bar(b)
 	_deck_grid.columns = DECK_COLUMNS
 	var filled: StyleBoxEmpty = StyleBoxEmpty.new()
 	var empty: StyleBoxFlat = StyleBoxFlat.new()
@@ -181,6 +186,21 @@ func _add_cell_card(cell: Button, def: CardDef) -> BoardCard:
 	card.scale = Vector2.ONE * CELL_CARD_SCALE
 	cell.resized.connect(func() -> void: card.position = Vector2((cell.size.x - 100.0 * CELL_CARD_SCALE) / 2.0, CELL_TOP))
 	return card
+
+
+## نوار باریک نسخه‌ها زیر کارت خانه (پر شدنش یعنی ارتقا آماده است).
+func _add_cell_bar(cell: Button) -> ProgressBar:
+	var bar: ProgressBar = ProgressBar.new()
+	bar.show_percentage = false
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.size = CELL_BAR
+	var back: StyleBoxFlat = _round_style(Color(0.06, 0.07, 0.18, 0.95))
+	back.set_border_width_all(2)
+	back.border_color = CELL_BAR_EDGE
+	bar.add_theme_stylebox_override("background", back)
+	cell.add_child(bar)
+	cell.resized.connect(func() -> void: bar.position = Vector2((cell.size.x - CELL_BAR.x) / 2.0, CELL_TOP + 140.0 * CELL_CARD_SCALE + CELL_BAR_GAP))
+	return bar
 
 
 static func _ignore_mouse(node: Node) -> void:
@@ -355,6 +375,8 @@ func _refresh_cell(id: String, col: Collection) -> void:
 	b.visible = _era == "" or def.era == _era
 	var card: BoardCard = cell_cards[id]
 	card.show_front = col.owns(id)
+	var bar: ProgressBar = cell_bars[id]
+	bar.visible = col.owns(id)
 	if not col.owns(id):
 		b.text = tr("COMMON_HIDDEN_NAME")
 		b.add_theme_font_size_override("font_size", 34)
@@ -363,11 +385,23 @@ func _refresh_cell(id: String, col: Collection) -> void:
 		return
 	b.add_theme_font_size_override("font_size", 22)
 	var lv: int = col.level_of(id)
+	if int(card.card_info.get("level", 1)) != lv: # پس از ارتقا تصویر رده‌ی تازه
+		card.card_info["level"] = lv
+		card.show_info()
+	_fill_cell_bar(bar, col, id, lv)
 	var copies: String = tr("COLLECTION_MAX_COPIES") if lv >= Collection.MAX_LEVEL else "%s/%s" % [Fa.digits(col.cards[id]["copies"]), Fa.digits(Collection.COPIES[lv])]
 	b.text = tr("COLLECTION_CELL_FMT") % [Fa.digits(lv), copies]
 	b.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
 	b.disabled = _deck_mode and deck.has(id)
 	b.modulate = DIM if b.disabled else (GREEN if col.can_level_up(id) and not _deck_mode else Color.WHITE)
+
+
+func _fill_cell_bar(bar: ProgressBar, col: Collection, id: String, lv: int) -> void:
+	var need: int = Collection.COPIES[lv] if lv < Collection.MAX_LEVEL else 1
+	bar.max_value = need
+	bar.value = need if lv >= Collection.MAX_LEVEL else mini(int(col.cards[id]["copies"]), need)
+	var ready: bool = bar.value >= need
+	bar.add_theme_stylebox_override("fill", _round_style(COPIES_READY if ready else COPIES_FILL))
 
 
 ## فهرست فرمانده‌ها و (برای هیرتاشک) نامه‌ها را از نو می‌سازد.
