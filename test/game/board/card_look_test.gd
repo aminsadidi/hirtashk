@@ -49,3 +49,13 @@ func test_location_art_and_near_layer() -> void:
 	assert_bool(mat.get_shader_parameter("has_art")).is_true()
 	assert_bool(mat.get_shader_parameter("has_near")).is_true()
 	assert_bool(LocationLook.tile_material("persian_gulf").get_shader_parameter("has_art")).is_false()
+
+
+func test_lane_backdrop_only_for_painted_locations() -> void:
+	var column: LocationColumn = auto_free(load("res://scenes/board/location_column.tscn").instantiate())
+	add_child(column)
+	var backdrop: ColorRect = column.get_node("Backdrop")
+	column.set_location_name("خلیج فارس", "persian_gulf")
+	assert_object((backdrop.material as ShaderMaterial).get_shader_parameter("art")).is_null()
+	column.set_location_name("دماوند", "damavand")
+	assert_object((backdrop.material as ShaderMaterial).get_shader_parameter("art")).is_not_null()

@@ -23,15 +23,21 @@ const WIN_GLOW: Color = Color(1.0, 0.8, 0.35)
 const LOSS_GLOW: Color = Color(1.0, 0.3, 0.25)
 const VERDICT_RADIUS: int = 40
 const VERDICT_PAD: float = 4.0
+## نقاشی سنگر رو‌شده، کم‌رنگ پشت کارت‌های ستون (فقط سنگرهایی که تصویر دارند).
+const BACKDROP_ALPHA: float = 0.3
+const BACKDROP_FADE: float = 0.9
+const BACKDROP_SHADER: Shader = preload("res://assets/shaders/lane_backdrop.gdshader")
 
 var _mine: int = 0
 var _theirs: int = 0
 var _drop_hint: bool = false
 var _hint_tween: Tween
+var _backdrop: ColorRect
 
 
 func _ready() -> void:
 	_tile_art.material = LocationLook.tile_material("")
+	_add_backdrop()
 	opponent_side.power_changed.connect(_show_power.bind(opponent_power))
 	player_side.power_changed.connect(_show_power.bind(player_power))
 	_show_power(0, opponent_power)
@@ -50,6 +56,29 @@ func set_location_name(name_fa: String, shown_id: String = "") -> void:
 		_tile_art.material = revealed
 		return
 	_play_reveal(revealed, name_fa)
+	_show_backdrop(LocationLook.art_for(shown_id, ""))
+
+
+func _add_backdrop() -> void:
+	_backdrop = ColorRect.new()
+	_backdrop.name = "Backdrop"
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = BACKDROP_SHADER
+	_backdrop.material = mat
+	_backdrop.modulate.a = 0.0
+	add_child(_backdrop)
+	move_child(_backdrop, 0)
+
+
+## پس‌زمینه‌ی ستون پس از رو شدن سنگر آرام پیدا می‌شود؛ سنگر بی‌تصویر چیزی نشان نمی‌دهد.
+func _show_backdrop(art: Texture2D) -> void:
+	if art == null:
+		return
+	var mat: ShaderMaterial = _backdrop.material as ShaderMaterial
+	mat.set_shader_parameter("art", art)
+	mat.set_shader_parameter("art_rect", CardLook.cover_rect(art.get_size(), _backdrop.size))
+	_backdrop.create_tween().tween_property(_backdrop, "modulate:a", BACKDROP_ALPHA, BACKDROP_FADE).set_delay(REVEAL_DELAY + FLIP_HALF * 2.0)
 
 
 ## لحظه‌ی رو شدن سنگر: کاشی پنهان («؟») سر جایش می‌ماند، بعد مثل کارت برمی‌گردد و روی دیگرش را نشان می‌دهد،
