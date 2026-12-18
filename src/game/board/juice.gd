@@ -194,7 +194,8 @@ static func sweep_banner(host: Control, text: String, color: Color = BANNER_COLO
 
 
 ## نوار کوچک بالای صفحه که پایین می‌آید، کمی می‌ماند و محو می‌شود (پیام کوتاه نبرد).
-static func toast(host: Control, text: String, color: Color = BANNER_COLOR) -> void:
+## y_frac: جای عمودی نسبت به ارتفاع میزبان.
+static func toast(host: Control, text: String, color: Color = BANNER_COLOR, y_frac: float = TOAST_Y) -> void:
 	var pill: PanelContainer = PanelContainer.new()
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pill.z_index = 62
@@ -219,10 +220,10 @@ static func toast(host: Control, text: String, color: Color = BANNER_COLOR) -> v
 	host.add_child(pill)
 	pill.reset_size()
 	var x: float = (host.size.x - pill.size.x) / 2.0
-	pill.position = Vector2(x, host.size.y * TOAST_Y - 60.0)
+	pill.position = Vector2(x, host.size.y * y_frac - 60.0)
 	pill.modulate.a = 0.0
 	var tween: Tween = pill.create_tween()
-	tween.tween_property(pill, "position:y", host.size.y * TOAST_Y, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(pill, "position:y", host.size.y * y_frac, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(pill, "modulate:a", 1.0, 0.2)
 	tween.tween_interval(TOAST_HOLD)
 	tween.tween_property(pill, "modulate:a", 0.0, 0.3)

@@ -165,3 +165,24 @@ func test_ready_cell_says_upgrade_in_gold_without_tinting_card() -> void:
 	var cell: Button = cells["kaveh"]
 	assert_str(cell.text).is_equal("ارتقا!  ·  سطح ۱")
 	assert_object(cell.modulate).is_equal(Color.WHITE)
+
+
+func _toast_texts(screen: Node) -> Array[String]:
+	var texts: Array[String] = []
+	for child: Node in screen.get_children():
+		if child is PanelContainer and child.get_child_count() > 0 and child.get_child(0) is Label:
+			texts.append((child.get_child(0) as Label).text)
+	return texts
+
+
+func test_level_up_into_new_tier_announces_new_art() -> void:
+	var runner: GdUnitSceneRunner = _screen(5000)
+	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
+	col.cards["kaveh"]["level"] = 2
+	col.cards["kaveh"]["copies"] = 50
+	runner.scene().call("_open_detail", "kaveh")
+	runner.scene().call("_do_level_up") # ۲ به ۳: هنوز همان رده
+	assert_array(_toast_texts(runner.scene())).not_contains(["چهره‌ی تازه‌ی پهلوان!"])
+	runner.scene().call("_do_level_up") # ۳ به ۴: رده‌ی ۲
+	assert_int(col.level_of("kaveh")).is_equal(4)
+	assert_array(_toast_texts(runner.scene())).contains(["چهره‌ی تازه‌ی پهلوان!"])
