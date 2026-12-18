@@ -13,7 +13,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	StoryRun.save_path = _old_path
-	for p: String in [PATH, PATH + ".bak", PATH + ".tmp"]:
+	for p: String in [PATH, PATH + ".bak", PATH + ".tmp", PATH + ".corrupt"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
 
@@ -94,3 +94,89 @@ func test_win_drops_a_chest_and_loss_does_not() -> void:
 	var d: SaveData = PlayerData.load()
 	assert_str(d.player.chests.slots[0]["type"]).is_equal("wood")
 	assert_int(d.player.cycle_pos).is_equal(1)
+
+
+func _fresh_profile_dict() -> Dictionary:
+	return Profile.new_profile(5, PlayerData.content()).to_dict()
+
+
+func _write_save(profile: Dictionary, deck: Array = []) -> void:
+	var d: Dictionary = {"version": 2, "profile": profile}
+	if not deck.is_empty():
+		d["deck"] = deck
+	_write(JSON.stringify(d))
+
+
+func test_newer_version_save_is_never_overwritten() -> void:
+	var text: String = '{"version": 99, "story_khan": 7, "future": {"x": 1}}'
+	_write(text)
+	var d: SaveData = PlayerData.load()
+	assert_int(d.story_khan).is_equal(0) # بازی با پیش‌فرض در حافظه
+	assert_int(PlayerData.save(d)).is_equal(ERR_LOCKED)
+	PlayerData.on_match_end(true) # نوشتن رد می‌شود، فایل همان می‌ماند
+	assert_str(FileAccess.get_file_as_string(PATH)).is_equal(text)
+	assert_bool(FileAccess.file_exists(PATH + ".bak")).is_false()
+	assert_bool(FileAccess.file_exists(PATH + ".corrupt")).is_false()
+
+
+func test_malformed_collection_entries_do_not_crash() -> void:
+	var prof: Dictionary = _fresh_profile_dict()
+	prof["collection"]["cards"]["kaveh"] = {}
+	prof["collection"]["cards"]["rostam"] = {"level": 99, "copies": -4}
+	prof["collection"]["cards"]["rakhsh"] = 5
+	prof["collection"]["cards"]["esfandiyar"] = {"level": "x", "copies": 3.0}
+	prof["cycle_pos"] = 99
+	_write_save(prof)
+	var cards: Dictionary = PlayerData.load().player.collection.cards
+	assert_dict(cards["kaveh"]).is_equal({"level": 1, "copies": 0})
+	assert_dict(cards["rostam"]).is_equal({"level": Collection.MAX_LEVEL, "copies": 0})
+	assert_bool(cards.has("rakhsh")).is_false()
+	assert_dict(cards["esfandiyar"]).is_equal({"level": 1, "copies": 3})
+	assert_int(PlayerData.load().player.cycle_pos).is_between(0, Profile.CYCLE.size() - 1)
+
+
+func test_malformed_chest_slots_are_skipped_or_clamped() -> void:
+	var prof: Dictionary = _fresh_profile_dict()
+	prof["chests"]["slots"] = [{"type": "platinum", "state": "locked", "ready_at": 0}, {"type": "gold"},
+		{"type": "wood", "state": "weird", "ready_at": -5}, 7]
+	_write_save(prof)
+	var slots: Array = PlayerData.load().player.chests.slots
+	assert_object(slots[0]).is_null()
+	assert_dict(slots[1]).is_equal({"type": "gold", "state": "locked", "ready_at": 0})
+	assert_dict(slots[2]).is_equal({"type": "wood", "state": "locked", "ready_at": 0})
+	assert_object(slots[3]).is_null()
+
+
+func test_card_removed_from_data_is_ignored_and_deck_falls_back() -> void:
+	var prof: Dictionary = _fresh_profile_dict()
+	prof["collection"]["cards"]["old_removed_card"] = {"level": 3, "copies": 9}
+	var deck: Array = Profile.STARTER.duplicate()
+	deck[0] = "old_removed_card"
+	_write_save(prof, deck)
+	var d: SaveData = PlayerData.load()
+	assert_bool(d.player.collection.owns("old_removed_card")).is_false()
+	assert_bool(PlayerData.deck_valid(d.deck, d.player.collection)).is_false()
+	assert_array(PlayerData.player_deck()).is_equal(BotSim.DECK)
+	assert_object(MatchSession.start_default()).is_not_null()
+
+
+func test_unreadable_profile_keeps_a_copy_and_uses_good_backup() -> void:
+	var good: Dictionary = _fresh_profile_dict()
+	good["collection"]["coins"] = 123
+	_write('{"version": 2, "profile": ' + JSON.stringify(good) + "}")
+	var d: SaveData = PlayerData.load()
+	assert_int(PlayerData.save(d)).is_equal(OK)
+	assert_int(PlayerData.save(d)).is_equal(OK) # دومی main را به .bak می‌چرخاند
+	var bad: String = '{"version": 2, "profile": {"collection": 5}}'
+	_write(bad)
+	var back: SaveData = PlayerData.load()
+	assert_int(back.player.collection.coins).is_equal(123) # از .bak سالم
+	assert_str(FileAccess.get_file_as_string(PATH + ".corrupt")).is_equal(bad)
+
+
+func test_unreadable_profile_without_backup_keeps_corrupt_copy_before_overwrite() -> void:
+	var bad: String = '{"version": 2, "wins": 4, "profile": {"collection": 5}}'
+	_write(bad)
+	var d: SaveData = PlayerData.load()
+	PlayerData.save(d)
+	assert_str(FileAccess.get_file_as_string(PATH + ".corrupt")).is_equal(bad)

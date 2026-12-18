@@ -8,11 +8,13 @@ var _client: OnlineClient
 
 
 func before_test() -> void:
+	OnlineHelper.set_account({})
 	_fake = FakeTransport.new()
 	_client = auto_free(OnlineHelper.connected_client(_fake))
 
 
 func after_test() -> void:
+	OnlineHelper.set_account({})
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(DEVICE))
 
 

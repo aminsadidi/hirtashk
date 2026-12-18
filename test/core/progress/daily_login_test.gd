@@ -18,7 +18,7 @@ func _data() -> SaveData:
 
 
 func _t(day: int, secs: int = 3600) -> int:
-	return day * 86400 + secs
+	return day * DayClock.DAY_SECONDS - DayClock.TEHRAN_OFFSET + secs # «ساعت secs» روز day به وقت تهران
 
 
 func test_first_claim_is_day_one() -> void:

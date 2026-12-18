@@ -7,6 +7,8 @@ const DEFAULT_PATH: String = "user://purchases.json"
 
 var processed: Array[String] = []
 var starter_pack: bool = false
+## skuهایی که پیش از پرداخت نشانه خورده‌اند و هنوز جایزه‌شان ثبت نشده (برای بازیابی پس از خرابی).
+var pending: Array[String] = []
 
 
 func has(token: String) -> bool:
@@ -16,6 +18,23 @@ func has(token: String) -> bool:
 func add(token: String) -> void:
 	if token != "" and not processed.has(token):
 		processed.append(token)
+
+
+func is_pending(sku: String) -> bool:
+	return pending.has(sku)
+
+
+func add_pending(sku: String) -> void:
+	if not pending.has(sku):
+		pending.append(sku)
+
+
+## درست اگر نشانه‌ای بود و برداشته شد.
+func clear_pending(sku: String) -> bool:
+	if not pending.has(sku):
+		return false
+	pending.erase(sku)
+	return true
 
 
 static func load_from(path: String = DEFAULT_PATH) -> PurchaseLedger:
@@ -30,6 +49,10 @@ static func load_from(path: String = DEFAULT_PATH) -> PurchaseLedger:
 		for token: Variant in d["processed"]:
 			if token is String:
 				ledger.add(token)
+	if d.get("pending") is Array:
+		for sku: Variant in d["pending"]:
+			if sku is String:
+				ledger.add_pending(sku)
 	ledger.starter_pack = d.get("starter_pack") is bool and d["starter_pack"]
 	return ledger
 
@@ -40,6 +63,6 @@ func save(path: String = DEFAULT_PATH) -> Error:
 	var file: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify({"processed": processed, "starter_pack": starter_pack}))
+	file.store_string(JSON.stringify({"processed": processed, "starter_pack": starter_pack, "pending": pending}))
 	file.close()
 	return DirAccess.rename_absolute(tmp, path)

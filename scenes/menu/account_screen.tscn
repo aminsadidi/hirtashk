@@ -1,0 +1,262 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/menu/account_screen.gd" id="script"]
+[ext_resource type="Theme" path="res://assets/theme/game_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="background"]
+[ext_resource type="Script" path="res://src/game/ui/ornament.gd" id="ornament"]
+
+[node name="AccountScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+layout_direction = 3
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Background" parent="." instance=ExtResource("background")]
+layout_mode = 1
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 60.0
+offset_right = -48.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 56
+text = "ACCOUNT_TITLE"
+horizontal_alignment = 1
+
+[node name="Ornament" type="Control" parent="Column"]
+custom_minimum_size = Vector2(360, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("ornament")
+
+[node name="Scroll" type="ScrollContainer" parent="Column"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Body" type="VBoxContainer" parent="Column/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="ProfilePanel" type="PanelContainer" parent="Column/Scroll/Body"]
+layout_mode = 2
+
+[node name="ProfileBox" type="VBoxContainer" parent="Column/Scroll/Body/ProfilePanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NameLabel" type="Label" parent="Column/Scroll/Body/ProfilePanel/ProfileBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "-"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="RatingLabel" type="Label" parent="Column/Scroll/Body/ProfilePanel/ProfileBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+text = "-"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="RecordLabel" type="Label" parent="Column/Scroll/Body/ProfilePanel/ProfileBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="StatusLabel" type="Label" parent="Column/Scroll/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+theme_override_font_sizes/font_size = 28
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="RecoveryButton" type="Button" parent="Column/Scroll/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+text = "ACCOUNT_RECOVERY_BUTTON"
+
+[node name="RecoveryPanel" type="PanelContainer" parent="Column/Scroll/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="RecoveryBox" type="VBoxContainer" parent="Column/Scroll/Body/RecoveryPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="WarningLabel" type="Label" parent="Column/Scroll/Body/RecoveryPanel/RecoveryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "ACCOUNT_RECOVERY_WARNING"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CodeEdit" type="LineEdit" parent="Column/Scroll/Body/RecoveryPanel/RecoveryBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_uneditable_color = Color(1, 0.84, 0.45, 1)
+alignment = 1
+editable = false
+context_menu_enabled = false
+
+[node name="CopyButton" type="Button" parent="Column/Scroll/Body/RecoveryPanel/RecoveryBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+text = "ACCOUNT_COPY"
+
+[node name="RecoverButton" type="Button" parent="Column/Scroll/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+text = "ACCOUNT_RECOVER_BUTTON"
+
+[node name="RecoverPanel" type="PanelContainer" parent="Column/Scroll/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="RecoverBox" type="VBoxContainer" parent="Column/Scroll/Body/RecoverPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RecoverHint" type="Label" parent="Column/Scroll/Body/RecoverPanel/RecoverBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "ACCOUNT_RECOVER_HINT"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="RecoverEdit" type="LineEdit" parent="Column/Scroll/Body/RecoverPanel/RecoverBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+alignment = 1
+max_length = 24
+
+[node name="RecoverEnterButton" type="Button" parent="Column/Scroll/Body/RecoverPanel/RecoverBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "ACCOUNT_RECOVER_ENTER"
+
+[node name="BackupButton" type="Button" parent="Column/Scroll/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+text = "ACCOUNT_BACKUP_BUTTON"
+
+[node name="BackupLabel" type="Label" parent="Column/Scroll/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "-"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="RestoreButton" type="Button" parent="Column/Scroll/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+text = "ACCOUNT_RESTORE_BUTTON"
+
+[node name="LeaderboardButton" type="Button" parent="Column/Scroll/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+text = "ACCOUNT_LEADERBOARD_BUTTON"
+
+[node name="BackButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+text = "COMMON_BACK"
+
+[node name="ConfirmOverlay" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="ConfirmOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.04, 0.12, 0.9)
+
+[node name="Panel" type="PanelContainer" parent="ConfirmOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -230.0
+offset_right = 310.0
+offset_bottom = 230.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="ConfirmOverlay/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="ConfirmLabel" type="Label" parent="ConfirmOverlay/Panel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 32
+text = "-"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ConfirmYes" type="Button" parent="ConfirmOverlay/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "ACCOUNT_YES"
+
+[node name="ConfirmNo" type="Button" parent="ConfirmOverlay/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+text = "ACCOUNT_NO"

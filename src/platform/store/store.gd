@@ -30,6 +30,8 @@ var ready: bool = false
 
 var _busy: String = ""  # "" | "buy" | "restore" | "recover"
 var _buying: String = ""
+var _query_mode: String = ""  # حالتی که پرس‌وجوی در جریان را شروع کرده (_busy باید همین باشد تا پاک شود)
+var _restore_wanted: bool = false  # restore() هنگام بازیابی فشرده شد: پایانش باید وضعیت بدهد
 var _restored_any: bool = false
 
 
@@ -77,8 +79,9 @@ func price_of(sku: String) -> String:
 	return str(prices.get(sku, ""))
 
 
+## در حال خرید، بازیابی دستی یا بازیابی خودکارِ شروع برنامه (رابط باید منتظر بماند).
 func is_busy() -> bool:
-	return _busy == "buy" or _busy == "restore"
+	return _busy != ""
 
 
 func is_available() -> bool:
@@ -103,10 +106,17 @@ func block_reason(sku: String) -> String:
 ## خرید؛ پیش از پرداخت جای صندوق و تکراری نبودن را می‌سنجد.
 func buy(sku: String) -> void:
 	if is_busy():
+		if _busy == "recover":
+			status_changed.emit("purchasing")  # رابط «منتظر بمان» نشان می‌دهد؛ خرید همزمان با بازیابی شروع نمی‌شود
 		return
 	var reason: String = block_reason(sku)
 	if reason != "":
 		status_changed.emit(reason)
+		return
+	var ledger: PurchaseLedger = PurchaseLedger.load_from(ledger_path)
+	ledger.add_pending(sku)  # نشانه‌ی پیش از پرداخت: اگر برنامه بعد از پرداخت و پیش از جایزه بمیرد، بازیابی جایزه می‌دهد
+	if ledger.save(ledger_path) != OK:
+		status_changed.emit("failed")
 		return
 	_busy = "buy"
 	_buying = sku
@@ -116,12 +126,20 @@ func buy(sku: String) -> void:
 
 ## بازیابی خریدها: بسته‌ی شروعِ خریداری‌شده را دوباره فعال می‌کند.
 func restore() -> void:
+	if _busy == "recover":
+		_restore_wanted = true  # پایان بازیابی جاری نتیجه را اعلام می‌کند
+		return
 	if is_busy():
 		return
 	if not backend.is_available():
 		status_changed.emit("unavailable")
 		return
-	_busy = "restore"
+	_query("restore")
+
+
+func _query(mode: String) -> void:
+	_busy = mode
+	_query_mode = mode
 	backend.query_owned()
 
 
@@ -143,12 +161,18 @@ func process(sku: String, token: String, grant_rewards: bool = true) -> String:
 func _apply(sku: String, token: String, ledger: PurchaseLedger, grant_rewards: bool) -> String:
 	if grant_rewards:
 		var data: SaveData = PlayerData.load(save_path)
-		if grant(sku, data.player).is_empty():
-			return "full"  # پول رفته ولی جا نیست: توکن ثبت نمی‌شود و با بازیابی بعداً داده می‌شود
-		PlayerData.save(data, save_path)
+		# رکورد «این توکن داده شد» همراه خودِ پروفایل و در همان نوشتن ذخیره می‌شود؛ پس خرابی میان
+		# ذخیره‌ی پروفایل و دفتر نه جایزه‌ی دوباره می‌دهد و نه آن را گم می‌کند.
+		if not data.granted_tokens.has(token):
+			if grant(sku, data.player).is_empty():
+				return "full"  # پول رفته ولی جا نیست: توکن ثبت نمی‌شود و با بازیابی بعداً داده می‌شود
+			data.add_granted(token)
+			if PlayerData.save(data, save_path) != OK:
+				return "unknown"
 	if sku == STARTER_PACK:
 		ledger.starter_pack = true
 	ledger.add(token)
+	ledger.clear_pending(sku)
 	ledger.save(ledger_path)
 	return "success"
 
@@ -159,8 +183,7 @@ func _on_connected(ok: bool) -> void:
 		status_changed.emit("unavailable")
 		return
 	if _busy == "":
-		_busy = "recover"
-		backend.query_owned()
+		_query("recover")
 
 
 func _on_products(products: Dictionary) -> void:
@@ -175,22 +198,34 @@ func _on_purchase_finished(result: Dictionary) -> void:
 	var sku: String = _buying
 	_busy = ""
 	_buying = ""
+	if not result.get("ok", false):
+		_clear_pending(sku)
 	if result.get("cancelled", false):
 		status_changed.emit("cancelled")
 	elif not result.get("ok", false):
 		status_changed.emit("failed")
 		if int(result.get("code", 0)) == ALREADY_OWNED_CODE:
-			_busy = "recover"
-			backend.query_owned()
+			_query("recover")
 	else:
 		var paid: String = str(result.get("sku", ""))
 		var outcome: String = process(paid if paid != "" else sku, str(result.get("token", "")))
 		status_changed.emit("failed" if outcome == "unknown" else ("full" if outcome == "full" else "success"))
 
 
+func _clear_pending(sku: String) -> void:
+	var ledger: PurchaseLedger = PurchaseLedger.load_from(ledger_path)
+	if ledger.clear_pending(sku):
+		ledger.save(ledger_path)
+
+
 func _on_owned(purchases: Array) -> void:
-	var mode: String = _busy
-	_busy = ""
+	var mode: String = _query_mode
+	_query_mode = ""
+	if _busy == mode:
+		_busy = ""
+	if _restore_wanted:
+		_restore_wanted = false
+		mode = "restore"
 	_restored_any = false
 	for p: Variant in purchases:
 		if not p is Dictionary:
@@ -198,8 +233,11 @@ func _on_owned(purchases: Array) -> void:
 		var sku: String = str(p.get("sku", ""))
 		var token: String = str(p.get("token", ""))
 		if sku == STARTER_PACK:
-			if not PurchaseLedger.load_from(ledger_path).starter_pack:
-				_restored_any = process(sku, token, false) == "success" or _restored_any
+			# بدون نشانه و با رکورد «داده شد» = بازیابی واقعی: فقط فعال می‌ماند. وگرنه (نشانه‌ی پیش از پرداخت
+			# یا توکنِ هرگز پردازش‌نشده) پرداخت بوده و جایزه نیامده است: جایزه داده می‌شود.
+			var ledger: PurchaseLedger = PurchaseLedger.load_from(ledger_path)
+			if not ledger.starter_pack or ledger.is_pending(sku):
+				_restored_any = process(sku, token) == "success" or _restored_any
 		elif PRODUCTS.has(sku):
 			_restored_any = process(sku, token) == "success" or _restored_any
 	if _restored_any:

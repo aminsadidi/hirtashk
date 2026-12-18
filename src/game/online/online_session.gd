@@ -14,7 +14,11 @@ var deck_counts: Array[int] = [0, 0]
 var deadline_ms: int = 0
 ## حریف ربات سرور است (باید به بازیکن گفته شود).
 var vs_bot: bool = false
+## نام و امتیاز حریف از match_start.opponent؛ خالی / -۱ = ناشناخته (سرور قدیمی).
+var opponent_name: String = ""
+var opponent_rating: int = -1
 var _submitted: bool = false
+var _submitted_turn: int = 0
 
 
 ## از پیام match_start می‌سازد؛ null اگر نما خراب باشد.
@@ -57,7 +61,18 @@ func load_view(msg: Dictionary) -> bool:
 	deck_counts.assign([int(counts[0]), int(counts[1])] if counts.size() == 2 else [0, 0])
 	deadline_ms = int(msg.get("deadline_ms", deadline_ms))
 	vs_bot = bool(msg.get("vs_bot", vs_bot))
+	_load_opponent(msg.get("opponent"))
 	return true
+
+
+func _load_opponent(raw: Variant) -> void:
+	if not raw is Dictionary:
+		return
+	var info: Dictionary = raw
+	if info.get("name") is String:
+		opponent_name = String(info["name"]).strip_edges().substr(0, 40)
+	if info.get("rating") is float or info.get("rating") is int:
+		opponent_rating = int(info["rating"])
 
 
 func is_online() -> bool:
@@ -68,13 +83,23 @@ func turn_seconds() -> float:
 	return minf(Board.TURN_SECONDS, deadline_ms / 1000.0) if deadline_ms > 0 else Board.TURN_SECONDS
 
 
+## اگر مسابقه تمام نشده، پیش از قطع retreat می‌فرستد تا حریف ۳۰ ثانیه منتظر نماند.
 func close() -> void:
 	if is_instance_valid(client):
+		if state.phase != MatchState.PHASE_ENDED and not client.token.is_empty():
+			client.send({"t": "retreat"})
 		client.disconnect_from_server()
 		client.queue_free()
 
 
+## وقتی اتصال برقرار نیست (مثلاً هنگام ازسرگیری) false و هیچ تغییری در وضعیت نمی‌دهد.
+func can_submit() -> bool:
+	return is_instance_valid(client) and client.can_send()
+
+
 func rajaz() -> bool:
+	if not can_submit():
+		return false
 	if not super.rajaz():
 		return false
 	client.send({"t": "rajaz", "turn": state.turn})
@@ -88,15 +113,20 @@ func retreat() -> void:
 
 ## بازی‌ها را می‌فرستد و تا پیام turn / match_end سرور صبر می‌کند؛ رویدادهای آن نوبت برمی‌گردند.
 func end_turn_async() -> Array[GameEvent]:
-	if state.phase != MatchState.PHASE_ACTION or _submitted:
+	if state.phase != MatchState.PHASE_ACTION or _submitted or not can_submit():
 		return []
 	_submitted = true
+	_submitted_turn = state.turn
+	_send_submit()
+	var events: Array[GameEvent] = await _resolved
+	return events
+
+
+func _send_submit() -> void:
 	var actions: Array = []
 	for a: PlayAction in pending:
 		actions.append(a.to_dict())
-	client.send({"t": "submit", "turn": state.turn, "actions": actions})
-	var events: Array[GameEvent] = await _resolved
-	return events
+	client.send({"t": "submit", "turn": _submitted_turn, "actions": actions})
 
 
 func _on_turn(msg: Dictionary) -> void:
@@ -125,13 +155,26 @@ func _on_locked(_turn: int) -> void:
 	opponent_ready.emit()
 
 
-## بعد از resume سرور ممکن است match_start تازه بفرستد.
+## بعد از resume سرور match_start تازه می‌فرستد: locked = پیش‌تر قفل کرده‌ام (منتظر turn می‌مانم)،
+## opponent_locked = حریف قفل کرده. اگر submit من به سرور نرسیده بود و نوبت همان است، دوباره فرستاده می‌شود.
 func _on_restart(msg: Dictionary) -> void:
-	if load_view(msg):
-		_finish_turn([])
+	if not load_view(msg):
+		return
+	if msg.get("opponent_locked") is bool and msg["opponent_locked"]:
+		opponent_ready.emit()
+	if _submitted and state.phase == MatchState.PHASE_ACTION and state.turn == _submitted_turn:
+		if not (msg.get("locked") is bool and msg["locked"]):
+			_send_submit()
+		return
+	if msg.get("locked") is bool and msg["locked"]:
+		updated.emit()
+		return
+	_finish_turn([])
 
 
 func _on_error(code: String, _text: String) -> void:
+	if code == "already_submitted":
+		return  # قفل شده‌ایم؛ همچنان منتظر پیام turn
 	if _submitted and (code == "bad_actions" or code == "bad_turn" or code == "not_in_match"):
 		_submitted = false
 		_resolved.emit([] as Array[GameEvent])

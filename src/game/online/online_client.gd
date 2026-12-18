@@ -22,6 +22,17 @@ signal reconnecting
 signal resumed
 ## بعد از RECONNECT_SECONDS یا bad_token؛ مسابقه از دست رفت.
 signal gave_up
+## پروفایل تازه از welcome یا recovered (همان account.profile).
+signal profile_updated
+## پاسخ get_recovery؛ code = XXXX-XXXX-XXXX.
+signal recovery_received(code: String)
+## recover موفق بود؛ اعتبارنامه‌ها عوض و ذخیره شدند.
+signal recovered
+## backup ذخیره شد؛ at = ثانیه‌ی یونیکس.
+signal backup_saved(at: int)
+## پاسخ restore؛ blob = null یعنی پشتیبانی نیست.
+signal restore_received(blob: Variant, at: int)
+signal leaderboard_received(msg: Dictionary)
 
 enum Phase { IDLE, CONNECTING, ONLINE, RECONNECTING }
 
@@ -36,6 +47,9 @@ const MAX_PER_FRAME: int = 64
 var transport: OnlineTransport = WsTransport.new()
 var url: String = server_url()
 var device_path: String = DEVICE_PATH
+var account_path: String = AccountStore.DEFAULT_PATH
+## حساب ذخیره‌شده؛ با load_account() و هر connect_to_server() از دیسک خوانده می‌شود.
+var account: AccountStore = AccountStore.new()
 var phase: Phase = Phase.IDLE
 ## توکن resume مسابقه‌ی جاری؛ خالی = بیرون از مسابقه.
 var token: String = ""
@@ -65,15 +79,29 @@ static func device_id(path: String = DEVICE_PATH) -> String:
 	return id
 
 
+## حساب را از دیسک می‌خواند (برای نمایش آفلاین پیش از اتصال).
+func load_account() -> void:
+	account = AccountStore.load_from(account_path)
+
+
 func connect_to_server() -> void:
+	load_account()
 	phase = Phase.CONNECTING
 	_elapsed = 0.0
 	_open_attempt()
 
 
-func send(msg: Dictionary) -> void:
-	if _welcomed and transport.status() == WebSocketPeer.STATE_OPEN:
-		transport.send_text(JSON.stringify(msg))
+## آیا الان می‌شود پیام فرستاد؟ (بعد از welcome و تا وقتی سوکت باز است؛ هنگام ازسرگیری false)
+func can_send() -> bool:
+	return _welcomed and transport.status() == WebSocketPeer.STATE_OPEN
+
+
+## false اگر ارسال نشد (پیام بی‌صدا دور ریخته می‌شود)؛ فراخواننده‌ی مهم باید نتیجه را بسنجد.
+func send(msg: Dictionary) -> bool:
+	if not can_send():
+		return false
+	transport.send_text(JSON.stringify(msg))
+	return true
 
 
 ## از سرور جدا می‌شود و مسابقه را فراموش می‌کند.
@@ -117,7 +145,11 @@ func _process(delta: float) -> void:
 func _on_open(delta: float) -> void:
 	if not _hello_sent:
 		_hello_sent = true
-		transport.send_text(JSON.stringify({"t": "hello", "v": PROTOCOL_VERSION, "device": device_id(device_path)}))
+		var hello: Dictionary = {"t": "hello", "v": PROTOCOL_VERSION, "device": device_id(device_path)}
+		if account.has_credentials():
+			hello["pid"] = account.pid
+			hello["secret"] = account.secret
+		transport.send_text(JSON.stringify(hello))
 	for _i: int in MAX_PER_FRAME:
 		var text: Variant = transport.next_text()
 		if text == null:
@@ -168,7 +200,19 @@ func handle_text(text: String) -> void:
 		return
 	match String(msg["t"]):
 		"welcome":
-			_on_welcome()
+			_on_welcome(msg)
+		"recovery":
+			recovery_received.emit(str(msg.get("code", "")))
+		"recovered":
+			_on_recovered(msg)
+		"backup_ok":
+			account.backup_at = int(msg.get("at", 0))
+			account.save()
+			backup_saved.emit(account.backup_at)
+		"restore_data":
+			restore_received.emit(msg.get("blob") if msg.get("blob") is String else null, int(msg.get("at", 0)))
+		"leaderboard":
+			leaderboard_received.emit(msg)
 		"queued":
 			queued.emit()
 		"room_created":
@@ -190,7 +234,8 @@ func handle_text(text: String) -> void:
 			_on_error(str(msg.get("code", "")), str(msg.get("msg", "")))
 
 
-func _on_welcome() -> void:
+func _on_welcome(msg: Dictionary) -> void:
+	_store_profile(msg)
 	_welcomed = true
 	if phase == Phase.RECONNECTING and not token.is_empty():
 		phase = Phase.ONLINE
@@ -205,3 +250,29 @@ func _on_error(code: String, text: String) -> void:
 	error_received.emit(code, text)
 	if code == "bad_token" and not token.is_empty():
 		_give_up()
+
+
+## profile (و در صورت وجود secret، یعنی پروفایل تازه، اعتبارنامه) را در حساب نگه می‌دارد و می‌نویسد.
+func _store_profile(msg: Dictionary) -> void:
+	var profile: Dictionary = AccountStore.clean_profile(msg.get("profile"))
+	var raw: Variant = msg.get("profile")
+	var new_pid: String = str((raw as Dictionary).get("pid", "")) if raw is Dictionary else ""
+	var new_secret: String = str(msg.get("secret", "")) if msg.get("secret") is String else ""
+	if not new_secret.is_empty() and not new_pid.is_empty():
+		account.set_credentials(new_pid, new_secret)
+	if profile.is_empty() and new_secret.is_empty():
+		return
+	if not profile.is_empty():
+		account.profile = profile
+	account.save()
+	profile_updated.emit()
+
+
+func _on_recovered(msg: Dictionary) -> void:
+	if not (msg.get("pid") is String and msg.get("secret") is String):
+		return
+	account.set_credentials(msg["pid"], msg["secret"])
+	account.profile = AccountStore.clean_profile(msg.get("profile"))
+	account.save()
+	profile_updated.emit()
+	recovered.emit()

@@ -50,8 +50,11 @@ static func from_dict(d: Dictionary, content: ContentDb) -> Profile:
 	var p: Profile = Profile.new()
 	p.db = content
 	p.collection = Collection.from_dict(d["collection"])
+	for id: String in p.collection.cards.keys():
+		if content != null and not content.cards.has(id):
+			p.collection.cards.erase(id)  # کارتی که دیگر در data/cards نیست نادیده گرفته می‌شود
 	p.chests = ChestSlots.from_dict(d["chests"])
-	p.cycle_pos = int(d["cycle_pos"])
-	p.pity = int(d["pity"])
+	p.cycle_pos = posmod(Lenient.int_or(d["cycle_pos"], 0), CYCLE.size())
+	p.pity = maxi(Lenient.int_or(d["pity"], 0), 0)
 	p.rng = Pcg32.from_dict(d["rng"])
 	return p

@@ -15,12 +15,14 @@ func before_test() -> void:
 	_client.transport = _fake
 	_client.url = "ws://test"
 	_client.device_path = "user://online_test_device"
+	_client.account_path = OnlineHelper.ACCOUNT_PATH
 	_screen = auto_free(load(MATCHMAKING).instantiate())
 	_screen.client = _client
 	scene_runner(_screen)
 
 
 func after_test() -> void:
+	OnlineHelper.set_account({})
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://online_test_device"))
 
 
