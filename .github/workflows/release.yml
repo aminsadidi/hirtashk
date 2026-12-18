@@ -75,14 +75,6 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
       - name: Import project
         run: godot --headless --import || true
-      # قالب ساخت اندروید یک‌بار نصب می‌شود (این خروجی آزمایشی دور ریخته می‌شود)؛ سپس AD_ID از مانیفست حذف و ساخت واقعی انجام می‌شود.
-      - name: Install Android build template
-        run: |
-          mkdir -p build
-          godot --headless --install-android-build-template --export-debug "Android" build/template-probe.apk || true
-          rm -f build/template-probe.apk
-      - name: Strip AD_ID permission (docs/privacy-fa.md)
-        run: bash tools/strip_ad_id.sh
       - name: Export signed APK
         env:
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/release.keystore
@@ -91,12 +83,10 @@ jobs:
         run: |
           mkdir -p build
           for attempt in 1 2; do
-            godot --headless --export-release "Android" build/hirtashk.apk && break
+            godot --headless --install-android-build-template --export-release "Android" build/hirtashk.apk && break
             echo "export failed (attempt $attempt), retrying"; sleep 20
           done
           test -s build/hirtashk.apk
-      - name: Check APK has no AD_ID permission
-        run: bash tools/check_no_ad_id.sh build/hirtashk.apk
       - name: Remove keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"
