@@ -72,12 +72,55 @@ func play(uid: int, loc: int) -> bool:
 func unplay(uid: int) -> bool:
 	if _thinking:
 		return false
+	var i: int = _pending_index(uid)
+	if i < 0:
+		return false
+	pending.remove_at(i)
+	_drop_invalid_farman()
+	return true
+
+
+## کارت uid در این نوبت گذاشته شده و هنوز رو نشده (هنوز می‌شود جابه‌جا یا پس گرفت)؟
+func is_pending(uid: int) -> bool:
+	return _pending_index(uid) >= 0
+
+
+## سنگری که کارت uid در این نوبت روی آن گذاشته شده؛ -۱ اگر در حرکت‌های این نوبت نیست.
+func pending_location(uid: int) -> int:
+	var i: int = _pending_index(uid)
+	return pending[i].location if i >= 0 else -1
+
+
+## آیا کارت گذاشته‌شده‌ی این نوبت را می‌شود به سنگر دیگری برد؟ (کل حرکت‌ها دوباره اعتبارسنجی می‌شوند)
+func can_move(uid: int, loc: int) -> bool:
+	if _thinking:
+		return false
+	var i: int = _pending_index(uid)
+	if i < 0 or pending[i].location == loc:
+		return false
+	return RulesEngine.validate_actions(state, 0, _with_location(i, loc)).is_empty()
+
+
+## کارت گذاشته‌شده‌ی این نوبت را به سنگر دیگر می‌برد؛ جای آن در ترتیب رو شدن عوض نمی‌شود.
+## اگر نامعتبر بود هیچ تغییری نمی‌کند و false برمی‌گردد.
+func move_pending(uid: int, loc: int) -> bool:
+	if not can_move(uid, loc):
+		return false
+	pending = _with_location(_pending_index(uid), loc)
+	return true
+
+
+func _pending_index(uid: int) -> int:
 	for i: int in pending.size():
 		if pending[i].card_uid == uid and not pending[i].farman:
-			pending.remove_at(i)
-			_drop_invalid_farman()
-			return true
-	return false
+			return i
+	return -1
+
+
+func _with_location(index: int, loc: int) -> Array[PlayAction]:
+	var trial: Array[PlayAction] = pending.duplicate()
+	trial[index] = PlayAction.make(pending[index].card_uid, loc)
+	return trial
 
 
 ## فرمان بازیکن در pending هست؟

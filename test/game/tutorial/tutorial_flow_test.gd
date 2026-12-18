@@ -52,3 +52,13 @@ func test_every_step_has_text() -> void:
 	for t: String in TutorialFlow.TEXT_KEYS:
 		assert_str(tr(t)).is_not_empty()
 		assert_str(tr(t)).is_not_equal(t)
+
+
+func test_taking_the_card_back_returns_to_play_step() -> void:
+	var f: TutorialFlow = TutorialFlow.new()
+	f.observe(1, 1)
+	assert_int(f.step).is_equal(TutorialFlow.END_TURN)
+	assert_bool(f.observe(1, 0)).is_true()
+	assert_int(f.step).is_equal(TutorialFlow.PLAY)
+	assert_bool(f.observe(1, 1)).is_true()
+	assert_int(f.step).is_equal(TutorialFlow.END_TURN)

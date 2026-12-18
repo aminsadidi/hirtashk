@@ -18,6 +18,7 @@ func _init(manager: CardManager, hand: Hand, columns: Array[Node]) -> void:
 
 ## همه‌ی کارت‌ها پاک و دوباره ساخته می‌شوند (مثلاً هنگام اتصال جلسه).
 func clear() -> void:
+	cancel_drags()
 	_hand.clear_cards()
 	for column: LocationColumn in _columns:
 		column.player_side.clear_cards()
@@ -28,8 +29,15 @@ func clear() -> void:
 func render(session: MatchSession) -> void:
 	var state: MatchState = session.state
 	var wanted: Dictionary = {} # uid -> [CardInstance, CardContainer]
+	var played: Dictionary = {} # uid کارت‌های گذاشته‌شده‌ی این نوبت (هنوز در state.hand) -> سنگر
+	for a: PlayAction in session.pending:
+		if not a.farman and a.location >= 0 and a.location < _columns.size():
+			played[a.card_uid] = a.location
 	for ci: CardInstance in state.players[0].hand:
-		wanted[ci.uid] = [ci, _hand]
+		if played.has(ci.uid):
+			wanted[ci.uid] = [ci, (_columns[played[ci.uid]] as LocationColumn).player_side]
+		else:
+			wanted[ci.uid] = [ci, _hand]
 	for i: int in _columns.size():
 		var column: LocationColumn = _columns[i]
 		for ci: CardInstance in state.locations[i].cards[0]:
@@ -55,6 +63,23 @@ func relayout() -> void:
 		column.player_side.update_card_ui()
 		column.opponent_side.update_card_ui()
 		column.restore_totals() # update_card_ui مجموع ساده‌ی کارت‌ها را می‌نویسد
+
+
+## آیا الان کارتی در دست بازیکن است (کشیده می‌شود)؟
+func is_dragging() -> bool:
+	for card: Variant in cards.values():
+		var node: BoardCard = card as BoardCard
+		if node != null and is_instance_valid(node) and node.is_dragging():
+			return true
+	return false
+
+
+## کشیدن‌های در جریان را لغو می‌کند؛ کارت‌ها به جای خود برمی‌گردند.
+func cancel_drags() -> void:
+	for card: Variant in cards.values():
+		var node: BoardCard = card as BoardCard
+		if node != null and is_instance_valid(node):
+			node.cancel_drag()
 
 
 ## کارت‌هایی که حریف این نوبت رو کرد، شفاف و کوچک کنار سنگر می‌آیند تا انیمیشن ظاهرشان کند.
@@ -91,6 +116,7 @@ func _place(session: MatchSession, ci: CardInstance, target: CardContainer) -> v
 		return
 	var current: CardContainer = _container_of(card)
 	if current != target:
+		card.cancel_drag()
 		if current != null:
 			current.remove_card(card)
 		target.add_card(card)
@@ -111,6 +137,7 @@ func _discard(uid: int) -> void:
 	cards.erase(uid)
 	if card == null or not is_instance_valid(card):
 		return
+	card.cancel_drag()
 	var holder: CardContainer = _container_of(card)
 	if holder != null:
 		holder.remove_card(card)

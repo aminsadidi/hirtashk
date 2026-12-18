@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://src/game/board/stake_bar.gd" id="stake_script"]
 [ext_resource type="Script" path="res://src/game/board/taunt_bubble.gd" id="taunt_script"]
 [ext_resource type="Script" path="res://src/game/board/farman_bar.gd" id="farman_script"]
+[ext_resource type="Script" path="res://src/game/board/player_hand.gd" id="hand_script"]
 
 [sub_resource type="StyleBoxFlat" id="bubble_style"]
 bg_color = Color(0.1, 0.1, 0.2, 0.94)
@@ -180,6 +181,7 @@ offset_right = 348.0
 offset_bottom = 100.0
 max_hand_size = 7
 max_hand_spread = 400
+script = ExtResource("hand_script")
 
 [node name="TauntBubble" type="PanelContainer" parent="."]
 unique_name_in_owner = true
