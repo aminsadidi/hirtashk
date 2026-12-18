@@ -10,6 +10,7 @@ const ZIGZAG: Array[int] = [Control.SIZE_SHRINK_CENTER, Control.SIZE_SHRINK_END,
 const NODE_WIDTH: float = 300.0
 const BADGE: float = 62.0
 const BADGE_BOSS: float = 96.0
+const INTRO_BADGE: float = 110.0
 
 ## پیشرفت بازیکن؛ اگر پیش از ورود به صحنه ست نشود از فایل ذخیره خوانده می‌شود.
 var save: SaveData
@@ -19,6 +20,7 @@ var chapter: int = -1
 var khan_buttons: Array[Button] = []
 var _selected: int = 0
 var _trail: TrailLine
+var _intro_badge: KhanBadge
 
 @onready var _title: Label = %Title
 @onready var _age: Label = %Age
@@ -151,8 +153,28 @@ func _open_intro(n: int) -> void:
 	_intro_text.text = str(k["intro_fa"])
 	_win_text.text = str(k["win_fa"]) if _global(n) <= save.story_khan else ""
 	_win_text.visible = _global(n) <= save.story_khan
+	_show_intro_badge(n)
 	_overlay.show()
 	UiMotion.play_intro([_panel])
+
+
+## ستاره‌ی بزرگ شماره‌ی خوان بالای عنوان پنجره‌ی معرفی، که با فنر کوچک فرود می‌آید.
+func _show_intro_badge(n: int) -> void:
+	if _intro_badge != null:
+		_intro_badge.queue_free()
+	var g: int = _global(n)
+	var state: String = "done" if g <= save.story_khan else ("current" if g == save.story_khan + 1 else "locked")
+	_intro_badge = KhanBadge.new(n, state, INTRO_BADGE)
+	_intro_badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var column: Node = _intro_title.get_parent()
+	column.add_child(_intro_badge)
+	column.move_child(_intro_badge, _intro_title.get_index())
+	_intro_badge.pivot_offset = Vector2.ONE * INTRO_BADGE * 0.5
+	_intro_badge.scale = Vector2.ZERO
+	_intro_badge.rotation = -0.6
+	var pop: Tween = _intro_badge.create_tween().set_parallel()
+	pop.tween_property(_intro_badge, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.15)
+	pop.tween_property(_intro_badge, "rotation", 0.0, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.15)
 
 
 func _start_khan() -> void:
