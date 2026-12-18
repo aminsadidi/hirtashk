@@ -1,0 +1,279 @@
+name: Heavy simulation
+
+# شبیه‌سازی سنگین: کالیبراسیون بات‌ها (قدرت کامل و سقف CF)، بالانس کارت‌ها، و تست بار Cloudflare.
+# فقط با دست اجرا می‌شود: workflow_dispatch یا push یک شاخه‌ی sim/run-<هرچه>. روی PR و main اجرا نمی‌شود.
+# نتیجه: artifact + شاخه‌ی sim-results (پوشه‌ی runs/<run_id>/summary.md). راهنما: docs/heavy-sim.md
+on:
+  workflow_dispatch:
+    inputs:
+      seeds_per_pair:
+        description: "bots: seeds per pair (each = 2 games). 400 ≈ 70-90 min per shard"
+        default: "400"
+      cf_max_sims:
+        description: "bots_cfcap: simulation cap (like CF_BOT_MAX_SIMS)"
+        default: "400"
+      balance_matches:
+        description: "balance: matches per shard (12 shards)"
+        default: "3000"
+      load_phases:
+        description: "load: concurrent matches PER RUNNER per phase (10 runners)"
+        default: "2,5,10,20"
+      load_phase_sec:
+        description: "load: seconds per phase"
+        default: "900"
+      load_url:
+        description: "load: server WebSocket URL"
+        default: "wss://play.botikamin.ir"
+      load_max_conns:
+        description: "load: max open sockets per runner (per-IP guard)"
+        default: "50"
+      skip_load:
+        description: "skip the load test (true/false)"
+        default: "false"
+  push:
+    branches:
+      - "sim/run-**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: heavy-sim-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  SEEDS_PER_PAIR: ${{ inputs.seeds_per_pair || '400' }}
+  CF_MAX_SIMS: ${{ inputs.cf_max_sims || '400' }}
+  BALANCE_MATCHES: ${{ inputs.balance_matches || '3000' }}
+  LOAD_PHASES: ${{ inputs.load_phases || '2,5,10,20' }}
+  LOAD_PHASE_SEC: ${{ inputs.load_phase_sec || '900' }}
+  LOAD_URL: ${{ inputs.load_url || 'wss://play.botikamin.ir' }}
+  LOAD_MAX_CONNS: ${{ inputs.load_max_conns || '50' }}
+
+jobs:
+  # ---- تست بار (اول در فایل تا زودتر runner بگیرد؛ ۱۰ runner = ۱۰ IP جدا) ----
+  load:
+    name: load ${{ matrix.runner }}
+    if: ${{ inputs.skip_load != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Load test (per-IP limits respected, stops on quota errors)
+        run: >-
+          node tools/loadtest/load.mjs
+          --url "$LOAD_URL" --phases "$LOAD_PHASES" --phase-sec "$LOAD_PHASE_SEC"
+          --max-conns "$LOAD_MAX_CONNS" --runner ${{ matrix.runner }}
+          --out load-${{ matrix.runner }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: load-${{ matrix.runner }}
+          path: load-${{ matrix.runner }}*.json
+          if-no-files-found: warn
+
+  # ---- Elo بات‌ها با قدرت کامل ----
+  bots:
+    name: bots shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    container:
+      image: barichello/godot-ci:4.8
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import project
+        run: godot --headless --import || true
+      - name: Calibrate (full strength)
+        run: godot --headless --path . -s res://tools/calibrate_bots.gd -- run "$SEEDS_PER_PAIR" ${{ matrix.shard }} 16 cal-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cal-${{ matrix.shard }}
+          path: cal-${{ matrix.shard }}.json
+
+  # ---- همان مقایسه با سقف شبیه‌سازی مثل Cloudflare (سطح ۷..۱۰ + Hard + Greedy برای لنگر) ----
+  bots_cfcap:
+    name: bots CF-capped shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    container:
+      image: barichello/godot-ci:4.8
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import project
+        run: godot --headless --import || true
+      - name: Calibrate (sim cap)
+        env:
+          HZ_BOT_MAX_SIMS: ${{ env.CF_MAX_SIMS }}
+        run: godot --headless --path . -s res://tools/calibrate_bots.gd -- run "$SEEDS_PER_PAIR" ${{ matrix.shard }} 6 cfcap-${{ matrix.shard }}.json 6,7,8,9,10,11
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cfcap-${{ matrix.shard }}
+          path: cfcap-${{ matrix.shard }}.json
+
+  # ---- بالانس: مسابقه‌های تصادفی Hard در برابر Hard ----
+  balance:
+    name: balance shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    container:
+      image: barichello/godot-ci:4.8
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import project
+        run: godot --headless --import || true
+      - name: Balance sim (distinct seed per shard)
+        run: godot --headless --path . -s res://tools/balance_sim.gd -- "$BALANCE_MATCHES" $(( 1000 + ${{ matrix.shard }} )) hard records_${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: balance-${{ matrix.shard }}
+          path: records_${{ matrix.shard }}.json
+
+  # ---- جمع‌بندی با خود Godot (merge) ----
+  merge:
+    name: merge (Godot)
+    needs: [bots, balance]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    container:
+      image: barichello/godot-ci:4.8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import project
+        run: godot --headless --import || true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cal-*
+          path: in/cal
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: balance-*
+          path: in/balance
+          merge-multiple: true
+      - name: Merge calibration (writes reports/bot_calibration.md, levels.json elo, decks.json tier_elo inside this workspace only)
+        continue-on-error: true
+        run: |
+          mkdir -p out
+          cp data/bots/levels.json out/levels.before.json
+          cp data/bots/decks.json out/decks.before.json
+          godot --headless --path . -s res://tools/calibrate_bots.gd -- merge "$SEEDS_PER_PAIR" in/cal/cal-*.json > out/calibration_merge.log 2>&1 || { tail -30 out/calibration_merge.log; exit 1; }
+          cp reports/bot_calibration.md out/bot_calibration.md
+          cp data/bots/levels.json out/levels.json
+          cp data/bots/decks.json out/decks.json
+          diff -u out/levels.before.json out/levels.json > out/levels.diff || true
+          diff -u out/decks.before.json out/decks.json > out/decks.diff || true
+      - name: Merge balance
+        continue-on-error: true
+        run: |
+          mkdir -p out
+          godot --headless --path . -s res://tools/balance_sim.gd -- merge in/balance/records_*.json > out/balance_merged.md 2>&1 || { tail -30 out/balance_merged.md; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: merged
+          path: out/
+          if-no-files-found: warn
+
+  # ---- خلاصه و انتشار (artifact + شاخه‌ی sim-results) ----
+  aggregate:
+    name: aggregate and publish
+    needs: [load, bots, bots_cfcap, balance, merge]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cal-*
+          path: in/cal
+          merge-multiple: true
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cfcap-*
+          path: in/cfcap
+          merge-multiple: true
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: balance-*
+          path: in/balance
+          merge-multiple: true
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: load-*
+          path: in/load
+          merge-multiple: true
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: merged
+          path: in/merged
+        continue-on-error: true
+      - name: Build summary.md
+        run: |
+          mkdir -p result
+          LEVELS=data/bots/levels.json; DECKS=data/bots/decks.json
+          [ -s in/merged/levels.json ] && LEVELS=in/merged/levels.json
+          [ -s in/merged/decks.json ] && DECKS=in/merged/decks.json
+          python3 -I tools/heavy_sim/summary.py --cal in/cal --cfcap in/cfcap --balance in/balance --load in/load \
+            --levels "$LEVELS" --decks "$DECKS" --cap "$CF_MAX_SIMS" --run-id "${{ github.run_id }}" --out result/summary.md
+          { echo; echo "Jobs: load=${{ needs.load.result }} bots=${{ needs.bots.result }} bots_cfcap=${{ needs.bots_cfcap.result }} balance=${{ needs.balance.result }} merge=${{ needs.merge.result }}"; \
+            echo "Ref: ${{ github.ref_name }} @ ${{ github.sha }}; seeds_per_pair=$SEEDS_PER_PAIR cf_max_sims=$CF_MAX_SIMS balance_matches=$BALANCE_MATCHES load_phases=$LOAD_PHASES phase_sec=$LOAD_PHASE_SEC"; } >> result/summary.md
+          cp -r in/merged/. result/ 2>/dev/null || true
+          cp in/load/load-*.json result/ 2>/dev/null || true
+          rm -f result/*.samples.json result/*.before.json
+          tar czf result/cal_records.tar.gz -C in cal cfcap 2>/dev/null || true
+          ls -la result; wc -l result/summary.md
+          cat result/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heavy-sim-result
+          path: result/
+      - name: Publish to branch sim-results
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -r result "$RUNNER_TEMP/result"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin sim-results 2>/dev/null || true
+            if git rev-parse --verify -q origin/sim-results >/dev/null; then
+              git checkout -q -f -B sim-results origin/sim-results
+            else
+              git checkout -q --orphan sim-results
+              git rm -rq -f . || true
+              git clean -fdxq -e in -e result || true
+            fi
+            mkdir -p "runs/$RUN_ID"
+            cp -r "$RUNNER_TEMP/result/." "runs/$RUN_ID/"
+            git add "runs/$RUN_ID"
+            git commit -q -m "heavy-sim results: run $RUN_ID" || true
+            git push origin HEAD:sim-results && break
+            echo "push failed (attempt $attempt), retrying"; sleep $((attempt * 5))
+          done
