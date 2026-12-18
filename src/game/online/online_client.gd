@@ -48,6 +48,11 @@ var transport: OnlineTransport = WsTransport.new()
 var url: String = server_url()
 var device_path: String = DEVICE_PATH
 var account_path: String = AccountStore.DEFAULT_PATH
+## گزارش ناشناس خطا: فقط اگر بازیکن در تنظیمات اجازه داده باشد، یک بار در هر اتصال فرستاده می‌شود.
+var settings_path: String = SettingsStore.DEFAULT_PATH
+var report_path: String = ErrorReportQueue.DEFAULT_PATH
+var _report_sent: Array = []
+var _report_done: bool = false
 ## حساب ذخیره‌شده؛ با load_account() و هر connect_to_server() از دیسک خوانده می‌شود.
 var account: AccountStore = AccountStore.new()
 var phase: Phase = Phase.IDLE
@@ -213,6 +218,8 @@ func handle_text(text: String) -> void:
 			restore_received.emit(msg.get("blob") if msg.get("blob") is String else null, int(msg.get("at", 0)))
 		"leaderboard":
 			leaderboard_received.emit(msg)
+		"report_ok":
+			_on_report_ok()
 		"queued":
 			queued.emit()
 		"room_created":
@@ -244,6 +251,36 @@ func _on_welcome(msg: Dictionary) -> void:
 	else:
 		phase = Phase.ONLINE
 		welcomed.emit()
+	_send_report()
+
+
+## صف خطاها را می‌فرستد اگر بازیکن «ارسال گزارش خطا» را روشن کرده باشد و چیزی در صف باشد.
+func _send_report() -> void:
+	if _report_done or not _report_sent.is_empty() or not SettingsStore.load_from(settings_path).error_reports:
+		return
+	var q: ErrorReportQueue = ErrorReportQueue.load_from(report_path)
+	if q.items.is_empty():
+		return
+	_report_sent = q.items.duplicate(true)
+	send(q.to_message())
+
+
+## فقط همان مواردی که فرستاده شد از صف برداشته می‌شود (خطاهای تازه‌تر می‌مانند).
+func _on_report_ok() -> void:
+	var q: ErrorReportQueue = ErrorReportQueue.load_from(report_path)
+	var keep: Array = []
+	for it: Dictionary in q.items:
+		var sent: bool = false
+		for s: Dictionary in _report_sent:
+			if s["msg"] == it["msg"] and s["where"] == it["where"]:
+				sent = true
+				break
+		if not sent:
+			keep.append(it)
+	q.items = keep
+	q.save_to(report_path)
+	_report_sent = []
+	_report_done = true # یک گزارش برای هر کلاینت (سرور هم در هر اتصال بیش از یکی نمی‌پذیرد)
 
 
 func _on_error(code: String, text: String) -> void:

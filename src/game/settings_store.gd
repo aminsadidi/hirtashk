@@ -13,6 +13,8 @@ var music_volume: int = 80
 var sfx_volume: int = 80
 ## لرزش گوشی (فقط اندروید) هنگام نابودی، رجز و پایان مسابقه.
 var vibration: bool = true
+## گزارش ناشناس خطا به سرور (متن خطا و نسخه‌ی بازی، بدون داده‌ی شخصی). پیش‌فرض خاموش: فقط با رضایت بازیکن.
+var error_reports: bool = false
 
 
 ## تنظیمات را از فایل می‌خواند؛ اگر فایل نبود یا خراب بود، مقدارهای پیش‌فرض برمی‌گردد.
@@ -24,6 +26,8 @@ static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
 		store.sfx_volume = _read_volume(file, "sfx_volume", store.sfx_volume)
 		var vib: Variant = file.get_value(_GAME, "vibration", true)
 		store.vibration = vib if typeof(vib) == TYPE_BOOL else true
+		var rep: Variant = file.get_value(_GAME, "error_reports", false)
+		store.error_reports = rep if typeof(rep) == TYPE_BOOL else false
 	return store
 
 
@@ -32,6 +36,7 @@ func save_to(path: String = DEFAULT_PATH) -> Error:
 	file.set_value(_SECTION, "music_volume", music_volume)
 	file.set_value(_SECTION, "sfx_volume", sfx_volume)
 	file.set_value(_GAME, "vibration", vibration)
+	file.set_value(_GAME, "error_reports", error_reports)
 	return file.save(path)
 
 

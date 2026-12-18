@@ -87,3 +87,13 @@ func test_vibration_toggle_saves() -> void:
 	assert_bool(toggle.button_pressed).is_true()
 	toggle.button_pressed = false
 	assert_bool(SettingsStore.load_from(SETTINGS_PATH).vibration).is_false()
+
+
+func test_error_reports_toggle_is_off_by_default_and_saves() -> void:
+	var screen: Control = auto_free(load(SETTINGS).instantiate())
+	screen.set("settings_path", SETTINGS_PATH)
+	var runner: GdUnitSceneRunner = scene_runner(screen)
+	var toggle: CheckButton = runner.find_child("ErrorReportsToggle")
+	assert_bool(toggle.button_pressed).is_false() # فقط با رضایت بازیکن
+	toggle.button_pressed = true
+	assert_bool(SettingsStore.load_from(SETTINGS_PATH).error_reports).is_true()
