@@ -208,6 +208,9 @@ MM_ERR_FULL,سرور شلوغ است؛ کمی بعد دوباره تلاش کن
 MM_ERR_DECK,دسته‌ی تو در بازی آنلاین پذیرفته نشد
 MM_ERR_GENERIC,خطایی رخ داد؛ دوباره تلاش کن
 BOARD_RECONNECTING,اتصال قطع است؛ چند لحظه صبر کن…
+BOARD_DROP_FARR,فرّ این نوبتت برای این کارت کافی نیست.
+BOARD_DROP_FULL,این سنگر جای خالی ندارد.
+BOARD_DROP_INVALID,این کارت را نمی‌شود اینجا گذاشت.
 DAILY_TITLE,جایزه‌ی ورود روزانه
 DAILY_DAY_FMT,روز %s
 DAILY_COINS_FMT,%s سکه

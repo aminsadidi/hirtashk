@@ -7,6 +7,8 @@ extends CardContainer
 signal power_changed(total: int)
 ## وقتی بازیکن کارتی را روی این سمت رها کرد و پذیرفته شد.
 signal card_played(card: Card)
+## وقتی کارت روی همین سمت رها شد ولی پذیرفته نشد (پر، فرّ کم، نامعتبر).
+signal drop_rejected(card: Card)
 
 const MAX_CARDS: int = 4
 const SLOT_SIZE: Vector2 = Vector2(100, 140)
@@ -16,6 +18,8 @@ const SLOT_GAP: float = 8.0
 @export var accepts_player_drops: bool = true
 ## (کارت) -> bool؛ اگر تنظیم باشد، رها کردن فقط وقتی true بدهد پذیرفته می‌شود.
 var can_drop: Callable
+## (کارت) -> bool؛ کارت‌های این سمت فقط وقتی true بدهد کشیده می‌شوند (کارت‌های گذاشته‌شده‌ی همین نوبت). بدون آن همه قفل‌اند.
+var can_move: Callable
 
 
 func _ready() -> void:
@@ -43,9 +47,10 @@ func update_card_ui() -> void:
 func check_card_can_be_dropped(cards: Array) -> bool:
 	if not accepts_player_drops or cards.size() != 1:
 		return false
-	if can_drop.is_valid() and not can_drop.call(cards[0]):
-		return false
-	return super.check_card_can_be_dropped(cards)
+	var ok: bool = super.check_card_can_be_dropped(cards) and (not can_drop.is_valid() or can_drop.call(cards[0]))
+	if not ok and drop_zone != null and drop_zone.check_mouse_is_in_drop_zone():
+		drop_rejected.emit(cards[0])
+	return ok
 
 
 ## بعد از رهاشدن موفق، Board حرکت را به جلسه می‌دهد.
@@ -73,7 +78,12 @@ func _update_target_positions() -> void:
 func _update_card_states() -> void:
 	for card: Card in _held_cards:
 		card.show_front = true
-		card.can_be_interacted_with = false
+		card.can_be_interacted_with = can_move.is_valid() and can_move.call(card)
+
+
+## قفل‌ها را دوباره می‌سنجد (بدون چیدن دوباره‌ی کارت‌ها).
+func refresh_locks() -> void:
+	_update_card_states()
 
 
 func get_target_pose_for(card: Card) -> Dictionary:

@@ -12,9 +12,10 @@ const MOVE_SLOP: float = 12.0
 @onready var _power_label: Label = %PowerLabel
 @onready var _frame: Panel = %Frame
 
-var _press_id: int = 0
 var _press_pos: Vector2 = Vector2.ZERO
+var _press_time: float = 0.0
 var _pressing: bool = false
+var _was_held: bool = false
 
 
 func _ready() -> void:
@@ -37,6 +38,60 @@ func set_power(power: int) -> void:
 	_power_label.text = Fa.digits(power)
 
 
+## کارت الان در دست بازیکن است (کشیده می‌شود)؟
+func is_dragging() -> bool:
+	return current_state == DraggableState.HOLDING
+
+
+## کشیدن را لغو می‌کند و کارت را به جای خودش برمی‌گرداند (بدون رها کردن روی هیچ ظرفی).
+func cancel_drag() -> void:
+	if not is_dragging():
+		return
+	change_state(DraggableState.IDLE)
+	if card_container != null:
+		card_container._holding_cards.erase(self)
+	_pressing = false
+	return_card()
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if not _pressing:
+		return
+	if _moved():
+		_pressing = false # کشیدن است، نه نگه‌داشتن
+		return
+	_press_time += delta
+	if _press_time >= HOLD_SEC:
+		_pressing = false
+		_open_zoom()
+
+
+func _notification(what: int) -> void:
+	# کارتی که وسط کشیدن/شناور شدن آزاد می‌شود شمارنده‌های ایستای فریم‌ورک را نگه نمی‌دارد (وگرنه کارت‌های بازی بعد کشیده نمی‌شوند).
+	if what == NOTIFICATION_PREDELETE:
+		if current_state == DraggableState.HOLDING:
+			Card.holding_card_count = maxi(0, Card.holding_card_count - 1)
+		elif current_state == DraggableState.HOVERING:
+			Card.hovering_card_count = maxi(0, Card.hovering_card_count - 1)
+
+
+func _enter_state(state: DraggableState, from_state: DraggableState) -> void:
+	super._enter_state(state, from_state)
+	if state == DraggableState.HOLDING:
+		_was_held = true
+
+
+func _can_start_hovering() -> bool:
+	return super._can_start_hovering() and not _zoom_open()
+
+
+func _handle_mouse_pressed() -> void:
+	if _zoom_open():
+		return
+	super._handle_mouse_pressed()
+
+
 func _on_card_input(event: InputEvent) -> void:
 	var mouse: InputEventMouseButton = event as InputEventMouseButton
 	if mouse == null:
@@ -46,29 +101,29 @@ func _on_card_input(event: InputEvent) -> void:
 	elif mouse.button_index == MOUSE_BUTTON_LEFT and mouse.pressed:
 		_start_press()
 	elif mouse.button_index == MOUSE_BUTTON_LEFT:
-		var tap: bool = _pressing and not _moved() and not can_be_interacted_with
+		var tap: bool = _pressing and not _was_held and not can_be_interacted_with
 		_pressing = false
-		_press_id += 1
+		_was_held = false
 		if tap:
-			_open_zoom() # کارت روی تخته: لمس ساده
+			_open_zoom() # کارت قفل‌شده روی تخته: لمس ساده
 
 
 func _start_press() -> void:
 	_pressing = true
 	_press_pos = get_global_mouse_position()
-	_press_id += 1
-	var id: int = _press_id
-	await get_tree().create_timer(HOLD_SEC).timeout
-	if id == _press_id and not _moved():
-		_pressing = false
-		_open_zoom()
+	_press_time = 0.0
 
 
 func _moved() -> bool:
 	return get_global_mouse_position().distance_to(_press_pos) > MOVE_SLOP
 
 
+func _zoom_open() -> bool:
+	return is_inside_tree() and CardZoom.is_open(get_tree())
+
+
+## بزرگ‌نما را باز می‌کند؛ اگر کارت همان لحظه در دست بود، کشیدنش لغو می‌شود (رهاکردن زیر پنل گم می‌شد).
 func _open_zoom() -> void:
 	var def: CardDef = card_info.get("def") as CardDef
-	if def != null:
-		CardZoom.open(self, def)
+	if def != null and CardZoom.open(self, def) != null:
+		cancel_drag()

@@ -51,9 +51,13 @@ func observe(turn: int, pending: int) -> bool:
 		if turn > _turn:  # بدون بازی کردن نوبت را تمام کرد
 			step = REVEAL
 			return true
-	elif step == END_TURN and turn > _turn:
-		step = REVEAL
-		return true
+	elif step == END_TURN:
+		if turn > _turn:
+			step = REVEAL
+			return true
+		if pending == 0:  # کارت را پس گرفت: دوباره باید بگذارد
+			step = PLAY
+			return true
 	return false
 
 
