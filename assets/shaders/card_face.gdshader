@@ -27,6 +27,10 @@ uniform bool has_figure = false;
 uniform sampler2D figure_texture : filter_linear_mipmap, repeat_disable;
 uniform bool break_out = true; // پهلوان رده‌ی پایین داخل قاب می‌ماند
 uniform vec4 figure_rect = vec4(-4.0, -14.0, 108.0, 136.0); // جای تصویر پهلوان به پیکسل کارت: x, y, w, h
+// رده‌ی کارت (۱..۴ از سطح): هر رده یک نشانه‌ی شکوه تازه روی همان قاب می‌گذارد.
+// ۱ ساده؛ ۲ نگین‌های فیروزه دو پهلو و طاق دوخطه؛ ۳ تذهیب روی قاب و اخگرهای طلایی؛ ۴ پرتوهای نور پشت کارت و برق همیشگی.
+uniform int tier = 1;
+uniform bool tier_fx = true; // جلوه‌های متحرک رده (در حالت سبک خاموش)
 
 const vec4 PANEL = vec4(0.08, 0.045, 0.14, 1.0);
 const vec4 GOLD = vec4(0.96, 0.82, 0.48, 1.0);
@@ -104,6 +108,38 @@ vec3 emblem_color(vec2 p, float t) {
 	return sky;
 }
 
+float hash(float n) {
+	return fract(sin(n * 12.9898) * 43758.5453);
+}
+
+// اخگرهای طلایی که آرام از پایین طاق بالا می‌روند (رده‌ی ۳ به بالا).
+float embers(vec2 p, float t) {
+	float e = 0.0;
+	for (int i = 0; i < 9; i++) {
+		float fi = float(i);
+		float speed = 0.07 + hash(fi + 3.1) * 0.06;
+		float life = fract(t * speed + hash(fi));
+		vec2 pos = vec2(14.0 + hash(fi + 7.7) * 72.0 + sin(t * 1.3 + fi) * 3.0, 118.0 - life * 100.0);
+		float fade_in_out = smoothstep(0.0, 0.15, life) * (1.0 - smoothstep(0.7, 1.0, life));
+		e += (exp(-dot(p - pos, p - pos) / 1.2) + exp(-dot(p - pos, p - pos) / 9.0) * 0.35) * fade_in_out;
+	}
+	return e;
+}
+
+// نشانه‌ی رده روی لبه‌ی پایین قاب: به تعداد رده لوزی طلایی کوچک.
+float tier_pips(vec2 p) {
+	float d = 1e5;
+	for (int i = 0; i < 4; i++) {
+		if (i >= tier) {
+			break;
+		}
+		float x = card_size.x * 0.5 + (float(i) - float(tier - 1) * 0.5) * 8.5;
+		vec2 q = abs(p - vec2(x, card_size.y - 2.4));
+		d = min(d, (q.x + q.y) - 3.2);
+	}
+	return d;
+}
+
 vec4 card_back(vec2 p) {
 	vec2 c = p - card_size * 0.5;
 	vec4 col = vec4(metal(dot(p / card_size, vec2(0.5, 0.35)) + 0.1), 1.0);
@@ -139,6 +175,13 @@ void fragment() {
 		col = vec4(mix(col.rgb, glow_color.rgb, g / max(g + col.a, 0.001)), max(col.a, g));
 	}
 
+	if (tier >= 4 && tier_fx && !is_back) {
+		float ang = atan(c.y, c.x);
+		float rays = pow(0.5 + 0.5 * cos(ang * 16.0 + t * 0.5), 10.0) * 0.9 + pow(0.5 + 0.5 * cos(ang * 9.0 - t * 0.35), 14.0) * 0.6;
+		float r = min(rays * exp(-max(outer, 0.0) / 9.0) * 1.3, 1.0) * fade * (1.0 - fill(outer));
+		col = vec4(mix(col.rgb, mix(glow_color.rgb, GOLD.rgb, 0.5), r / max(r + col.a, 0.001)), max(col.a, r));
+	}
+
 	vec4 card;
 	vec4 pop = vec4(0.0); // بخشی از پهلوان که از قاب بیرون زده
 	if (is_back) {
@@ -169,6 +212,15 @@ void fragment() {
 		scene_rgb = mix(scene_rgb, PANEL.rgb, smoothstep(92.0, 116.0, p.y) * 0.88);
 		card = over(card, vec4(scene_rgb, 1.0), fill(win));
 		card = over(card, edge_color, fill(abs(win) - 0.7));
+		if (tier >= 2) {
+			card = over(card, GOLD, fill(abs(win - 2.6) - 0.45) * 0.85);
+		}
+		if (tier >= 3) {
+			// تذهیب: خط‌چین طلایی روی میانه‌ی قاب فلزی
+			float band = abs(sd_round_box(c, card_size * 0.5 - 2.3, 7.5)) - 0.75;
+			float dash = step(0.45, fract((p.x + p.y) / 6.0));
+			card = over(card, vec4(0.42, 0.22, 0.03, 1.0), fill(band) * mix(0.35, 0.9, dash));
+		}
 
 		// لایه‌ی جلو با عمق بیشتر از پس‌زمینه؛ پایینش در طاق می‌ماند، بالایش از قاب بیرون می‌زند.
 		vec2 fp = p + tilt * 4.0;
@@ -186,15 +238,19 @@ void fragment() {
 		}
 		// درون طاق کامل؛ بیرون طاق فقط بالای شانه‌ی طاق (سر، پر، نوک نیزه) روی قاب می‌آید.
 		card = over(card, vec4(fig.rgb, 1.0), fig.a * fill(win));
+		if (tier >= 3 && tier_fx) {
+			card.rgb += vec3(1.0, 0.72, 0.28) * embers(p, t) * 1.4 * fill(win);
+		}
 		pop = vec4(fig.rgb, fig.a * float(break_out) * (1.0 - fill(win)) * (1.0 - smoothstep(24.0, 40.0, p.y)));
 
 		// برق ورق طلا: نوار مورب که آرام از روی کارت رد می‌شود.
-		if (foil > 0.0) {
+		float shine = tier >= 4 && tier_fx ? max(foil, 0.6) : foil;
+		if (shine > 0.0) {
 			float sweep = fract(t * 0.28) * 2.2 - 0.6;
 			float d = dot(p / card_size, vec2(0.7, 0.3)) - sweep;
 			float band = exp(-d * d * 90.0) * 0.55 + exp(-pow(d - 0.08, 2.0) * 300.0) * 0.35;
 			vec3 rainbow = 0.5 + 0.5 * cos(6.2831 * (p.y / card_size.y + vec3(0.0, 0.33, 0.67) + t * 0.1));
-			card.rgb += mix(vec3(1.0, 0.93, 0.7), rainbow, 0.35) * band * foil * fill(outer);
+			card.rgb += mix(vec3(1.0, 0.93, 0.7), rainbow, 0.35) * band * shine * fill(outer);
 		}
 	}
 	// برق نور هنگام کج شدن کارت
@@ -206,6 +262,23 @@ void fragment() {
 	col = over(col, card, fill(outer));
 	if (pop.a > 0.0) {
 		col = over(col, vec4(pop.rgb, 1.0), pop.a);
+	}
+
+	if (!is_back && tier >= 2) {
+		// نگین فیروزه با رکاب طلا در میانه‌ی دو پهلوی قاب
+		for (int k = 0; k < 2; k++) {
+			vec2 gp = p - vec2(k == 0 ? 2.2 : card_size.x - 2.2, card_size.y * 0.42);
+			float g = sd_star8(gp, 5.2);
+			col = over(col, vec4(0.0, 0.0, 0.0, 0.4), fill(sd_star8(gp - vec2(0.0, 1.0), 5.2)));
+			col = over(col, GOLD, fill(g));
+			float spark = tier_fx ? 0.25 * sin(t * 3.0 + float(k) * 1.7) : 0.0;
+			col = over(col, vec4(mix(TEAL.rgb, vec3(0.7, 1.0, 0.95), 0.25 + spark), 1.0), fill(length(gp) - 2.6));
+		}
+	}
+	if (!is_back) {
+		float pip = tier_pips(p);
+		col = over(col, vec4(0.0, 0.0, 0.0, 0.5), fill(pip - 0.9));
+		col = over(col, GOLD, fill(pip));
 	}
 
 	if (!is_back) {

@@ -59,3 +59,11 @@ func test_lane_backdrop_only_for_painted_locations() -> void:
 	assert_object((backdrop.material as ShaderMaterial).get_shader_parameter("art")).is_null()
 	column.set_location_name("دماوند", "damavand")
 	assert_object((backdrop.material as ShaderMaterial).get_shader_parameter("art")).is_not_null()
+
+
+func test_tier_marks_follow_level_and_light_mode() -> void:
+	assert_int(CardLook.face_material("common", "myth", "kaveh", false, false, 1).get_shader_parameter("tier")).is_equal(1)
+	var top: ShaderMaterial = CardLook.face_material("common", "myth", "kaveh", false, false, 10)
+	assert_int(top.get_shader_parameter("tier")).is_equal(4)
+	assert_bool(top.get_shader_parameter("tier_fx")).is_true()
+	assert_bool(CardLook.face_material("common", "myth", "kaveh", false, true, 10).get_shader_parameter("tier_fx")).is_false()

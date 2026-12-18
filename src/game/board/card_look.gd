@@ -66,6 +66,8 @@ static func face_material(rarity: String, era: String, card_id: String, back: bo
 	mat.set_shader_parameter("sky_top", sky[0])
 	mat.set_shader_parameter("sky_bottom", sky[1])
 	var tier: int = art_tier(level)
+	mat.set_shader_parameter("tier", tier)
+	mat.set_shader_parameter("tier_fx", not light)
 	var art: Texture2D = tier_art(card_id, tier, "bg")
 	if art == null:
 		art = art_for(card_id)
