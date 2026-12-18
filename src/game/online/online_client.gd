@@ -37,7 +37,8 @@ signal leaderboard_received(msg: Dictionary)
 enum Phase { IDLE, CONNECTING, ONLINE, RECONNECTING }
 
 const PROTOCOL_VERSION: int = 1
-const PING_SECONDS: float = 15.0
+## فقط در سکوت: هر پیام فرستاده‌شده شمارنده را از نو شروع می‌کند (سرور پس از ۶۰ ثانیه سکوت می‌بندد).
+const PING_SECONDS: float = 25.0
 const CONNECT_SECONDS: float = 10.0
 const RECONNECT_SECONDS: float = 30.0
 const RETRY_SECONDS: float = 2.0
@@ -106,6 +107,7 @@ func send(msg: Dictionary) -> bool:
 	if not can_send():
 		return false
 	transport.send_text(JSON.stringify(msg))
+	_ping_in = PING_SECONDS  # هر پیام برای سرور نشانه‌ی زنده‌بودن است؛ پینگ اضافه لازم نیست
 	return true
 
 
