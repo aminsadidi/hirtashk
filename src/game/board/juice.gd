@@ -16,7 +16,7 @@ const BANNER_HOLD: float = 0.7
 
 const NUMBER_FONT: Font = preload("res://assets/fonts/lalezar/Lalezar-Regular.ttf")
 const NUMBER_SIZE: int = 62
-const TOAST_Y: float = 0.09
+const TOAST_Y: float = 0.345 # روی ردیف سنگرها، تا کارت‌هایی که رو می‌شوند پنهان نشوند
 const TOAST_HOLD: float = 0.35
 
 static var _spark: Texture2D
