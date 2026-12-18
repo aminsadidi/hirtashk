@@ -69,7 +69,7 @@ static func _adapt(save: SaveData, khan: int, won: bool, played_level: int, boss
 
 ## نتیجه‌ی مسابقه‌ی داستانی جاری را در فایل ذخیره می‌نویسد.
 static func record(winner: int) -> void:
-	if not active() or winner == MatchState.DRAW:
+	if not active() or winner == MatchState.DRAW or winner < 0: # مساوی یا بدون نتیجه: برد و باختی ثبت نمی‌شود
 		return
 	var save: SaveData = SaveStore.load_from(save_path)
 	apply_result(save, current_khan, winner == 0, current_level, current_boss)
