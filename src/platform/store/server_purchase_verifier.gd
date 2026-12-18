@@ -49,6 +49,8 @@ func verify(sku: String, token: String) -> String:
 			pending.finish(result_for(msg, sku)))
 	for failure: Signal in [client.connection_failed, client.connection_lost]:
 		failure.connect(func() -> void: pending.finish(UNKNOWN))
+	# خطای سرور (نسخه‌ی قدیمی، محدودیت) پیش از پاسخ: ۱۰ ثانیه منتظر ماندن بی‌فایده است
+	client.error_received.connect(func(_code: String, _text: String) -> void: pending.finish(UNKNOWN))
 	tree.root.add_child(client)
 	client.connect_to_server()
 	tree.create_timer(timeout_seconds).timeout.connect(func() -> void: pending.finish(UNKNOWN))

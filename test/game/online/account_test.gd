@@ -119,3 +119,54 @@ func test_resume_after_reconnect_still_works_with_credentials() -> void:
 	_fake.inbox.append('{"t":"welcome","v":1,"profile":{"pid":"abc123def456","name":"پهلوان ۱۲۳۴","rating":1000,"wins":0,"losses":0,"draws":0}}')
 	c._process(0.1)
 	assert_str(_fake.last("resume")["token"]).is_equal("tok")
+
+
+func test_replaced_profile_keeps_old_credentials_and_says_so() -> void:
+	OnlineHelper.set_account({"pid": "oldoldoldold", "secret": "00112233445566778899aabbccddeeff", "profile": {"name": "قدیمی", "rating": 1200, "wins": 3, "losses": 1, "draws": 0}})
+	var replaced: Array[int] = [0]
+	_fake = FakeTransport.new()
+	var c: OnlineClient = auto_free(OnlineClient.new())
+	c.transport = _fake
+	c.device_path = "user://online_test_device"
+	c.account_path = OnlineHelper.ACCOUNT_PATH
+	c.url = "ws://test"
+	c.profile_replaced.connect(func() -> void: replaced[0] += 1)
+	c.connect_to_server()
+	c._process(0.1)
+	_fake.inbox.append(NEW_WELCOME)
+	c._process(0.1)
+	assert_int(replaced[0]).is_equal(1)
+	assert_str(c.account.pid).is_equal("abc123def456")
+	var stored: AccountStore = AccountStore.load_from(OnlineHelper.ACCOUNT_PATH)
+	assert_str(stored.prev_pid).is_equal("oldoldoldold")
+	assert_str(stored.prev_secret).is_equal("00112233445566778899aabbccddeeff")
+
+
+func test_first_profile_is_not_a_replacement() -> void:
+	var replaced: Array[int] = [0]
+	_fake = FakeTransport.new()
+	var c: OnlineClient = auto_free(OnlineClient.new())
+	c.transport = _fake
+	c.device_path = "user://online_test_device"
+	c.account_path = OnlineHelper.ACCOUNT_PATH
+	c.url = "ws://test"
+	c.profile_replaced.connect(func() -> void: replaced[0] += 1)
+	c.connect_to_server()
+	c._process(0.1)
+	_fake.inbox.append(NEW_WELCOME)
+	c._process(0.1)
+	assert_int(replaced[0]).is_equal(0)
+	assert_str(c.account.prev_pid).is_empty()
+
+
+func test_save_is_atomic_and_leaves_no_temp_file() -> void:
+	var a: AccountStore = AccountStore.new()
+	a.path = OnlineHelper.ACCOUNT_PATH
+	a.set_credentials("abc123def456", "aabbccddaabbccddaabbccddaabbccdd")
+	assert_int(a.save()).is_equal(OK)
+	assert_bool(FileAccess.file_exists(OnlineHelper.ACCOUNT_PATH + ".tmp")).is_false()
+	a.set_credentials("zzz123def456", "00112233445566778899aabbccddeeff")
+	assert_int(a.save()).is_equal(OK)
+	var back: AccountStore = AccountStore.load_from(OnlineHelper.ACCOUNT_PATH)
+	assert_str(back.pid).is_equal("zzz123def456")
+	assert_str(back.prev_pid).is_equal("abc123def456")

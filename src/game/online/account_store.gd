@@ -13,6 +13,9 @@ var secret: String = ""
 var profile: Dictionary = {}
 ## زمان (ثانیه‌ی یونیکس) آخرین پشتیبان ابری موفق؛ ۰ = هیچ‌وقت.
 var backup_at: int = 0
+## اعتبارنامه‌ی پروفایلی که سرور دیگر نشناخت و با پروفایل تازه عوض شد؛ برای دیدن/بازگرداندن دستی، نه ورود خودکار.
+var prev_pid: String = ""
+var prev_secret: String = ""
 
 
 ## فایل را می‌خواند؛ ناموجود یا خراب = حساب خالی (هیچ‌وقت خطا نمی‌دهد).
@@ -28,6 +31,9 @@ static func load_from(file_path: String = DEFAULT_PATH) -> AccountStore:
 	if data.get("pid") is String and data.get("secret") is String:
 		account.pid = data["pid"]
 		account.secret = data["secret"]
+	if data.get("prev_pid") is String and data.get("prev_secret") is String:
+		account.prev_pid = data["prev_pid"]
+		account.prev_secret = data["prev_secret"]
 	account.profile = clean_profile(data.get("profile"))
 	var at: Variant = data.get("backup_at")
 	account.backup_at = int(at) if at is float or at is int else 0
@@ -58,15 +64,29 @@ func has_credentials() -> bool:
 ## حساب دیگر = پشتیبان و پروفایل قبلی دیگر مال این حساب نیست.
 func set_credentials(new_pid: String, new_secret: String) -> void:
 	if new_pid != pid:
+		if has_credentials():
+			prev_pid = pid
+			prev_secret = secret
 		backup_at = 0
 		profile = {}
 	pid = new_pid
 	secret = new_secret
 
 
+## اول در فایل موقت می‌نویسد و بعد جایگزین می‌کند؛ قطع برق/بستن اپ وسط نوشتن secret را از بین نمی‌برد.
 func save() -> Error:
-	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	var text: String = JSON.stringify({"pid": pid, "secret": secret, "profile": profile, "backup_at": backup_at, "prev_pid": prev_pid, "prev_secret": prev_secret})
+	var tmp: String = path + ".tmp"
+	var f: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return FileAccess.get_open_error()
-	f.store_string(JSON.stringify({"pid": pid, "secret": secret, "profile": profile, "backup_at": backup_at}))
+	f.store_string(text)
+	f.close()
+	if DirAccess.rename_absolute(tmp, path) == OK:
+		return OK
+	DirAccess.remove_absolute(tmp)
+	var direct: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if direct == null:
+		return FileAccess.get_open_error()
+	direct.store_string(text)
 	return OK
