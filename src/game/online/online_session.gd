@@ -14,6 +14,9 @@ var deck_counts: Array[int] = [0, 0]
 var deadline_ms: int = 0
 ## حریف ربات سرور است (باید به بازیکن گفته شود).
 var vs_bot: bool = false
+## نام و امتیاز حریف از match_start.opponent؛ خالی / -۱ = ناشناخته (سرور قدیمی).
+var opponent_name: String = ""
+var opponent_rating: int = -1
 var _submitted: bool = false
 var _submitted_turn: int = 0
 
@@ -58,7 +61,18 @@ func load_view(msg: Dictionary) -> bool:
 	deck_counts.assign([int(counts[0]), int(counts[1])] if counts.size() == 2 else [0, 0])
 	deadline_ms = int(msg.get("deadline_ms", deadline_ms))
 	vs_bot = bool(msg.get("vs_bot", vs_bot))
+	_load_opponent(msg.get("opponent"))
 	return true
+
+
+func _load_opponent(raw: Variant) -> void:
+	if not raw is Dictionary:
+		return
+	var info: Dictionary = raw
+	if info.get("name") is String:
+		opponent_name = String(info["name"]).strip_edges().substr(0, 40)
+	if info.get("rating") is float or info.get("rating") is int:
+		opponent_rating = int(info["rating"])
 
 
 func is_online() -> bool:

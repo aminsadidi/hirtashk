@@ -215,3 +215,50 @@ DAILY_CLAIM,دریافت
 DAILY_GOT_COINS_FMT,%s سکه گرفتی!
 DAILY_GOT_CHEST_FMT,صندوق %s گرفتی!
 DAILY_CHEST_FULL_FMT,جای خالی برای صندوق نبود؛ به‌جایش %s سکه گرفتی!
+BOARD_OPPONENT_RATED_FMT,%s، امتیاز %s
+BOARD_OPPONENT_BOT_TAG_FMT,%s (ربات)
+MENU_ACCOUNT,حساب من
+ACCOUNT_TITLE,حساب من
+ACCOUNT_CONNECTING,در حال اتصال به سرور…
+ACCOUNT_OFFLINE,آفلاین هستی؛ اطلاعات ذخیره‌شده نشان داده می‌شود. بازی آفلاین مثل همیشه کار می‌کند.
+ACCOUNT_NO_PROFILE,هنوز حسابی ساخته نشده؛ بعد از اتصال به سرور ساخته می‌شود.
+ACCOUNT_NAME_FMT,نام: %s
+ACCOUNT_RATING_FMT,امتیاز: %s
+ACCOUNT_RECORD_FMT,برد %s، باخت %s، مساوی %s
+ACCOUNT_RECOVERY_BUTTON,کد بازیابی
+ACCOUNT_RECOVERY_WARNING,هر کسی این کد را داشته باشد صاحب این حساب می‌شود؛ آن را جایی امن نگه دار و به کسی نده.
+ACCOUNT_COPY,کپی
+ACCOUNT_COPIED,کد کپی شد
+ACCOUNT_RECOVER_BUTTON,ورود با کد بازیابی
+ACCOUNT_RECOVER_HINT,کد بازیابی را وارد کن (خط تیره و حروف کوچک اشکالی ندارد)
+ACCOUNT_RECOVER_ENTER,ورود
+ACCOUNT_RECOVER_CONFIRM,حساب مهمان فعلی این دستگاه با حساب بازیابی‌شده جایگزین می‌شود. ادامه می‌دهی؟
+ACCOUNT_RECOVERED,حساب بازیابی شد
+ACCOUNT_ERR_BAD_CODE,این کد درست نیست
+ACCOUNT_ERR_LIMIT,تلاش‌های زیادی شد؛ کمی بعد دوباره امتحان کن
+ACCOUNT_ERR_GENERIC,خطایی رخ داد؛ دوباره تلاش کن
+ACCOUNT_BACKUP_BUTTON,پشتیبان‌گیری ابری
+ACCOUNT_BACKUP_DONE,پشتیبان ذخیره شد
+ACCOUNT_BACKUP_AT_FMT,آخرین پشتیبان: %s
+ACCOUNT_BACKUP_NONE,هنوز پشتیبانی نگرفته‌ای
+ACCOUNT_ERR_TOO_BIG,ذخیره‌ی بازی بیش از حد بزرگ است و پشتیبان‌گیری نشد
+ACCOUNT_RESTORE_BUTTON,بازیابی پشتیبان
+ACCOUNT_NO_BACKUP,پشتیبانی پیدا نشد
+ACCOUNT_RESTORE_CONFIRM_FMT,ذخیره‌ی فعلی این دستگاه با پشتیبان %s جایگزین می‌شود (نسخه‌ی فعلی کنارش نگه داشته می‌شود). ادامه می‌دهی؟
+ACCOUNT_RESTORE_DONE,پشتیبان بازیابی شد
+ACCOUNT_ERR_RESTORE_BAD,پشتیبان معتبر نیست و بازیابی نشد
+ACCOUNT_ERR_RESTORE_WRITE,نوشتن ذخیره ممکن نشد
+ACCOUNT_YES,بله، ادامه
+ACCOUNT_NO,نه، لغو
+ACCOUNT_LEADERBOARD_BUTTON,جدول هفته
+LB_TITLE,جدول هفته
+LB_WEEK_FMT,هفته‌ی %s سال %s
+LB_HEADER_RANK,رتبه
+LB_HEADER_NAME,نام
+LB_HEADER_RATING,امتیاز
+LB_HEADER_WINS,برد
+LB_ME_FMT,رتبه‌ی تو: %s، امتیاز %s، %s برد
+LB_ME_NONE,هنوز در این هفته بازی رتبه‌دار نکرده‌ای
+LB_EMPTY,این هفته هنوز کسی بازی رتبه‌دار نکرده است
+LB_OFFLINE,برای دیدن جدول به اینترنت وصل شو
+LB_LOADING,در حال دریافت جدول…

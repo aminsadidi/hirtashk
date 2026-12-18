@@ -16,6 +16,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	OnlineHelper.set_account({})
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://online_test_device"))
 
 
@@ -228,3 +229,17 @@ func test_vs_bot_flag_is_read_from_match_start() -> void:
 	msg["vs_bot"] = true
 	var bot_session: OnlineSession = OnlineSession.from_start(_client, msg)
 	assert_bool(bot_session.vs_bot).is_true()
+
+
+func test_match_start_opponent_name_and_rating() -> void:
+	assert_str(_session.opponent_name).is_empty()
+	assert_int(_session.opponent_rating).is_equal(-1)
+	var msg: Dictionary = JSON.parse_string(OnlineHelper.start_msg(_offline.state))
+	msg["opponent"] = {"name": "پهلوان ۱۲۳۴", "rating": 1040}
+	assert_bool(_session.load_view(msg)).is_true()
+	assert_str(_session.opponent_name).is_equal("پهلوان ۱۲۳۴")
+	assert_int(_session.opponent_rating).is_equal(1040)
+	var junk: Dictionary = JSON.parse_string(OnlineHelper.start_msg(_offline.state))
+	junk["opponent"] = {"name": 5, "rating": "x"}
+	assert_bool(_session.load_view(junk)).is_true()
+	assert_str(_session.opponent_name).is_equal("پهلوان ۱۲۳۴")

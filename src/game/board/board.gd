@@ -69,12 +69,25 @@ func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 	if not session.updated.is_connected(_on_session_updated):
 		session.updated.connect(_on_session_updated)
 		session.opponent_ready.connect(_say.bind(tr("BOARD_OPPONENT_READY")))
-	_opponent_label.text = tr("BOARD_OPPONENT_BOT" if session is OnlineSession and (session as OnlineSession).vs_bot else "BOARD_OPPONENT")
+	_opponent_label.text = _opponent_text()
 	_time_left = session.turn_seconds()
 	_renderer.clear()
 	_render()
 	_taunts = TauntTracker.new(taunts) if not taunts.is_empty() else null
 	_say(_taunts.start_line() if _taunts != null else "")
+
+
+## «پهلوان ۱۲۳۴، امتیاز ۱۰۴۰»؛ برای ربات سرور «… (ربات)»؛ بدون اطلاعات حریف همان «حریف» / «حریف: ربات».
+func _opponent_text() -> String:
+	var online: OnlineSession = session as OnlineSession
+	if online == null:
+		return tr("BOARD_OPPONENT")
+	if online.opponent_name.is_empty():
+		return tr("BOARD_OPPONENT_BOT" if online.vs_bot else "BOARD_OPPONENT")
+	var text: String = online.opponent_name
+	if online.opponent_rating >= 0:
+		text = tr("BOARD_OPPONENT_RATED_FMT") % [online.opponent_name, Fa.digits(online.opponent_rating)]
+	return tr("BOARD_OPPONENT_BOT_TAG_FMT") % text if online.vs_bot else text
 
 
 ## نمایش دوباره‌ی افزایشی: کارت‌های بدون تغییر همان گره‌ها می‌مانند.

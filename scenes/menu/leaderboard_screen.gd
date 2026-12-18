@@ -1,0 +1,102 @@
+class_name LeaderboardScreen
+extends SubScreen
+## «جدول هفته»: ۵۰ نفر اول رتبه‌بندی هفتگی و ردیف خود بازیکن، از سرور. بدون اینترنت پیام آفلاین می‌دهد.
+
+const ACCOUNT_SCENE: String = "res://scenes/menu/account_screen.tscn"
+const ME_COLOR: Color = Color(1, 0.84, 0.45)
+const COLUMN_WIDTHS: Array[int] = [90, 0, 120, 90]
+
+## تست‌ها قبل از add_child یک کلاینت با انتقال جعلی می‌دهند.
+var client: OnlineClient
+
+@onready var _week: Label = %WeekLabel
+@onready var _status: Label = %StatusLabel
+@onready var _header: HBoxContainer = %HeaderRow
+@onready var _list: VBoxContainer = %List
+@onready var _me_panel: PanelContainer = %MePanel
+@onready var _me_label: Label = %MeLabel
+@onready var _back_button: Button = %BackButton
+
+
+func _ready() -> void:
+	_back_button.pressed.connect(go_back)
+	UiMotion.add_press_bounce(_back_button)
+	_fill_row(_header, [tr("LB_HEADER_RANK"), tr("LB_HEADER_NAME"), tr("LB_HEADER_RATING"), tr("LB_HEADER_WINS")], true)
+	if client == null:
+		client = OnlineClient.new()
+		add_child(client)
+	client.welcomed.connect(_on_welcomed)
+	client.leaderboard_received.connect(show_board)
+	client.connection_failed.connect(_offline)
+	client.connection_lost.connect(_offline)
+	if client.url.is_empty():
+		_offline()
+	else:
+		client.connect_to_server()
+	UiMotion.play_intro([%Title, _back_button])
+
+
+func _offline() -> void:
+	_status.text = tr("LB_OFFLINE")
+	_status.show()
+
+
+func _on_welcomed() -> void:
+	client.send({"t": "leaderboard"})
+
+
+## «هفته‌ی ۵۱ سال ۲۰۲۶» از «2026-W51»؛ قالب ناشناخته همان‌طور با رقم فارسی نشان داده می‌شود.
+func week_text(week: String) -> String:
+	var parts: PackedStringArray = week.split("-W")
+	if parts.size() == 2 and parts[0].is_valid_int() and parts[1].is_valid_int():
+		return tr("LB_WEEK_FMT") % [Fa.digits(int(parts[1])), Fa.digits(int(parts[0]))]
+	return Fa.digits(week)
+
+
+## پیام leaderboard سرور را نشان می‌دهد.
+func show_board(msg: Dictionary) -> void:
+	_week.text = week_text(str(msg.get("week", "")))
+	for child: Node in _list.get_children():
+		_list.remove_child(child)
+		child.queue_free()
+	var me: Variant = msg.get("me")
+	var my_rank: int = int((me as Dictionary).get("rank", -1)) if me is Dictionary else -1
+	var top: Array = msg.get("top", []) if msg.get("top") is Array else []
+	for entry: Variant in top:
+		if entry is Dictionary:
+			var e: Dictionary = entry
+			var cells: Array[String] = [Fa.digits(int(e.get("rank", 0))), str(e.get("name", "")), Fa.digits(int(e.get("rating", 0))), Fa.digits(int(e.get("wins", 0)))]
+			var row: HBoxContainer = HBoxContainer.new()
+			_fill_row(row, cells, int(e.get("rank", 0)) == my_rank)
+			_list.add_child(row)
+	_status.text = tr("LB_EMPTY")
+	_status.visible = _list.get_child_count() == 0
+	_me_panel.show()
+	if me is Dictionary:
+		var m: Dictionary = me
+		_me_label.text = tr("LB_ME_FMT") % [Fa.digits(int(m.get("rank", 0))), Fa.digits(int(m.get("rating", 0))), Fa.digits(int(m.get("wins", 0)))]
+	else:
+		_me_label.text = tr("LB_ME_NONE")
+
+
+func _fill_row(row: HBoxContainer, cells: Array, highlight: bool) -> void:
+	row.add_theme_constant_override("separation", 10)
+	for i: int in cells.size():
+		var label: Label = Label.new()
+		label.text = str(cells[i])
+		label.clip_text = true
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 28)
+		if COLUMN_WIDTHS[i] > 0:
+			label.custom_minimum_size = Vector2(COLUMN_WIDTHS[i], 0)
+		else:
+			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if highlight:
+			label.add_theme_color_override("font_color", ME_COLOR)
+		row.add_child(label)
+
+
+func go_back() -> void:
+	if is_instance_valid(client):
+		client.disconnect_from_server()
+	get_tree().change_scene_to_file(ACCOUNT_SCENE)
