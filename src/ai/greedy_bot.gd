@@ -2,6 +2,9 @@ class_name GreedyBot
 extends Bot
 ## بات حریص: هر بار حرکتی را اضافه می‌کند که امتیاز نتیجه‌ی شبیه‌سازی‌شده (حریف بی‌حرکت) را بیشتر بالا ببرد.
 
+## تعداد فراخوانی resolve_turn از ابتدای عمر بات (برای محاسبه‌ی بودجه‌ی شبیه‌سازی در بات‌های بالاتر).
+var sims: int = 0
+
 
 func choose(state: MatchState, p: int) -> Array[PlayAction]:
 	var out: Array[PlayAction] = []
@@ -27,6 +30,7 @@ func choose(state: MatchState, p: int) -> Array[PlayAction]:
 
 ## امتیاز = ۱۰ × اختلاف سنگرهای برده + اختلاف قدرت کل، پس از حل نوبت با حریف بی‌حرکت.
 func _score(state: MatchState, p: int, actions: Array[PlayAction]) -> int:
+	sims += 1
 	var none: Array[PlayAction] = []
 	var r: TurnResult = RulesEngine.resolve_turn(state, actions if p == 0 else none, actions if p == 1 else none)
 	if not r.error.is_empty():

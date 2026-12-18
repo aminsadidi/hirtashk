@@ -1,0 +1,10 @@
+{
+	"brackets": [
+		{"min_matches": 0, "max_story_khan": 0},
+		{"min_matches": 8, "max_story_khan": 0},
+		{"min_matches": 25, "max_story_khan": 2},
+		{"min_matches": 60, "max_story_khan": 4},
+		{"min_matches": 120, "max_story_khan": 5},
+		{"min_matches": 250, "max_story_khan": 7}
+	]
+}
