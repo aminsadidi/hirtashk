@@ -5,6 +5,7 @@ const STATUS_KEYS: Dictionary = {
 	"purchasing": "SHOP_STATUS_PURCHASING", "success": "SHOP_STATUS_SUCCESS", "cancelled": "SHOP_STATUS_CANCELLED",
 	"failed": "SHOP_STATUS_FAILED", "full": "SHOP_STATUS_FULL", "owned": "SHOP_STATUS_OWNED",
 	"restored": "SHOP_STATUS_RESTORED", "nothing_to_restore": "SHOP_STATUS_NOTHING_TO_RESTORE",
+	"rejected": "SHOP_STATUS_REJECTED",
 }
 const CHEST_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER", "gold": "CHEST_GOLD"}
 

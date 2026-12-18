@@ -30,7 +30,24 @@ Copy the RSA public key from the Myket developer panel (in-app billing section) 
 `hirtashk/myket_public_key` (the `[hirtashk]` section of `project.godot`, `myket_public_key="..."`).
 It is empty by default, so with no key the shop reports "unavailable" on a phone. The key only lets the
 client library do a basic signature check; the **real** purchase verification (order/token check against Myket's
-server API with the developer access token) belongs to the private server later. Never put the access token in this repo.
+server API with the developer access token) is done by the private game server. Never put the access token in this repo.
+
+## Server-side verification
+
+Before granting a **new** purchase token (not in the ledger or `SaveData.granted_tokens`), `Store` asks a
+`PurchaseVerifier` (`purchase_verifier.gd`; `ServerPurchaseVerifier` in `server_purchase_verifier.gd`). The latter opens a
+short-lived `OnlineClient` connection (same guest identity/hello as online play), sends `verify_purchase`
+(`docs/online-protocol.md`), waits at most 10 s for the matching `purchase_verified`, then disconnects.
+
+| Result | Meaning | Store does |
+|---|---|---|
+| `valid` | server confirmed with Myket | grants as usual |
+| `unknown` | no `server_url`, offline, timeout, `not_configured`, `unavailable`, `bad_request`, any error | grants as usual (guest/offline play must keep working) |
+| `invalid` | `not_found`, `not_purchased`, or `token_used` for a consumable | no grant, token not recorded, **not consumed** (Myket state untouched), status `rejected` |
+
+`token_used` on the non-consumable `starter_pack` is `unknown`: a legitimate owner reinstalling with a new guest id must still be able to restore.
+Already-granted tokens never go to the server. While verifying, the store stays busy (no concurrent buy/restore); recover/restore
+verify owned items one by one. Without `server_url` the null verifier (always `unknown`) is used.
 
 ## Behavior
 
