@@ -231,20 +231,19 @@ func retreat() -> void:
 		pending = []
 
 
-## بات رجز می‌خواند اگر wants_rajaz بگوید (پایه: حداقل ۵ امتیاز جلو در قدرت کل).
-func _bot_rajaz() -> Array[GameEvent]:
-	if not bot.wants_rajaz(state, 1):
-		return []
-	var r: TurnResult = RulesEngine.rajaz(state, 1)
-	if not r.ok():
-		return []
-	state = r.state
-	return r.events
-
-
-## نسخه‌ی صبرکردنی end_turn؛ آفلاین همان را برمی‌گرداند (تخته همیشه await می‌کند).
+## نسخه‌ی صبرکردنی end_turn؛ تحلیل سنگین بات خبره روی WorkerThreadPool اجرا می‌شود تا فریم قفل نشود
+## (موتور خالص است و به درخت صحنه دست نمی‌زند؛ تا پایان کار نخ، نخ اصلی به بات و state دست نمی‌زند). نتیجه با end_turn یکی است.
 func end_turn_async() -> Array[GameEvent]:
-	return end_turn()
+	if not bot is ExpertBot or state.phase != MatchState.PHASE_ACTION:
+		return end_turn()
+	var box: Array[Dictionary] = [{}]
+	var snapshot: MatchState = state
+	var task: int = WorkerThreadPool.add_task(func() -> void: box[0] = _bot_decide(snapshot))
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	while not WorkerThreadPool.is_task_completed(task):
+		await tree.process_frame
+	WorkerThreadPool.wait_for_task_completion(task)
+	return _apply_decision(box[0])
 
 
 ## ثانیه‌های نوبت برای شمارنده‌ی تخته.
@@ -268,20 +267,47 @@ func close() -> void:
 
 ## بات انتخاب می‌کند، نوبت حل می‌شود و (اگر مسابقه تمام نشده) نوبت بعد شروع می‌شود؛ رویدادهای هر دو برمی‌گردند.
 func end_turn() -> Array[GameEvent]:
-	var events: Array[GameEvent] = []
 	if state.phase != MatchState.PHASE_ACTION:
-		return events
-	events.append_array(_bot_rajaz())
-	if bot.wants_retreat(state, 1):
-		var give_up: TurnResult = RulesEngine.retreat(state, 1)
+		return []
+	return _apply_decision(_bot_decide(state))
+
+
+## تصمیم کامل بات (رجز، عقب‌نشینی، حرکت‌ها) روی نسخه‌ی خوانده‌شده‌ی state؛ state را تغییر نمی‌دهد و به صحنه دست نمی‌زند
+## (برای اجرا روی نخ). ترتیب و مصرف rng عیناً همان اجرای پشت‌سرهم است.
+func _bot_decide(from: MatchState) -> Dictionary:
+	var out: Dictionary = {"rajaz": null, "retreat": null, "actions": [] as Array[PlayAction]}
+	var cur: MatchState = from
+	if bot.wants_rajaz(cur, 1):
+		var r: TurnResult = RulesEngine.rajaz(cur, 1)
+		if r.ok():
+			out["rajaz"] = r
+			cur = r.state
+	if bot.wants_retreat(cur, 1):
+		var give_up: TurnResult = RulesEngine.retreat(cur, 1)
 		if give_up.ok():
-			pending = []
-			state = give_up.state
-			events.append_array(give_up.events)
-			return events
-	var bot_actions: Array[PlayAction] = bot.choose(state, 1)
-	if not RulesEngine.validate_actions(state, 1, bot_actions).is_empty():
+			out["retreat"] = give_up
+			return out
+	var bot_actions: Array[PlayAction] = bot.choose(cur, 1)
+	if not RulesEngine.validate_actions(cur, 1, bot_actions).is_empty():
 		bot_actions = []
+	out["actions"] = bot_actions
+	return out
+
+
+func _apply_decision(decision: Dictionary) -> Array[GameEvent]:
+	var events: Array[GameEvent] = []
+	if decision["rajaz"] != null:
+		var raised: TurnResult = decision["rajaz"]
+		state = raised.state
+		events.append_array(raised.events)
+	if decision["retreat"] != null:
+		var give_up: TurnResult = decision["retreat"]
+		pending = []
+		state = give_up.state
+		events.append_array(give_up.events)
+		return events
+	var bot_actions: Array[PlayAction] = []
+	bot_actions.assign(decision["actions"])
 	var r: TurnResult = RulesEngine.resolve_turn(state, pending, bot_actions)
 	if not r.ok():
 		return events

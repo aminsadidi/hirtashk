@@ -121,3 +121,31 @@ func test_preview_returns_three_pairs_and_reflects_pending() -> void:
 	assert_int(planned.size()).is_equal(3)
 	assert_int(planned[0][0]).is_equal(c.power())
 	assert_int(planned[0][1]).is_equal(0)
+
+
+func _play_out(async_mode: bool, level: int) -> Array[String]:
+	var cat: BotCatalog = BotCatalog.new()
+	var db: ContentDb = ContentDb.new()
+	db.load_all()
+	cat.load_all(db)
+	var s: MatchSession = _session(21)
+	s.bot = cat.make_bot(level, "trickster", 8)
+	var states: Array[String] = []
+	while s.state.phase == MatchState.PHASE_ACTION:
+		var c: CardInstance = _cheap_card(s)
+		if c != null:
+			s.play(c.uid, 0)
+		if async_mode:
+			@warning_ignore("redundant_await")
+			await s.end_turn_async()
+		else:
+			s.end_turn()
+		states.append(JSON.stringify(s.state.to_dict()))
+	return states
+
+
+func test_async_end_turn_equals_sync_for_expert_bot() -> void:
+	var sync_states: Array[String] = await _play_out(false, 8)
+	var async_states: Array[String] = await _play_out(true, 8)
+	assert_int(async_states.size()).is_equal(sync_states.size())
+	assert_array(async_states).is_equal(sync_states)
