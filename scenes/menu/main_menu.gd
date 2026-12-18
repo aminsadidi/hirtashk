@@ -4,6 +4,7 @@ extends Control
 const STORY_SCENE: String = "res://scenes/story/story_map.tscn"
 const COLLECTION_SCENE: String = "res://scenes/collection/collection_screen.tscn"
 const CHESTS_SCENE: String = "res://scenes/chests/chests_screen.tscn"
+const GRAND_EDGE: Color = Color(1.0, 0.78, 0.35, 0.85)
 const SHOP_SCENE: String = "res://scenes/shop/shop_screen.tscn"
 const BOARD_SCENE: String = "res://scenes/board/board.tscn"
 const MISSIONS_SCENE: String = "res://scenes/missions/missions_screen.tscn"
@@ -49,6 +50,7 @@ var now: int = -1
 var save: SaveData
 var _wallet_label: Label
 var _claimed: bool = false
+var _grand_prize: Control
 
 
 func _ready() -> void:
@@ -176,10 +178,26 @@ func _maybe_show_daily() -> void:
 	if not DailyLogin.can_claim(save, _now()):
 		return
 	var today: int = DailyLogin.next_streak(save, _now())
-	for i: int in DailyLogin.CYCLE:
+	_daily_days.columns = 3 # شش روز در دو ردیف سه‌تایی، روز هفتم پهن زیرشان
+	for i: int in DailyLogin.CYCLE - 1:
 		_daily_days.add_child(_day_cell(i + 1, today))
+	_add_grand_prize(today)
 	_daily_overlay.show()
 	UiMotion.play_intro([_daily_panel])
+
+
+## روز آخر (صندوق) جایزه‌ی بزرگ است: ردیف پهن جدا زیر جدول، با قاب طلایی، نه یک خانه‌ی کنار جای خالی.
+func _add_grand_prize(today: int) -> void:
+	_grand_prize = _day_cell(DailyLogin.CYCLE, today)
+	_grand_prize.name = "GrandPrize"
+	var style: StyleBoxFlat = _grand_prize.get_theme_stylebox("panel") as StyleBoxFlat
+	if today != DailyLogin.CYCLE:
+		style.border_color = GRAND_EDGE
+		style.set_border_width_all(3)
+	var parent: Node = _daily_days.get_parent()
+	parent.add_child(_grand_prize)
+	parent.move_child(_grand_prize, _daily_days.get_index() + 1)
+	_grand_prize.owner = self
 
 
 func _day_cell(day: int, today: int) -> Control:
@@ -200,6 +218,7 @@ func _on_daily_button() -> void:
 	PlayerData.save(save, save_path)
 	_claimed = true
 	_daily_days.hide()
+	_grand_prize.hide()
 	_daily_result.text = _result_text(result)
 	_refresh_wallet(true)
 	_daily_result.show()
