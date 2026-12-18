@@ -23,7 +23,7 @@ window/handheld/orientation=1
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/MyketInAppBilling/plugin.cfg", "res://addons/gdUnit4/plugin.cfg")
+enabled=PackedStringArray("res://addons/MyketInAppBilling/plugin.cfg", "res://addons/gdUnit4/plugin.cfg", "res://tools/android_privacy/plugin.cfg")
 
 [gui]
 

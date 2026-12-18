@@ -70,6 +70,8 @@ jobs:
           done
           ls -la build
           test -s build/hirtashk-debug.apk
+      - name: Check APK has no AD_ID permission
+        run: bash tools/check_no_ad_id.sh build/hirtashk-debug.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

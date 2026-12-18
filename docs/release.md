@@ -52,3 +52,12 @@ signed with the same key; if it is lost, the app cannot be updated.
 - `ir.mservices.market.BILLING`: added by the Myket billing library.
 
 No other permission is used. Any new one needs a reason here and in `docs/privacy-fa.md`.
+
+### No advertising ID (AD_ID)
+
+The Myket billing plugin (`addons/`, which we do not edit) pulls in `play-services-ads-identifier`, and that library
+merges `com.google.android.gms.permission.AD_ID` into the manifest. We show no ads and the privacy policy says so.
+Our own editor plugin `tools/android_privacy/` (enabled in `project.godot`) adds
+`<uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />` to the manifest at
+export, so Gradle drops it. Both workflows then run `tools/check_no_ad_id.sh <apk>` (`aapt2 dump permissions`) and
+fail if AD_ID is still in the APK.

@@ -87,6 +87,8 @@ jobs:
             echo "export failed (attempt $attempt), retrying"; sleep 20
           done
           test -s build/hirtashk.apk
+      - name: Check APK has no AD_ID permission
+        run: bash tools/check_no_ad_id.sh build/hirtashk.apk
       - name: Remove keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"
