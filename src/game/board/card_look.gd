@@ -11,6 +11,8 @@ const FIGURE_IN_FRAME: Vector4 = Vector4(9.0, 10.0, 82.0, 123.0)
 const MAX_TIER: int = 4
 const FACE_SHADER: Shader = preload("res://assets/shaders/card_face.gdshader")
 const ART_DIR: String = "res://assets/art/cards/"
+## پس‌زمینه jpg (بی‌شفافیت، کم‌حجم)، پهلوان webp با شفافیت (سبزش پیش‌تر پاک شده)، png برای تصویرهای قدیمی.
+const ART_EXTENSIONS: Array[String] = [".webp", ".jpg", ".png"]
 
 ## رنگ لبه‌ی هر کمیابی (برای قاب‌های StyleBox مثل بزرگ‌نما هم به کار می‌رود).
 const RARITY_COLORS: Dictionary = {
@@ -87,10 +89,13 @@ static func face_material(rarity: String, era: String, card_id: String, back: bo
 ## تصویر کارت از assets/art/cards/: <id>.png تک‌لایه، <id>_bg.png پس‌زمینه، <id>_fg.png پهلوان روی پرده‌ی سبز.
 ## اگر نباشد null (منظره و پهلوان ساده‌ی شیدر).
 static func art_for(card_id: String, layer: String = "") -> Texture2D:
-	var path: String = ART_DIR + card_id + layer + ".png"
-	if card_id.is_empty() or not ResourceLoader.exists(path):
+	if card_id.is_empty():
 		return null
-	return load(path) as Texture2D
+	for ext: String in ART_EXTENSIONS:
+		var path: String = ART_DIR + card_id + layer + ext
+		if ResourceLoader.exists(path):
+			return load(path) as Texture2D
+	return null
 
 
 ## رده‌ی تصویر با سطح کارت: ۱-۳ رده‌ی ۱، ۴-۶ رده‌ی ۲، ۷-۹ رده‌ی ۳، سطح ۱۰ رده‌ی ۴ (پهلوانی که از قاب بیرون می‌زند).

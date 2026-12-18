@@ -35,3 +35,17 @@ func test_only_high_tiers_break_out_of_frame() -> void:
 
 func test_figure_tier_is_zero_without_files() -> void:
 	assert_int(CardLook.figure_tier("no_such_card", 4)).is_equal(0)
+
+
+func test_imported_art_is_found_in_any_format() -> void:
+	assert_object(CardLook.art_for("rostam", "_bg")).is_not_null() # jpg
+	assert_object(CardLook.art_for("rostam", "_fg")).is_not_null() # webp
+	assert_int(CardLook.figure_tier("rostam", 4)).is_equal(4)
+	assert_int(CardLook.figure_tier("kourosh", 4)).is_equal(1)
+
+
+func test_location_art_and_near_layer() -> void:
+	var mat: ShaderMaterial = LocationLook.tile_material("damavand")
+	assert_bool(mat.get_shader_parameter("has_art")).is_true()
+	assert_bool(mat.get_shader_parameter("has_near")).is_true()
+	assert_bool(LocationLook.tile_material("persian_gulf").get_shader_parameter("has_art")).is_false()

@@ -11,6 +11,11 @@ uniform vec4 sky_bottom : source_color = vec4(1.0, 0.7, 0.36, 1.0);
 uniform vec4 ground_color : source_color = vec4(0.17, 0.08, 0.25, 1.0);
 uniform float lead = 0.0; // ۱ بازیکن جلوست، -۱ حریف، ۰ مساوی
 uniform bool gems = true; // لوزی‌های قدرت (در کاشی کوچک صفحه‌ی نتیجه خاموش)
+uniform bool has_art = false; // تصویر نقاشی‌شده‌ی سنگر به جای منظره‌ی ساده
+uniform sampler2D art_texture : filter_linear_mipmap, repeat_disable;
+uniform vec4 art_rect = vec4(0.0, 0.0, 1.0, 1.0); // برش cover: offset.xy, scale.zw
+uniform bool has_near = false; // لایه‌ی جلو (صخره، درخت) با تکان آرام برای عمق
+uniform sampler2D near_texture : filter_linear_mipmap, repeat_disable;
 uniform float flash = 0.0; // برق کوتاه هنگام رو شدن سنگر
 
 const vec3 GOLD = vec3(0.96, 0.82, 0.48);
@@ -111,7 +116,19 @@ void fragment() {
 	col.rgb = mix(col.rgb, lead_glow, 0.6);
 	col.a *= lead == 0.0 ? 0.6 : 1.0;
 	col = mix(col, vec4(INK, 1.0), fill(outer));
-	vec3 sc = scene(p);
+	vec3 sc;
+	if (has_art) {
+		vec2 uv = clamp(p / tile_size, 0.0, 1.0);
+		vec2 drift = vec2(sin(TIME * 0.12), cos(TIME * 0.09)) * 0.006; // آسمان آرام نفس می‌کشد
+		sc = texture(art_texture, art_rect.xy + (uv * 0.98 + 0.01 + drift) * art_rect.zw).rgb;
+		if (has_near) {
+			vec2 nuv = art_rect.xy + (uv * 0.96 + 0.02 + vec2(sin(TIME * 0.35) * 0.012, 0.0)) * art_rect.zw;
+			vec4 near = texture(near_texture, nuv);
+			sc = mix(sc, near.rgb, near.a);
+		}
+	} else {
+		sc = scene(p);
+	}
 	sc = mix(sc, INK, smoothstep(tile_size.y * 0.55, tile_size.y, p.y) * 0.85);
 	col = mix(col, vec4(sc, 1.0), fill(arch));
 	col = mix(col, vec4(GOLD, 1.0), fill(abs(arch) - 1.1));

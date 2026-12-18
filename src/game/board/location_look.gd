@@ -5,6 +5,8 @@ extends RefCounted
 
 const TILE_SHADER: Shader = preload("res://assets/shaders/location_tile.gdshader")
 const HIDDEN: int = 6
+const ART_DIR: String = "res://assets/art/locations/"
+const TILE_SIZE: Vector2 = Vector2(208.0, 132.0)
 ## شناسه -> [منظره، آسمان بالا، آسمان پایین، زمین]؛ منظره: ۰ کوه، ۱ ستون، ۲ جنگل، ۳ دریا، ۴ کویر، ۵ غار.
 const LOOKS: Dictionary = {
 	"damavand": [0, Color(0.18, 0.1, 0.4), Color(1.0, 0.62, 0.36), Color(0.17, 0.08, 0.25)],
@@ -31,4 +33,22 @@ static func tile_material(location_id: String) -> ShaderMaterial:
 	mat.set_shader_parameter("sky_top", look[1])
 	mat.set_shader_parameter("sky_bottom", look[2])
 	mat.set_shader_parameter("ground_color", look[3])
+	var art: Texture2D = art_for(location_id, "")
+	mat.set_shader_parameter("has_art", art != null)
+	if art != null:
+		mat.set_shader_parameter("art_texture", art)
+		mat.set_shader_parameter("art_rect", CardLook.cover_rect(art.get_size(), TILE_SIZE))
+		var near: Texture2D = art_for(location_id, "_near")
+		mat.set_shader_parameter("has_near", near != null)
+		if near != null:
+			mat.set_shader_parameter("near_texture", near)
 	return mat
+
+
+## تصویر سنگر از assets/art/locations/: <id>.jpg منظره، <id>_near.webp لایه‌ی جلو با شفافیت. نبود: null.
+static func art_for(location_id: String, layer: String) -> Texture2D:
+	for ext: String in CardLook.ART_EXTENSIONS:
+		var path: String = ART_DIR + location_id + layer + ext
+		if ResourceLoader.exists(path):
+			return load(path) as Texture2D
+	return null

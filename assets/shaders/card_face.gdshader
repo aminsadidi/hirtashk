@@ -217,6 +217,11 @@ void fragment() {
 		vec2 wuv = vec2((par.x - 9.0) / 82.0, (par.y - 10.0) / 112.0);
 		if (has_art) {
 			scene_rgb = texture(art_texture, art_rect.xy + clamp(wuv, 0.0, 1.0) * art_rect.zw).rgb;
+		} else if (has_figure) {
+			// پهلوان بی‌پس‌زمینه: هاله‌ی گرم پشت سر روی آسمان دوره، نه منظره‌ی ساده (با نقاشی جور نیست)
+			float halo = exp(-length((par - vec2(50.0, 42.0)) * vec2(1.0, 0.8)) / 30.0);
+			scene_rgb = mix(sky_top.rgb * 0.55, sky_bottom.rgb, halo * 0.85);
+			scene_rgb *= 0.75 + 0.25 * smoothstep(130.0, 20.0, par.y);
 		} else {
 			scene_rgb = scenery_color(par);
 		}
