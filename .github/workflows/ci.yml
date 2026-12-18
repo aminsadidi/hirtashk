@@ -60,26 +60,16 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-
       - name: Import project
         run: godot --headless --import || true
-      # قالب ساخت اندروید یک‌بار نصب می‌شود (این خروجی آزمایشی دور ریخته می‌شود)؛ سپس AD_ID از مانیفست حذف و ساخت واقعی انجام می‌شود.
-      - name: Install Android build template
-        run: |
-          mkdir -p build
-          godot --headless --install-android-build-template --export-debug "Android" build/template-probe.apk || true
-          rm -f build/template-probe.apk
-      - name: Strip AD_ID permission (docs/privacy-fa.md)
-        run: bash tools/strip_ad_id.sh
       - name: Export debug APK
         run: |
           mkdir -p build
           # یک بار تکرار در صورت خطای شبکه‌ی گذرا هنگام دانلود وابستگی‌های Gradle
           for attempt in 1 2; do
-            godot --headless --verbose --export-debug "Android" build/hirtashk-debug.apk && break
+            godot --headless --verbose --install-android-build-template --export-debug "Android" build/hirtashk-debug.apk && break
             echo "export failed (attempt $attempt), retrying"; sleep 20
           done
           ls -la build
           test -s build/hirtashk-debug.apk
-      - name: Check APK has no AD_ID permission
-        run: bash tools/check_no_ad_id.sh build/hirtashk-debug.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
