@@ -9,13 +9,14 @@ func test_chapter_loads_without_errors() -> void:
 	assert_str(story.title_fa).is_not_empty()
 
 
-func test_boss_is_hard_and_early_khans_random() -> void:
+func test_boss_is_strongest_and_early_khans_weakest() -> void:
 	var story: StoryData = StoryData.load_chapter()
 	assert_str(story.khans[6]["bot"]).is_equal("hard")
 	for i: int in 3:
 		assert_str(story.khans[i]["bot"]).is_equal("random")
-	assert_object(story.make_bot(1, 5)).is_instanceof(RandomBot)
-	assert_object(story.make_bot(7, 5)).is_instanceof(HardBot)
+		assert_int(story.base_level(i + 1)).is_less(story.base_level(7))
+	assert_object(story.make_bot(1, 5)).is_instanceof(ExpertBot)
+	assert_int((story.make_bot(7, 5) as ExpertBot).profile.level).is_equal(story.base_level(7))
 
 
 func test_every_khan_makes_a_valid_session() -> void:

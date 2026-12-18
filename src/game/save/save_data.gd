@@ -7,6 +7,9 @@ const DECK_SIZE: int = 12
 ## کل خوان‌های همه‌ی فصل‌ها (سه فصل × ۷)؛ با افزودن فصل باید بالا برود (تست با chapters.json هماهنگ نگه می‌دارد).
 const MAX_KHAN: int = 21
 const MAX_GRANTED_TOKENS: int = 32
+## سقف‌های پاک‌سازی مقادیر ذخیره‌شده‌ی سختی تطبیقی.
+const MAX_STREAK: int = 100
+const MAX_BOSS_LOSSES: int = 1000
 
 ## Total khans cleared across all story chapters (0..21; chapter 2 = 8..14, chapter 3 = 15..21).
 var story_khan: int = 0
@@ -28,6 +31,10 @@ var granted_tokens: Array[String] = []
 ## جایزه‌ی ورود روزانه: روز (وقت تهران) آخرین دریافت (-۱ = هیچ‌وقت) و شماره‌ی روز چرخه‌ی ۷ روزه (۰ تا ۷).
 var login_day: int = -1
 var login_streak: int = 0
+## مهارت پنهان داستان (Elo؛ ۰ = هنوز تنظیم نشده)، رشته‌ی برد(+)/باخت(−) پیاپی و باخت‌های پیاپی هر باس (کلید = شماره‌ی خوان کل). به بازیکن نشان داده نمی‌شود.
+var story_skill: int = 0
+var story_streak: int = 0
+var boss_losses: Dictionary = {}
 ## نسخه‌ی زنده‌ی پروفایل؛ ذخیره نمی‌شود و PlayerData آن را می‌سازد و پیش از نوشتن به profile برمی‌گرداند.
 var player: Profile
 
@@ -37,7 +44,8 @@ func to_dict() -> Dictionary:
 		"profile": profile.duplicate(true), "deck": deck.duplicate(),
 		"tutorial_done": tutorial_done, "missions": missions.duplicate(true),
 		"commander": commander, "letter": letter, "granted_tokens": granted_tokens.duplicate(),
-		"login_day": login_day, "login_streak": login_streak}
+		"login_day": login_day, "login_streak": login_streak,
+		"story_skill": story_skill, "story_streak": story_streak, "boss_losses": boss_losses.duplicate()}
 
 
 ## Reads a dictionary leniently: wrong types fall back to defaults, values are clamped.
@@ -62,6 +70,13 @@ static func from_dict(d: Dictionary) -> SaveData:
 				s.granted_tokens.append(token)
 	s.login_day = maxi(_int_or(d.get("login_day"), -1), -1)
 	s.login_streak = clampi(_int_or(d.get("login_streak"), 0), 0, DailyLogin.CYCLE)
+	s.story_skill = maxi(_int_or(d.get("story_skill"), 0), 0)
+	s.story_streak = clampi(_int_or(d.get("story_streak"), 0), -MAX_STREAK, MAX_STREAK)
+	if d.get("boss_losses") is Dictionary:
+		for key: Variant in (d["boss_losses"] as Dictionary):
+			var n: int = _int_or((d["boss_losses"] as Dictionary)[key], 0)
+			if n > 0 and str(key).is_valid_int():
+				s.boss_losses[str(key)] = mini(n, MAX_BOSS_LOSSES)
 	return s
 
 
