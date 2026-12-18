@@ -24,3 +24,14 @@ func test_missing_tier_art_falls_back_to_null_without_files() -> void:
 func test_face_material_accepts_level() -> void:
 	var mat: ShaderMaterial = CardLook.face_material("legendary", "myth", "rostam", false, true, 10)
 	assert_object(mat).is_not_null()
+
+
+func test_only_high_tiers_break_out_of_frame() -> void:
+	assert_bool(CardLook.breaks_out(1)).is_false()
+	assert_bool(CardLook.breaks_out(2)).is_false()
+	assert_bool(CardLook.breaks_out(3)).is_true()
+	assert_bool(CardLook.breaks_out(4)).is_true()
+
+
+func test_figure_tier_is_zero_without_files() -> void:
+	assert_int(CardLook.figure_tier("no_such_card", 4)).is_equal(0)

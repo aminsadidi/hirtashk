@@ -5,6 +5,9 @@ extends RefCounted
 
 ## هر چند سطح کارت یک رده‌ی تصویر تازه (رده‌های ۱ تا ۴).
 const LEVELS_PER_TIER: int = 3
+const BREAK_OUT_TIER: int = 3
+## جای پهلوانِ داخل قاب (پنجره‌ی طاق، نسبت ۲:۳): x, y, w, h.
+const FIGURE_IN_FRAME: Vector4 = Vector4(9.0, 10.0, 82.0, 123.0)
 const MAX_TIER: int = 4
 const FACE_SHADER: Shader = preload("res://assets/shaders/card_face.gdshader")
 const ART_DIR: String = "res://assets/art/cards/"
@@ -70,10 +73,14 @@ static func face_material(rarity: String, era: String, card_id: String, back: bo
 	if art != null:
 		mat.set_shader_parameter("art_texture", art)
 		mat.set_shader_parameter("art_rect", cover_rect(art.get_size(), Vector2(82, 112)))
-	var figure: Texture2D = tier_art(card_id, tier, "fg")
-	mat.set_shader_parameter("has_figure", figure != null)
-	if figure != null:
-		mat.set_shader_parameter("figure_texture", figure)
+	var fig_tier: int = figure_tier(card_id, tier)
+	mat.set_shader_parameter("has_figure", fig_tier > 0)
+	if fig_tier > 0:
+		mat.set_shader_parameter("figure_texture", tier_art(card_id, fig_tier, "fg"))
+		var out: bool = breaks_out(fig_tier)
+		mat.set_shader_parameter("break_out", out)
+		if not out:
+			mat.set_shader_parameter("figure_rect", FIGURE_IN_FRAME)
 	return mat
 
 
@@ -100,6 +107,19 @@ static func tier_art(card_id: String, tier: int, layer: String) -> Texture2D:
 		if art != null:
 			return art
 	return null
+
+
+## بالاترین رده (تا tier) که تصویر پهلوان دارد؛ ۰ یعنی هیچ.
+static func figure_tier(card_id: String, tier: int) -> int:
+	for t: int in range(clampi(tier, 1, MAX_TIER), 0, -1):
+		if art_for(card_id, ("_" if t == 1 else "_t%d_" % t) + "fg") != null:
+			return t
+	return 0
+
+
+## پهلوان کارت‌های سطح پایین داخل قاب می‌ماند؛ بیرون زدن از قاب پاداش رده‌ی ۳ و ۴ است.
+static func breaks_out(tier: int) -> bool:
+	return tier >= BREAK_OUT_TIER
 
 
 ## برش «cover»: تصویر بدون کشیدگی کل پنجره را پر می‌کند و از وسط-بالا بریده می‌شود.

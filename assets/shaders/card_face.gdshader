@@ -27,6 +27,7 @@ uniform vec2 tilt = vec2(0.0); // کج شدن زیر انگشت: جابه‌جا
 // لایه‌ی جلو: پهلوان جدا از پس‌زمینه که از طاق و قاب بیرون می‌زند (کارت چندلایه).
 uniform bool has_figure = false;
 uniform sampler2D figure_texture : filter_linear_mipmap, repeat_disable;
+uniform bool break_out = true; // پهلوان رده‌ی پایین داخل قاب می‌ماند
 uniform vec4 figure_rect = vec4(-4.0, -14.0, 108.0, 136.0); // جای تصویر پهلوان به پیکسل کارت: x, y, w, h
 
 const vec4 PANEL = vec4(0.08, 0.045, 0.14, 1.0);
@@ -242,7 +243,7 @@ void fragment() {
 		}
 		// درون طاق کامل؛ بیرون طاق فقط بالای شانه‌ی طاق (سر، پر، نوک نیزه) روی قاب می‌آید.
 		card = over(card, vec4(fig.rgb, 1.0), fig.a * fill(win));
-		pop = vec4(fig.rgb, fig.a * (1.0 - fill(win)) * (1.0 - smoothstep(24.0, 40.0, p.y)));
+		pop = vec4(fig.rgb, fig.a * float(break_out) * (1.0 - fill(win)) * (1.0 - smoothstep(24.0, 40.0, p.y)));
 
 		// برق ورق طلا: نوار مورب که آرام از روی کارت رد می‌شود.
 		if (foil > 0.0) {
