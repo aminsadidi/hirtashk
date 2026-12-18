@@ -25,6 +25,13 @@ func _ready() -> void:
 
 ## متن‌ها را از card_info پر می‌کند (ارقام فارسی).
 func show_info() -> void:
+	if card_info.get("hidden", false):
+		_name_label.text = ""
+		_text_label.text = tr("COMMON_HIDDEN_NAME")
+		_cost_label.text = ""
+		_power_label.text = ""
+		_frame.add_theme_stylebox_override("panel", CardLook.framed(_frame.get_theme_stylebox("panel"), ""))
+		return
 	_name_label.text = card_info.get("name_fa", "")
 	_text_label.text = card_info.get("text_fa", "")
 	_cost_label.text = Fa.digits(card_info.get("cost", 0))
@@ -34,6 +41,8 @@ func show_info() -> void:
 
 ## قدرت نمایش‌داده‌شده را عوض می‌کند.
 func set_power(power: int) -> void:
+	if card_info.get("hidden", false):
+		return
 	card_info["power"] = power
 	_power_label.text = Fa.digits(power)
 

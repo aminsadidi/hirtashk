@@ -52,6 +52,8 @@ const RETRY_SECONDS: float = 2.0
 const PONG_GRACE_SECONDS: float = 8.0
 const DEVICE_PATH: String = "user://device_id"
 const MAX_PER_FRAME: int = 64
+## سقف حجم پیام report (سرور بعد از welcome تا ۲۵۶ کیلوبایت می‌پذیرد).
+const MAX_REPORT_BYTES: int = 200 * 1024
 
 var transport: OnlineTransport = WsTransport.new()
 var url: String = server_url()
@@ -75,6 +77,7 @@ var _retry_in: float = 0.0
 var _pong_wait: float = 0.0 # >0: پینگ فرستاده شده و منتظر هر پیامی از سرور هستیم
 var _hello_sent: bool = false
 var _welcomed: bool = false
+var _welcome_wait: float = 0.0 # ثانیه‌های گذشته از ارسال hello تا welcome
 
 
 static func server_url() -> String:
@@ -128,6 +131,7 @@ func disconnect_from_server() -> void:
 	token = ""
 	_welcomed = false
 	_retry_in = 0.0
+	_report_sent = []
 
 
 func _open_attempt() -> void:
@@ -136,6 +140,7 @@ func _open_attempt() -> void:
 	_pong_wait = 0.0
 	_hello_sent = false
 	_welcomed = false
+	_welcome_wait = 0.0
 	if transport.open(url) != OK:
 		_dropped()
 
@@ -169,6 +174,11 @@ func _on_open(delta: float) -> void:
 			hello["pid"] = account.pid
 			hello["secret"] = account.secret
 		transport.send_text(JSON.stringify(hello))
+	if not _welcomed:
+		_welcome_wait += delta
+		if _welcome_wait > CONNECT_SECONDS:
+			_dropped() # سوکت باز است ولی welcome نیامد
+			return
 	for _i: int in MAX_PER_FRAME:
 		var text: Variant = transport.next_text()
 		if text == null:
@@ -202,6 +212,7 @@ func _notification(what: int) -> void:
 
 func _dropped() -> void:
 	transport.close()
+	_report_sent = []
 	var was_welcomed: bool = _welcomed
 	_welcomed = false
 	if token.is_empty():
@@ -223,6 +234,7 @@ func _dropped() -> void:
 
 func _give_up() -> void:
 	transport.close()
+	_report_sent = []
 	phase = Phase.IDLE
 	token = ""
 	_welcomed = false
@@ -300,12 +312,17 @@ func _send_report() -> void:
 	var q: ErrorReportQueue = ErrorReportQueue.load_from(report_path)
 	if q.items.is_empty():
 		return
-	_report_sent = q.items.duplicate(true)
-	send(q.to_message())
+	var msg: Dictionary = q.to_message()
+	while (msg["items"] as Array).size() > 1 and JSON.stringify(msg).to_utf8_buffer().size() > MAX_REPORT_BYTES:
+		(msg["items"] as Array).pop_front() # قدیمی‌ترین‌ها اول حذف می‌شوند
+	if send(msg):
+		_report_sent = (msg["items"] as Array).duplicate(true)
 
 
 ## فقط همان مواردی که فرستاده شد از صف برداشته می‌شود (خطاهای تازه‌تر می‌مانند).
 func _on_report_ok() -> void:
+	if _report_sent.is_empty():
+		return # report_ok بدون گزارش در انتظار (بعد از خطا یا قطعی) نادیده گرفته می‌شود
 	var q: ErrorReportQueue = ErrorReportQueue.load_from(report_path)
 	var keep: Array = []
 	for it: Dictionary in q.items:
@@ -323,6 +340,7 @@ func _on_report_ok() -> void:
 
 
 func _on_error(code: String, text: String) -> void:
+	_report_sent = [] # شاید پاسخ به report بود؛ welcome بعدی دوباره تلاش می‌کند
 	error_received.emit(code, text)
 	if code == "bad_token" and not token.is_empty():
 		_give_up()

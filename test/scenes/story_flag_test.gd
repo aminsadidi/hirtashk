@@ -1,0 +1,90 @@
+extends GdUnitTestSuite
+## «داستانی بودن» ویژگی جلسه است نه استاتیک جهانی: آموزش، بازی سریع و آنلاین نتیجه‌ی داستان را ثبت نمی‌کنند.
+
+const BOARD: String = "res://scenes/board/board.tscn"
+const TUTORIAL: String = "res://scenes/tutorial/tutorial.tscn"
+const SAVE: String = "user://story_flag_test_save.json"
+
+var _old_path: String
+
+
+func before_test() -> void:
+	_old_path = StoryRun.save_path
+	StoryRun.save_path = SAVE
+	StoryRun.reset()
+	var data: SaveData = SaveData.new()
+	data.story_khan = 1
+	data.tutorial_done = true
+	SaveStore.save(data, SAVE)
+
+
+func after_test() -> void:
+	StoryRun.save_path = _old_path
+	StoryRun.reset()
+	for p: String in [SAVE, SAVE + ".bak", SAVE + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+
+
+func _win(board: Board) -> void:
+	board.session.state.phase = MatchState.PHASE_ENDED
+	board.session.state.winner = 0
+	board.session.state.end_reason = "locations"
+	board._show_result()
+
+
+func test_make_session_marks_story_and_plain_sessions_are_not() -> void:
+	assert_object(StoryRun.make_session()).is_null()
+	StoryRun.current_khan = 2
+	var s: MatchSession = StoryRun.make_session()
+	assert_bool(s.story).is_true()
+	assert_bool(MatchSession.start_default().story).is_false()
+
+
+func test_tutorial_win_with_stale_current_khan_records_nothing() -> void:
+	StoryRun.current_khan = 2 # باقی‌مانده از خوانی که قبلاً بازی شده
+	var tutorial: Control = auto_free(load(TUTORIAL).instantiate())
+	tutorial.set("save_path", SAVE)
+	var runner: GdUnitSceneRunner = scene_runner(tutorial)
+	await await_millis(300)
+	assert_bool(StoryRun.active()).is_false()
+	var board: Board = tutorial.get("board")
+	assert_bool(board.session.story).is_false()
+	_win(board)
+	var saved: SaveData = SaveStore.load_from(SAVE)
+	assert_int(saved.story_khan).is_equal(1)
+	assert_int(saved.story_streak).is_equal(0)
+	assert_dict(saved.boss_losses).is_empty()
+	var menu_button: Button = runner.find_child("MenuButton", true, false) as Button
+	if menu_button != null:
+		assert_str(menu_button.text).is_not_equal(tr("BOARD_MAP"))
+
+
+func test_stale_current_khan_does_not_make_a_plain_board_story() -> void:
+	StoryRun.current_khan = 2
+	var board: Board = scene_runner(BOARD).scene() as Board
+	board.attach(MatchSession.start_default())
+	await await_millis(100)
+	_win(board)
+	assert_int(SaveStore.load_from(SAVE).story_khan).is_equal(1)
+	assert_int(SaveStore.load_from(SAVE).wins).is_equal(0)
+
+
+func test_real_story_session_still_records_and_unlocks() -> void:
+	StoryRun.current_khan = 2
+	var board: Board = scene_runner(BOARD).scene() as Board
+	board.attach(StoryRun.make_session())
+	await await_millis(100)
+	assert_bool(board.session.story).is_true()
+	_win(board)
+	var saved: SaveData = SaveStore.load_from(SAVE)
+	assert_int(saved.story_khan).is_equal(2)
+	assert_int(saved.wins).is_equal(1)
+
+
+func test_online_session_is_never_story() -> void:
+	StoryRun.current_khan = 2
+	var offline: MatchSession = MatchSession.start(5, BotSim.DECK, BotSim.DECK, ["zal", "hirtashk"])
+	var msg: Dictionary = JSON.parse_string(OnlineHelper.start_msg(offline.state))
+	var online: OnlineSession = OnlineSession.from_start(auto_free(OnlineClient.new()), msg)
+	assert_bool(online.story).is_false()

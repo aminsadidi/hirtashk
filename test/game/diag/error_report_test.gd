@@ -108,3 +108,49 @@ func test_sent_with_consent_and_only_sent_items_cleared() -> void:
 func test_nothing_sent_when_queue_empty() -> void:
 	_client(true)
 	assert_dict(_fake.last("report")).is_empty()
+
+
+func test_failed_send_does_not_block_retry() -> void:
+	_queue_two()
+	var c: OnlineClient = _client(true)
+	c._report_sent = []
+	_fake.state = WebSocketPeer.STATE_CLOSED # سوکت وسط راه مرد: send() false می‌دهد
+	c._send_report()
+	assert_bool(c._report_sent.is_empty()).is_true()
+
+
+func test_server_error_frees_report_and_next_welcome_retries() -> void:
+	_queue_two()
+	var c: OnlineClient = _client(true)
+	assert_int(_fake.sent.filter(func(m: Dictionary) -> bool: return m["t"] == "report").size()).is_equal(1)
+	c.handle_text('{"t":"error","code":"bad_message","msg":"x"}')
+	c.handle_text('{"t":"welcome","v":1}')
+	assert_int(_fake.sent.filter(func(m: Dictionary) -> bool: return m["t"] == "report").size()).is_equal(2)
+	c.handle_text('{"t":"report_ok"}')
+	assert_int(ErrorReportQueue.load_from(QUEUE).items.size()).is_equal(0)
+	c.handle_text('{"t":"welcome","v":1}')
+	assert_int(_fake.sent.filter(func(m: Dictionary) -> bool: return m["t"] == "report").size()).is_equal(2)
+
+
+func test_drop_before_report_ok_retries_on_next_connection() -> void:
+	_queue_two()
+	var c: OnlineClient = _client(true)
+	c._dropped()
+	assert_bool(c._report_sent.is_empty()).is_true()
+	c.connect_to_server()
+	c._process(0.1)
+	_fake.inbox.append('{"t":"welcome","v":1}')
+	c._process(0.1)
+	assert_int(_fake.sent.filter(func(m: Dictionary) -> bool: return m["t"] == "report").size()).is_equal(2)
+
+
+func test_report_is_capped_dropping_oldest_items() -> void:
+	var q: ErrorReportQueue = ErrorReportQueue.new()
+	for i: int in 20:
+		q.items.append({"msg": "m%d" % i + "x".repeat(300), "where": "w", "count": 1})
+	q.save_to(QUEUE)
+	var c: OnlineClient = _client(true)
+	var sent: Dictionary = _fake.last("report")
+	assert_int((sent["items"] as Array).size()).is_equal(20) # ۱۲ کیلوبایت: بدون حذف
+	assert_int(JSON.stringify(sent).to_utf8_buffer().size()).is_less(OnlineClient.MAX_REPORT_BYTES)
+	assert_int(c._report_sent.size()).is_equal(20)

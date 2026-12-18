@@ -195,3 +195,44 @@ func test_disconnect_cancels_a_pending_retry() -> void:
 	var opens: int = _fake.opens
 	_client._process(2.5) # تلاش قدیمی نباید دوباره باز کند
 	assert_int(_fake.opens).is_equal(opens)
+
+
+func _silent_client() -> OnlineClient:
+	var f: FakeTransport = FakeTransport.new()
+	_fake = f
+	var c: OnlineClient = auto_free(OnlineClient.new())
+	c.transport = f
+	c.device_path = DEVICE
+	c.account_path = OnlineHelper.ACCOUNT_PATH
+	c.url = "ws://test"
+	return c
+
+
+func test_no_welcome_after_open_fails_initial_connect() -> void:
+	var c: OnlineClient = _silent_client()
+	var failed: Array[int] = [0]
+	c.connection_failed.connect(func() -> void: failed[0] += 1)
+	c.connect_to_server()
+	for _i: int in 18:
+		c._process(0.5)
+	assert_int(failed[0]).is_equal(0)
+	for _i: int in 6:
+		c._process(0.5)
+	assert_int(failed[0]).is_equal(1)
+	assert_int(c.phase).is_equal(OnlineClient.Phase.IDLE)
+
+
+func test_no_welcome_during_reconnect_gives_up() -> void:
+	var c: OnlineClient = _silent_client()
+	var gave: Array[int] = [0]
+	c.gave_up.connect(func() -> void: gave[0] += 1)
+	c.token = "tok"
+	c.connect_to_server()
+	c.token = "tok"
+	for _i: int in 200:
+		c._process(0.5)
+		if c.phase == OnlineClient.Phase.IDLE:
+			break
+	assert_int(gave[0]).is_equal(1)
+	assert_str(c.token).is_empty()
+	assert_int(_fake.opens).is_greater(1)

@@ -8,6 +8,8 @@ var bot: Bot
 var pending: Array[PlayAction] = []
 ## بازیکن در این مسابقه دست‌کم یک بار رجز خوانده (برای مأموریت‌ها).
 var rajaz_called: bool = false
+## فقط جلسه‌ی ساخته‌شده از StoryRun.make_session داستانی است (نتیجه‌اش ثبت می‌شود و تخته به نقشه برمی‌گردد).
+var story: bool = false
 
 ## وضعیت از بیرون عوض شد (فقط آنلاین)؛ تخته دوباره نمایش می‌دهد.
 @warning_ignore("unused_signal")

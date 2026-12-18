@@ -18,6 +18,14 @@ static func active() -> bool:
 	return current_khan > 0
 
 
+## بیرون آمدن از وضعیت داستانی (بازی سریع، آموزش، آنلاین).
+static func reset() -> void:
+	current_khan = -1
+	taunts = {}
+	current_level = 0
+	current_boss = false
+
+
 ## جلسه‌ی خوان جاری؛ null اگر بازی داستانی نیست یا داده نامعتبر است.
 static func make_session() -> MatchSession:
 	if not active():
@@ -37,8 +45,11 @@ static func make_session() -> MatchSession:
 	var local: int = StoryData.local_khan(current_khan)
 	current_boss = story.is_boss(local)
 	current_level = story.level_for(local, current_khan, save)
-	return MatchSession.start(seed_value, PlayerData.player_deck(save_path), deck, [Unlocks.effective_commander(save), str(k["commander"])],
+	var session: MatchSession = MatchSession.start(seed_value, PlayerData.player_deck(save_path), deck, [Unlocks.effective_commander(save), str(k["commander"])],
 		story.make_bot(local, seed_value, current_level), pool, [Unlocks.effective_letter(save), ""])
+	if session != null:
+		session.story = true
+	return session
 
 
 ## نتیجه را روی save اعمال می‌کند: برد/باخت و باز شدن خوان بعدی (فقط بردِ خوانِ بعدیِ باز نشده).
