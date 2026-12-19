@@ -210,6 +210,15 @@ func test_detail_shows_tier_path_with_unreached_tiers_dimmed() -> void:
 	assert_array(dimmed).is_equal([false, false, true, true])
 
 
+func test_empty_copies_bar_has_a_visible_edge() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	runner.scene().call("_open_detail", "kaveh")
+	var bar: ProgressBar = runner.scene().get("_copies_bar")
+	var back: StyleBoxFlat = bar.get_theme_stylebox("background")
+	assert_int(back.border_width_top).is_greater(0)
+	assert_float(back.border_color.a).is_greater(0.3)
+
+
 func test_detail_panel_fits_the_portrait_screen_for_the_longest_text() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	var longest: String = ""

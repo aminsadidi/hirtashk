@@ -320,7 +320,11 @@ func _build_detail_extras() -> void:
 	_copies_bar = ProgressBar.new()
 	_copies_bar.show_percentage = false
 	_copies_bar.custom_minimum_size = Vector2(0, 26)
-	_copies_bar.add_theme_stylebox_override("background", _round_style(Color(0.06, 0.07, 0.18, 0.95)))
+	# لبه‌دار، وگرنه نوار خالی هم‌رنگ پنل است و دیده نمی‌شود.
+	var back: StyleBoxFlat = _round_style(Color(0.06, 0.07, 0.18, 0.95))
+	back.set_border_width_all(2)
+	back.border_color = CELL_BAR_EDGE
+	_copies_bar.add_theme_stylebox_override("background", back)
 	box.add_child(_copies_bar)
 	box.move_child(_copies_bar, _progress.get_index() + 1)
 
