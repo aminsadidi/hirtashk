@@ -124,3 +124,10 @@ func test_starter_pack_lists_each_item_on_its_own_line() -> void:
 	var contents: Label = row.get_child(1).get_child(1)
 	assert_str(contents.text).contains("\n+ ")
 	assert_int(contents.get_line_count()).is_equal(2)
+
+
+func test_short_product_list_sits_centred_on_tall_screens() -> void:
+	var runner: GdUnitSceneRunner = _runner()
+	var products: VBoxContainer = runner.find_child("Products")
+	assert_int(products.alignment).is_equal(BoxContainer.ALIGNMENT_CENTER)
+	assert_bool(products.size_flags_vertical & Control.SIZE_EXPAND != 0).is_true()
