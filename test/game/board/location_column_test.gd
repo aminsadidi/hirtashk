@@ -26,3 +26,16 @@ func test_revealed_tile_keeps_the_current_lead() -> void:
 	await await_millis(1500) # پس از برگشتن کاشی، ماده‌ی تازه جای پنهان را گرفته است
 	var art: ColorRect = column.find_child("TileArt", true, false)
 	assert_float((art.material as ShaderMaterial).get_shader_parameter("lead")).is_equal(-1.0)
+
+
+func test_revealed_location_shows_its_rule_and_hidden_does_not() -> void:
+	var column: LocationColumn = auto_free(COLUMN.instantiate())
+	add_child(column)
+	column.set_location_name("نوبت ۲ رو می‌شود", "")
+	var rule: Label = column.find_child("RuleLabel", true, false)
+	assert_bool(rule.visible).is_false()
+	column.set_location_name("دماوند", "damavand")
+	assert_bool(rule.visible).is_false() # تا برگشتن کاشی پنهان
+	await await_millis(1000)
+	assert_bool(rule.visible).is_true()
+	assert_str(rule.text).is_equal("کارت‌های اسطوره اینجا +۲")

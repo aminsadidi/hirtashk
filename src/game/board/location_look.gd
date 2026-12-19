@@ -21,6 +21,24 @@ const LOOKS: Dictionary = {
 }
 
 
+static var _rules: Dictionary = {}
+
+
+## متن قانون سنگر (text_fa در data/locations/<id>.json) برای نمایش روی کاشی؛ نبود فایل یا متن = "".
+static func rule_text(location_id: String) -> String:
+	if location_id.is_empty():
+		return ""
+	if not _rules.has(location_id):
+		var text: String = ""
+		var path: String = "res://data/locations/%s.json" % location_id
+		if FileAccess.file_exists(path):
+			var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if data is Dictionary:
+				text = String((data as Dictionary).get("text_fa", ""))
+		_rules[location_id] = text
+	return _rules[location_id]
+
+
 ## ماده‌ی تازه‌ی کاشی؛ location_id خالی یعنی سنگر هنوز پنهان است.
 static func tile_material(location_id: String) -> ShaderMaterial:
 	var mat: ShaderMaterial = ShaderMaterial.new()

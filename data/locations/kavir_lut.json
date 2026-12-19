@@ -1,6 +1,7 @@
 {
 	"id": "kavir_lut",
 	"name_fa": "کویر لوت",
+	"text_fa": "در نوبت ۴ و ۵ اینجا کارت گذاشته نمی‌شود",
 	"slots": 4,
 	"tags": [
 		"desert"
