@@ -10,6 +10,7 @@ BOARD_RETREAT,عقب‌نشینی
 BOARD_RETREAT_CONFIRM,عقب‌نشینی کنی؟ فقط گروی فعلی (×%s) را می‌بازی.
 BOARD_STAKE_FMT,گرو: ×%s
 BOARD_FINAL_TURN,نوبت آخر!
+BOARD_REVEALS_FMT,نوبت %s رو می‌شود
 BOARD_REVEAL_FIRST_ME,تو اول رو می‌کنی
 BOARD_REVEAL_FIRST_OPP,حریف اول رو می‌کند
 BOARD_TIME_FMT,زمان: %s
