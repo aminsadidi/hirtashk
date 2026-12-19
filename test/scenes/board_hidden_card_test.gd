@@ -155,3 +155,13 @@ func test_card_cost_tolerates_unknown_def() -> void:
 	var ci: CardInstance = CardInstance.new()
 	ci.def_id = "hidden"
 	assert_int(RulesEngine.card_cost(s, ci)).is_equal(0)
+
+
+func test_online_opponent_hand_badge_uses_sent_count() -> void:
+	var board: Board = _board()
+	var session: OnlineSession = _online(_state(2), true)
+	session.opponent_hand_count = 5
+	session.state.players[1].hand.clear() # آنلاین دست حریف خالی می‌آید؛ فقط شمارش
+	board.attach(session)
+	await await_millis(100)
+	assert_int((board.find_child("OpponentHand", true, false) as OpponentHandBadge).count).is_equal(5)

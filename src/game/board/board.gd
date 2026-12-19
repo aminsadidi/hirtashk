@@ -39,6 +39,7 @@ var _renderer: BoardRenderer
 var _farman: FarmanUi
 var _taunts: TauntTracker
 var _deck_pile: DeckPile
+var _opp_hand: OpponentHandBadge
 var _busy: bool = false
 var _left: bool = false
 var _time_left: float = TURN_SECONDS
@@ -346,6 +347,10 @@ func _add_opponent_medallion() -> void:
 	var row: Node = _opponent_label.get_parent()
 	row.add_child(_opp_medallion)
 	row.move_child(_opp_medallion, _opponent_label.get_index() + 1)
+	_opp_hand = OpponentHandBadge.new()
+	_opp_hand.name = "OpponentHand"
+	_opp_medallion.add_child(_opp_hand)
+	_opp_hand.position = Vector2((OPP_MEDALLION - _opp_hand.size.x) * 0.5, OPP_MEDALLION - _opp_hand.size.y * 0.5)
 
 
 func _render() -> void:
@@ -392,6 +397,9 @@ func _show_deck_left() -> void:
 		_end_turn_button.add_child(_deck_pile)
 		_deck_pile.position = Vector2(0.0, -_deck_pile.size.y - 6.0)
 	_deck_pile.set_count(session.state.players[0].deck.size())
+	if _opp_hand != null:
+		var online: OnlineSession = session as OnlineSession
+		_opp_hand.set_count(online.opponent_hand_count if online != null else session.state.players[1].hand.size()) # آنلاین دست حریف پنهان است، فقط شمارش می‌آید
 
 
 func _show_result(verdicts: bool = true) -> void:
