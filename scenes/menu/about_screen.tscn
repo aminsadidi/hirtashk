@@ -51,43 +51,54 @@ theme_type_variation = &"ValueLabel"
 text = "-"
 horizontal_alignment = 1
 
-[node name="Scroll" type="ScrollContainer" parent="Column"]
+[node name="Panel" type="PanelContainer" parent="Column"]
 layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
 
-[node name="Panel" type="PanelContainer" parent="Column/Scroll"]
+[node name="Inner" type="Control" parent="Column/Panel"]
+clip_contents = true
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Column/Panel/Inner"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="Body" type="VBoxContainer" parent="Column/Panel/Inner/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-
-[node name="Body" type="VBoxContainer" parent="Column/Scroll/Panel"]
-layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="PrivacyTitle" type="Label" parent="Column/Scroll/Panel/Body"]
+[node name="PrivacyTitle" type="Label" parent="Column/Panel/Inner/Scroll/Body"]
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
 text = "ABOUT_PRIVACY_TITLE"
 
-[node name="Privacy" type="Label" parent="Column/Scroll/Panel/Body"]
+[node name="Privacy" type="Label" parent="Column/Panel/Inner/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "ABOUT_PRIVACY_BODY"
 autowrap_mode = 3
 
-[node name="LicensesTitle" type="Label" parent="Column/Scroll/Panel/Body"]
+[node name="LicensesTitle" type="Label" parent="Column/Panel/Inner/Scroll/Body"]
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
 text = "ABOUT_LICENSES_TITLE"
 
-[node name="LicensesIntro" type="Label" parent="Column/Scroll/Panel/Body"]
+[node name="LicensesIntro" type="Label" parent="Column/Panel/Inner/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "ABOUT_LICENSES_INTRO"
 autowrap_mode = 3
 
-[node name="Licenses" type="Label" parent="Column/Scroll/Panel/Body"]
+[node name="Licenses" type="Label" parent="Column/Panel/Inner/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
