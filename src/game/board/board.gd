@@ -38,6 +38,7 @@ var session: MatchSession
 var _renderer: BoardRenderer
 var _farman: FarmanUi
 var _taunts: TauntTracker
+var _deck_pile: DeckPile
 var _busy: bool = false
 var _left: bool = false
 var _time_left: float = TURN_SECONDS
@@ -375,11 +376,22 @@ func _settle() -> void:
 
 func _show_farr() -> void:
 	set_farr(session.farr_left(), session.state.players[0].farr)
+	_show_deck_left()
 	if hand is BattleHand:
 		for card: Card in (hand as BattleHand).cards():
 			if card is BoardCard:
 				# در حین نبرد دست قفل است؛ کم‌رنگ‌کردنش فقط دست را مرده نشان می‌دهد.
 				(card as BoardCard).set_affordable(_busy or int(card.card_info.get("cost", 0)) <= session.farr_left())
+
+
+## شمار کارت‌های مانده در دسته، بالای دکمه‌ی پایان نوبت.
+func _show_deck_left() -> void:
+	if _deck_pile == null:
+		_deck_pile = DeckPile.new()
+		_deck_pile.name = "DeckPile"
+		_end_turn_button.add_child(_deck_pile)
+		_deck_pile.position = Vector2(0.0, -_deck_pile.size.y - 6.0)
+	_deck_pile.set_count(session.state.players[0].deck.size())
 
 
 func _show_result(verdicts: bool = true) -> void:
