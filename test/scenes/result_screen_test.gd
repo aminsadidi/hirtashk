@@ -68,7 +68,7 @@ func test_chest_notice() -> void:
 	assert_bool(label.visible).is_false()
 	screen.show_chest("wood")
 	assert_bool(label.visible).is_true()
-	assert_str(label.text).is_equal("صندوق چوبی گرفتی!")
+	assert_str(label.text).is_equal("صندوق چوبی گرفتی!\nبرای دیدنش بزن")
 	screen.show_chest("")
 	assert_bool(label.visible).is_false()
 
@@ -128,3 +128,15 @@ func test_tall_screen_opens_space_above_the_title_and_moves_the_burst() -> void:
 	screen.size = Vector2(720, 1280)
 	await await_idle_frame()
 	assert_bool(spacer.visible).is_false()
+
+
+func test_tapping_the_won_chest_asks_for_the_chests_screen() -> void:
+	var screen: ResultScreen = _show(0, "locations")
+	screen.show_chest("gold")
+	var hits: Array[int] = [0]
+	screen.chest_pressed.connect(func() -> void: hits[0] += 1)
+	var tap: InputEventMouseButton = InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = false
+	(screen.find_child("ChestLabel") as Label).gui_input.emit(tap)
+	assert_int(hits[0]).is_equal(1)

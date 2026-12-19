@@ -13,6 +13,7 @@ const TURN_SECONDS: float = 30.0
 const TALL_TOP_SHARE: float = 1.0 / 3.0
 const MATCHMAKING_SCENE: String = "res://scenes/online/matchmaking.tscn"
 const MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
+const CHESTS_SCENE: String = "res://scenes/chests/chests_screen.tscn"
 const PLACE_BUZZ_MS: int = 8
 const VERDICT_STEP: float = 0.4
 const VERDICT_HOLD: float = 0.6
@@ -454,6 +455,7 @@ func _show_result(verdicts: bool = true) -> void:
 	if session.story:
 		screen.set_menu_label(tr("BOARD_MAP"))
 	screen.menu_pressed.connect(_leave)
+	screen.chest_pressed.connect(_leave.bind(CHESTS_SCENE))
 	match_finished.emit(session.state.winner)
 
 
@@ -467,15 +469,17 @@ func _play_verdicts() -> void:
 	await get_tree().create_timer(VERDICT_HOLD).timeout
 
 
-## بازی داستانی به نقشه برمی‌گردد، بازی سریع به منو.
-func _leave() -> void:
+## بازی داستانی به نقشه برمی‌گردد، بازی سریع به منو؛ target (مثلاً صندوق‌ها) جای هر دو را می‌گیرد.
+func _leave(target: String = "") -> void:
 	if _left:
 		return
 	_left = true
 	_renderer.cancel_drags()
 	if session != null:
 		session.close()  # آنلاین: اگر مسابقه تمام نشده retreat می‌فرستد
-	ScreenTransition.go(get_tree(), StoryRun.MAP_SCENE if session != null and session.story else MENU_SCENE)
+	if target.is_empty():
+		target = StoryRun.MAP_SCENE if session != null and session.story else MENU_SCENE
+	ScreenTransition.go(get_tree(), target)
 
 
 func _play_again() -> void:
