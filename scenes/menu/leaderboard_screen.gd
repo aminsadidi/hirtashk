@@ -25,6 +25,8 @@ func _ready() -> void:
 	_back_button.pressed.connect(go_back)
 	UiMotion.add_press_bounce(_back_button)
 	_podium = PodiumEmblem.new()
+	# با Scroll فضای خالی را نصف می‌کند تا پیام جدول خالی وسط صفحه بنشیند، نه چسبیده به بالا.
+	_podium.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 	_status.add_sibling(_podium)
 	_podium.get_parent().move_child(_podium, _status.get_index())
 	_add_retry()
