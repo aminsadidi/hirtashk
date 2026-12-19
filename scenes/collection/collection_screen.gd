@@ -19,7 +19,7 @@ const CELL_BAR_GAP: float = 14.0 # زیر سپر قدرت که از پایین �
 const CELL_BAR_EDGE: Color = Color(1.0, 0.8, 0.45, 0.55)
 ## کارت به‌دست‌نیامده: پشت کارت تیره.
 ## کارت بزرگ بالای پنجره‌ی جزئیات.
-const DETAIL_CARD_SCALE: float = 2.1
+const DETAIL_CARD_SCALE: float = 1.9
 ## «مسیر رده‌ها»: چهار کارت کوچک (سطح ۱، ۴، ۷، ۱۰) زیر کارت بزرگ؛ رده‌های نرسیده کدر.
 const TIER_CARD_SCALE: float = 0.62
 const TIER_LOCKED: Color = Color(0.42, 0.42, 0.55)

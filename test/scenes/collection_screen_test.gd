@@ -208,3 +208,16 @@ func test_detail_shows_tier_path_with_unreached_tiers_dimmed() -> void:
 	assert_array(levels).is_equal([1, 4, 7, 10])
 	var dimmed: Array = cards.map(func(c: BoardCard) -> bool: return (c.get_parent() as Control).modulate != Color.WHITE)
 	assert_array(dimmed).is_equal([false, false, true, true])
+
+
+func test_detail_panel_fits_the_portrait_screen_for_the_longest_text() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	var longest: String = ""
+	var db: ContentDb = PlayerData.content()
+	for id: String in db.cards:
+		if longest == "" or (db.cards[id] as CardDef).text_fa.length() > (db.cards[longest] as CardDef).text_fa.length():
+			longest = id
+	runner.scene().call("_open_detail", longest)
+	await await_idle_frame()
+	var panel: Control = runner.scene().get_node("Overlay/Panel")
+	assert_float(panel.get_combined_minimum_size().y).is_less_equal(1280.0 - 40.0)
