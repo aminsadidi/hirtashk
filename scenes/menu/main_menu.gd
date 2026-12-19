@@ -22,6 +22,9 @@ const FLOAT_PIXELS: float = 12.0
 const FLOAT_SECONDS: float = 2.4
 const NAV_ICON_DIR: String = "res://assets/ui/icons/"
 const NAV_HEIGHT: float = 118.0
+const TOP_ICON: int = 30
+const TOP_ICON_ONLY: int = 38
+const TOP_ICON_BUTTON: float = 72.0
 ## اندازه‌ی منظره‌ی سنگر در بنر رویداد هفته.
 const EVENT_SCENERY: Vector2 = Vector2(150, 84)
 const EVENT_FONT: int = 23
@@ -91,6 +94,7 @@ func _ready() -> void:
 	_show_hero()
 	_build_wallet()
 	_add_nav_icons()
+	_add_top_icons()
 	_daily_button.pressed.connect(_on_daily_button)
 	UiMotion.add_press_bounce(_daily_button)
 	_maybe_show_daily()
@@ -186,6 +190,22 @@ func _add_nav_icons() -> void:
 		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.custom_minimum_size.y = NAV_HEIGHT
+
+
+## آیکن کوچک کنار متن دکمه‌های نوار بالا، هم‌سبک نوار پایین.
+func _add_top_icons() -> void:
+	var icons: Dictionary = {_settings_button: "settings", _contact_button: "mail", _account_button: "account", _quit_button: "quit"}
+	for button: Button in icons:
+		button.icon = load(NAV_ICON_DIR + String(icons[button]) + ".png")
+		button.add_theme_constant_override("icon_max_width", TOP_ICON)
+		button.add_theme_constant_override("h_separation", 6)
+	# تنظیمات و خروج نماد جهانی دارند: فقط آیکن، تا نوار بالا در ۷۲۰ پیکسل جا شود
+	for button: Button in [_settings_button, _quit_button]:
+		button.tooltip_text = button.text
+		button.text = ""
+		button.add_theme_constant_override("icon_max_width", TOP_ICON_ONLY)
+		button.custom_minimum_size.x = TOP_ICON_BUTTON
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 ## کیف سکه بالای منو: سکه‌ی طلایی و موجودی (بعد از جایزه‌ی روزانه می‌تپد).

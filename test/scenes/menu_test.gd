@@ -39,6 +39,15 @@ func test_main_menu_links_point_to_real_scenes() -> void:
 	assert_bool(ResourceLoader.exists(SubScreen.MAIN_MENU_SCENE)).is_true()
 
 
+func test_main_menu_top_bar_has_icons() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(MAIN_MENU)
+	for button_name: String in ["SettingsButton", "ContactButton", "AccountButton", "QuitButton"]:
+		assert_object((runner.find_child(button_name) as Button).icon).is_not_null()
+	var settings: Button = runner.find_child("SettingsButton")
+	assert_str(settings.text).is_empty() # فقط آیکن
+	assert_str(settings.tooltip_text).is_equal("MENU_SETTINGS") # کلید؛ راهنما خودکار ترجمه می‌شود
+
+
 func test_main_menu_buttons() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(MAIN_MENU)
 	for button_name: String in ["StoryButton", "PlayButton", "CollectionButton", "ChestsButton", "ShopButton", "MissionsButton", "TutorialButton", "SettingsButton", "ContactButton", "QuitButton"]:
