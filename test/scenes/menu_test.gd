@@ -91,6 +91,20 @@ func test_settings_slider_saves_value() -> void:
 	SettingsStore.new().apply()
 
 
+func test_settings_rows_have_their_icons() -> void:
+	var screen: Control = auto_free(load(SETTINGS).instantiate())
+	screen.set("settings_path", SETTINGS_PATH)
+	var runner: GdUnitSceneRunner = scene_runner(screen)
+	var kinds: Array[String] = []
+	for icon: Node in screen.find_children("*", "SettingsIcon", true, false):
+		kinds.append((icon as SettingsIcon).kind)
+	kinds.sort()
+	var expected: Array[String] = SettingsIcon.KINDS.duplicate()
+	expected.sort()
+	assert_array(kinds).is_equal(expected)
+	assert_object(runner).is_not_null()
+
+
 func test_persian_fonts_load() -> void:
 	for path: String in [
 		"res://assets/fonts/vazirmatn/Vazirmatn-Regular.ttf",
