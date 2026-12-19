@@ -236,3 +236,15 @@ func test_standard_screen_layout_is_unchanged() -> void:
 	await await_millis(200)
 	assert_bool((board.find_child("TallSpacer", true, false) as Control).visible).is_false()
 	assert_float(board.hand.position.y).is_equal_approx(60.0, 1.0)
+
+
+func test_end_turn_pulses_when_no_hand_card_is_affordable() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var board: Board = _board(runner)
+	var button: Button = runner.find_child("EndTurnButton")
+	board.set_farr(3, 3)
+	assert_bool(button.has_meta("nudge_tween")).is_false() # فرّ هست و کارتی بازی‌شدنی است
+	board.set_farr(3, 3, true)
+	assert_bool(button.has_meta("nudge_tween")).is_true() # فرّ مانده ولی هیچ کارتی جا نمی‌شود
+	board.set_farr(0, 3)
+	assert_bool(button.has_meta("nudge_tween")).is_true()

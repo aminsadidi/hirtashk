@@ -135,11 +135,11 @@ func _say(line: String) -> void:
 	_bubble.say(line, _top_bar)
 
 
-## فرّ باقی‌مانده؛ وقتی همه‌اش خرج شد دکمه‌ی پایان نوبت می‌تپد.
-func set_farr(current: int, maximum: int) -> void:
+## فرّ باقی‌مانده؛ وقتی همه‌اش خرج شد یا هیچ کارت دست با آن بازی‌شدنی نیست، دکمه‌ی پایان نوبت می‌تپد.
+func set_farr(current: int, maximum: int, nothing_to_play: bool = false) -> void:
 	_farr_label.text = Fa.digits(current)
 	_farr_orb.show_farr(current, maximum)
-	UiMotion.nudge(_end_turn_button, maximum > 0 and current == 0 and not _end_turn_button.disabled)
+	UiMotion.nudge(_end_turn_button, maximum > 0 and (current == 0 or nothing_to_play) and not _end_turn_button.disabled)
 
 
 func set_turn(turn: int) -> void:
@@ -408,13 +408,17 @@ func _settle() -> void:
 
 
 func _show_farr() -> void:
-	set_farr(session.farr_left(), session.state.players[0].farr)
-	_show_deck_left()
+	var left: int = session.farr_left()
+	var playable: bool = false
 	if hand is BattleHand:
 		for card: Card in (hand as BattleHand).cards():
 			if card is BoardCard:
+				var affordable: bool = int(card.card_info.get("cost", 0)) <= left
+				playable = playable or affordable
 				# در حین نبرد دست قفل است؛ کم‌رنگ‌کردنش فقط دست را مرده نشان می‌دهد.
-				(card as BoardCard).set_affordable(_busy or int(card.card_info.get("cost", 0)) <= session.farr_left())
+				(card as BoardCard).set_affordable(_busy or affordable)
+	set_farr(left, session.state.players[0].farr, not playable)
+	_show_deck_left()
 
 
 ## شمار کارت‌های مانده در دسته، بالای دکمه‌ی پایان نوبت.
