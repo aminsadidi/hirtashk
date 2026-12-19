@@ -22,6 +22,7 @@ CARD_ERA_MYTH,اسطوره
 CARD_KIND_HERO,قهرمان
 CARD_KIND_SOLDIER,سرباز
 CARD_POWER_FMT,قدرت: %s
+CARD_NO_ABILITY,توانایی ویژه ندارد؛ فقط قدرت
 CARD_RARITY_COMMON,معمولی
 CARD_RARITY_EPIC,حماسی
 CARD_RARITY_LEGENDARY,افسانه‌ای
