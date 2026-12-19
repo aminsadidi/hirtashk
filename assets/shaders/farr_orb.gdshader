@@ -4,6 +4,7 @@ shader_type canvas_item;
 
 uniform float fill : hint_range(0.0, 1.0) = 1.0;
 uniform float pulse : hint_range(0.0, 1.0) = 0.0;
+uniform int segments = 0; // فرّ نوبت: حلقه به همین تعداد بخش تقسیم می‌شود (۰ = پیوسته)
 
 float aa_fill(float d) {
 	float w = max(fwidth(d), 0.0001);
@@ -26,8 +27,15 @@ void fragment() {
 	// حلقه‌ی پیشرفت فرّ
 	float ring = abs(r - 0.7) - 0.045;
 	float ang = fract((a / 6.2831853) + 0.25);
-	vec3 ring_col = ang < fill ? vec3(1.0, 0.9, 0.55) : vec3(0.25, 0.2, 0.35);
-	col = mix(col, vec4(ring_col, 1.0), aa_fill(ring));
+	float on = step(ang, fill - 0.0001);
+	vec3 ring_col = mix(vec3(0.25, 0.2, 0.35), vec3(1.0, 0.9, 0.55) + 0.15 * sin(TIME * 4.0 - ang * 12.0), on);
+	float ring_a = aa_fill(ring);
+	if (segments > 1) {
+		float seg = fract(ang * float(segments));
+		float gap = 0.14;
+		ring_a *= smoothstep(0.0, 0.02, seg - gap * 0.5) * smoothstep(0.0, 0.02, 1.0 - gap * 0.5 - seg);
+	}
+	col = mix(col, vec4(ring_col, 1.0), ring_a);
 
 	// کره
 	float sphere = r - 0.6;
@@ -38,6 +46,14 @@ void fragment() {
 	vec3 body = mix(gold_hi, gold, smoothstep(0.0, 0.45, length(light)));
 	body = mix(body, gold_lo, smoothstep(0.3, 0.62, r));
 	body += vec3(1.0, 0.9, 0.6) * 0.25 * sin(a * 6.0 - TIME * 2.0) * smoothstep(0.35, 0.6, r);
+	// مایع فرّ درون کره: سطحش با فرّ مانده پایین می‌آید و موج می‌زند؛ بالای آن شیشه‌ی تیره
+	float surface = 0.6 - 1.2 * fill + 0.045 * sin(p.x * 7.0 + TIME * 3.0) + 0.02 * sin(p.x * 13.0 - TIME * 4.3);
+	float liquid = smoothstep(-0.02, 0.02, p.y - surface);
+	float sw = 0.5 + 0.5 * sin(a * 3.0 + r * 9.0 - TIME * 2.4);
+	body += vec3(1.0, 0.85, 0.45) * 0.18 * sw * liquid;
+	body += vec3(1.0, 0.95, 0.75) * 0.6 * exp(-abs(p.y - surface) * 40.0) * step(0.001, fill) * (1.0 - smoothstep(0.55, 0.6, r));
+	vec3 glass = vec3(0.1, 0.07, 0.2) + vec3(0.35, 0.25, 0.1) * smoothstep(0.62, 0.3, length(light)) * 0.4;
+	body = mix(glass, body, liquid);
 	vec3 dead = vec3(dot(body, vec3(0.3, 0.59, 0.11))) * 0.45;
 	body = mix(dead, body, live);
 	body += vec3(1.0) * pulse * 0.35;

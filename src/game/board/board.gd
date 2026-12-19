@@ -42,6 +42,7 @@ var _busy: bool = false
 var _left: bool = false
 var _time_left: float = TURN_SECONDS
 var _shown_turn: int = 0
+var _turn_pips: TurnPips
 var _opp_medallion: CommanderMedallion
 ## نمایش دوباره‌ی عقب‌افتاده تا کشیدن کارت تمام شود.
 var _render_after_drag: bool = false
@@ -68,6 +69,8 @@ func _ready() -> void:
 		side.can_move = _can_move
 		side.card_played.connect(_on_card_played.bind(i))
 		side.drop_rejected.connect(_on_drop_rejected.bind(i))
+	_turn_pips = TurnPips.new(MAX_TURNS)
+	_turn_label.add_sibling(_turn_pips)
 	set_turn(1)
 	set_farr(0, 0)
 	await get_tree().process_frame # صبر برای چیدمان کامل ظرف‌ها
@@ -134,6 +137,8 @@ func set_farr(current: int, maximum: int) -> void:
 
 func set_turn(turn: int) -> void:
 	_turn_label.text = tr("BOARD_TURN_FMT") % [Fa.digits(turn), Fa.digits(MAX_TURNS)]
+	if _turn_pips != null:
+		_turn_pips.set_turn(turn)
 	if turn > _shown_turn and _shown_turn > 0 and is_inside_tree():
 		Juice.sweep_banner(self, tr("BOARD_FINAL_TURN") if turn == MAX_TURNS else tr("BOARD_TURN_BANNER_FMT") % Fa.digits(turn))
 	_shown_turn = turn
