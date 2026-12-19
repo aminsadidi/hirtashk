@@ -10,6 +10,8 @@ const UP_COLOR: Color = Color(0.45, 1.0, 0.5)
 const DOWN_COLOR: Color = Color(1.0, 0.4, 0.4)
 const FLASH_SECONDS: float = 0.55
 const FLASH_COLOR: Color = Color(1.0, 0.85, 0.45)
+## جرقه‌ی دوم رو شدن کارت‌های رده‌ی بالا.
+const GOLD_COLOR: Color = Color(1.0, 0.68, 0.2)
 const BURST_AMOUNT: int = 36
 const BANNER_COLOR: Color = Color(1.0, 0.8, 0.38)
 const BANNER_HOLD: float = 0.7
