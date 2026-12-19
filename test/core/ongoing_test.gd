@@ -90,13 +90,13 @@ func test_sattar_khan_only_when_alone() -> void:
 	var s: MatchState = TestFixture.plain_board(6)
 	var sattar: CardInstance = TestFixture.to_hand(s, 0, "sattar_khan")
 	var s1: MatchState = RulesEngine.resolve_turn(s, _play(sattar.uid, 2), _none()).state
-	assert_int(_power(s1, 2, 0, sattar.uid)).is_equal(7)
+	assert_int(_power(s1, 2, 0, sattar.uid)).is_equal(6)
 	s1.phase = MatchState.PHASE_ACTION
 	var chapar: CardInstance = TestFixture.to_hand(s1, 0, "chapar")
 	var r: TurnResult = RulesEngine.resolve_turn(s1, _play(chapar.uid, 2), _none())
-	assert_int(_power(r.state, 2, 0, sattar.uid)).is_equal(3)
+	assert_int(_power(r.state, 2, 0, sattar.uid)).is_equal(2)
 	var last: GameEvent = r.events[r.events.size() - 2]
-	assert_dict(last.data).is_equal({"uid": sattar.uid, "delta": -4, "power": 3})
+	assert_dict(last.data).is_equal({"uid": sattar.uid, "delta": -4, "power": 2})
 
 
 func test_kourosh_buffs_all_own_cards_here() -> void:

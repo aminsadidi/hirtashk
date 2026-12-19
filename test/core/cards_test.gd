@@ -122,7 +122,7 @@ func test_arash_zeroes_self_and_buffs_other_allies() -> void:
 	assert_int(_pw(r.state, 0, other)).is_equal(1)
 
 
-func test_ayyar_plus_two_if_no_other_card_next_turn() -> void:
+func test_ayyar_plus_one_if_no_other_card_next_turn() -> void:
 	var s: MatchState = TestFixture.plain_board(2)
 	var ay: CardInstance = _give(s, 0, "ayyar")
 	var base: int = ay.power_base
@@ -130,7 +130,7 @@ func test_ayyar_plus_two_if_no_other_card_next_turn() -> void:
 	assert_int(_pw(s1, 0, ay)).is_equal(base)
 	var s2: MatchState = RulesEngine.begin_turn(s1).state
 	var s3: MatchState = RulesEngine.resolve_turn(s2, _none(), _none()).state
-	assert_int(_pw(s3, 0, ay)).is_equal(base + 2)
+	assert_int(_pw(s3, 0, ay)).is_equal(base + 1)
 
 
 func test_ayyar_no_bonus_if_other_card_played_here() -> void:
@@ -311,7 +311,7 @@ func test_bagher_khan_bonds_with_sattar_khan() -> void:
 	var lone: CardInstance = _put(s, 0, "bagher_khan", 1)
 	var r: MatchState = _settle(s)
 	assert_int(_pw(r, 0, bagher)).is_equal(5)
-	assert_int(_pw(r, 0, sattar)).is_equal(5)
+	assert_int(_pw(r, 0, sattar)).is_equal(4)
 	assert_int(_pw(r, 0, lone)).is_equal(3)
 
 

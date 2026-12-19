@@ -26,7 +26,7 @@ func test_target_kinds() -> void:
 	assert_str(_session("hirtashk").farman_target_kind()).is_equal("chosen_card_mine")
 	assert_str(_session("artemisia").farman_target_kind()).is_equal("chosen_card_mine")
 	assert_str(_session("gordafarid").farman_target_kind()).is_equal("chosen_card_enemy")
-	assert_str(_session("zal").farman_target_kind()).is_equal("chosen_destroyed_card_mine")
+	assert_str(_session("zal").farman_target_kind()).is_empty()
 	assert_str(_session("pourya_vali").farman_target_kind()).is_empty()
 
 
@@ -105,18 +105,6 @@ func test_gordafarid_targets_enemy_cards() -> void:
 	if enemy.is_empty():
 		return # همه‌ی کارت‌های حریف پنهان‌اند
 	assert_bool(s.set_farman(enemy[0], 0)).is_true()
-
-
-func test_zal_candidates_are_graveyard_cards() -> void:
-	var s: MatchSession = _session("zal")
-	assert_array(s.farman_candidates()).is_empty()
-	var dead: CardInstance = s.state.players[0].hand.pop_back()
-	s.state.players[0].graveyard.append(dead)
-	assert_array(s.farman_candidates()).contains_exactly([dead.uid])
-	assert_bool(s.set_farman(dead.uid, 0)).is_true()
-	var events: Array[GameEvent] = s.end_turn()
-	assert_bool(events.any(func(e: GameEvent) -> bool: return e.type == "card_returned")).is_true()
-	assert_array(s.state.players[0].graveyard).is_empty()
 
 
 func test_candidates_empty_after_use() -> void:

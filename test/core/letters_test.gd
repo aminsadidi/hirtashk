@@ -49,7 +49,8 @@ func test_rostam_letter_buffs_heroes_only() -> void:
 
 func test_letter_is_ignored_for_other_commanders() -> void:
 	var s: MatchState = _board("kaveh_letter", "zal")
-	assert_str(Farman.ability(s, 0)["effect"]).is_equal("return_destroyed")
+	assert_str(Farman.ability(s, 0)["effect"]).is_equal("add_power")
+	assert_str(Farman.ability(s, 0)["condition"]["era"]).is_equal("myth")
 
 
 func test_letter_validation_follows_letter_target() -> void:

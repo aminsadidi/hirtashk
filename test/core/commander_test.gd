@@ -64,17 +64,27 @@ func test_artemisia_moves_own_card() -> void:
 	assert_str(RulesEngine.validate_actions(s, 0, _acts([PlayAction.make_farman(c.uid, 0)]))).is_equal("bad_location")
 
 
-func test_zal_returns_destroyed_card_to_hand() -> void:
+func test_zal_adds_one_power_to_myth_cards_only() -> void:
+	var s: MatchState = _board("zal")
+	var myth: CardInstance = TestFixture.to_board(s, 0, "rakhsh", 0)
+	var other: CardInstance = TestFixture.to_board(s, 0, "javidan", 1)
+	var r: TurnResult = RulesEngine.resolve_turn(s, _acts([PlayAction.make_farman()]), _none())
+	assert_str(r.error).is_empty()
+	assert_int(RulesEngine.board_card(r.state, 0, myth.uid).power()).is_equal(4)
+	assert_int(RulesEngine.board_card(r.state, 0, other.uid).power()).is_equal(3)
+	assert_bool(r.state.players[0].farman_used).is_true()
+
+
+## مسیر return_destroyed فعلاً در هیچ فرماندهی استفاده نمی‌شود ولی در موتور مانده؛ مستقیم تست می‌شود.
+func test_return_destroyed_bonus_applies_only_with_amount() -> void:
 	var s: MatchState = _board("zal")
 	var dead: CardInstance = TestFixture.to_hand(s, 0, "rostam")
 	s.players[0].hand.erase(dead)
 	s.players[0].graveyard.append(dead)
-	var r: TurnResult = RulesEngine.resolve_turn(s, _acts([PlayAction.make_farman(dead.uid)]), _none())
-	assert_str(r.error).is_empty()
-	assert_object(RulesEngine.find_in(r.state.players[0].hand, dead.uid)).is_not_null()
-	assert_int(r.state.players[0].graveyard.size()).is_equal(0)
-	var back: CardInstance = RulesEngine.find_in(r.state.players[0].hand, dead.uid)
-	assert_int(back.power()).is_equal(back.power_base + 2)
+	var ctx: EffectContext = EffectContext.new()
+	ctx.state = s
+	assert_bool(Farman._return(ctx, 0, dead.uid, 2)).is_true()
+	assert_int(dead.power()).is_equal(dead.power_base + 2)
 
 
 func test_return_destroyed_without_amount_gives_no_bonus() -> void:

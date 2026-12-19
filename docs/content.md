@@ -8,7 +8,7 @@ Rarity: common / rare (soldiers), epic / legendary (heroes). Eras: `myth` اسط
 
 | id | name_fa | kind | rarity | era | cost | power | ability |
 |---|---|---|---|---|---|---|---|
-| kaveh | کاوه‌ی آهنگر | hero | epic | myth | 1 | 1 | ورود: کارت بعدی‌ات در این سنگر +۲ |
+| kaveh | کاوه‌ی آهنگر | hero | epic | myth | 2 | 1 | ورود: کارت بعدی‌ات در این سنگر +۲ |
 | tahmineh | تهمینه | hero | epic | myth | 2 | 2 | ورود: هزینه‌ی سهراب در دستت −۱ |
 | rakhsh | رخش | hero | epic | myth | 2 | 3 | پیوند: کنار رستم +۳ |
 | simorgh | سیمرغ | hero | legendary | myth | 3 | 4 | پایدار: اولین کارت نابودشده‌ات به دستت برمی‌گردد |
@@ -17,25 +17,25 @@ Rarity: common / rare (soldiers), epic / legendary (heroes). Eras: `myth` اسط
 | fereydun | فریدون | hero | epic | myth | 5 | 6 | ورود: قوی‌ترین کارت حریف در این سنگر −۳ |
 | arash | آرش کمانگیر | hero | legendary | myth | 4 | 3 | ورود: خودش ۰ می‌شود و هر کارت دیگرت در این سنگر +۳ |
 | rostam | رستم | hero | legendary | myth | 6 | 10 | پایدار: کارت‌های حریف در این سنگر قدرت اضافه نمی‌گیرند |
-| ayyar | عیار | soldier | common | myth | 1 | 1 | اگر نوبت بعد کارت دیگری اینجا نگذاری +۲ |
+| ayyar | عیار | soldier | common | myth | 1 | 1 | اگر نوبت بعد کارت دیگری اینجا نگذاری +۱ |
 | alborz_archer | کمانگیر البرز | soldier | common | myth | 1 | 1 | ورود: یک کارت حریف در این سنگر −۱ |
 | zurkhaneh_pahlavan | پهلوان زورخانه | soldier | common | myth | 2 | 2 | پیوند: کنار یک قهرمان اسطوره +۲ |
 | divband | دیوبند | soldier | rare | myth | 3 | 4 | ورود: یک کارت ۱ قدرتی حریف در این سنگر نابود شود |
 | yaqub_leys | یعقوب لیث | hero | epic | kings | 3 | 4 | ورود: اگر در این سنگر عقب باشی +۳ |
 | shapur | شاپور | hero | epic | kings | 4 | 3 | ورود: یک کارت حریف در این سنگر به دستش برمی‌گردد |
 | anushirvan | انوشیروان | hero | epic | kings | 3 | 4 | پایدار: قدرت کارت‌های تو در این سنگر کم نمی‌شود |
-| ariobarzan | آریوبرزن | hero | epic | kings | 4 | 4 | پایدار: حریف اینجا بیشتر از ۲ کارت نمی‌گذارد |
-| nader_shah | نادرشاه | hero | legendary | kings | 4 | 5 | ورود: یک کارت حریف را به سنگر دیگر ببر |
-| shah_abbas | شاه‌عباس | hero | epic | kings | 4 | 5 | ورود: یک کارت بکش |
-| kourosh | کوروش | hero | legendary | kings | 5 | 5 | پایدار: کارت‌های تو از هر دوره در این سنگر +۱ |
-| dariush | داریوش | hero | legendary | kings | 6 | 10 | پایدار: کارت‌های دیگر شاهان در این سنگر +۱ |
+| ariobarzan | آریوبرزن | hero | epic | kings | 4 | 5 | پایدار: حریف اینجا بیشتر از ۲ کارت نمی‌گذارد |
+| nader_shah | نادرشاه | hero | legendary | kings | 4 | 6 | ورود: یک کارت حریف را به سنگر دیگر ببر |
+| shah_abbas | شاه‌عباس | hero | epic | kings | 4 | 6 | ورود: یک کارت بکش |
+| kourosh | کوروش | hero | legendary | kings | 5 | 6 | پایدار: کارت‌های تو از هر دوره در این سنگر +۱ |
+| dariush | داریوش | hero | legendary | kings | 6 | 11 | پایدار: کارت‌های دیگر شاهان در این سنگر +۱ |
 | parsi_archer | کماندار پارسی | soldier | common | kings | 1 | 1 | ورود: یک کارت حریف در این سنگر −۱ |
 | persepolis_architect | معمار تخت جمشید | soldier | rare | kings | 2 | 2 | ورود: این سنگر برای تو یک خانه‌ی اضافه می‌گیرد |
 | javidan | جاویدان | soldier | common | kings | 2 | 3 | بار اول که نابود شود با قدرت ۱ برمی‌گردد |
 | sasanian_rider | سوار ساسانی | soldier | rare | kings | 3 | 4 | ورود: به سنگری با جای خالی بیشتر برو و +۱ |
 | elephant_rider | فیل‌سوار | soldier | rare | kings | 5 | 8 | - |
 | qaem_magham | قائم‌مقام فراهانی | hero | epic | modern | 1 | 1 | ورود: کارت بعدی‌ات −۱ فرّ |
-| sattar_khan | ستارخان | hero | epic | modern | 2 | 3 | پایدار: اگر تنها کارت تو در این سنگر باشد +۴ |
+| sattar_khan | ستارخان | hero | epic | modern | 2 | 2 | پایدار: اگر تنها کارت تو در این سنگر باشد +۴ |
 | bagher_khan | باقرخان | hero | epic | modern | 2 | 3 | پیوند: کنار ستارخان هر دو +۲ |
 | takhti | غلامرضا تختی | hero | epic | modern | 2 | 2 | ورود: ضعیف‌ترین کارت تو در هر سنگر +۱ |
 | amir_kabir | امیرکبیر | hero | legendary | modern | 3 | 3 | ورود: نوبت بعد +۱ فرّ |
@@ -74,4 +74,4 @@ Starter 12 (task 01): `kaveh, rakhsh, esfandiyar, rostam, parsi_archer, javidan,
 | gordafarid | گردآفرید | یک کارت حریف تا نوبت بعد رو نمی‌شود |
 | pourya_vali | پوریای ولی | همه‌ی کارت‌های ۱ و ۲ فرّی‌ات +۱ |
 | artemisia | آرتمیس | یک کارت خودت را بین دو سنگر جابه‌جا کن |
-| zal | زال | یک کارت نابودشده‌ات برمی‌گردد |
+| zal | زال | همه‌ی کارت‌های اسطوره‌ای‌ات +۱ |

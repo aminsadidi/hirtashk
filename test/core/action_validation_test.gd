@@ -6,7 +6,7 @@ func _v(s: MatchState, p: int, actions: Array[PlayAction]) -> String:
 
 
 func test_valid_actions() -> void:
-	var s: MatchState = TestFixture.empty_board(3)
+	var s: MatchState = TestFixture.empty_board(6)
 	var a: CardInstance = TestFixture.to_hand(s, 0, "kaveh")
 	var b: CardInstance = TestFixture.to_hand(s, 0, "rakhsh")
 	assert_str(_v(s, 0, [PlayAction.make(a.uid, 0), PlayAction.make(b.uid, 1)])).is_empty()
@@ -63,7 +63,7 @@ func test_tange_pars_has_three_slots() -> void:
 
 
 func test_hidden_location_play_allowed() -> void:
-	var s: MatchState = TestFixture.empty_board(1)
+	var s: MatchState = TestFixture.empty_board(2)
 	assert_bool(s.locations[2].revealed).is_false()
 	var a: CardInstance = TestFixture.to_hand(s, 0, "kaveh")
 	assert_str(_v(s, 0, [PlayAction.make(a.uid, 2)])).is_empty()
