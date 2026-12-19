@@ -62,3 +62,10 @@ func test_taking_the_card_back_returns_to_play_step() -> void:
 	assert_int(f.step).is_equal(TutorialFlow.PLAY)
 	assert_bool(f.observe(1, 1)).is_true()
 	assert_int(f.step).is_equal(TutorialFlow.END_TURN)
+
+
+func test_every_hint_is_at_most_ten_words() -> void:
+	# docs/ui-guidelines.md: آموزش نشان می‌دهد نه توضیح؛ هر راهنما حداکثر ده کلمه
+	for key: String in TutorialFlow.TEXT_KEYS + ["TUTORIAL_FINISH"]:
+		var words: PackedStringArray = String(TranslationServer.translate(key)).split(" ", false)
+		assert_int(words.size()).override_failure_message(key).is_less_equal(10)
