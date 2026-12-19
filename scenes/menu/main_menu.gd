@@ -1,3 +1,4 @@
+class_name HomeMenu
 extends Control
 ## منوی اصلی بازی.
 
@@ -95,13 +96,34 @@ func _ready() -> void:
 	_maybe_show_daily()
 
 
-## کارت قهرمان با هاله‌ی طلایی پشتش، که بالا و پایین می‌رود و آرام کج می‌شود (پارالاکس لایه‌ها).
+## پرسطح‌ترین کارت بازیکن (برابری: کارت پرقدرت‌تر، بعد شناسه)؛ بی‌کارت یا همه سطح ۱: رستم.
+static func hero_card(collection: Collection, db: ContentDb) -> String:
+	var best: String = HERO_ID
+	var best_level: int = 1
+	var ids: Array = collection.cards.keys()
+	ids.sort()
+	for id: String in ids:
+		var def: CardDef = db.cards.get(id) as CardDef
+		if def == null:
+			continue
+		var lv: int = collection.level_of(id)
+		var best_def: CardDef = db.cards.get(best) as CardDef
+		if lv > best_level or (lv == best_level and lv > 1 and best_def != null and def.power > best_def.power):
+			best = id
+			best_level = lv
+	return best
+
+
+## کارت قهرمان (پرسطح‌ترین کارت بازیکن، با تصویر رده‌اش) با هاله‌ی طلایی پشتش، که بالا و پایین می‌رود و آرام کج می‌شود.
 func _show_hero() -> void:
-	var def: CardDef = PlayerData.content().cards.get(HERO_ID) as CardDef
+	var db: ContentDb = PlayerData.content()
+	var collection: Collection = (save if save != null else PlayerData.load(save_path)).player.collection
+	var hero_id: String = hero_card(collection, db)
+	var def: CardDef = db.cards.get(hero_id) as CardDef
 	if def == null:
 		_hero.hide()
 		return
-	_hero.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def}
+	_hero.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": maxi(1, collection.level_of(hero_id))}
 	_hero.show_info()
 	_hero.can_be_interacted_with = false
 	_hero.scale = Vector2.ONE * HERO_SCALE
