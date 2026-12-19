@@ -91,3 +91,25 @@ func test_win_with_chest_fits_the_portrait_screen() -> void:
 	await await_idle_frame()
 	var menu: Control = screen.find_child("MenuButton")
 	assert_float(menu.get_global_rect().end.y).is_less_equal(screen.size.y)
+
+
+func test_loss_shows_a_tip_and_a_chest_replaces_it() -> void:
+	var screen: ResultScreen = _show(1, "locations")
+	var tip: Control = screen.find_child("TipPanel", true, false)
+	assert_bool(tip.visible).is_true()
+	assert_bool(ResultScreen.TIP_KEYS.has(_tip_key(screen))).is_true()
+	screen.show_chest("wood")
+	assert_bool(tip.visible).is_false()
+
+
+func test_win_shows_no_tip() -> void:
+	var screen: ResultScreen = _show(0, "locations")
+	assert_bool((screen.find_child("TipPanel", true, false) as Control).visible).is_false()
+
+
+func _tip_key(screen: ResultScreen) -> String:
+	var text: String = (screen.find_child("TipText", true, false) as Label).text
+	for key: String in ResultScreen.TIP_KEYS:
+		if tr(key) == text:
+			return key
+	return ""
