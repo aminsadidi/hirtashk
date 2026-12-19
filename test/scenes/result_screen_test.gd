@@ -113,3 +113,18 @@ func _tip_key(screen: ResultScreen) -> String:
 		if tr(key) == text:
 			return key
 	return ""
+
+
+func test_tall_screen_opens_space_above_the_title_and_moves_the_burst() -> void:
+	var screen: ResultScreen = _show(0, "locations")
+	var burst: Control = screen.find_child("Burst")
+	var burst_top: float = burst.position.y
+	screen.size = Vector2(720, 1600)
+	await await_idle_frame()
+	await await_idle_frame()
+	var spacer: Control = screen.find_child("TallSpacer", true, false)
+	assert_bool(spacer.visible).is_true()
+	assert_float(burst.position.y - burst_top).is_equal_approx((screen.find_child("TitleLabel") as Control).position.y, 1.0)
+	screen.size = Vector2(720, 1280)
+	await await_idle_frame()
+	assert_bool(spacer.visible).is_false()

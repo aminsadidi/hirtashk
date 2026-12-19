@@ -40,6 +40,9 @@ const ROW_STAMP_STEP: float = 0.22
 const ROW_STAMP_SCALE: float = 1.12
 ## نکته‌ی بازی پس از شکست یا مساوی، تا جای خالی صفحه چیزی برای دست بعد بدهد.
 const TIP_KEYS: Array[String] = ["RESULT_TIP_ERA", "RESULT_TIP_RETREAT", "RESULT_TIP_REVEAL", "RESULT_TIP_FARMAN", "RESULT_TIP_HIDDEN", "RESULT_TIP_FARR"]
+## از این بلندی به بعد (۲۰:۹) فاصله‌ی بالای عنوان باز می‌شود؛ نسبتش به فاصله‌ی پیش از دکمه‌ها.
+const TALL_SCREEN: float = 1400.0
+const TALL_TOP_RATIO: float = 0.6
 const TIP_BG: Color = Color(0.07, 0.09, 0.2, 0.85)
 const TIP_EDGE: Color = Color(0.36, 0.8, 0.76, 0.7)
 
@@ -67,6 +70,25 @@ func _ready() -> void:
 	_stake_pill = Pill.wrap(_stake, STAKE_BG, STAKE_EDGE) # هم‌رنگ دکمه‌ی رجز میدان
 	_stake.add_theme_color_override("font_color", STAKE_TEXT)
 	_add_tip()
+	_add_tall_spacer()
+
+
+## در گوشی‌های بلند (۲۰:۹) بخشی از فضای اضافه بالای عنوان می‌رود تا محتوا بالا نچسبد و
+## همه‌ی جای خالی میان صندوق و دکمه‌ها نیفتد. در ۱۲۸۰ پنهان است (جا تنگ است و فاصله‌ی VBox هم نمی‌گیرد).
+func _add_tall_spacer() -> void:
+	var spacer: Control = Control.new()
+	spacer.name = "TallSpacer"
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.size_flags_stretch_ratio = TALL_TOP_RATIO
+	_title.add_sibling(spacer)
+	spacer.get_parent().move_child(spacer, 0)
+	var fit: Callable = func() -> void: spacer.visible = size.y >= TALL_SCREEN
+	resized.connect(fit)
+	fit.call()
+	# پرتوها همراه عنوان پایین می‌آیند (در ۱۲۸۰ عنوان در y=۰ ستون است و جای پرتو عوض نمی‌شود).
+	var burst_top: float = _burst.position.y
+	(_title.get_parent() as Container).sort_children.connect(func() -> void: _burst.position.y = burst_top + _title.position.y)
 
 
 func _add_tip() -> void:
