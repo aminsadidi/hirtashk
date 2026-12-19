@@ -178,3 +178,20 @@ func test_opponent_header_never_says_bot() -> void:
 	assert_str(label.text).is_equal(tr("BOARD_OPPONENT"))
 	board.attach(_online_session(false))
 	assert_str(label.text).is_equal(tr("BOARD_OPPONENT"))
+
+
+func test_retreat_dialog_dims_board_and_defaults_to_no() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var board: Board = _board(runner)
+	board.attach(MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"]))
+	await await_millis(100)
+	var dialog: ConfirmationDialog = runner.find_child("RetreatDialog") as ConfirmationDialog
+	assert_str(dialog.dialog_text).contains("۱")
+	(runner.find_child("RetreatButton") as Button).pressed.emit()
+	await await_millis(300)
+	var dim: ColorRect = runner.find_child("StakeBar").find_children("*", "ColorRect", true, false)[0]
+	assert_bool(dim.visible).is_true()
+	assert_bool(dialog.get_cancel_button().has_focus()).is_true()
+	assert_str(dialog.get_ok_button().theme_type_variation).is_equal("RajazButton")
+	dialog.hide()
+	assert_bool(dim.visible).is_false()

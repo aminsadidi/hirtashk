@@ -7,7 +7,7 @@ BOARD_OPPONENT,حریف
 VS_LABEL,در برابر
 BOARD_RAJAZ,رجز
 BOARD_RETREAT,عقب‌نشینی
-BOARD_RETREAT_CONFIRM,عقب‌نشینی کنی؟ با گروی فعلی می‌بازی.
+BOARD_RETREAT_CONFIRM,عقب‌نشینی کنی؟ فقط گروی فعلی (×%s) را می‌بازی.
 BOARD_STAKE_FMT,گرو: ×%s
 BOARD_FINAL_TURN,نوبت آخر!
 BOARD_REVEAL_FIRST_ME,تو اول رو می‌کنی
