@@ -163,7 +163,7 @@ func _contents_text(product: Dictionary) -> String:
 		parts.append(tr("SHOP_CONTENT_COINS_FMT") % Fa.digits(product["coins"]))
 	if product["chest"] != "":
 		parts.append(tr("SHOP_CONTENT_CHEST_FMT") % tr(CHEST_NAMES[product["chest"]]))
-	return " + ".join(parts)
+	return "\n+ ".join(parts) # هر قلم در سطری جدا، تا متن وسط نام نشکند
 
 
 func _refresh() -> void:

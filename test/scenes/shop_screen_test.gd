@@ -115,3 +115,12 @@ func test_restore_button() -> void:
 	restore.pressed.emit()
 	assert_str(_status(runner)).is_equal("خریدها بازیابی شد")
 	assert_str(_button(runner, Store.STARTER_PACK).text).is_equal("خریداری شد")
+
+
+func test_starter_pack_lists_each_item_on_its_own_line() -> void:
+	var runner: GdUnitSceneRunner = _runner()
+	await await_idle_frame()
+	var row: Control = _button(runner, Store.STARTER_PACK).get_parent()
+	var contents: Label = row.get_child(1).get_child(1)
+	assert_str(contents.text).contains("\n+ ")
+	assert_int(contents.get_line_count()).is_equal(2)
