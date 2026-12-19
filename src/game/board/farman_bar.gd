@@ -11,10 +11,12 @@ const HOLD_SEC: float = 0.5
 ## مدال کمی از لبه‌ی دکمه بیرون می‌زند.
 const MEDALLION_SIZE: float = 104.0
 const MEDALLION_OVERHANG: float = 22.0
+const PLAQUE_SHADER: Shader = preload("res://assets/shaders/farman_plaque.gdshader")
 
 var _held_shown: bool = false
 var _press_id: int = 0
 var _medallion: CommanderMedallion
+var _plaque: ColorRect
 
 
 func _ready() -> void:
@@ -22,10 +24,29 @@ func _ready() -> void:
 	button_down.connect(_on_down)
 	button_up.connect(func() -> void: _press_id += 1)
 	UiMotion.add_press_bounce(self)
+	_add_plaque()
 	_medallion = CommanderMedallion.make(MEDALLION_SIZE)
 	add_child(_medallion)
 	resized.connect(_place_medallion)
 	_place_medallion()
+
+
+## لوح گره‌دار زیر متن (پس‌زمینه‌ی سبک دکمه شفاف می‌شود و فقط لبه‌ی طلایی‌اش می‌ماند).
+func _add_plaque() -> void:
+	_plaque = ColorRect.new()
+	_plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plaque.show_behind_parent = true
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = PLAQUE_SHADER
+	_plaque.material = mat
+	add_child(_plaque)
+	_plaque.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	resized.connect(func() -> void: mat.set_shader_parameter("box", size))
+	for st: String in ["normal", "hover", "pressed"]:
+		var style: StyleBox = get_theme_stylebox(st).duplicate()
+		if style is StyleBoxFlat:
+			(style as StyleBoxFlat).bg_color.a = 0.0
+		add_theme_stylebox_override(st, style)
 
 
 func _place_medallion() -> void:
@@ -47,6 +68,9 @@ func refresh(session: MatchSession, busy: bool, targeting: FarmanTargeting) -> v
 	disabled = busy or (targeting.mode == FarmanTargeting.Mode.IDLE and not startable)
 	_medallion.set_commander(session.farman_commander())
 	_medallion.set_state(not disabled and targeting.mode == FarmanTargeting.Mode.IDLE, used)
+	var mat: ShaderMaterial = _plaque.material as ShaderMaterial
+	mat.set_shader_parameter("ready", 1.0 if not disabled else 0.0)
+	mat.set_shader_parameter("used", 1.0 if used else 0.0)
 
 
 static func commander_name(session: MatchSession) -> String:
