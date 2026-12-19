@@ -12,6 +12,8 @@ static var taunts: Dictionary = {}
 ## سطحی که بات این نبرد واقعاً دارد (برای به‌روزرسانی مهارت پنهان پس از نبرد) و اینکه باس بود یا نه.
 static var current_level: int = 0
 static var current_boss: bool = false
+## نام حریف خوان جاری (عنوان خوان، مثل «دیو سپید») برای نوار بالای تخته و نمایش «در برابر».
+static var opponent_title: String = ""
 
 
 static func active() -> bool:
@@ -24,6 +26,7 @@ static func reset() -> void:
 	taunts = {}
 	current_level = 0
 	current_boss = false
+	opponent_title = ""
 
 
 ## جلسه‌ی خوان جاری؛ null اگر بازی داستانی نیست یا داده نامعتبر است.
@@ -41,6 +44,7 @@ static func make_session() -> MatchSession:
 	var deck: Array[String] = []
 	deck.assign(k["deck"])
 	taunts = k.get("taunts", {}) if k.get("taunts") is Dictionary else {}
+	opponent_title = str(k.get("title_fa", ""))
 	var save: SaveData = SaveStore.load_from(save_path)
 	var local: int = StoryData.local_khan(current_khan)
 	current_boss = story.is_boss(local)

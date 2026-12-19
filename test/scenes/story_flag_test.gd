@@ -88,3 +88,18 @@ func test_online_session_is_never_story() -> void:
 	var msg: Dictionary = JSON.parse_string(OnlineHelper.start_msg(offline.state))
 	var online: OnlineSession = OnlineSession.from_start(auto_free(OnlineClient.new()), msg)
 	assert_bool(online.story).is_false()
+
+
+func test_story_board_names_the_khan_opponent_and_plain_board_does_not() -> void:
+	StoryRun.current_khan = 2
+	var s: MatchSession = StoryRun.make_session()
+	var title: String = StoryRun.opponent_title
+	assert_str(title).is_not_empty()
+	var board: Board = scene_runner(BOARD).scene() as Board
+	board.attach(s)
+	await await_millis(100)
+	assert_str((board.find_child("OpponentLabel", true, false) as Label).text).is_equal(title)
+	board.attach(MatchSession.start_default()) # بازی سریع با عنوان مانده از خوان: همان «حریف»
+	assert_str((board.find_child("OpponentLabel", true, false) as Label).text).is_equal(tr("BOARD_OPPONENT"))
+	StoryRun.reset()
+	assert_str(StoryRun.opponent_title).is_empty()
