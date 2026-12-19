@@ -9,6 +9,12 @@ signal retreat_confirmed
 
 const PUNCH_COLOR: Color = Color(1.6, 0.7, 0.5)
 const DIALOG_SIZE: Vector2i = Vector2i(560, 240)
+const DIALOG_BUTTON: Vector2i = Vector2i(200, 76)
+## پرده‌ی تیره‌ی پشت پرسش عقب‌نشینی، تا صفحه‌ی نبرد عقب برود و پرسش جلو بیاید.
+const DIM_COLOR: Color = Color(0.02, 0.02, 0.08, 0.62)
+const DIM_LAYER: int = 90
+
+var _dim: ColorRect
 
 @onready var _stake_label: Label = %StakeLabel
 @onready var _rajaz_button: Button = %RajazButton
@@ -18,15 +24,16 @@ const DIALOG_SIZE: Vector2i = Vector2i(560, 240)
 
 func _ready() -> void:
 	_rajaz_button.pressed.connect(rajaz_pressed.emit)
-	_retreat_button.pressed.connect(_dialog.popup_centered)
+	_retreat_button.pressed.connect(_ask_retreat)
 	_dialog.confirmed.connect(retreat_confirmed.emit)
 	_dialog.title = tr("BOARD_RETREAT")
-	_dialog.dialog_text = tr("BOARD_RETREAT_CONFIRM")
 	_dialog.ok_button_text = tr("COMMON_YES")
 	_dialog.cancel_button_text = tr("COMMON_NO")
 	_dialog.min_size = DIALOG_SIZE
 	_dialog.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dialog.get_label().horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_style_dialog_buttons()
+	_add_dim()
 	UiMotion.add_press_bounce(_rajaz_button)
 	UiMotion.add_press_bounce(_retreat_button)
 
@@ -34,6 +41,7 @@ func _ready() -> void:
 ## برچسب گرو (با راهنمای گروی بعد اگر رجز در راه است) و فعال بودن دکمه‌ها.
 func refresh(session: MatchSession, busy: bool) -> void:
 	var text: String = tr("BOARD_STAKE_FMT") % Fa.digits(session.stake_now())
+	_dialog.dialog_text = tr("BOARD_RETREAT_CONFIRM") % Fa.digits(session.stake_now())
 	if session.stake_next() != session.stake_now():
 		text += " ← ×" + Fa.digits(session.stake_next())
 	if _stake_label.text != text and not _stake_label.text.is_empty():
@@ -52,3 +60,34 @@ func _punch_stake() -> void:
 	tween.parallel().tween_property(_stake_label, "modulate", PUNCH_COLOR, 0.12)
 	tween.tween_property(_stake_label, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(_stake_label, "modulate", Color.WHITE, 0.5)
+
+
+## «بله» (باختن) سرخ رجز است و «نه» طلایی؛ هر دو درشت و انگشت‌خور، بی قاب فوکوس.
+func _style_dialog_buttons() -> void:
+	var yes: Button = _dialog.get_ok_button()
+	yes.theme_type_variation = &"RajazButton"
+	_dialog.add_theme_constant_override("buttons_min_width", DIALOG_BUTTON.x)
+	_dialog.add_theme_constant_override("buttons_min_height", DIALOG_BUTTON.y)
+	for button: Button in [yes, _dialog.get_cancel_button()]:
+		button.add_theme_stylebox_override("focus", StyleBoxEmpty.new()) # قاب سفید فوکوس روی لمسی بی‌معناست
+		UiMotion.add_press_bounce(button)
+
+
+func _add_dim() -> void:
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.layer = DIM_LAYER
+	add_child(layer)
+	_dim = ColorRect.new()
+	_dim.color = DIM_COLOR
+	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dim.visible = false
+	layer.add_child(_dim)
+	_dialog.visibility_changed.connect(func() -> void: _dim.visible = _dialog.visible)
+
+
+func _ask_retreat() -> void:
+	_dim.modulate.a = 0.0
+	_dialog.popup_centered()
+	_dialog.get_cancel_button().grab_focus.call_deferred() # پیش‌فرض امن: «نه»
+	_dim.create_tween().tween_property(_dim, "modulate:a", 1.0, 0.2)
