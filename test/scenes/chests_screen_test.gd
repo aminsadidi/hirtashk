@@ -51,6 +51,16 @@ func test_slot_states_render() -> void:
 	assert_bool((_row(runner, 3)["button"] as Button).visible).is_false()
 
 
+func test_rows_stay_inside_the_column() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	await await_millis(1300) # پس از یک تیک ساعت که برچسب‌ها عوض می‌شوند
+	var slots: Control = runner.find_child("Slots")
+	for i: int in 4:
+		var panel: Control = _row(runner, i)["panel"]
+		assert_float(panel.size.x).is_equal_approx(slots.size.x, 0.5)
+		assert_float(panel.position.x).is_equal_approx(0.0, 0.5)
+
+
 func test_start_unlock_when_nothing_is_busy() -> void:
 	var runner: GdUnitSceneRunner = _screen(false)
 	var button: Button = _row(runner, 1)["button"]

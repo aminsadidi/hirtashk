@@ -86,8 +86,9 @@ func _build_rows() -> void:
 		bar.add_theme_stylebox_override("background", _bar_style(BAR_TRACK))
 		bar.add_theme_stylebox_override("fill", _bar_style(BAR_FILL))
 		var button: Button = Button.new()
-		button.custom_minimum_size = Vector2(200, 92)
-		button.add_theme_font_size_override("font_size", 30)
+		button.custom_minimum_size = Vector2(190, 84)
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER # نه کشیده تا بلندی ردیف
+		button.add_theme_font_size_override("font_size", 36)
 		button.add_theme_font_override("font", get_theme_default_font())
 		button.pressed.connect(_on_slot.bind(i))
 		UiMotion.add_press_bounce(button)
@@ -124,6 +125,8 @@ func _refresh() -> void:
 		busy = busy or chests.status(i, t) == "unlocking"
 	for i: int in ChestSlots.SIZE:
 		_refresh_row(i, chests, t, busy)
+	# برچسب‌های چندخطی یک لحظه پیش از شکستن خط پهن می‌شوند و قاب ردیف را پهن‌تر از ستون نگه می‌داشتند
+	_slots.queue_sort()
 
 
 func _refresh_row(i: int, chests: ChestSlots, t: int, busy: bool) -> void:
