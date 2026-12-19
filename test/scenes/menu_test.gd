@@ -168,3 +168,9 @@ func test_home_hero_is_highest_level_card() -> void:
 	assert_str(HomeMenu.hero_card(col, db)).is_equal("kaveh")
 	col.cards["arash"]["level"] = 7
 	assert_str(HomeMenu.hero_card(col, db)).is_equal("arash")
+
+
+func test_hero_card_grows_on_tall_showcase_only() -> void:
+	assert_float(HomeMenu.hero_scale_for(309.0, 140.0)).is_equal(2.5)
+	assert_float(HomeMenu.hero_scale_for(629.0, 140.0)).is_equal(3.2)
+	assert_float(HomeMenu.hero_scale_for(500.0, 0.0)).is_equal(2.5)
