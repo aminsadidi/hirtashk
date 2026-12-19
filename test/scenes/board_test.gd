@@ -197,6 +197,17 @@ func test_retreat_dialog_dims_board_and_defaults_to_no() -> void:
 	assert_bool(dim.visible).is_false()
 
 
+func test_retreat_dialog_has_a_closed_gold_frame() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var dialog: ConfirmationDialog = runner.find_child("RetreatDialog") as ConfirmationDialog
+	# پنجره‌ی شفاف تا گوشه‌های گرد روی مربع تیره ننشینند؛ لبه‌ی طلایی پایین و کناره‌ها روی خود پنل است.
+	assert_bool(dialog.transparent_bg).is_true()
+	var panel: StyleBoxFlat = dialog.get_theme_stylebox("panel", "AcceptDialog")
+	assert_int(panel.border_width_bottom).is_greater(0)
+	assert_int(panel.border_width_left).is_greater(0)
+	assert_int(dialog.get_theme_constant("close_h_offset")).is_greater(30)
+
+
 func test_deck_pile_and_opponent_hand_count() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(BOARD)
 	var session: MatchSession = MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
