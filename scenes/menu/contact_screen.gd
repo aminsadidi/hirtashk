@@ -1,6 +1,7 @@
 extends SubScreen
 ## صفحه‌ی «تماس با ما»: ایمیل و تلفن پشتیبانی (قانون مایکت). بدون نیاز به اینترنت.
 
+const ABOUT_SCENE: String = "res://scenes/menu/about_screen.tscn"
 const ICON_DIR: String = "res://assets/ui/icons/"
 ## هر راه تماس یک کاشی جدا با نشان گرد؛ رنگ‌ها مات‌اند (قانون متن فارسی).
 const ROW_BG: Color = Color(0.05, 0.06, 0.17)
@@ -12,6 +13,7 @@ const ICON_SIZE: float = 44.0
 
 @onready var _email_value: Label = %EmailValue
 @onready var _phone_value: Label = %PhoneValue
+@onready var _about_button: Button = %AboutButton
 @onready var _back_button: Button = %BackButton
 @onready var _title: Label = %Title
 @onready var _panel: PanelContainer = $Column/Panel
@@ -20,11 +22,13 @@ const ICON_SIZE: float = 44.0
 func _ready() -> void:
 	_email_value.text = SupportInfo.display(SupportInfo.EMAIL)
 	_phone_value.text = SupportInfo.display(SupportInfo.PHONE)
+	_about_button.pressed.connect(func() -> void: ScreenTransition.go(get_tree(), ABOUT_SCENE))
 	_back_button.pressed.connect(go_back)
+	UiMotion.add_press_bounce(_about_button)
 	UiMotion.add_press_bounce(_back_button)
 	_make_row($Column/Panel/Body/EmailLabel, _email_value, "mail")
 	_make_row($Column/Panel/Body/PhoneLabel, _phone_value, "phone")
-	UiMotion.play_intro([_title, _panel, _back_button])
+	UiMotion.play_intro([_title, _panel, _about_button, _back_button])
 
 
 ## عنوان و مقدار یک راه تماس را در کاشی‌ای با نشان گرد آیکن می‌گذارد.
