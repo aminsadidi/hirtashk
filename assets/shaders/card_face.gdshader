@@ -300,5 +300,6 @@ void fragment() {
 
 	float grey = dot(col.rgb, vec3(0.3, 0.59, 0.11));
 	col.rgb = mix(col.rgb, vec3(grey) * 0.72, dim * 0.6);
-	COLOR = col;
+	// با COLOR ورودی ضرب می‌شود تا modulate گره (کارت قفل، کارت گران، محو شدن) روی شیدر هم اثر کند.
+	COLOR = col * COLOR;
 }
