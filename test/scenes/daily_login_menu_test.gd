@@ -74,3 +74,6 @@ func test_claimed_days_carry_a_stamp() -> void:
 	var later: PanelContainer = auto_free(RewardTile.make("x", "y", "", "later"))
 	assert_object(claimed.find_child("Stamp", true, false)).is_not_null()
 	assert_object(later.find_child("Stamp", true, false)).is_null()
+	# یک نشانه کافی است: عنوان روز تیک دوم نمی‌گیرد.
+	var titles: Array = claimed.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert_bool(titles.any(func(t: String) -> bool: return t.contains("✓"))).is_false()
