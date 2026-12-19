@@ -13,6 +13,9 @@ extends PanelContainer
 @onready var _tile_art: ColorRect = %TileArt
 
 
+const POWER_POP: float = 1.45
+const POWER_UP_TINT: Color = Color(0.6, 1.0, 0.9)
+const POWER_DOWN_TINT: Color = Color(1.0, 0.5, 0.45)
 const FLIP_HALF: float = 0.14
 const PREVIEW_COLOR: Color = Color(1.0, 0.86, 0.45)
 ## وقتی کارتی کشیده می‌شود، لاین‌هایی که می‌پذیرند قاب طلایی تپنده می‌گیرند.
@@ -38,8 +41,8 @@ var _backdrop: ColorRect
 func _ready() -> void:
 	_tile_art.material = LocationLook.tile_material("")
 	_add_backdrop()
-	opponent_side.power_changed.connect(_show_power.bind(opponent_power))
-	player_side.power_changed.connect(_show_power.bind(player_power))
+	opponent_side.power_changed.connect(_show_power.bind(opponent_power, -1, false))
+	player_side.power_changed.connect(_show_power.bind(player_power, -1, false))
 	_show_power(0, opponent_power)
 	_show_power(0, player_power)
 
@@ -156,10 +159,26 @@ func show_preview(mine: int, theirs: int) -> void:
 	_show_power(theirs, opponent_power, _theirs)
 
 
-func _show_power(total: int, label: Label, now: int = -1) -> void:
+## pop = false برای جمع خام کارت‌ها (سیگنال سمت): نه می‌پرد نه عدد پایه‌ی پرش را عوض می‌کند.
+func _show_power(total: int, label: Label, now: int = -1, pop: bool = true) -> void:
+	var before: int = int(label.get_meta("shown", total))
+	if pop:
+		label.set_meta("shown", total)
 	label.text = Fa.digits(total)
 	var preview: bool = now >= 0 and now != total
 	label.add_theme_color_override("font_color", PREVIEW_COLOR if preview else Color.WHITE)
+	if pop and total != before and is_inside_tree():
+		_pop_power(label, total > before)
+
+
+## عدد قدرت سنگر وقتی عوض می‌شود می‌پرد: بالا رفتن درشت و فیروزه‌ای، پایین آمدن کوچک و سرخ.
+func _pop_power(label: Label, up: bool) -> void:
+	label.pivot_offset = label.size / 2.0
+	label.scale = Vector2.ONE * (POWER_POP if up else 0.8)
+	label.modulate = POWER_UP_TINT if up else POWER_DOWN_TINT
+	var t: Tween = label.create_tween().set_parallel()
+	t.tween_property(label, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(label, "modulate", Color.WHITE, 0.45)
 
 
 ## پایان مسابقه: نیمه‌ی برنده‌ی این سنگر (پایین = ما، بالا = حریف) طلایی یا سرخ روشن می‌شود و کاشی می‌کوبد.
