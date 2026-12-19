@@ -121,6 +121,13 @@ func test_mission_title_gets_full_row_width() -> void:
 		assert_int((row["text"] as Label).get_line_count()).is_equal(1)
 
 
+func test_mission_list_sits_centred_on_tall_screens() -> void:
+	var list: VBoxContainer = (load(MISSIONS).instantiate() as Control).find_child("List")
+	auto_free(list.owner)
+	assert_int(list.alignment).is_equal(BoxContainer.ALIGNMENT_CENTER)
+	assert_bool(list.size_flags_vertical & Control.SIZE_EXPAND != 0).is_true()
+
+
 func test_missions_claim_button_gives_coins_once() -> void:
 	var data: SaveData = PlayerData.load(PATH)
 	Missions.ensure(data.missions, NOW, 1)

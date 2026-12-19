@@ -50,6 +50,7 @@ script = ExtResource("ornament")
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+alignment = 1
 theme_override_constants/separation = 18
 
 [node name="RefreshLabel" type="Label" parent="Column"]
