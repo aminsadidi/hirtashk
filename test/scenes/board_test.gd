@@ -209,3 +209,30 @@ func test_deck_pile_and_opponent_hand_count() -> void:
 	(runner.find_child("EndTurnButton") as Button).pressed.emit()
 	await await_millis(800)
 	assert_int(pile.count).is_equal(session.state.players[0].deck.size())
+
+
+func _board_in(height: float) -> Board:
+	var frame: Control = auto_free(Control.new())
+	frame.size = Vector2(720, height)
+	add_child(frame)
+	var board: Board = load(BOARD).instantiate()
+	frame.add_child(board)
+	return board
+
+
+func test_tall_screen_puts_hand_above_bottom_bar_and_centers_lanes() -> void:
+	var board: Board = _board_in(1600)
+	await await_millis(200)
+	var hand_area: Control = board.hand.get_parent()
+	var spacer: Control = board.find_child("TallSpacer", true, false)
+	assert_bool(spacer.visible).is_true()
+	assert_float(spacer.size.y).is_greater(50.0)
+	# دست همان فاصله‌ی ۱۲۸۰ را تا پایین ناحیه‌اش دارد، نه اینکه وسط صفحه بماند
+	assert_float(hand_area.size.y - board.hand.position.y).is_equal_approx(240.0, 1.0)
+
+
+func test_standard_screen_layout_is_unchanged() -> void:
+	var board: Board = _board_in(1280)
+	await await_millis(200)
+	assert_bool((board.find_child("TallSpacer", true, false) as Control).visible).is_false()
+	assert_float(board.hand.position.y).is_equal_approx(60.0, 1.0)
