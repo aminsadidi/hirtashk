@@ -121,6 +121,13 @@ RESULT_REASON_TOTAL,با قدرت کل بیشتر
 RESULT_YOU,تو
 RESULT_OPP,حریف
 RESULT_WIN,پیروزی!
+RESULT_TIP_TITLE,نکته
+RESULT_TIP_ERA,سه کارت از یک دوره در یک سنگر، ۳ قدرت اضافه به آن سنگر می‌دهند.
+RESULT_TIP_RETREAT,اگر بازی به ضررت است عقب‌نشینی کن؛ فقط گروی فعلی را می‌بازی.
+RESULT_TIP_REVEAL,هر کس قدرت کل بیشتری دارد، کارت‌هایش زودتر رو می‌شوند.
+RESULT_TIP_FARMAN,فرمان فرمانده را فقط یک بار در هر بازی داری؛ برای لحظه‌ی درست نگهش دار.
+RESULT_TIP_HIDDEN,روی سنگر پنهان هم می‌شود کارت گذاشت، ولی اثر سنگر تا رو شدنش کار نمی‌کند.
+RESULT_TIP_FARR,فرّی که خرج نکنی از دست می‌رود؛ هر نوبت از همه‌ی فرّت استفاده کن.
 SETTINGS_HAPTICS,لرزش
 SETTINGS_LIGHT_FX,جلوه‌های سبک (گوشی ضعیف)
 SETTINGS_MUSIC,موسیقی

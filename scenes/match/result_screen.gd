@@ -38,8 +38,14 @@ const CHEST_ART_SIZE: Vector2 = Vector2(200, 150)
 const ROW_STAMP_DELAY: float = 0.55
 const ROW_STAMP_STEP: float = 0.22
 const ROW_STAMP_SCALE: float = 1.12
+## نکته‌ی بازی پس از شکست یا مساوی، تا جای خالی صفحه چیزی برای دست بعد بدهد.
+const TIP_KEYS: Array[String] = ["RESULT_TIP_ERA", "RESULT_TIP_RETREAT", "RESULT_TIP_REVEAL", "RESULT_TIP_FARMAN", "RESULT_TIP_HIDDEN", "RESULT_TIP_FARR"]
+const TIP_BG: Color = Color(0.07, 0.09, 0.2, 0.85)
+const TIP_EDGE: Color = Color(0.36, 0.8, 0.76, 0.7)
 
 var _stake_pill: Control
+var _tip: PanelContainer
+var _tip_text: Label
 
 @onready var _title: Label = %TitleLabel
 @onready var _reason: Label = %ReasonLabel
@@ -60,6 +66,42 @@ func _ready() -> void:
 	UiMotion.add_press_bounce(_menu)
 	_stake_pill = Pill.wrap(_stake, STAKE_BG, STAKE_EDGE) # هم‌رنگ دکمه‌ی رجز میدان
 	_stake.add_theme_color_override("font_color", STAKE_TEXT)
+	_add_tip()
+
+
+func _add_tip() -> void:
+	_tip = PanelContainer.new()
+	_tip.name = "TipPanel"
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = TIP_BG
+	style.border_color = TIP_EDGE
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(22)
+	style.set_content_margin_all(18)
+	_tip.add_theme_stylebox_override("panel", style)
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	var head: Label = Label.new()
+	head.text = "RESULT_TIP_TITLE"
+	head.theme_type_variation = &"AccentLabel"
+	head.add_theme_font_size_override("font_size", 28)
+	_tip_text = Label.new()
+	_tip_text.name = "TipText"
+	_tip_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tip_text.add_theme_font_size_override("font_size", 28)
+	box.add_child(head)
+	box.add_child(_tip_text)
+	_tip.add_child(box)
+	_tip.hide()
+	_chest.add_sibling(_tip)
+
+
+## نکته فقط وقتی جای صندوق خالی است (شکست یا مساوی بی‌جایزه).
+func _show_tip(visible_now: bool, index: int = -1) -> void:
+	_tip.visible = visible_now
+	if visible_now:
+		var i: int = index if index >= 0 else randi() % TIP_KEYS.size()
+		_tip_text.text = tr(TIP_KEYS[i])
 
 
 ## «win» / «loss» / «draw» از دید بازیکن ۰.
@@ -92,7 +134,8 @@ func show_result(state: MatchState) -> void:
 		row.set_meta("won", RulesEngine.location_power(state, i, 0) > RulesEngine.location_power(state, i, 1))
 		_rows.add_child(row)
 	show()
-	var items: Array[Control] = [_reason, _stake_pill, _rows, _again, _menu]
+	_show_tip(kind != "win" and not _chest.visible)
+	var items: Array[Control] = [_reason, _stake_pill, _rows, _tip, _again, _menu]
 	UiMotion.play_intro(items)
 	_play_mood(kind)
 	_stamp_rows()
@@ -179,6 +222,7 @@ func show_chest(type: String) -> void:
 		return
 	_chest.text = tr("RESULT_CHEST_FMT") % tr(CHEST_NAMES[type])
 	_chest.show()
+	_tip.hide()
 	_show_chest_art(type)
 	_chest.scale = Vector2(0.4, 0.4)
 	_chest.create_tween().tween_property(_chest, "scale", Vector2.ONE, 0.5) \
