@@ -70,10 +70,10 @@ FARMAN_BANNER_FMT,فرمان %s!
 FARMAN_BTN_FMT,فرمان: %s
 FARMAN_CANCEL,لغو فرمان
 FARMAN_DESC_ARTEMISIA,یک کارت خودت را به سنگر دیگر ببر
-FARMAN_DESC_GORDAFARID,یک کارت حریف تا نوبت بعد پنهان می‌شود
-FARMAN_DESC_HIRTASHK,یک کارت خودت +۳
+FARMAN_DESC_GORDAFARID,یک کارت حریف تا دو نوبت پنهان می‌شود
+FARMAN_DESC_HIRTASHK,یک کارت خودت +۲
 FARMAN_DESC_POURYA_VALI,همه‌ی کارت‌های ۱ و ۲ فرّی‌ات +۱
-FARMAN_DESC_ZAL,یک کارت نابودشده‌ات به دستت برمی‌گردد
+FARMAN_DESC_ZAL,یک کارت نابودشده‌ات با +۲ قدرت به دستت برمی‌گردد
 FARMAN_FIZZLED,فرمان بی‌اثر شد
 FARMAN_GRAVE_ITEM_FMT,%s · قدرت %s
 FARMAN_HINT_CARD,یک کارت را انتخاب کن
@@ -167,13 +167,13 @@ HIRTASHK_AGE_TEEN,نوجوان
 HIRTASHK_AGE_YOUNG,جوان
 HIRTASHK_AGE_SAGE,خردمند
 COMMANDER_DESC_HIRTASHK,فرمانش از نامه‌ی مجهز می‌آید
-COMMANDER_DESC_GORDAFARID,یک کارت رو‌شده‌ی حریف را یک نوبت از کار می‌اندازد
+COMMANDER_DESC_GORDAFARID,یک کارت رو‌شده‌ی حریف را دو نوبت از کار می‌اندازد
 COMMANDER_DESC_POURYA_VALI,یک قدرت به همه‌ی کارت‌های تو با هزینه‌ی ۲ یا کمتر می‌دهد
 COMMANDER_DESC_ARTEMISIA,یکی از کارت‌هایت را به سنگر دیگر می‌برد
-COMMANDER_DESC_ZAL,یک کارت نابودشده‌ات را به دست برمی‌گرداند
-LETTER_DESC_SIMORGH_LETTER,سه قدرت به یک کارت دلخواه تو می‌دهد
+COMMANDER_DESC_ZAL,یک کارت نابودشده‌ات را با +۲ قدرت به دست برمی‌گرداند
+LETTER_DESC_SIMORGH_LETTER,دو قدرت به یک کارت دلخواه تو می‌دهد
 LETTER_DESC_KAVEH_LETTER,یک قدرت به همه‌ی کارت‌های تو با هزینه‌ی ۳ یا کمتر می‌دهد
-LETTER_DESC_ROSTAM_LETTER,دو قدرت به همه‌ی قهرمان‌های تو می‌دهد
+LETTER_DESC_ROSTAM_LETTER,یک قدرت به همه‌ی قهرمان‌های تو می‌دهد
 BOARD_OPPONENT_READY,حریف آماده است
 BOARD_WAITING_OPPONENT,منتظر حریف…
 MENU_ONLINE,بازی آنلاین

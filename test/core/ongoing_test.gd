@@ -67,7 +67,7 @@ func test_esfandiyar_power_is_never_reduced() -> void:
 	var esf: CardInstance = TestFixture.to_board(s, 1, "esfandiyar", 0)
 	var archer: CardInstance = TestFixture.to_hand(s, 0, "parsi_archer")
 	var r: TurnResult = RulesEngine.resolve_turn(s, _play(archer.uid, 0), _none())
-	assert_int(_power(r.state, 0, 1, esf.uid)).is_equal(5)
+	assert_int(_power(r.state, 0, 1, esf.uid)).is_equal(6)
 	for e: GameEvent in r.events:
 		assert_str(e.type).is_not_equal("power_changed")
 

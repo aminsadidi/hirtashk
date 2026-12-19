@@ -18,16 +18,16 @@ func _none() -> Array[PlayAction]:
 	return _acts([])
 
 
-func test_hirtashk_chosen_card_plus_three() -> void:
+func test_hirtashk_chosen_card_plus_two() -> void:
 	var s: MatchState = _board("hirtashk")
 	var c: CardInstance = TestFixture.to_hand(s, 0, "javidan")
 	var r: TurnResult = RulesEngine.resolve_turn(s, _acts([PlayAction.make(c.uid, 1), PlayAction.make_farman(c.uid)]), _none())
 	assert_str(r.error).is_empty()
-	assert_int(RulesEngine.board_card(r.state, 0, c.uid).power()).is_equal(6)
+	assert_int(RulesEngine.board_card(r.state, 0, c.uid).power()).is_equal(5)
 	assert_bool(r.state.players[0].farman_used).is_true()
 
 
-func test_gordafarid_hides_enemy_card_until_next_turn() -> void:
+func test_gordafarid_hides_enemy_card_for_two_turns() -> void:
 	var s: MatchState = _board("gordafarid")
 	var foe: CardInstance = TestFixture.to_board(s, 1, "javidan", 0)
 	assert_int(RulesEngine.location_power(s, 0, 1)).is_equal(3)
@@ -37,7 +37,9 @@ func test_gordafarid_hides_enemy_card_until_next_turn() -> void:
 	var s4: MatchState = RulesEngine.begin_turn(r.state).state
 	assert_int(RulesEngine.location_power(s4, 0, 1)).is_equal(0)
 	var s5: MatchState = RulesEngine.begin_turn(RulesEngine.resolve_turn(s4, _none(), _none()).state).state
-	assert_int(RulesEngine.location_power(s5, 0, 1)).is_equal(3)
+	assert_int(RulesEngine.location_power(s5, 0, 1)).is_equal(0)
+	var s6: MatchState = RulesEngine.begin_turn(RulesEngine.resolve_turn(s5, _none(), _none()).state).state
+	assert_int(RulesEngine.location_power(s6, 0, 1)).is_equal(3)
 	assert_str(RulesEngine.validate_actions(s, 0, _acts([PlayAction.make_farman(999)]))).is_equal("bad_target")
 
 
@@ -71,6 +73,20 @@ func test_zal_returns_destroyed_card_to_hand() -> void:
 	assert_str(r.error).is_empty()
 	assert_object(RulesEngine.find_in(r.state.players[0].hand, dead.uid)).is_not_null()
 	assert_int(r.state.players[0].graveyard.size()).is_equal(0)
+	var back: CardInstance = RulesEngine.find_in(r.state.players[0].hand, dead.uid)
+	assert_int(back.power()).is_equal(back.power_base + 2)
+
+
+func test_return_destroyed_without_amount_gives_no_bonus() -> void:
+	var s: MatchState = _board("zal")
+	var dead: CardInstance = TestFixture.to_hand(s, 0, "rostam")
+	s.players[0].hand.erase(dead)
+	s.players[0].graveyard.append(dead)
+	var ctx: EffectContext = EffectContext.new()
+	ctx.state = s
+	assert_bool(Farman._return(ctx, 0, dead.uid)).is_true()
+	assert_int(dead.power_mods).is_equal(0)
+	assert_int(dead.power()).is_equal(dead.power_base)
 
 
 func test_second_farman_rejected() -> void:

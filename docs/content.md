@@ -11,24 +11,24 @@ Rarity: common / rare (soldiers), epic / legendary (heroes). Eras: `myth` اسط
 | kaveh | کاوه‌ی آهنگر | hero | epic | myth | 1 | 1 | ورود: کارت بعدی‌ات در این سنگر +۲ |
 | tahmineh | تهمینه | hero | epic | myth | 2 | 2 | ورود: هزینه‌ی سهراب در دستت −۱ |
 | rakhsh | رخش | hero | epic | myth | 2 | 3 | پیوند: کنار رستم +۳ |
-| simorgh | سیمرغ | hero | legendary | myth | 3 | 3 | پایدار: اولین کارت نابودشده‌ات به دستت برمی‌گردد |
+| simorgh | سیمرغ | hero | legendary | myth | 3 | 4 | پایدار: اولین کارت نابودشده‌ات به دستت برمی‌گردد |
 | sohrab | سهراب | hero | epic | myth | 4 | 7 | اگر رستمِ حریف در همین سنگر باشد −۴ |
-| esfandiyar | اسفندیار | hero | epic | myth | 4 | 5 | پایدار: قدرتش کم نمی‌شود |
+| esfandiyar | اسفندیار | hero | epic | myth | 4 | 6 | پایدار: قدرتش کم نمی‌شود |
 | fereydun | فریدون | hero | epic | myth | 5 | 6 | ورود: قوی‌ترین کارت حریف در این سنگر −۳ |
-| arash | آرش کمانگیر | hero | legendary | myth | 5 | 3 | ورود: خودش ۰ می‌شود و هر کارت دیگرت در این سنگر +۳ |
+| arash | آرش کمانگیر | hero | legendary | myth | 4 | 3 | ورود: خودش ۰ می‌شود و هر کارت دیگرت در این سنگر +۳ |
 | rostam | رستم | hero | legendary | myth | 6 | 10 | پایدار: کارت‌های حریف در این سنگر قدرت اضافه نمی‌گیرند |
 | ayyar | عیار | soldier | common | myth | 1 | 1 | اگر نوبت بعد کارت دیگری اینجا نگذاری +۲ |
 | alborz_archer | کمانگیر البرز | soldier | common | myth | 1 | 1 | ورود: یک کارت حریف در این سنگر −۱ |
 | zurkhaneh_pahlavan | پهلوان زورخانه | soldier | common | myth | 2 | 2 | پیوند: کنار یک قهرمان اسطوره +۲ |
 | divband | دیوبند | soldier | rare | myth | 3 | 4 | ورود: یک کارت ۱ قدرتی حریف در این سنگر نابود شود |
 | yaqub_leys | یعقوب لیث | hero | epic | kings | 3 | 4 | ورود: اگر در این سنگر عقب باشی +۳ |
-| shapur | شاپور | hero | epic | kings | 4 | 4 | ورود: یک کارت حریف در این سنگر به دستش برمی‌گردد |
-| anushirvan | انوشیروان | hero | epic | kings | 3 | 3 | پایدار: قدرت کارت‌های تو در این سنگر کم نمی‌شود |
-| ariobarzan | آریوبرزن | hero | epic | kings | 4 | 3 | پایدار: حریف اینجا بیشتر از ۲ کارت نمی‌گذارد |
+| shapur | شاپور | hero | epic | kings | 4 | 3 | ورود: یک کارت حریف در این سنگر به دستش برمی‌گردد |
+| anushirvan | انوشیروان | hero | epic | kings | 3 | 4 | پایدار: قدرت کارت‌های تو در این سنگر کم نمی‌شود |
+| ariobarzan | آریوبرزن | hero | epic | kings | 4 | 4 | پایدار: حریف اینجا بیشتر از ۲ کارت نمی‌گذارد |
 | nader_shah | نادرشاه | hero | legendary | kings | 4 | 5 | ورود: یک کارت حریف را به سنگر دیگر ببر |
 | shah_abbas | شاه‌عباس | hero | epic | kings | 4 | 5 | ورود: یک کارت بکش |
 | kourosh | کوروش | hero | legendary | kings | 5 | 5 | پایدار: کارت‌های تو از هر دوره در این سنگر +۱ |
-| dariush | داریوش | hero | legendary | kings | 6 | 9 | پایدار: کارت‌های دیگر شاهان در این سنگر +۱ |
+| dariush | داریوش | hero | legendary | kings | 6 | 10 | پایدار: کارت‌های دیگر شاهان در این سنگر +۱ |
 | parsi_archer | کماندار پارسی | soldier | common | kings | 1 | 1 | ورود: یک کارت حریف در این سنگر −۱ |
 | persepolis_architect | معمار تخت جمشید | soldier | rare | kings | 2 | 2 | ورود: این سنگر برای تو یک خانه‌ی اضافه می‌گیرد |
 | javidan | جاویدان | soldier | common | kings | 2 | 3 | بار اول که نابود شود با قدرت ۱ برمی‌گردد |
@@ -43,10 +43,10 @@ Rarity: common / rare (soldiers), epic / legendary (heroes). Eras: `myth` اسط
 | raisali_delvari | رئیسعلی دلواری | hero | epic | modern | 3 | 4 | پایدار: در سنگر ساحلی +۳ |
 | bibi_maryam | بی‌بی مریم بختیاری | hero | epic | modern | 4 | 5 | ورود: همه‌ی سربازهای تو در این سنگر +۱ |
 | chapar | چاپار | soldier | common | modern | 1 | 1 | ورود: یک کارت بکش |
-| jangali_fighter | مجاهد جنگلی | soldier | common | modern | 1 | 2 | پیوند: کنار میرزا کوچک‌خان +۲ |
+| jangali_fighter | مجاهد جنگلی | soldier | common | modern | 1 | 1 | پیوند: کنار میرزا کوچک‌خان +۲ |
 | mashruteh_fadai | فدایی مشروطه | soldier | common | modern | 2 | 2 | ورود: اگر ستارخان یا باقرخان در زمین باشد +۲ |
 | tangestani_rifleman | تفنگچی تنگستانی | soldier | common | modern | 2 | 3 | پایدار: در سنگر ساحلی +۲ |
-| topchi | توپچی | soldier | rare | modern | 4 | 6 | ورود: یک کارت حریف در سنگر کناری −۲ |
+| topchi | توپچی | soldier | rare | modern | 4 | 5 | ورود: یک کارت حریف در سنگر کناری −۲ |
 
 Starter 12 (task 01): `kaveh, rakhsh, esfandiyar, rostam, parsi_archer, javidan, shah_abbas, dariush, chapar, sattar_khan, amir_kabir, topchi`.
 

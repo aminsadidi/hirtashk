@@ -206,7 +206,7 @@ func test_anushirvan_protects_own_cards_here_from_power_loss() -> void:
 	var ally: CardInstance = _put(s, 0, "rakhsh", 0)
 	var archer: CardInstance = _give(s, 1, "alborz_archer")
 	var r: TurnResult = RulesEngine.resolve_turn(s, _none(), _play([[archer.uid, 0]]))
-	assert_int(_pw(r.state, 0, an)).is_equal(3)
+	assert_int(_pw(r.state, 0, an)).is_equal(4)
 	assert_int(_pw(r.state, 0, ally)).is_equal(3)
 
 
@@ -369,8 +369,8 @@ func test_jangali_fighter_bonds_with_mirza_kuchak_khan() -> void:
 	_put(s, 0, "mirza_kuchak_khan", 0)
 	var alone: CardInstance = _put(s, 0, "jangali_fighter", 1)
 	var r: MatchState = _settle(s)
-	assert_int(_pw(r, 0, j)).is_equal(4)
-	assert_int(_pw(r, 0, alone)).is_equal(2)
+	assert_int(_pw(r, 0, j)).is_equal(3)
+	assert_int(_pw(r, 0, alone)).is_equal(1)
 
 
 func test_mashruteh_fadai_plus_two_with_sattar_or_bagher_on_board() -> void:
