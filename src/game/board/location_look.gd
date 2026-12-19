@@ -25,6 +25,7 @@ const LOOKS: Dictionary = {
 static func tile_material(location_id: String) -> ShaderMaterial:
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = TILE_SHADER
+	mat.set_shader_parameter("calm", SettingsStore.light())
 	if location_id.is_empty():
 		mat.set_shader_parameter("scenery", HIDDEN)
 		return mat
