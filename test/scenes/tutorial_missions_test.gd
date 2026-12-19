@@ -89,6 +89,7 @@ func test_missions_screen_shows_three_rows_and_countdown() -> void:
 	assert_str((runner.find_child("RefreshLabel") as Label).text).is_equal("تازه شدن در ۱۵:۳۰:۰۰") # NOW = ۰۸:۳۰ تهران؛ نیمه‌شب تهران ۱۵:۳۰ بعد
 	for row: Dictionary in rows:
 		assert_bool((row["button"] as Button).disabled).is_true()
+		assert_str((row["emblem"] as MissionEmblem).state).is_equal("idle")
 	assert_int(data.missions["list"].size()).is_equal(3)
 	assert_bool(SaveStore.load_from(PATH).missions.has("list")).is_true()
 
@@ -106,9 +107,12 @@ func test_missions_claim_button_gives_coins_once() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(screen)
 	await await_millis(100)
 	var button: Button = (screen.get("rows") as Array)[0]["button"]
+	var emblem: MissionEmblem = (screen.get("rows") as Array)[0]["emblem"]
 	assert_bool(button.disabled).is_false()
+	assert_str(emblem.state).is_equal("ready")
 	button.pressed.emit()
 	assert_bool(button.disabled).is_true()
+	assert_str(emblem.state).is_equal("claimed")
 	button.pressed.emit()
 	var saved: SaveData = PlayerData.load(PATH)
 	assert_int(saved.player.collection.coins).is_equal(coins + reward)

@@ -9,13 +9,14 @@ const COIN_COLOR: Color = Color(1, 0.85, 0.35)
 const DISABLED_TEXT: Color = Color(0.6, 0.62, 0.7)
 const TRACK_COLOR: Color = Color(0.06, 0.07, 0.18, 0.95)
 const FILL_COLOR: Color = Color(0.25, 0.8, 0.7)
+const COIN_SIZE: Vector2 = Vector2(44, 44)
 const CLAIMED_TINT: Color = Color(0.55, 0.55, 0.62) # تیره، نه شفاف (اتصال حروف)
 
 ## پیشرفت بازیکن و مسیر ذخیره؛ now (ثانیه‌ی یونیکس) برای تست است و اگر منفی باشد ساعت سیستم خوانده می‌شود.
 var save: SaveData
 var save_path: String = ""
 var now: int = -1
-var rows: Array[Dictionary] = []  # هر مأموریت: {"panel", "text", "bar", "count", "button"}
+var rows: Array[Dictionary] = []  # هر مأموریت: {"panel", "emblem", "text", "bar", "count", "button"}
 
 @onready var _list: VBoxContainer = %List
 @onready var _timer_label: Label = %RefreshLabel
@@ -58,7 +59,7 @@ func _build_rows() -> void:
 	for i: int in Missions.COUNT:
 		var panel: PanelContainer = PanelContainer.new()
 		var row: HBoxContainer = HBoxContainer.new()
-		row.add_theme_constant_override("separation", 18)
+		row.add_theme_constant_override("separation", 12)
 		var box: VBoxContainer = VBoxContainer.new()
 		box.add_theme_constant_override("separation", 14)
 		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -76,14 +77,11 @@ func _build_rows() -> void:
 		bar.add_theme_stylebox_override("background", _bar_style(TRACK_COLOR, Color(1, 0.8, 0.4, 0.35)))
 		var count: Label = Label.new()
 		count.add_theme_font_size_override("font_size", 30)
-		# ستون جایزه: سکه‌ی طلایی و دکمه‌ی گرفتن زیرش
-		var reward: VBoxContainer = VBoxContainer.new()
-		reward.add_theme_constant_override("separation", 6)
-		reward.alignment = BoxContainer.ALIGNMENT_CENTER
-		var coin: Control = RewardTile.coin()
-		coin.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var emblem: MissionEmblem = MissionEmblem.new()
 		var button: Button = Button.new()
-		button.custom_minimum_size = Vector2(200, 72)
+		button.custom_minimum_size = Vector2(186, 72)
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		button.layout_direction = Control.LAYOUT_DIRECTION_LTR # تا سکه همیشه لبه‌ی بیرونی (چپ) بنشیند
 		button.add_theme_font_size_override("font_size", 28)
 		button.add_theme_font_override("font", get_theme_default_font())
 		button.pressed.connect(_on_claim.bind(i))
@@ -92,13 +90,26 @@ func _build_rows() -> void:
 		line.add_child(count)
 		box.add_child(text)
 		box.add_child(line)
-		reward.add_child(coin)
-		reward.add_child(button)
+		button.add_child(_button_coin())
+		row.add_child(emblem)
 		row.add_child(box)
-		row.add_child(reward)
+		row.add_child(button)
 		panel.add_child(row)
 		_list.add_child(panel)
-		rows.append({"panel": panel, "text": text, "bar": bar, "count": count, "button": button})
+		rows.append({"panel": panel, "emblem": emblem, "text": text, "bar": bar, "count": count, "button": button})
+
+
+## سکه‌ی جایزه روی لبه‌ی دکمه‌ی گرفتن، نیمه بیرون از آن، نه شناور جدا بالای دکمه.
+func _button_coin() -> Control:
+	var coin: Control = RewardTile.coin()
+	coin.custom_minimum_size = COIN_SIZE
+	coin.anchor_top = 0.5
+	coin.anchor_bottom = 0.5
+	coin.offset_left = -COIN_SIZE.x * 0.62 # لبه‌ی چپ دکمه (دکمه LTR چیده می‌شود، پایین را ببین)
+	coin.offset_right = coin.offset_left + COIN_SIZE.x
+	coin.offset_top = -COIN_SIZE.y * 0.5
+	coin.offset_bottom = COIN_SIZE.y * 0.5
+	return coin
 
 
 func _bar_style(color: Color, border: Color = Color.TRANSPARENT) -> StyleBoxFlat:
@@ -132,6 +143,7 @@ func _refresh_row(i: int) -> void:
 	(row["bar"] as ProgressBar).value = m["progress"]
 	(row["bar"] as ProgressBar).add_theme_stylebox_override("fill", _bar_style(COIN_COLOR if done else FILL_COLOR))
 	var panel: PanelContainer = row["panel"]
+	(row["emblem"] as MissionEmblem).set_mission(m["id"], "claimed" if m["claimed"] else ("ready" if done else "idle"))
 	ReadyFrame.apply(panel, done and not m["claimed"])
 	panel.modulate = CLAIMED_TINT if m["claimed"] else Color.WHITE
 	(row["count"] as Label).text = "%s/%s" % [Fa.digits(mini(int(m["progress"]), int(def["goal"]))), Fa.digits(def["goal"])]
