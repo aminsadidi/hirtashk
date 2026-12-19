@@ -56,3 +56,10 @@ func test_claim_adds_coins_shows_result_and_closes() -> void:
 	button.pressed.emit()
 	assert_bool((runner.find_child("DailyOverlay") as Control).visible).is_false()
 	assert_int(PlayerData.load(PATH).player.collection.coins).is_equal(coins_before + 10)
+
+
+func test_claimed_days_carry_a_stamp() -> void:
+	var claimed: PanelContainer = auto_free(RewardTile.make("x", "y", "", "claimed"))
+	var later: PanelContainer = auto_free(RewardTile.make("x", "y", "", "later"))
+	assert_object(claimed.find_child("Stamp", true, false)).is_not_null()
+	assert_object(later.find_child("Stamp", true, false)).is_null()

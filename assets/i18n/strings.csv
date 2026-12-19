@@ -4,6 +4,7 @@ BOARD_RESOLVING,نبرد!
 BOARD_FARR_ONE,فرّ: %s
 BOARD_MAP,نقشه
 BOARD_OPPONENT,حریف
+VS_LABEL,در برابر
 BOARD_RAJAZ,رجز
 BOARD_RETREAT,عقب‌نشینی
 BOARD_RETREAT_CONFIRM,عقب‌نشینی کنی؟ با گروی فعلی می‌بازی.

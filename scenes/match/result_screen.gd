@@ -33,7 +33,7 @@ const GEM_CAPTION: Color = Color(0.78, 0.8, 0.88)
 const STAKE_BG: Color = Color(0.42, 0.08, 0.07)
 const STAKE_EDGE: Color = Color(1.0, 0.78, 0.35)
 const STAKE_TEXT: Color = Color(1.0, 0.9, 0.7)
-const CHEST_ART_SIZE: Vector2 = Vector2(150, 120)
+const CHEST_ART_SIZE: Vector2 = Vector2(210, 165)
 ## پس از فرود عنوان، سطرهای سنگر یکی‌یکی مهر می‌خورند؛ سطر بردهٔ ما جرقهٔ طلایی می‌گیرد.
 const ROW_STAMP_DELAY: float = 0.55
 const ROW_STAMP_STEP: float = 0.22

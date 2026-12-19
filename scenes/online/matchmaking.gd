@@ -181,6 +181,8 @@ func _on_match(msg: Dictionary) -> void:
 	await tree.process_frame
 	await tree.process_frame
 	board.attach(session)
+	var them: String = session.opponent_name if session.opponent_name != "" else tr("BOARD_OPPONENT")
+	VersusSplash.play(board, tr("RESULT_YOU"), them)
 	free()
 
 

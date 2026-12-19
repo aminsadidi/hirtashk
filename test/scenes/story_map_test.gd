@@ -94,3 +94,13 @@ func test_opened_chapter_2_fight_uses_global_khan() -> void:
 	var runner: GdUnitSceneRunner = _map(7)
 	(runner.scene().get("khan_buttons")[0] as Button).pressed.emit()
 	assert_str((runner.find_child("IntroTitle") as Label).text).contains("سپاه ضحاک")
+
+
+func test_khan_nodes_show_location_art_with_state() -> void:
+	var runner: GdUnitSceneRunner = _map(1)
+	await await_idle_frame()
+	var buttons: Array = runner.scene().get("khan_buttons")
+	var states: Array = buttons.map(func(b: Button) -> int:
+		var art: ColorRect = b.get_node_or_null("KhanArt") as ColorRect
+		return -1 if art == null else int((art.material as ShaderMaterial).get_shader_parameter("state")))
+	assert_array(states.slice(0, 3)).is_equal([2, 1, 0]) # گذشته، جاری، بسته

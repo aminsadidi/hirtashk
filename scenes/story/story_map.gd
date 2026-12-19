@@ -5,6 +5,8 @@ extends SubScreen
 const BOARD_SCENE: String = "res://scenes/board/board.tscn"
 const BOSS: int = 7
 const TEAL: Color = Color(0.6, 1.0, 0.92)
+const KHAN_ART: Shader = preload("res://assets/shaders/khan_art.gdshader")
+const ART_TEXT: Dictionary = {"locked": Color(0.72, 0.74, 0.85), "current": Color(1.0, 0.9, 0.6), "done": Color(0.85, 1.0, 0.96)}
 ## جای افقی هر خوان روی مسیر مارپیچ (از ۱ تا ۶).
 const ZIGZAG: Array[int] = [Control.SIZE_SHRINK_CENTER, Control.SIZE_SHRINK_END, Control.SIZE_SHRINK_BEGIN, Control.SIZE_SHRINK_END, Control.SIZE_SHRINK_BEGIN, Control.SIZE_SHRINK_CENTER]
 const NODE_WIDTH: float = 300.0
@@ -135,6 +137,64 @@ func _style(b: Button, n: int) -> void:
 		UiMotion.nudge.call_deferred(b, true)
 		state = "current"
 	_add_badge.call_deferred(b, n, state)
+	_add_art.call_deferred(b, n, state)
+
+
+## نقاشی اولین سنگر خوان پشت دکمه (بسته: سنگی تیره، جاری: برق طلایی، گذشته: فیروزه‌ای).
+func _add_art(b: Button, n: int, state: String) -> void:
+	if story.khans.size() < n or SettingsStore.light():
+		return
+	var locs: Array = story.khans[n - 1].get("locations", [])
+	var art: Texture2D = LocationLook.art_for(str(locs[0]), "") if not locs.is_empty() else null
+	if art == null:
+		return
+	var rect: ColorRect = ColorRect.new()
+	rect.name = "KhanArt"
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.show_behind_parent = false
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = KHAN_ART
+	mat.set_shader_parameter("art", art)
+	mat.set_shader_parameter("state", ["locked", "current", "done"].find(state))
+	rect.material = mat
+	b.add_child(rect)
+	b.move_child(rect, 0)
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var fit: Callable = func() -> void:
+		mat.set_shader_parameter("box", b.size)
+		mat.set_shader_parameter("art_rect", CardLook.cover_rect(art.get_size(), b.size))
+	b.resized.connect(fit)
+	fit.call()
+	# متن دکمه زیر نقاشی می‌افتد؛ برچسبی هم‌متن روی آن و رنگ متن خود دکمه شفاف
+	var label: Label = Label.new()
+	label.text = b.text
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var font: Font = b.get_theme_font("font", &"Button")
+	var font_size: int = b.get_theme_font_size("font_size")
+	var room: float = b.size.x - (BADGE_BOSS if n == BOSS else BADGE) - 44.0
+	if room > 0.0: # نام بلند کوچک‌تر می‌شود تا زیر ستاره‌ی شماره نرود
+		while font_size > 22 and font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room:
+			font_size -= 2
+	label.add_theme_font_override("font", font)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", ART_TEXT[state])
+	label.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.1))
+	label.add_theme_constant_override("outline_size", 10)
+	# قاب تمام‌اندازه‌ی چپ‌به‌راست تا جای برچسب (بین لبه‌ی چپ و ستاره‌ی شماره در راست) آینه نشود
+	var frame: Control = Control.new()
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	b.add_child(frame)
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.text_direction = Control.TEXT_DIRECTION_RTL
+	frame.add_child(label)
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.offset_left = 14.0
+	label.offset_right = -((BADGE_BOSS if n == BOSS else BADGE) + 22.0)
+	for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(c, Color.TRANSPARENT)
 
 
 ## ستاره‌ی شماره در ابتدای دکمه (سمت راست)؛ متن از آن فاصله می‌گیرد.
