@@ -195,3 +195,15 @@ func test_retreat_dialog_dims_board_and_defaults_to_no() -> void:
 	assert_str(dialog.get_ok_button().theme_type_variation).is_equal("RajazButton")
 	dialog.hide()
 	assert_bool(dim.visible).is_false()
+
+
+func test_deck_pile_counts_cards_left() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var session: MatchSession = MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
+	_board(runner).attach(session)
+	await await_millis(100)
+	var pile: DeckPile = runner.find_child("DeckPile") as DeckPile
+	assert_int(pile.count).is_equal(session.state.players[0].deck.size())
+	(runner.find_child("EndTurnButton") as Button).pressed.emit()
+	await await_millis(800)
+	assert_int(pile.count).is_equal(session.state.players[0].deck.size())
