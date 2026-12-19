@@ -4,6 +4,6 @@
 	"farman": {
 		"effect": "hide_card",
 		"target": "chosen_card_enemy",
-		"duration_turns": 1
+		"duration_turns": 2
 	}
 }

@@ -5,7 +5,7 @@
 	"rarity": "legendary",
 	"era": "kings",
 	"cost": 6,
-	"power": 9,
+	"power": 10,
 	"abilities": [
 		{
 			"trigger": "ongoing",

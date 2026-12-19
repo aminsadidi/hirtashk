@@ -4,6 +4,6 @@
 	"farman": {
 		"effect": "add_power",
 		"target": "chosen_card_mine",
-		"amount": 3
+		"amount": 2
 	}
 }

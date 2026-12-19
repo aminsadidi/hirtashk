@@ -4,7 +4,7 @@
 	"farman": {
 		"effect": "add_power",
 		"target": "cards_mine",
-		"amount": 2,
+		"amount": 1,
 		"condition": {
 			"kind": "hero"
 		}

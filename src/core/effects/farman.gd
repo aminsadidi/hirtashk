@@ -67,18 +67,20 @@ static func apply(ctx: EffectContext, p: int, a: PlayAction) -> void:
 				ctx.events.append(GameEvent.make("card_hidden", {"uid": c.uid, "until_turn": c.hidden_until}))
 				ok = true
 		"return_destroyed":
-			ok = _return(ctx, p, a.card_uid)
+			ok = _return(ctx, p, a.card_uid, int(ab.get("amount", 0)))
 	if not ok:
 		ctx.events.append(GameEvent.make("farman_fizzled", {"player": p}))
 
 
-## کارت نابودشده با قدرت پایه به دست برمی‌گردد.
-static func _return(ctx: EffectContext, p: int, uid: int) -> bool:
+## کارت نابودشده با قدرت پایه (به‌علاوه‌ی bonus، اگر فرمان amount داشته باشد) به دست برمی‌گردد.
+static func _return(ctx: EffectContext, p: int, uid: int, bonus: int = 0) -> bool:
 	var ps: PlayerState = ctx.state.players[p]
 	var c: CardInstance = RulesEngine.find_in(ps.graveyard, uid)
 	if c == null or ps.hand.size() >= RulesEngine.MAX_HAND:
 		return false
 	ps.graveyard.erase(c)
+	if bonus != 0:
+		c.power_mods = bonus
 	ps.hand.append(c)
 	ctx.events.append(GameEvent.make("card_returned", {"player": p, "uid": uid}))
 	return true

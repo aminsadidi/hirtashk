@@ -54,7 +54,7 @@ jobs:
   # ---- تست بار (اول در فایل تا زودتر runner بگیرد؛ ۱۰ runner = ۱۰ IP جدا) ----
   load:
     name: load ${{ matrix.runner }}
-    if: ${{ inputs.skip_load != 'true' }}
+    if: ${{ inputs.skip_load != 'true' && !startsWith(github.ref_name, 'sim/balance') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 110
     strategy:
@@ -82,6 +82,7 @@ jobs:
   # ---- Elo بات‌ها با قدرت کامل ----
   bots:
     name: bots shard ${{ matrix.shard }}
+    if: ${{ !startsWith(github.ref_name, 'sim/balance') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     container:
@@ -104,6 +105,7 @@ jobs:
   # ---- همان مقایسه با سقف شبیه‌سازی مثل Cloudflare (سطح ۷..۱۰ + Hard + Greedy برای لنگر) ----
   bots_cfcap:
     name: bots CF-capped shard ${{ matrix.shard }}
+    if: ${{ !startsWith(github.ref_name, 'sim/balance') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     container:
