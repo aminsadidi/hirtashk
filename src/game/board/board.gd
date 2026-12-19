@@ -9,6 +9,8 @@ signal match_finished(winner: int)
 
 const MAX_TURNS: int = 6
 const TURN_SECONDS: float = 30.0
+## سهم فاصله‌ی بالای سنگرها از فضای اضافه‌ی صفحه‌های بلند.
+const TALL_TOP_SHARE: float = 1.0 / 3.0
 const MATCHMAKING_SCENE: String = "res://scenes/online/matchmaking.tscn"
 const MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
 const PLACE_BUZZ_MS: int = 8
@@ -75,6 +77,7 @@ func _ready() -> void:
 		side.drop_rejected.connect(_on_drop_rejected.bind(i))
 	_turn_pips = TurnPips.new(MAX_TURNS)
 	_turn_label.add_sibling(_turn_pips)
+	_fit_tall_screen()
 	set_turn(1)
 	set_farr(0, 0)
 	await get_tree().process_frame # صبر برای چیدمان کامل ظرف‌ها
@@ -161,6 +164,26 @@ func _process(delta: float) -> void:
 	_timer_label.text = tr("BOARD_TIME_FMT") % Fa.digits(maxi(0, ceili(_time_left)))
 	if _time_left <= 0.0:
 		_end_turn()
+
+
+## گوشی‌های بلند (۲۰:۹، نمای ۷۲۰×۱۶۰۰): یک‌سوم فضای اضافه بالای سنگرها می‌رود و بقیه زیرشان،
+## و دست به پایین ناحیه‌اش می‌چسبد، نه اینکه وسط صفحه معلق بماند و زیرش خالی شود. در ۱۲۸۰ فضای اضافه‌ای نیست.
+func _fit_tall_screen() -> void:
+	var hand_area: Control = hand.get_parent() as Control
+	var spacer: Control = Control.new()
+	spacer.name = "TallSpacer"
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spacer.hide() # پنهان فاصله‌ی VBox هم نمی‌گیرد
+	%Locations.add_sibling(spacer)
+	spacer.get_parent().move_child(spacer, (%Locations as Node).get_index())
+	var hand_min: float = hand_area.custom_minimum_size.y
+	var gap_below: float = hand_min - hand.position.y
+	hand_area.resized.connect(func() -> void:
+		var extra: float = hand_area.size.y - hand_min + (spacer.custom_minimum_size.y if spacer.visible else 0.0)
+		var top: float = floorf(maxf(extra, 0.0) * TALL_TOP_SHARE)
+		spacer.custom_minimum_size.y = top
+		spacer.visible = top > 0.0
+		hand.position.y = hand_area.size.y - gap_below)
 
 
 ## هنگام کشیدن کارت، لاین‌هایی که آن را می‌پذیرند روشن می‌شوند.
