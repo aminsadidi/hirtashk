@@ -13,6 +13,9 @@ const NODE_WIDTH: float = 300.0
 const BADGE: float = 62.0
 const BADGE_BOSS: float = 96.0
 const INTRO_BADGE: float = 110.0
+const HERE_SIZE: float = 76.0
+const HERE_GAP: float = 14.0
+const HERE_BOB: float = 6.0
 const BOSS_EDGE: Color = Color(0.95, 0.32, 0.22)
 const BOSS_BG: Color = Color(0.16, 0.04, 0.06)
 const BOSS_TITLE: Color = Color(1.0, 0.55, 0.42)
@@ -138,8 +141,28 @@ func _style(b: Button, n: int) -> void:
 		b.theme_type_variation = &"PrimaryButton"
 		UiMotion.nudge.call_deferred(b, true)
 		state = "current"
+		if n != BOSS:
+			_add_here_marker.call_deferred(b)
 	_add_badge.call_deferred(b, n, state)
 	_add_art.call_deferred(b, n, state)
+
+
+## «اینجایی»: مدال هیرتاشک کنار خوانِ جاری، در سمت خالی مسیر زیگزاگ، آرام بالا و پایین می‌رود.
+func _add_here_marker(b: Button) -> void:
+	var marker: CommanderMedallion = CommanderMedallion.make(HERE_SIZE)
+	marker.name = "HereMarker"
+	marker.set_commander("hirtashk")
+	marker.set_state(true, false)
+	b.add_child(marker)
+	var on_right: bool = b.position.x + b.size.x * 0.5 < _path.size.x * 0.5 # دکمه در نیمه‌ی چپ: مدال سمت راستش
+	var x: float = b.size.x + HERE_GAP if on_right else -HERE_SIZE - HERE_GAP
+	var y: float = (b.size.y - HERE_SIZE) * 0.5
+	marker.position = Vector2(x, y)
+	if SettingsStore.light():
+		return
+	var bob: Tween = marker.create_tween().set_loops()
+	bob.tween_property(marker, "position:y", y - HERE_BOB, 0.9).set_trans(Tween.TRANS_SINE)
+	bob.tween_property(marker, "position:y", y, 0.9).set_trans(Tween.TRANS_SINE)
 
 
 ## نقاشی اولین سنگر خوان پشت دکمه (بسته: سنگی تیره، جاری: برق طلایی، گذشته: فیروزه‌ای).

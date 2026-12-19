@@ -106,3 +106,27 @@ func test_khan_nodes_show_location_art_with_state() -> void:
 		var art: ColorRect = b.get_node_or_null("KhanArt") as ColorRect
 		return -1 if art == null else int((art.material as ShaderMaterial).get_shader_parameter("state")))
 	assert_array(states.slice(0, 3)).is_equal([2, 1, 0]) # گذشته، جاری، بسته
+
+
+func test_current_khan_has_hirtashk_marker_on_the_free_side() -> void:
+	for khan: int in 6: # خوان‌های ۱ تا ۶ جاری؛ مدال روی صفحه و بیرون از دکمه
+		var runner: GdUnitSceneRunner = _map(khan)
+		await await_idle_frame()
+		await await_idle_frame()
+		var buttons: Array = runner.scene().get("khan_buttons")
+		var current: Button = buttons[khan]
+		var marker: Control = current.get_node_or_null("HereMarker")
+		assert_object(marker).is_not_null()
+		var rect: Rect2 = marker.get_global_rect()
+		assert_bool(Rect2(Vector2.ZERO, Vector2(720, 1280)).encloses(rect)).is_true()
+		assert_bool(rect.intersects(current.get_global_rect())).is_false()
+		for i: int in 7:
+			if i != khan:
+				assert_object((buttons[i] as Button).get_node_or_null("HereMarker")).is_null()
+
+
+func test_boss_has_no_marker() -> void:
+	var runner: GdUnitSceneRunner = _map(6)
+	await await_idle_frame()
+	var buttons: Array = runner.scene().get("khan_buttons")
+	assert_object((buttons[6] as Button).get_node_or_null("HereMarker")).is_null()
