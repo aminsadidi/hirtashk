@@ -47,9 +47,10 @@ A step-by-step beta guide in Persian (keystore, secrets, server, tag, Myket pane
 ## Before uploading to Myket
 
 1. Test the APK on a phone (install, play a match, open the shop, restore purchases).
-2. Check the store listing: description, screenshots, privacy policy (`docs/privacy-fa.md`),
+2. Fill `src/game/support_info.gd` (`EMAIL`, `PHONE`): Myket requires both in the game, not only on the store page.
+3. Check the store listing: description, screenshots, privacy policy (`docs/privacy-fa.md`),
    support email and phone (also shown in the game's contact screen).
-3. Purchases: the four products from `docs/platform.md` exist in the Myket panel. For server-side verification (`verify_purchase`),
+4. Purchases: the four products from `docs/platform.md` exist in the Myket panel. For server-side verification (`verify_purchase`),
    the private game server must be configured with the Myket access token; without it (or offline) the game still grants purchases
    (`unknown` result), it just skips the extra check. A purchase the server proves invalid is rejected and not consumed.
 
