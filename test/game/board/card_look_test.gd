@@ -42,7 +42,7 @@ func test_imported_art_is_found_in_any_format() -> void:
 	assert_object(CardLook.art_for("rostam", "_fg")).is_not_null() # webp
 	assert_int(CardLook.figure_tier("rostam", 4)).is_equal(4)
 	assert_int(CardLook.figure_tier("kourosh", 4)).is_equal(3) # رده‌ی ۴ ندارد: به ۳ برمی‌گردد
-	assert_int(CardLook.figure_tier("divband", 4)).is_equal(1) # فقط رده‌ی ۱
+	assert_int(CardLook.figure_tier("jangali_fighter", 4)).is_equal(1) # فقط رده‌ی ۱
 
 
 func test_location_art_and_near_layer() -> void:
