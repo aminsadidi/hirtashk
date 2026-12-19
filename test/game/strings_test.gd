@@ -66,3 +66,14 @@ func test_all_used_keys_exist() -> void:
 	assert_int(used.size()).is_greater(0)
 	for key: String in used:
 		assert_bool(csv.has(key)).override_failure_message("missing key %s (used in %s)" % [key, used[key]]).is_true()
+
+
+## بازی بازیکن را «تو» خطاب می‌کند؛ فقط متن رسمی حریم خصوصی در «درباره» با «شما» است.
+func test_player_is_addressed_informally() -> void:
+	var csv: Dictionary = _load_csv()
+	# مرز کلمه، تا «شماره» یا «بکنیدش» اشتباه گرفته نشود.
+	var formal: RegEx = RegEx.create_from_string("(^|[\\s،])(شما|کرده‌اید|بگیرید|کنید)($|[\\s،.؛؟])")
+	for key: String in csv:
+		if key.begins_with("ABOUT_"):
+			continue
+		assert_object(formal.search(String(csv[key]))).override_failure_message(key).is_null()
