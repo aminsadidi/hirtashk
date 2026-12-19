@@ -197,13 +197,15 @@ func test_retreat_dialog_dims_board_and_defaults_to_no() -> void:
 	assert_bool(dim.visible).is_false()
 
 
-func test_deck_pile_counts_cards_left() -> void:
+func test_deck_pile_and_opponent_hand_count() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(BOARD)
 	var session: MatchSession = MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
 	_board(runner).attach(session)
 	await await_millis(100)
 	var pile: DeckPile = runner.find_child("DeckPile") as DeckPile
 	assert_int(pile.count).is_equal(session.state.players[0].deck.size())
+	var opp_hand: OpponentHandBadge = runner.find_child("OpponentHand") as OpponentHandBadge
+	assert_int(opp_hand.count).is_equal(session.state.players[1].hand.size())
 	(runner.find_child("EndTurnButton") as Button).pressed.emit()
 	await await_millis(800)
 	assert_int(pile.count).is_equal(session.state.players[0].deck.size())
