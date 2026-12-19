@@ -89,3 +89,24 @@ func test_server_error_is_shown_instead_of_a_blank_page() -> void:
 	_client._process(0.1)
 	assert_str((_screen.find_child("StatusLabel", true, false) as Label).text).is_equal(tr("LB_ERR_VERSION"))
 	assert_bool((_screen.find_child("StatusLabel", true, false) as Label).visible).is_true()
+
+
+func test_offline_retry_reconnects_and_loads_the_board() -> void:
+	_open(true)
+	var retry: Button = _screen.find_child("RetryButton", true, false)
+	assert_bool(retry.visible).is_true()
+	_fake.open_result = OK
+	retry.pressed.emit()
+	assert_bool(retry.visible).is_false()
+	assert_str((_screen.find_child("StatusLabel", true, false) as Label).text).is_equal(tr("LB_LOADING"))
+	_welcome_and_board("null")
+	assert_int((_screen.find_child("List", true, false) as Node).get_child_count()).is_equal(3)
+	assert_bool(retry.visible).is_false()
+
+
+func test_old_version_error_offers_no_retry() -> void:
+	_open()
+	_client._process(0.1)
+	_fake.inbox.append('{"t":"error","code":"bad_version","msg":"x"}')
+	_client._process(0.1)
+	assert_bool((_screen.find_child("RetryButton", true, false) as Button).visible).is_false()

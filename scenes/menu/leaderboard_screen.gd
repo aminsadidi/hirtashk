@@ -5,6 +5,7 @@ extends SubScreen
 const ACCOUNT_SCENE: String = "res://scenes/menu/account_screen.tscn"
 const ME_COLOR: Color = Color(1, 0.84, 0.45)
 const COLUMN_WIDTHS: Array[int] = [90, 0, 120, 90]
+const RETRY_SIZE: Vector2 = Vector2(280, 84)
 
 ## تست‌ها قبل از add_child یک کلاینت با انتقال جعلی می‌دهند.
 var client: OnlineClient
@@ -13,6 +14,7 @@ var client: OnlineClient
 @onready var _status: Label = %StatusLabel
 @onready var _header: HBoxContainer = %HeaderRow
 var _podium: PodiumEmblem
+var _retry: Button
 @onready var _list: VBoxContainer = %List
 @onready var _me_panel: PanelContainer = %MePanel
 @onready var _me_label: Label = %MeLabel
@@ -25,6 +27,7 @@ func _ready() -> void:
 	_podium = PodiumEmblem.new()
 	_status.add_sibling(_podium)
 	_podium.get_parent().move_child(_podium, _status.get_index())
+	_add_retry()
 	_fill_row(_header, [tr("LB_HEADER_RANK"), tr("LB_HEADER_NAME"), tr("LB_HEADER_RATING"), tr("LB_HEADER_WINS")], true)
 	if client == null:
 		client = OnlineClient.new()
@@ -45,6 +48,32 @@ func _offline() -> void:
 	_status.text = tr("LB_OFFLINE")
 	_status.show()
 	_set_empty(true)
+	_retry.show()
+
+
+## «تلاش دوباره» زیر پیام آفلاین/خطا، تا بازیکن برای امتحان دوباره مجبور به خروج از صفحه نباشد.
+func _add_retry() -> void:
+	_retry = Button.new()
+	_retry.name = "RetryButton"
+	_retry.text = "LB_RETRY"
+	_retry.theme_type_variation = &"PrimaryButton"
+	_retry.custom_minimum_size = RETRY_SIZE
+	_retry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_retry.add_theme_font_size_override("font_size", 32)
+	_retry.hide()
+	_retry.pressed.connect(retry)
+	UiMotion.add_press_bounce(_retry)
+	_status.add_sibling(_retry)
+
+
+func retry() -> void:
+	_retry.hide()
+	_status.text = tr("LB_LOADING")
+	if client.url.is_empty():
+		_offline()
+		return
+	client.disconnect_from_server()
+	client.connect_to_server()
 
 
 ## جدول خالی: سکوی کم‌رنگ به جای سرستون‌های بی‌معنی.
@@ -58,6 +87,8 @@ func _on_error(code: String, _text: String) -> void:
 	_status.text = tr("LB_ERR_VERSION" if code == "bad_version" else "LB_ERR_GENERIC")
 	_status.show()
 	_set_empty(true)
+	# نسخه‌ی قدیمی با تلاش دوباره درست نمی‌شود.
+	_retry.visible = code != "bad_version"
 
 
 func _on_welcomed() -> void:
@@ -91,6 +122,7 @@ func show_board(msg: Dictionary) -> void:
 	_status.text = tr("LB_EMPTY")
 	_status.visible = _list.get_child_count() == 0
 	_set_empty(_status.visible)
+	_retry.hide()
 	_me_panel.show()
 	if me is Dictionary:
 		var m: Dictionary = me
