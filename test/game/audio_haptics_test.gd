@@ -3,10 +3,15 @@ extends GdUnitTestSuite
 
 
 func test_missing_sfx_files_are_skipped_silently() -> void:
-	for id: String in ["card_place", "card_reveal", "power_up", "power_down", "destroy", "rajaz", "win", "lose", "button", "no_such_id"]:
-		assert_str(Sfx.path_for(id)).is_equal("")
-		Sfx.play(id)
+	assert_str(Sfx.path_for("no_such_id")).is_equal("")
+	Sfx.play("no_such_id")
 	assert_int(get_tree().root.get_children().filter(func(n: Node) -> bool: return n is AudioStreamPlayer).size()).is_equal(0)
+
+
+func test_every_used_sfx_file_exists() -> void:
+	for id: String in ["card_place", "card_reveal", "power_up", "power_down", "destroy", "rajaz", "win", "lose", "button", "chest_shake", "chest_open"]:
+		assert_str(Sfx.path_for(id)).is_not_empty()
+		assert_object(load(Sfx.path_for(id))).is_instanceof(AudioStream)
 
 
 func test_vibration_setting_defaults_on_and_round_trips() -> void:
