@@ -85,6 +85,8 @@ func _ready() -> void:
 	if session == null:
 		var story_session: MatchSession = StoryRun.make_session()
 		attach(story_session if story_session != null else MatchSession.start_default(), StoryRun.taunts if story_session != null else {})
+		if story_session != null and not StoryRun.opponent_title.is_empty():
+			VersusSplash.play(self, tr("RESULT_YOU"), StoryRun.opponent_title) # خوان هم مثل آنلاین با «در برابر» شروع می‌شود
 
 
 ## جلسه را وصل و وضعیتش را کامل نمایش می‌دهد؛ taunts (اختیاری) تیکه‌های حریف در بازی داستانی.
@@ -117,9 +119,11 @@ static func card_levels(collection: Collection) -> Dictionary:
 	return levels
 
 
-## «پهلوان ۱۲۳۴، امتیاز ۱۰۴۰»؛ بدون اطلاعات حریف همان «حریف». حریف ربات و انسان یکسان نشان داده می‌شوند.
+## «پهلوان ۱۲۳۴، امتیاز ۱۰۴۰»؛ در داستان عنوان خوان؛ بدون اطلاعات حریف همان «حریف». حریف ربات و انسان یکسان نشان داده می‌شوند.
 func _opponent_text() -> String:
 	var online: OnlineSession = session as OnlineSession
+	if online == null and session != null and session.story and not StoryRun.opponent_title.is_empty():
+		return StoryRun.opponent_title
 	if online == null or online.opponent_name.is_empty():
 		return tr("BOARD_OPPONENT")
 	if online.opponent_rating >= 0:
