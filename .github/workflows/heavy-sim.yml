@@ -33,6 +33,7 @@ on:
   push:
     branches:
       - "sim/run-**"
+      - "sim/balance-**"
 
 permissions:
   contents: read
