@@ -87,6 +87,8 @@ func _show_chapter(index: int, relative: bool = false) -> void:
 		_chapter_label.text = tr("STORY_CHAPTER_LOCKED")
 	_prev.disabled = chapter <= 0
 	_next.disabled = chapter >= _chapter_count() - 1
+	for b: Button in [_prev, _next]:
+		b.modulate.a = 0.0 if b.disabled else 1.0 # دکمه‌ی خاکستری بی‌کار شکسته به نظر می‌آمد؛ جایش می‌ماند تا برچسب فصل نلغزد
 	for c: Node in _path.get_children():
 		_path.remove_child(c)
 		c.queue_free()

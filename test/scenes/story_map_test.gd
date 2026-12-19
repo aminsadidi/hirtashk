@@ -87,6 +87,8 @@ func test_chapter_2_is_locked_until_chapter_1_is_done() -> void:
 	(runner.find_child("PrevButton") as Button).pressed.emit()
 	assert_int(map.get("chapter")).is_equal(0)
 	assert_bool((runner.find_child("PrevButton") as Button).disabled).is_true()
+	assert_float((runner.find_child("PrevButton") as Button).modulate.a).is_equal(0.0) # بی‌کار پنهان، جایش می‌ماند
+	assert_float((runner.find_child("NextButton") as Button).modulate.a).is_equal(1.0)
 	assert_bool((map.get("khan_buttons")[3] as Button).disabled).is_false()
 
 
