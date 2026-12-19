@@ -1,0 +1,451 @@
+{
+ "runner": 5,
+ "url": "wss://play.botikamin.ir",
+ "stop_reason": null,
+ "max_conns_final": 50,
+ "elapsed_s": 3661,
+ "phases": [
+  {
+   "phase": 0,
+   "target_matches_per_runner": 2,
+   "matches": {
+    "started": 51,
+    "completed": 49,
+    "aborted": 0,
+    "bot": 0,
+    "human_queue": 26,
+    "resumed_ok": 0,
+    "resumed_fail": 0
+   },
+   "latency_ms": {
+    "health_http": {
+     "n": 60,
+     "p50": 219,
+     "p95": 293,
+     "p99": 812,
+     "max": 812
+    },
+    "connect": {
+     "n": 76,
+     "p50": 219,
+     "p95": 278,
+     "p99": 457,
+     "max": 457
+    },
+    "hello_to_welcome": {
+     "n": 76,
+     "p50": 159,
+     "p95": 171,
+     "p99": 180,
+     "max": 180
+    },
+    "queue_to_queued": {
+     "n": 26,
+     "p50": 160,
+     "p95": 170,
+     "p99": 172,
+     "max": 172
+    },
+    "queue_wait_human": {
+     "n": 26,
+     "p50": 168,
+     "p95": 492,
+     "p99": 971,
+     "max": 971
+    },
+    "create_room_to_created": {
+     "n": 25,
+     "p50": 159,
+     "p95": 162,
+     "p99": 170,
+     "max": 170
+    },
+    "join_to_match_start": {
+     "n": 25,
+     "p50": 161,
+     "p95": 171,
+     "p99": 172,
+     "max": 172
+    },
+    "friend_lock_after_my_submit": {
+     "n": 450,
+     "p50": 92,
+     "p95": 2886,
+     "p99": 4096,
+     "max": 4640
+    },
+    "submit_to_turn": {
+     "n": 376,
+     "p50": 171,
+     "p95": 2914,
+     "p99": 4096,
+     "max": 4641
+    },
+    "submit_to_match_end": {
+     "n": 73,
+     "p50": 173,
+     "p95": 2792,
+     "p99": 4117,
+     "max": 4117
+    }
+   },
+   "errors": {
+    "bad_actions": 80
+   },
+   "ws_close_codes": {
+    "1000": 73
+   },
+   "quota_errors": {
+    "health:200:{\"ok\":true,\"version\":\"0.1.0\",\"connections\":28,\"que": 1
+   },
+   "health_samples": 60,
+   "server_connections_max": 59,
+   "deferred_for_conn_cap": 0,
+   "peak_conns": 4,
+   "cap_lowered_to": null
+  },
+  {
+   "phase": 1,
+   "target_matches_per_runner": 5,
+   "matches": {
+    "started": 125,
+    "completed": 122,
+    "aborted": 0,
+    "bot": 0,
+    "human_queue": 25,
+    "resumed_ok": 25,
+    "resumed_fail": 0
+   },
+   "latency_ms": {
+    "submit_to_turn": {
+     "n": 1106,
+     "p50": 174,
+     "p95": 3194,
+     "p99": 4033,
+     "max": 5596
+    },
+    "connect": {
+     "n": 250,
+     "p50": 212,
+     "p95": 236,
+     "p99": 371,
+     "max": 465
+    },
+    "hello_to_welcome": {
+     "n": 250,
+     "p50": 159,
+     "p95": 170,
+     "p99": 173,
+     "max": 207
+    },
+    "create_room_to_created": {
+     "n": 100,
+     "p50": 159,
+     "p95": 171,
+     "p99": 177,
+     "max": 177
+    },
+    "join_to_match_start": {
+     "n": 100,
+     "p50": 161,
+     "p95": 172,
+     "p99": 185,
+     "max": 185
+    },
+    "friend_lock_after_my_submit": {
+     "n": 1324,
+     "p50": 157,
+     "p95": 3168,
+     "p99": 4004,
+     "max": 5596
+    },
+    "submit_to_match_end": {
+     "n": 219,
+     "p50": 180,
+     "p95": 2782,
+     "p99": 3890,
+     "max": 4216
+    },
+    "resume_to_match_start": {
+     "n": 25,
+     "p50": 160,
+     "p95": 172,
+     "p99": 173,
+     "max": 173
+    },
+    "health_http": {
+     "n": 59,
+     "p50": 214,
+     "p95": 356,
+     "p99": 441,
+     "max": 441
+    },
+    "queue_to_queued": {
+     "n": 25,
+     "p50": 159,
+     "p95": 163,
+     "p99": 165,
+     "max": 165
+    },
+    "queue_wait_human": {
+     "n": 25,
+     "p50": 163,
+     "p95": 825,
+     "p99": 831,
+     "max": 831
+    }
+   },
+   "errors": {
+    "bad_actions": 119
+   },
+   "ws_close_codes": {
+    "1000": 219,
+    "4000": 25
+   },
+   "quota_errors": {},
+   "health_samples": 59,
+   "server_connections_max": 90,
+   "deferred_for_conn_cap": 0,
+   "peak_conns": 10,
+   "cap_lowered_to": null
+  },
+  {
+   "phase": 2,
+   "target_matches_per_runner": 10,
+   "matches": {
+    "started": 250,
+    "completed": 247,
+    "aborted": 0,
+    "bot": 0,
+    "human_queue": 76,
+    "resumed_ok": 24,
+    "resumed_fail": 0
+   },
+   "latency_ms": {
+    "connect": {
+     "n": 450,
+     "p50": 212,
+     "p95": 234,
+     "p99": 266,
+     "max": 379
+    },
+    "friend_lock_after_my_submit": {
+     "n": 2525,
+     "p50": 169,
+     "p95": 3168,
+     "p99": 4023,
+     "max": 5195
+    },
+    "hello_to_welcome": {
+     "n": 450,
+     "p50": 159,
+     "p95": 171,
+     "p99": 174,
+     "max": 190
+    },
+    "submit_to_turn": {
+     "n": 2106,
+     "p50": 183,
+     "p95": 3195,
+     "p99": 4047,
+     "max": 5195
+    },
+    "create_room_to_created": {
+     "n": 174,
+     "p50": 159,
+     "p95": 172,
+     "p99": 294,
+     "max": 328
+    },
+    "join_to_match_start": {
+     "n": 174,
+     "p50": 161,
+     "p95": 172,
+     "p99": 177,
+     "max": 204
+    },
+    "queue_to_queued": {
+     "n": 76,
+     "p50": 159,
+     "p95": 169,
+     "p99": 180,
+     "max": 180
+    },
+    "queue_wait_human": {
+     "n": 76,
+     "p50": 166,
+     "p95": 927,
+     "p99": 1047,
+     "max": 1047
+    },
+    "submit_to_match_end": {
+     "n": 419,
+     "p50": 176,
+     "p95": 3110,
+     "p99": 3780,
+     "max": 4302
+    },
+    "health_http": {
+     "n": 59,
+     "p50": 211,
+     "p95": 239,
+     "p99": 252,
+     "max": 252
+    },
+    "resume_to_match_start": {
+     "n": 24,
+     "p50": 159,
+     "p95": 171,
+     "p99": 172,
+     "max": 172
+    }
+   },
+   "errors": {
+    "bad_actions": 309
+   },
+   "ws_close_codes": {
+    "1000": 419,
+    "4000": 24
+   },
+   "quota_errors": {},
+   "health_samples": 59,
+   "server_connections_max": 170,
+   "deferred_for_conn_cap": 0,
+   "peak_conns": 18,
+   "cap_lowered_to": null
+  },
+  {
+   "phase": 3,
+   "target_matches_per_runner": 20,
+   "matches": {
+    "started": 501,
+    "completed": 509,
+    "aborted": 0,
+    "bot": 1,
+    "human_queue": 151,
+    "resumed_ok": 48,
+    "resumed_fail": 0
+   },
+   "latency_ms": {
+    "create_room_to_created": {
+     "n": 349,
+     "p50": 159,
+     "p95": 170,
+     "p99": 172,
+     "max": 184
+    },
+    "join_to_match_start": {
+     "n": 349,
+     "p50": 161,
+     "p95": 172,
+     "p99": 176,
+     "max": 196
+    },
+    "connect": {
+     "n": 896,
+     "p50": 210,
+     "p95": 234,
+     "p99": 297,
+     "max": 475
+    },
+    "hello_to_welcome": {
+     "n": 896,
+     "p50": 159,
+     "p95": 171,
+     "p99": 174,
+     "max": 436
+    },
+    "queue_to_queued": {
+     "n": 152,
+     "p50": 159,
+     "p95": 171,
+     "p99": 172,
+     "max": 174
+    },
+    "queue_wait_human": {
+     "n": 151,
+     "p50": 170,
+     "p95": 959,
+     "p99": 1111,
+     "max": 1124
+    },
+    "friend_lock_after_my_submit": {
+     "n": 5145,
+     "p50": 146,
+     "p95": 3259,
+     "p99": 4102,
+     "max": 6259
+    },
+    "submit_to_turn": {
+     "n": 4282,
+     "p50": 173,
+     "p95": 3272,
+     "p99": 4049,
+     "max": 6259
+    },
+    "health_http": {
+     "n": 63,
+     "p50": 210,
+     "p95": 243,
+     "p99": 397,
+     "max": 397
+    },
+    "submit_to_match_end": {
+     "n": 863,
+     "p50": 219,
+     "p95": 3218,
+     "p99": 4137,
+     "max": 4512
+    },
+    "resume_to_match_start": {
+     "n": 48,
+     "p50": 160,
+     "p95": 170,
+     "p99": 262,
+     "max": 262
+    },
+    "queue_wait_bot": {
+     "n": 1,
+     "p50": 19500,
+     "p95": 19500,
+     "p99": 19500,
+     "max": 19500
+    },
+    "bot_lock_after_turn_open": {
+     "n": 6,
+     "p50": 6673,
+     "p95": 12152,
+     "p99": 12152,
+     "max": 12152
+    },
+    "bot_submit_to_turn": {
+     "n": 5,
+     "p50": 166,
+     "p95": 2614,
+     "p99": 2614,
+     "max": 2614
+    },
+    "bot_submit_to_match_end": {
+     "n": 1,
+     "p50": 8217,
+     "p95": 8217,
+     "p99": 8217,
+     "max": 8217
+    }
+   },
+   "errors": {
+    "bad_actions": 591
+   },
+   "ws_close_codes": {
+    "1000": 864,
+    "4000": 48
+   },
+   "quota_errors": {},
+   "health_samples": 63,
+   "server_connections_max": 338,
+   "deferred_for_conn_cap": 0,
+   "peak_conns": 35,
+   "cap_lowered_to": null
+  }
+ ]
+}
