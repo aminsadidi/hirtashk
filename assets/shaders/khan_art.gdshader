@@ -34,5 +34,5 @@ void fragment() {
 	}
 	// تیرگی وسط برای خوانایی متن
 	col *= 1.0 - 0.35 * exp(-pow((UV.x - 0.5) * 2.2, 2.0));
-	COLOR = vec4(col, mask);
+	COLOR = vec4(col, mask) * COLOR; // modulate گره روی شیدر هم اثر کند
 }

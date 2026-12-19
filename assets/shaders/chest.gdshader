@@ -121,5 +121,5 @@ void fragment() {
 		col.rgb = mix(col.rgb, glow_color.rgb * 1.5 + vec3(0.25), clamp(light, 0.0, 1.0));
 		col.a = max(col.a, clamp(light, 0.0, 1.0) * frame_fade);
 	}
-	COLOR = col;
+	COLOR = col * COLOR; // modulate گره (محو شدن، کم‌رنگ شدن) روی شیدر هم اثر کند
 }

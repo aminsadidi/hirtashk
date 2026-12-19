@@ -67,5 +67,5 @@ void fragment() {
 	// مصرف‌شده: خاکستری و کدر
 	float grey = dot(col.rgb, vec3(0.3, 0.59, 0.11));
 	col.rgb = mix(col.rgb, vec3(grey) * 0.6, used);
-	COLOR = col;
+	COLOR = col * COLOR; // modulate گره (محو شدن، کم‌رنگ شدن) روی شیدر هم اثر کند
 }
