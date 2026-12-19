@@ -10,6 +10,7 @@ const BADGE_BG: Color = Color(0.13, 0.1, 0.24)
 const BADGE_EDGE: Color = Color(0.85, 0.66, 0.3)
 const BADGE_SIZE: float = 76.0
 const ICON_SIZE: float = 44.0
+const PRESS_SCALE: Vector2 = Vector2(0.97, 0.97)
 
 @onready var _email_value: Label = %EmailValue
 @onready var _phone_value: Label = %PhoneValue
@@ -26,13 +27,14 @@ func _ready() -> void:
 	_back_button.pressed.connect(go_back)
 	UiMotion.add_press_bounce(_about_button)
 	UiMotion.add_press_bounce(_back_button)
-	_make_row($Column/Panel/Body/EmailLabel, _email_value, "mail")
-	_make_row($Column/Panel/Body/PhoneLabel, _phone_value, "phone")
+	_make_row($Column/Panel/Body/EmailLabel, _email_value, "mail", SupportInfo.link("mailto:", SupportInfo.EMAIL))
+	_make_row($Column/Panel/Body/PhoneLabel, _phone_value, "phone", SupportInfo.link("tel:", SupportInfo.PHONE))
 	UiMotion.play_intro([_title, _panel, _about_button, _back_button])
 
 
-## عنوان و مقدار یک راه تماس را در کاشی‌ای با نشان گرد آیکن می‌گذارد.
-func _make_row(label: Label, value: Label, icon: String) -> void:
+## عنوان و مقدار یک راه تماس را در کاشی‌ای با نشان گرد آیکن می‌گذارد؛
+## اگر uri داشت، زدن روی کاشی برنامه‌ی ایمیل یا شماره‌گیر را باز می‌کند.
+func _make_row(label: Label, value: Label, icon: String, uri: String) -> void:
 	var body: Node = label.get_parent()
 	var index: int = label.get_index()
 	var row: PanelContainer = PanelContainer.new()
@@ -53,6 +55,26 @@ func _make_row(label: Label, value: Label, icon: String) -> void:
 	body.move_child(row, index)
 	for node: Node in [row, line, texts, label, value]:
 		node.owner = self # find_child فقط گره‌های دارای owner را می‌یابد
+	if not uri.is_empty():
+		row.name = icon.capitalize() + "Row"
+		row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		row.set_meta("uri", uri)
+		row.gui_input.connect(_on_row_input.bind(row))
+
+
+## لمس روی اندروید به کلیک موشی هم تبدیل می‌شود، پس فقط کلیک را می‌گیریم تا دوبار باز نشود.
+func _on_row_input(event: InputEvent, row: Control) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click == null or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	row.pivot_offset = row.size / 2.0
+	if click.pressed:
+		Sfx.play("button")
+		row.create_tween().tween_property(row, "scale", PRESS_SCALE, 0.06)
+		return
+	row.create_tween().tween_property(row, "scale", Vector2.ONE, 0.25) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	OS.shell_open(String(row.get_meta("uri")))
 
 
 func _badge(icon: String) -> PanelContainer:

@@ -64,6 +64,18 @@ func test_contact_screen_shows_pending_without_network() -> void:
 	assert_str(phone.text).is_equal(SupportInfo.display(SupportInfo.PHONE))
 
 
+func test_contact_email_row_opens_mail_app_and_empty_phone_does_not() -> void:
+	assert_str(SupportInfo.link("tel:", "021 123")).is_equal("tel:021123")
+	assert_str(SupportInfo.link("tel:", "")).is_empty()
+	var runner: GdUnitSceneRunner = scene_runner(CONTACT)
+	var mail: Control = runner.find_child("MailRow")
+	assert_object(mail).is_not_null()
+	assert_str(String(mail.get_meta("uri"))).is_equal("mailto:" + SupportInfo.EMAIL)
+	assert_int(mail.gui_input.get_connections().size()).is_equal(1)
+	if SupportInfo.PHONE.is_empty():
+		assert_object(runner.find_child("PhoneRow")).is_null()
+
+
 func test_contact_screen_links_to_about() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(CONTACT)
 	var about: Button = runner.find_child("AboutButton")
