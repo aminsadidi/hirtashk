@@ -110,6 +110,7 @@ MISSIONS_REFRESH_FMT,تازه شدن در %s
 MISSIONS_TITLE,مأموریت‌های روزانه
 RESULT_AGAIN,دوباره
 RESULT_CHEST_FMT,صندوق %s گرفتی!
+RESULT_CHEST_GO,برای دیدنش بزن
 RESULT_DRAW,مساوی
 RESULT_LOSS,شکست
 RESULT_MENU,منوی اصلی

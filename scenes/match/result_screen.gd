@@ -6,6 +6,8 @@ extends Control
 signal again_pressed
 ## بازیکن «منوی اصلی» را زد.
 signal menu_pressed
+## لمس صندوق برنده‌شده: برو به صفحه‌ی صندوق‌ها
+signal chest_pressed
 
 const TITLES: Dictionary = {"win": "RESULT_WIN", "loss": "RESULT_LOSS", "draw": "RESULT_DRAW"}
 const REASONS: Dictionary = {
@@ -34,6 +36,7 @@ const STAKE_BG: Color = Color(0.42, 0.08, 0.07)
 const STAKE_EDGE: Color = Color(1.0, 0.78, 0.35)
 const STAKE_TEXT: Color = Color(1.0, 0.9, 0.7)
 const CHEST_ART_SIZE: Vector2 = Vector2(200, 150)
+const CHEST_TEXT_ROOM: float = 118.0
 ## پس از فرود عنوان، سطرهای سنگر یکی‌یکی مهر می‌خورند؛ سطر بردهٔ ما جرقهٔ طلایی می‌گیرد.
 const ROW_STAMP_DELAY: float = 0.55
 const ROW_STAMP_STEP: float = 0.22
@@ -242,13 +245,24 @@ func show_chest(type: String) -> void:
 	if not CHEST_NAMES.has(type):
 		_chest.hide()
 		return
-	_chest.text = tr("RESULT_CHEST_FMT") % tr(CHEST_NAMES[type])
+	_chest.text = tr("RESULT_CHEST_FMT") % tr(CHEST_NAMES[type]) + "\n" + tr("RESULT_CHEST_GO")
+	_chest.mouse_filter = Control.MOUSE_FILTER_STOP
+	_chest.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	if not _chest.gui_input.is_connected(_on_chest_input):
+		_chest.gui_input.connect(_on_chest_input)
 	_chest.show()
 	_tip.hide()
 	_show_chest_art(type)
 	_chest.scale = Vector2(0.4, 0.4)
 	_chest.create_tween().tween_property(_chest, "scale", Vector2.ONE, 0.5) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.4)
+
+
+func _on_chest_input(event: InputEvent) -> void:
+	var tap: bool = (event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and not event.pressed) \
+		or (event is InputEventScreenTouch and not event.pressed)
+	if tap:
+		chest_pressed.emit()
 
 
 ## صندوق شیدری آماده‌ی باز شدن بالای پیام صندوق.
@@ -258,7 +272,7 @@ func _show_chest_art(type: String) -> void:
 		art = ChestLook.make(CHEST_ART_SIZE)
 		art.name = "Art"
 		_chest.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-		_chest.custom_minimum_size.y = CHEST_ART_SIZE.y + 64.0
+		_chest.custom_minimum_size.y = CHEST_ART_SIZE.y + CHEST_TEXT_ROOM # دو سطر: نام صندوق و «بزن»
 		_chest.add_child(art)
 		_chest.resized.connect(func() -> void: art.position = Vector2((_chest.size.x - CHEST_ART_SIZE.x) / 2.0, 0.0))
 	ChestLook.style(art, type, "ready")
