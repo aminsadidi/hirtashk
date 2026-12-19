@@ -41,10 +41,10 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 56.0
-offset_top = 160.0
+offset_top = 40.0
 offset_right = -56.0
-offset_bottom = -120.0
-theme_override_constants/separation = 24
+offset_bottom = -32.0
+theme_override_constants/separation = 16
 
 [node name="TitleLabel" type="Label" parent="Column"]
 unique_name_in_owner = true
@@ -85,7 +85,7 @@ size_flags_vertical = 3
 
 [node name="AgainButton" type="Button" parent="Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 128)
+custom_minimum_size = Vector2(0, 112)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "RESULT_AGAIN"
