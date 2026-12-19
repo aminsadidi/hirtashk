@@ -63,6 +63,7 @@ func test_renders_top_and_highlights_me() -> void:
 	assert_bool(other.has_theme_color_override("font_color")).is_false()
 	assert_str((_screen.find_child("MeLabel", true, false) as Label).text).is_equal("رتبه‌ی تو: ۲، امتیاز ۱۱۰۰، ۴ برد")
 	assert_str((_screen.find_child("WeekLabel", true, false) as Label).text).is_equal("هفته‌ی ۵۱ سال ۲۰۲۶")
+	assert_bool((_screen.get("_podium") as Control).visible).is_false()
 
 
 func test_me_null_shows_not_played_message() -> void:
@@ -77,6 +78,8 @@ func test_me_null_shows_not_played_message() -> void:
 func test_offline_message() -> void:
 	_open(true)
 	assert_str((_screen.find_child("StatusLabel", true, false) as Label).text).is_equal(tr("LB_OFFLINE"))
+	assert_bool((_screen.get("_podium") as Control).visible).is_true()
+	assert_bool((_screen.find_child("HeaderRow", true, false) as Control).visible).is_false()
 
 
 func test_server_error_is_shown_instead_of_a_blank_page() -> void:

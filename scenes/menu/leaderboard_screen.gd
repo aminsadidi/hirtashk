@@ -12,6 +12,7 @@ var client: OnlineClient
 @onready var _week: Label = %WeekLabel
 @onready var _status: Label = %StatusLabel
 @onready var _header: HBoxContainer = %HeaderRow
+var _podium: PodiumEmblem
 @onready var _list: VBoxContainer = %List
 @onready var _me_panel: PanelContainer = %MePanel
 @onready var _me_label: Label = %MeLabel
@@ -21,6 +22,9 @@ var client: OnlineClient
 func _ready() -> void:
 	_back_button.pressed.connect(go_back)
 	UiMotion.add_press_bounce(_back_button)
+	_podium = PodiumEmblem.new()
+	_status.add_sibling(_podium)
+	_podium.get_parent().move_child(_podium, _status.get_index())
 	_fill_row(_header, [tr("LB_HEADER_RANK"), tr("LB_HEADER_NAME"), tr("LB_HEADER_RATING"), tr("LB_HEADER_WINS")], true)
 	if client == null:
 		client = OnlineClient.new()
@@ -40,12 +44,20 @@ func _ready() -> void:
 func _offline() -> void:
 	_status.text = tr("LB_OFFLINE")
 	_status.show()
+	_set_empty(true)
+
+
+## جدول خالی: سکوی کم‌رنگ به جای سرستون‌های بی‌معنی.
+func _set_empty(empty: bool) -> void:
+	_podium.visible = empty
+	_header.visible = not empty
 
 
 ## بدون این، خطای سرور (نسخه‌ی قدیمی، محدودیت) صفحه را بی‌پیام و خالی می‌گذاشت.
 func _on_error(code: String, _text: String) -> void:
 	_status.text = tr("LB_ERR_VERSION" if code == "bad_version" else "LB_ERR_GENERIC")
 	_status.show()
+	_set_empty(true)
 
 
 func _on_welcomed() -> void:
@@ -78,6 +90,7 @@ func show_board(msg: Dictionary) -> void:
 			_list.add_child(row)
 	_status.text = tr("LB_EMPTY")
 	_status.visible = _list.get_child_count() == 0
+	_set_empty(_status.visible)
 	_me_panel.show()
 	if me is Dictionary:
 		var m: Dictionary = me
