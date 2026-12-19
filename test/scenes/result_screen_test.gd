@@ -29,7 +29,12 @@ func test_win_by_locations() -> void:
 func test_loss_by_total() -> void:
 	var screen: ResultScreen = _show(1, "total")
 	assert_str((screen.find_child("TitleLabel") as Label).text).is_equal("شکست")
-	assert_str((screen.find_child("ReasonLabel") as Label).text).is_equal("با قدرت کل بیشتر")
+	assert_str((screen.find_child("ReasonLabel") as Label).text).is_equal("قدرت کل حریف بیشتر بود")
+
+
+func test_loss_by_locations_credits_the_opponent() -> void:
+	var screen: ResultScreen = _show(1, "locations")
+	assert_str((screen.find_child("ReasonLabel") as Label).text).is_equal("حریف سنگرهای بیشتری گرفت")
 
 
 func test_draw() -> void:

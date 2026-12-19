@@ -150,6 +150,9 @@ func show_result(state: MatchState) -> void:
 		reason = tr("RESULT_REASON_RETREAT_OPP")
 	elif state.end_reason == "retreat":
 		reason = tr("RESULT_REASON_RETREAT_ME")
+	elif kind == "loss" and REASONS.has(state.end_reason):
+		# «شکست با سنگرهای بیشتر» یعنی خودت بیشتر داشتی؛ برای باخت، برتری را به حریف نسبت بده.
+		reason = tr(String(REASONS[state.end_reason]) + "_LOSS")
 	_reason.text = reason
 	_stake.text = tr("BOARD_STAKE_FMT") % Fa.digits(state.stake)
 	for child: Node in _rows.get_children():

@@ -116,10 +116,12 @@ RESULT_LOSS,شکست
 RESULT_MENU,منوی اصلی
 RESULT_REASON_DRAW,مساوی در سنگرها و قدرت کل
 RESULT_REASON_LOCATIONS,با سنگرهای بیشتر
+RESULT_REASON_LOCATIONS_LOSS,حریف سنگرهای بیشتری گرفت
 RESULT_REASON_RETREAT,با عقب‌نشینی
 RESULT_REASON_RETREAT_ME,با عقب‌نشینی تو
 RESULT_REASON_RETREAT_OPP,با عقب‌نشینی حریف
 RESULT_REASON_TOTAL,با قدرت کل بیشتر
+RESULT_REASON_TOTAL_LOSS,قدرت کل حریف بیشتر بود
 RESULT_YOU,تو
 RESULT_OPP,حریف
 RESULT_WIN,پیروزی!
