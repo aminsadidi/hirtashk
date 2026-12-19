@@ -22,7 +22,8 @@ static func make(title: String, amount: String, chest_type: String, state: Strin
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 2)
 	panel.add_child(box)
-	box.add_child(_label(title + (" ✓" if state == "claimed" else ""), 22, TEAL if state == "claimed" else Color(1, 0.96, 0.86)))
+	# روز گرفته‌شده را مهر تیک‌دار نشان می‌دهد؛ تیک دوم در عنوان تکراری بود.
+	box.add_child(_label(title, 22, TEAL if state == "claimed" else Color(1, 0.96, 0.86)))
 	var icon: Control = ChestLook.make(ICON_SIZE * Vector2(1.3, 1.0)) if chest_type != "" else coin()
 	if chest_type != "":
 		ChestLook.style(icon as ColorRect, chest_type, "ready" if state == "today" else "locked")
