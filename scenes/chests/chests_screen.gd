@@ -11,7 +11,8 @@ const CARD_THEME: Theme = preload("res://assets/theme/board_theme.tres")
 const REWARD_CARD_SCALE: float = 1.3
 const OPEN_SECONDS: float = 0.6
 ## صندوق هر ردیف (نسبت همان ۱٫۲ شیدر).
-const ROW_CHEST: Vector2 = Vector2(146, 122)
+const ROW_CHEST: Vector2 = Vector2(124, 104)
+const OPEN_BUTTON_WIDTH: float = 180.0
 ## لرزش و نور درزها پیش از باز شدن، با چند تپش لرزش (و ویبره) فزاینده.
 const CHARGE_SECONDS: float = 1.1
 const CHARGE_BEATS: int = 3
@@ -71,11 +72,11 @@ func _build_rows() -> void:
 	for i: int in ChestSlots.SIZE:
 		var panel: PanelContainer = PanelContainer.new()
 		var line: HBoxContainer = HBoxContainer.new()
-		line.add_theme_constant_override("separation", 16)
+		line.add_theme_constant_override("separation", 12)
 		var info: VBoxContainer = VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var type_label: Label = Label.new()
-		type_label.add_theme_font_size_override("font_size", 40)
+		type_label.add_theme_font_size_override("font_size", 36)
 		var state_label: Label = Label.new()
 		state_label.add_theme_font_size_override("font_size", 26)
 		state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -86,9 +87,9 @@ func _build_rows() -> void:
 		bar.add_theme_stylebox_override("background", _bar_style(BAR_TRACK))
 		bar.add_theme_stylebox_override("fill", _bar_style(BAR_FILL))
 		var button: Button = Button.new()
-		button.custom_minimum_size = Vector2(190, 84)
+		button.custom_minimum_size = Vector2(OPEN_BUTTON_WIDTH, 84)
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER # نه کشیده تا بلندی ردیف
-		button.add_theme_font_size_override("font_size", 36)
+		button.add_theme_font_size_override("font_size", 34)
 		button.add_theme_font_override("font", get_theme_default_font())
 		button.pressed.connect(_on_slot.bind(i))
 		UiMotion.add_press_bounce(button)

@@ -42,7 +42,7 @@ func test_slot_states_render() -> void:
 	assert_bool((_row(runner, 0)["button"] as Button).visible).is_false() # زمان و نوار جای دکمه‌ی بی‌کار
 	assert_str((_row(runner, 1)["type"] as Label).text).is_equal("صندوق نقره‌ای")
 	assert_str((_row(runner, 1)["state"] as Label).text).is_equal("قفل، پس از صندوقِ در حال باز شدن")
-	assert_str((_row(runner, 1)["button"] as Button).text).is_equal("شروع باز کردن")
+	assert_str((_row(runner, 1)["button"] as Button).text).is_equal("بازگشایی")
 	assert_bool((_row(runner, 1)["button"] as Button).disabled).is_true() # دیگری در حال باز شدن است
 	assert_bool((_row(runner, 1)["button"] as Button).visible).is_false()
 	assert_str((_row(runner, 2)["type"] as Label).text).is_equal("صندوق طلایی")
@@ -59,6 +59,14 @@ func test_rows_stay_inside_the_column() -> void:
 		var panel: Control = _row(runner, i)["panel"]
 		assert_float(panel.size.x).is_equal_approx(slots.size.x, 0.5)
 		assert_float(panel.position.x).is_equal_approx(0.0, 0.5)
+
+
+func test_locked_rows_with_start_button_fit_a_720_screen() -> void:
+	var runner: GdUnitSceneRunner = _screen(false) # جایگاه‌های چوبی و نقره‌ای دکمه‌ی «بازگشایی» دارند
+	await await_idle_frame()
+	var column: Control = runner.find_child("Column")
+	var available: float = 720.0 - column.offset_left + column.offset_right # ستون تمام‌عرض با حاشیه
+	assert_float(column.get_combined_minimum_size().x).is_less_equal(available)
 
 
 func test_start_unlock_when_nothing_is_busy() -> void:
