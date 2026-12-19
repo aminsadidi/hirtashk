@@ -43,6 +43,8 @@ var _opp_hand: OpponentHandBadge
 var _busy: bool = false
 var _left: bool = false
 var _time_left: float = TURN_SECONDS
+## false = نوبت زمان ندارد (آموزش: بازیکن تازه‌کار باید وقت خواندن داشته باشد، نه اینکه نوبتش خودکار تمام شود).
+var timed: bool = true
 var _shown_turn: int = 0
 var _turn_pips: TurnPips
 var _opp_medallion: CommanderMedallion
@@ -151,6 +153,9 @@ func _process(delta: float) -> void:
 	if _render_after_drag and not _renderer.is_dragging():
 		_render()
 	if session == null or _busy or session.state.phase != MatchState.PHASE_ACTION:
+		return
+	_timer_label.visible = timed
+	if not timed:
 		return
 	_time_left -= delta
 	_timer_label.text = tr("BOARD_TIME_FMT") % Fa.digits(maxi(0, ceili(_time_left)))
