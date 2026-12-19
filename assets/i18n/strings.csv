@@ -1,6 +1,6 @@
 keys,fa
 BOARD_END_TURN,پایان نوبت
-BOARD_FARR_FMT,فرّ: %s/%s
+BOARD_RESOLVING,نبرد!
 BOARD_FARR_ONE,فرّ: %s
 BOARD_MAP,نقشه
 BOARD_OPPONENT,حریف
@@ -8,7 +8,11 @@ BOARD_RAJAZ,رجز
 BOARD_RETREAT,عقب‌نشینی
 BOARD_RETREAT_CONFIRM,عقب‌نشینی کنی؟ با گروی فعلی می‌بازی.
 BOARD_STAKE_FMT,گرو: ×%s
+BOARD_FINAL_TURN,نوبت آخر!
+BOARD_REVEAL_FIRST_ME,تو اول رو می‌کنی
+BOARD_REVEAL_FIRST_OPP,حریف اول رو می‌کند
 BOARD_TIME_FMT,زمان: %s
+BOARD_TURN_BANNER_FMT,نوبت %s
 BOARD_TURN_FMT,نوبت %s از %s
 CARD_ERA_KINGS,شاهان
 CARD_ERA_MODERN,معاصر
@@ -25,6 +29,7 @@ CHESTS_EMPTY,خالی
 CHESTS_EMPTY_HINT,با برد در بازی صندوق می‌گیری
 CHESTS_GREAT,عالی!
 CHESTS_LOCKED,قفل
+CHESTS_WAITING,قفل، پس از صندوقِ در حال باز شدن
 CHESTS_NAME_FMT,صندوق %s
 CHESTS_NEW,جدید!
 CHESTS_OPEN,باز کن
@@ -36,13 +41,16 @@ CHESTS_TITLE,صندوق‌ها
 CHEST_GOLD,طلایی
 CHEST_SILVER,نقره‌ای
 CHEST_WOOD,چوبی
-COLLECTION_CELL_FMT,"%s
-سطح %s
-%s"
+COLLECTION_CELL_FMT,سطح %s  ·  %s
+COLLECTION_CELL_READY_FMT,ارتقا!  ·  سطح %s
 COLLECTION_COINS_FMT,سکه: %s
 COLLECTION_ERA_ALL,همه
-COLLECTION_INFO_FMT,%s · %s · هزینه %s · قدرت %s
+COLLECTION_INFO_FMT,%s · %s
 COLLECTION_LEVEL_UP,ارتقا
+COLLECTION_NEW_TIER,چهره‌ی تازه‌ی پهلوان!
+COLLECTION_TIER_LEVEL_FMT,سطح %s
+TIERUP_TIER_FMT,%s · رده‌ی %s
+TIERUP_TAP,برای ادامه بزن
 COLLECTION_MAX_COPIES,حداکثر
 COLLECTION_MAX_LEVEL,سطح نهایی
 COLLECTION_NAME_FMT,%s  (سطح %s)
@@ -109,9 +117,11 @@ RESULT_REASON_RETREAT,با عقب‌نشینی
 RESULT_REASON_RETREAT_ME,با عقب‌نشینی تو
 RESULT_REASON_RETREAT_OPP,با عقب‌نشینی حریف
 RESULT_REASON_TOTAL,با قدرت کل بیشتر
-RESULT_ROW_FMT,%s: تو %s، حریف %s
+RESULT_YOU,تو
+RESULT_OPP,حریف
 RESULT_WIN,پیروزی!
 SETTINGS_HAPTICS,لرزش
+SETTINGS_LIGHT_FX,جلوه‌های سبک (گوشی ضعیف)
 SETTINGS_MUSIC,موسیقی
 SETTINGS_SFX,صداها
 SETTINGS_TITLE,تنظیمات

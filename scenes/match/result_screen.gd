@@ -15,6 +15,31 @@ const REASONS: Dictionary = {
 	"retreat": "RESULT_REASON_RETREAT",
 }
 const CHEST_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER", "gold": "CHEST_GOLD"}
+## رنگ پرتو و عنوان هر نتیجه، و اینکه پرتو بچرخد یا نه.
+const MOODS: Dictionary = {
+	"win": [Color(1.0, 0.8, 0.35), 1.0],
+	"loss": [Color(0.8, 0.18, 0.12), 0.0],
+	"draw": [Color(0.35, 0.5, 1.0), 0.4],
+}
+const WIN_ROW: Color = Color(1.0, 0.85, 0.4)
+const LOSS_ROW: Color = Color(1.0, 0.5, 0.45)
+const SLAM_SECONDS: float = 0.45
+const CONFETTI_AMOUNT: int = 60
+const ROW_TILE: Vector2 = Vector2(104, 60)
+const ME_GEM: Color = Color(0.13, 0.62, 0.56)
+const OPP_GEM: Color = Color(0.78, 0.2, 0.18)
+const GEM_SIZE: Vector2 = Vector2(64, 40)
+const GEM_CAPTION: Color = Color(0.78, 0.8, 0.88)
+const STAKE_BG: Color = Color(0.42, 0.08, 0.07)
+const STAKE_EDGE: Color = Color(1.0, 0.78, 0.35)
+const STAKE_TEXT: Color = Color(1.0, 0.9, 0.7)
+const CHEST_ART_SIZE: Vector2 = Vector2(150, 120)
+## پس از فرود عنوان، سطرهای سنگر یکی‌یکی مهر می‌خورند؛ سطر بردهٔ ما جرقهٔ طلایی می‌گیرد.
+const ROW_STAMP_DELAY: float = 0.55
+const ROW_STAMP_STEP: float = 0.22
+const ROW_STAMP_SCALE: float = 1.12
+
+var _stake_pill: Control
 
 @onready var _title: Label = %TitleLabel
 @onready var _reason: Label = %ReasonLabel
@@ -23,6 +48,7 @@ const CHEST_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER",
 @onready var _chest: Label = %ChestLabel
 @onready var _again: Button = %AgainButton
 @onready var _menu: Button = %MenuButton
+@onready var _burst: ColorRect = %Burst
 
 
 func _ready() -> void:
@@ -32,6 +58,8 @@ func _ready() -> void:
 	_menu.pressed.connect(menu_pressed.emit)
 	UiMotion.add_press_bounce(_again)
 	UiMotion.add_press_bounce(_menu)
+	_stake_pill = Pill.wrap(_stake, STAKE_BG, STAKE_EDGE) # هم‌رنگ دکمه‌ی رجز میدان
+	_stake.add_theme_color_override("font_color", STAKE_TEXT)
 
 
 ## «win» / «loss» / «draw» از دید بازیکن ۰.
@@ -60,10 +88,88 @@ func show_result(state: MatchState) -> void:
 	for child: Node in _rows.get_children():
 		child.queue_free()
 	for i: int in state.locations.size():
-		_rows.add_child(_make_row(state, i))
+		var row: Control = _make_row(state, i)
+		row.set_meta("won", RulesEngine.location_power(state, i, 0) > RulesEngine.location_power(state, i, 1))
+		_rows.add_child(row)
 	show()
-	var items: Array[Control] = [_title, _reason, _stake, _rows, _again, _menu]
+	var items: Array[Control] = [_reason, _stake_pill, _rows, _again, _menu]
 	UiMotion.play_intro(items)
+	_play_mood(kind)
+	_stamp_rows()
+
+
+func _stamp_rows() -> void:
+	var tween: Tween = create_tween()
+	tween.tween_interval(ROW_STAMP_DELAY)
+	for row: Node in _rows.get_children():
+		tween.tween_callback(_stamp.bind(row as Control))
+		tween.tween_interval(ROW_STAMP_STEP)
+
+
+func _stamp(row: Control) -> void:
+	if not is_instance_valid(row):
+		return
+	row.pivot_offset = row.size / 2.0
+	row.scale = Vector2(ROW_STAMP_SCALE, ROW_STAMP_SCALE)
+	row.create_tween().tween_property(row, "scale", Vector2.ONE, ROW_STAMP_STEP).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if row.get_meta("won", false):
+		Sfx.play("power_up")
+		Juice.burst(self, row, WIN_ROW)
+		Haptics.buzz(12)
+
+
+## پرتوها رنگ نتیجه را می‌گیرند و عنوان با ضربه فرود می‌آید؛ در پیروزی کاغذرنگی طلایی می‌بارد.
+func _play_mood(kind: String) -> void:
+	var mood: Array = MOODS[kind]
+	var mat: ShaderMaterial = _burst.material as ShaderMaterial
+	mat.set_shader_parameter("burst_color", mood[0])
+	mat.set_shader_parameter("rays", mood[1])
+	mat.set_shader_parameter("intensity", 0.0)
+	create_tween().tween_method(func(v: float) -> void: mat.set_shader_parameter("intensity", v), 0.0, 1.0, SLAM_SECONDS * 2.0)
+	_title.add_theme_color_override("font_color", Color(mood[0]).lightened(0.15))
+	_title.pivot_offset = _title.size / 2.0
+	_title.scale = Vector2(2.6, 2.6)
+	_title.modulate.a = 0.0
+	var slam: Tween = create_tween().set_parallel()
+	slam.tween_property(_title, "scale", Vector2.ONE, SLAM_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	slam.tween_property(_title, "modulate:a", 1.0, SLAM_SECONDS * 0.4)
+	slam.chain().tween_callback(func() -> void:
+		Juice.shake(self)
+		Juice.flash_screen(self, mood[0], 0.18)
+		Haptics.buzz(40)
+		if kind == "win":
+			_confetti())
+
+
+func _confetti() -> void:
+	if SettingsStore.light():
+		return
+	var rain: CPUParticles2D = CPUParticles2D.new()
+	rain.amount = CONFETTI_AMOUNT
+	rain.lifetime = 3.0
+	rain.one_shot = true
+	rain.explosiveness = 0.6
+	rain.texture = Juice.spark_texture()
+	rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	rain.emission_rect_extents = Vector2(size.x * 0.5, 10.0)
+	rain.direction = Vector2.DOWN
+	rain.spread = 25.0
+	rain.initial_velocity_min = 120.0
+	rain.initial_velocity_max = 320.0
+	rain.gravity = Vector2(0, 160)
+	rain.angular_velocity_min = -200.0
+	rain.angular_velocity_max = 200.0
+	rain.scale_amount_min = 0.3
+	rain.scale_amount_max = 0.7
+	var colors: Gradient = Gradient.new()
+	colors.set_color(0, Color(1.0, 0.85, 0.4))
+	colors.set_color(1, Color(0.4, 0.9, 0.85))
+	rain.color_initial_ramp = colors
+	rain.z_index = 5
+	add_child(rain)
+	rain.position = Vector2(size.x * 0.5, -20.0)
+	rain.emitting = true
+	rain.finished.connect(rain.queue_free)
 
 
 ## اگر صندوقی افتاده (type = wood / silver / gold) پیامش با یک جهش کوچک نشان داده می‌شود؛ "" یعنی هیچ.
@@ -73,18 +179,93 @@ func show_chest(type: String) -> void:
 		return
 	_chest.text = tr("RESULT_CHEST_FMT") % tr(CHEST_NAMES[type])
 	_chest.show()
+	_show_chest_art(type)
 	_chest.scale = Vector2(0.4, 0.4)
 	_chest.create_tween().tween_property(_chest, "scale", Vector2.ONE, 0.5) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.4)
 
 
-func _make_row(state: MatchState, loc: int) -> Label:
+## صندوق شیدری آماده‌ی باز شدن بالای پیام صندوق.
+func _show_chest_art(type: String) -> void:
+	var art: ColorRect = _chest.get_node_or_null("Art") as ColorRect
+	if art == null:
+		art = ChestLook.make(CHEST_ART_SIZE)
+		art.name = "Art"
+		_chest.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		_chest.custom_minimum_size.y = CHEST_ART_SIZE.y + 64.0
+		_chest.add_child(art)
+		_chest.resized.connect(func() -> void: art.position = Vector2((_chest.size.x - CHEST_ART_SIZE.x) / 2.0, 0.0))
+	ChestLook.style(art, type, "ready")
+
+
+## ردیف هر سنگر: کاشی کوچک منظره‌ی سنگر و «نام: تو N، حریف M» به رنگ برنده.
+## قدرت یک طرف در سنگر: عنوان کوچک و عدد درون قرص رنگی؛ طرف بازنده تیره‌تر.
+func _power_gem(caption: String, power: int, color: Color, leading: bool) -> Control:
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	var cap: Label = Label.new()
+	cap.text = caption
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cap.add_theme_font_size_override("font_size", 18)
+	cap.add_theme_color_override("font_color", GEM_CAPTION)
+	var gem: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = color if leading else color.darkened(0.55)
+	style.border_color = Color(1.0, 0.95, 0.8) if leading else color.darkened(0.3)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(18)
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	gem.add_theme_stylebox_override("panel", style)
+	gem.custom_minimum_size = GEM_SIZE
+	var num: Label = Label.new()
+	num.text = Fa.digits(power)
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	num.add_theme_font_size_override("font_size", 30)
+	num.add_theme_color_override("font_color", Color.WHITE if leading else GEM_CAPTION)
+	gem.add_child(num)
+	box.add_child(cap)
+	box.add_child(gem)
+	return box
+
+
+func _make_row(state: MatchState, loc: int) -> Control:
+	var revealed: bool = state.locations[loc].revealed
 	var def_id: String = state.locations[loc].def_id
-	var loc_name: String = (state.db.locations[def_id] as LocationDef).name_fa if state.locations[loc].revealed else tr("COMMON_HIDDEN_NAME")
+	var loc_name: String = (state.db.locations[def_id] as LocationDef).name_fa if revealed else tr("COMMON_HIDDEN_NAME")
 	var mine: int = RulesEngine.location_power(state, loc, 0)
 	var theirs: int = RulesEngine.location_power(state, loc, 1)
+	var color: Color = Color.WHITE if mine == theirs else (WIN_ROW if mine > theirs else LOSS_ROW)
+	var row: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(color.darkened(0.75), 0.55)
+	style.border_color = Color(color, 0.6)
+	style.border_width_bottom = 2
+	style.set_corner_radius_all(16)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
+	row.add_theme_stylebox_override("panel", style)
+	var line: HBoxContainer = HBoxContainer.new()
+	line.add_theme_constant_override("separation", 14)
+	var tile: ColorRect = ColorRect.new()
+	tile.custom_minimum_size = ROW_TILE
+	tile.material = LocationLook.tile_material(def_id if revealed else "")
+	(tile.material as ShaderMaterial).set_shader_parameter("tile_size", ROW_TILE)
+	(tile.material as ShaderMaterial).set_shader_parameter("margin", 0.0)
+	(tile.material as ShaderMaterial).set_shader_parameter("gems", false)
+	(tile.material as ShaderMaterial).set_shader_parameter("lead", signf(mine - theirs))
 	var label: Label = Label.new()
 	label.theme_type_variation = &"ValueLabel"
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.text = tr("RESULT_ROW_FMT") % [loc_name, Fa.digits(mine), Fa.digits(theirs)]
-	return label
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.text = loc_name
+	label.add_theme_color_override("font_color", color)
+	line.add_child(tile)
+	line.add_child(label)
+	line.add_child(_power_gem(tr("RESULT_YOU"), mine, ME_GEM, mine >= theirs))
+	line.add_child(_power_gem(tr("RESULT_OPP"), theirs, OPP_GEM, theirs >= mine))
+	row.add_child(line)
+	return row

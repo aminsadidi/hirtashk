@@ -97,3 +97,16 @@ func test_error_reports_toggle_is_off_by_default_and_saves() -> void:
 	assert_bool(toggle.button_pressed).is_false() # فقط با رضایت بازیکن
 	toggle.button_pressed = true
 	assert_bool(SettingsStore.load_from(SETTINGS_PATH).error_reports).is_true()
+
+
+func test_home_hero_is_highest_level_card() -> void:
+	var db: ContentDb = PlayerData.content()
+	var col: Collection = Collection.new()
+	assert_str(HomeMenu.hero_card(col, db)).is_equal("rostam")
+	col.add_card("kaveh")
+	col.add_card("arash")
+	assert_str(HomeMenu.hero_card(col, db)).is_equal("rostam") # همه سطح ۱
+	col.cards["kaveh"]["level"] = 4
+	assert_str(HomeMenu.hero_card(col, db)).is_equal("kaveh")
+	col.cards["arash"]["level"] = 7
+	assert_str(HomeMenu.hero_card(col, db)).is_equal("arash")

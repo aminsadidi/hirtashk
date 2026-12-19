@@ -105,7 +105,7 @@ func test_commander_tab_lists_five_with_lock_state() -> void:
 	assert_bool((buttons["gordafarid"] as Button).disabled).is_false()
 	assert_bool((buttons["pourya_vali"] as Button).disabled).is_true()
 	assert_str((buttons["pourya_vali"] as Button).text).contains("پس از خوان ۴")
-	assert_float((buttons["zal"] as Button).modulate.a).is_less(1.0)
+	assert_float((buttons["zal"] as Button).modulate.v).is_less(1.0) # قفل = تیره‌تر
 	assert_str((buttons["hirtashk"] as Button).text).contains("مجهز")
 	assert_str((buttons["gordafarid"] as Button).text).contains("گردآفرید")
 	assert_bool((runner.find_child("CommanderScroll") as Control).visible).is_true()
@@ -138,6 +138,52 @@ func test_age_label_in_header() -> void:
 	assert_str((runner.find_child("Age") as Label).text).is_equal("سن هیرتاشک: نوزاد")
 
 
+func test_cell_bar_shows_copies_and_card_follows_level() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	var bars: Dictionary = runner.scene().get("cell_bars")
+	var cards: Dictionary = runner.scene().get("cell_cards")
+	assert_bool((bars["simorgh"] as ProgressBar).visible).is_false()
+	var bar: ProgressBar = bars["kaveh"]
+	assert_bool(bar.visible).is_true()
+	assert_float(bar.value).is_equal(0.0)
+	assert_float(bar.max_value).is_equal(2.0)
+	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
+	col.add_card("kaveh", 2)
+	runner.scene().call("_refresh")
+	assert_float(bar.value).is_equal(2.0)
+	col.level_up("kaveh")
+	runner.scene().call("_refresh")
+	assert_int(int((cards["kaveh"] as BoardCard).card_info["level"])).is_equal(2)
+
+
+func test_ready_cell_says_upgrade_in_gold_without_tinting_card() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	var cells: Dictionary = runner.scene().get("cells")
+	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
+	col.add_card("kaveh", 2)
+	runner.scene().call("_refresh")
+	var cell: Button = cells["kaveh"]
+	assert_str(cell.text).is_equal("ارتقا!  ·  سطح ۱")
+	assert_object(cell.modulate).is_equal(Color.WHITE)
+
+
+func _tier_scenes(screen: Node) -> int:
+	return screen.get_children().filter(func(c: Node) -> bool: return c is TierUpScene).size()
+
+
+func test_level_up_into_new_tier_announces_new_art() -> void:
+	var runner: GdUnitSceneRunner = _screen(5000)
+	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
+	col.cards["kaveh"]["level"] = 2
+	col.cards["kaveh"]["copies"] = 50
+	runner.scene().call("_open_detail", "kaveh")
+	runner.scene().call("_do_level_up") # ۲ به ۳: هنوز همان رده
+	assert_int(_tier_scenes(runner.scene())).is_equal(0)
+	runner.scene().call("_do_level_up") # ۳ به ۴: رده‌ی ۲
+	assert_int(col.level_of("kaveh")).is_equal(4)
+	assert_int(_tier_scenes(runner.scene())).is_equal(1)
+
+
 func test_saved_deck_with_unknown_card_does_not_crash() -> void:
 	var screen: Control = auto_free(load(SCREEN).instantiate())
 	var save: SaveData = SaveData.new()
@@ -149,3 +195,16 @@ func test_saved_deck_with_unknown_card_does_not_crash() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(screen)
 	assert_int((runner.scene().get("deck") as Array).size()).is_equal(11)
 	assert_bool((runner.find_child("SaveButton") as Button).disabled).is_true()
+
+
+func test_detail_shows_tier_path_with_unreached_tiers_dimmed() -> void:
+	var runner: GdUnitSceneRunner = _screen(5000)
+	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
+	col.cards["kaveh"]["level"] = 5
+	runner.scene().call("_open_detail", "kaveh")
+	var cards: Array = runner.scene().get("_tier_cards")
+	assert_int(cards.size()).is_equal(4)
+	var levels: Array = cards.map(func(c: BoardCard) -> int: return int(c.card_info["level"]))
+	assert_array(levels).is_equal([1, 4, 7, 10])
+	var dimmed: Array = cards.map(func(c: BoardCard) -> bool: return (c.get_parent() as Control).modulate != Color.WHITE)
+	assert_array(dimmed).is_equal([false, false, true, true])

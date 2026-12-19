@@ -1,6 +1,15 @@
 extends SubScreen
 ## صفحه‌ی «تماس با ما»: ایمیل و تلفن پشتیبانی (قانون مایکت). بدون نیاز به اینترنت.
 
+const ICON_DIR: String = "res://assets/ui/icons/"
+## هر راه تماس یک کاشی جدا با نشان گرد؛ رنگ‌ها مات‌اند (قانون متن فارسی).
+const ROW_BG: Color = Color(0.05, 0.06, 0.17)
+const ROW_EDGE: Color = Color(0.25, 0.72, 0.7)
+const BADGE_BG: Color = Color(0.13, 0.1, 0.24)
+const BADGE_EDGE: Color = Color(0.85, 0.66, 0.3)
+const BADGE_SIZE: float = 76.0
+const ICON_SIZE: float = 44.0
+
 @onready var _email_value: Label = %EmailValue
 @onready var _phone_value: Label = %PhoneValue
 @onready var _back_button: Button = %BackButton
@@ -13,4 +22,57 @@ func _ready() -> void:
 	_phone_value.text = SupportInfo.display(SupportInfo.PHONE)
 	_back_button.pressed.connect(go_back)
 	UiMotion.add_press_bounce(_back_button)
+	_make_row($Column/Panel/Body/EmailLabel, _email_value, "mail")
+	_make_row($Column/Panel/Body/PhoneLabel, _phone_value, "phone")
 	UiMotion.play_intro([_title, _panel, _back_button])
+
+
+## عنوان و مقدار یک راه تماس را در کاشی‌ای با نشان گرد آیکن می‌گذارد.
+func _make_row(label: Label, value: Label, icon: String) -> void:
+	var body: Node = label.get_parent()
+	var index: int = label.get_index()
+	var row: PanelContainer = PanelContainer.new()
+	row.add_theme_stylebox_override("panel", _box(ROW_BG, ROW_EDGE, 20, 2))
+	var line: HBoxContainer = HBoxContainer.new()
+	line.add_theme_constant_override("separation", 18)
+	row.add_child(line)
+	line.add_child(_badge(icon))
+	var texts: VBoxContainer = VBoxContainer.new()
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.alignment = BoxContainer.ALIGNMENT_CENTER
+	texts.add_theme_constant_override("separation", 0)
+	line.add_child(texts)
+	for text: Label in [label, value]:
+		text.reparent(texts, false)
+		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	body.add_child(row)
+	body.move_child(row, index)
+	for node: Node in [row, line, texts, label, value]:
+		node.owner = self # find_child فقط گره‌های دارای owner را می‌یابد
+
+
+func _badge(icon: String) -> PanelContainer:
+	var badge: PanelContainer = PanelContainer.new()
+	badge.custom_minimum_size = Vector2(BADGE_SIZE, BADGE_SIZE)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	badge.add_theme_stylebox_override("panel", _box(BADGE_BG, BADGE_EDGE, int(BADGE_SIZE / 2.0), 3))
+	var rect: TextureRect = TextureRect.new()
+	rect.texture = load(ICON_DIR + icon + ".png")
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
+	badge.add_child(rect)
+	return badge
+
+
+func _box(bg: Color, edge: Color, radius: int, border: int) -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = bg
+	box.border_color = edge
+	box.set_border_width_all(border)
+	box.set_corner_radius_all(radius)
+	box.content_margin_left = 16
+	box.content_margin_right = 16
+	box.content_margin_top = 12
+	box.content_margin_bottom = 12
+	return box

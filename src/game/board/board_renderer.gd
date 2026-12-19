@@ -2,10 +2,16 @@ class_name BoardRenderer
 extends RefCounted
 ## نمایش وضعیت جلسه روی تخته: کارت‌ها را با uid مقایسه می‌کند و فقط تفاوت را می‌چیند (افزودن، حذف، جابه‌جایی، به‌روزرسانی متن).
 
+const DRAW_SPAWN_OFFSET: float = 60.0
+const DRAW_SPAWN_TILT: float = 0.5
+const OPPONENT_SPAWN_HEIGHT: float = 200.0
+
 ## uid -> BoardCard
 var cards: Dictionary = {}
 ## uid -> def_id نمایش‌داده‌شده ("hidden" برای پشت کارت)؛ تغییرش یعنی گره از نو ساخته شود.
 var _faces: Dictionary = {}
+## سطح کارت‌های بازیکن (شناسه -> سطح) برای تصویر رده؛ کارت‌های حریف رده‌ی ۱ می‌مانند.
+var levels: Dictionary = {}
 
 var _manager: CardManager
 var _hand: Hand
@@ -55,7 +61,7 @@ func render(session: MatchSession) -> void:
 	for i: int in _columns.size():
 		var loc: LocationState = state.locations[i]
 		var column: LocationColumn = _columns[i]
-		column.set_location_name((state.db.locations[loc.def_id] as LocationDef).name_fa if loc.revealed else String(TranslationServer.translate(Board.HIDDEN_NAME_KEY)))
+		column.set_location_name((state.db.locations[loc.def_id] as LocationDef).name_fa if loc.revealed else String(TranslationServer.translate(Board.HIDDEN_NAME_KEY)), loc.def_id if loc.revealed else "")
 		column.show_totals(RulesEngine.location_power(state, i, 0), RulesEngine.location_power(state, i, 1))
 
 
@@ -110,8 +116,23 @@ func make_card(session: MatchSession, ci: CardInstance, target: CardContainer) -
 	cards[ci.uid] = card
 	_faces[ci.uid] = face
 	_refresh(session, card, ci)
+	if target == _hand:
+		# کارت تازه از لبه‌ی راست صفحه (جای دسته) به دست می‌پرد.
+		card.global_position = Vector2(_hand.get_viewport_rect().size.x + DRAW_SPAWN_OFFSET, _hand.global_position.y)
+		card.rotation = DRAW_SPAWN_TILT
+	elif _is_opponent_side(target):
+		# کارت حریف از بالای صفحه به سنگر فرود می‌آید.
+		card.global_position = Vector2(target.global_position.x, -OPPONENT_SPAWN_HEIGHT)
+		card.rotation = -DRAW_SPAWN_TILT * 0.5
 	target.update_card_ui() # مجموع قدرت سمت با اطلاعات نهایی
 	return card
+
+
+func _is_opponent_side(target: CardContainer) -> bool:
+	for column: Node in _columns:
+		if (column as LocationColumn).opponent_side == target:
+			return true
+	return false
 
 
 func _place(session: MatchSession, ci: CardInstance, target: CardContainer) -> void:
@@ -148,6 +169,8 @@ func _refresh(session: MatchSession, card: BoardCard, ci: CardInstance) -> void:
 	if card.card_info.get("hidden", false):
 		card.show_info()
 		return
+	if ci.owner == 0:
+		card.card_info["level"] = int(levels.get(ci.def_id, 1))
 	card.card_info["cost"] = RulesEngine.card_cost(session.state, ci)
 	card.card_info["power"] = ci.power()
 	card.show_info()

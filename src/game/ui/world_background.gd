@@ -1,0 +1,11 @@
+class_name WorldBackground
+extends ColorRect
+## پس‌زمینه‌ی زنده‌ی منوها (آسمان شب، ماه، کوه، اخگر). با «جلوه‌های سبک» لایه‌های سنگین خاموش می‌شوند.
+
+
+func _ready() -> void:
+	if SettingsStore.light():
+		(material as ShaderMaterial).set_shader_parameter("detail", 0.0)
+		for child: Node in get_children():
+			if child is CPUParticles2D:
+				(child as CPUParticles2D).emitting = false

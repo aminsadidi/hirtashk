@@ -12,6 +12,87 @@ Output for every image:
 - Put the files in a Google Drive folder named `hirtashk-art`; Claude downloads them from there.
 - Check the image tool's terms allow commercial use, and add the tool name to docs/THIRD_PARTY.md.
 
+## Layered cards: use these first
+
+The game now builds 3D-looking cards from two images per card: a **background plate** and the **character alone on green**. The character is drawn in front of the frame, so the head and weapon pop out of the card, and both layers move separately when the card tilts.
+
+- File names: `<id>_bg.png` and `<id>_fg.png` (for example `rostam_bg.png`, `rostam_fg.png`). Send both; Claude puts them in `assets/art/cards/`.
+- Run each prompt as is, one per image. Ask for 2-4 variations and pick the one whose silhouette reads best when small.
+- For the green one: if any green stays on the character, ask Nano Banana: "make the background pure #00FF00 and remove green spill from the edges".
+- After the first good `_fg` image, attach it as a style reference for the next ones so all characters match.
+
+### `rostam`
+
+`rostam_bg.png`
+```
+Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Background plate only, NO people, NO animals, NO characters. Snowy Alborz peaks at sunrise behind a ruined stone watchtower, dust and gold embers in the air, banners of the Kayanian flag shapes without symbols. Vertical 2:3 portrait (1024x1536). Horizon in the lower third; strongest light and detail in the upper two-thirds; the bottom quarter darker and calm. Soft depth haze between layers. No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI.
+```
+
+`rostam_fg.png`
+```
+Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Single character cutout: Rostam, legendary Persian champion: huge bearded warrior with fierce kind eyes, leopard-head helmet, tiger-skin cloak over scaled armor, raising an ox-headed mace over his shoulder. Waist-up, three-quarter view, leaning toward the viewer, energetic pose. The top of the head (and any raised weapon, crown or wings) sits inside the top 12% of the image; the body is cut at the waist exactly at the bottom edge; nothing touches the left or right edges. Background: perfectly flat solid pure chroma green #00FF00, no shadow on the background, no gradient, no green anywhere on the character, clean sharp edges, no motion blur on the outline. Vertical 2:3 portrait (1024x1536). No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI.
+```
+
+### `simorgh`
+
+`simorgh_bg.png`
+```
+Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Background plate only, NO people, NO animals, NO characters. Sacred Alborz summit above a sea of clouds at dawn, a giant ancient tree with glowing turquoise leaves, light rays. Vertical 2:3 portrait (1024x1536). Horizon in the lower third; strongest light and detail in the upper two-thirds; the bottom quarter darker and calm. Soft depth haze between layers. No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI.
+```
+
+`simorgh_fg.png`
+```
+Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Single character cutout: The Simorgh, majestic giant mythical bird with a peacock-like crest, turquoise, gold and crimson feathers, wings spread up and outward, wise glowing golden eyes, healing light sparks. Waist-up, three-quarter view, leaning toward the viewer, energetic pose. The top of the head (and any raised weapon, crown or wings) sits inside the top 12% of the image; the body is cut at the waist exactly at the bottom edge; nothing touches the left or right edges. Background: perfectly flat solid pure chroma green #00FF00, no shadow on the background, no gradient, no green anywhere on the character, clean sharp edges, no motion blur on the outline. Vertical 2:3 portrait (1024x1536). No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI.
+```
+
+### `arash`
+
+`arash_bg.png`
+```
+Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Background plate only, NO people, NO animals, NO characters. Endless mountain ridges at sunrise seen from a high peak, a streak of light across the sky toward the east, wind-blown clouds. Vertical 2:3 portrait (1024x1536). Horizon in the lower third; strongest light and detail in the upper two-thirds; the bottom quarter darker and calm. Soft depth haze between layers. No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI.
+```
+
+`arash_fg.png`
+```
+Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Single character cutout: Arash the archer, young lean hero in simple Parthian clothes, drawing a giant glowing bow upward, arrow tip glowing white-gold near the top of the image, determined face. Waist-up, three-quarter view, leaning toward the viewer, energetic pose. The top of the head (and any raised weapon, crown or wings) sits inside the top 12% of the image; the body is cut at the waist exactly at the bottom edge; nothing touches the left or right edges. Background: perfectly flat solid pure chroma green #00FF00, no shadow on the background, no gradient, no green anywhere on the character, clean sharp edges, no motion blur on the outline. Vertical 2:3 portrait (1024x1536). No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI.
+```
+
+### `kourosh`
+
+`kourosh_bg.png`
+```
+Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Background plate only, NO people, NO animals, NO characters. Pasargadae stone columns and gardens at golden hour, flowing water channels, soft warm light. Vertical 2:3 portrait (1024x1536). Horizon in the lower third; strongest light and detail in the upper two-thirds; the bottom quarter darker and calm. Soft depth haze between layers. No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI.
+```
+
+`kourosh_fg.png`
+```
+Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Single character cutout: Cyrus the Great, wise calm Achaemenid king with a trimmed beard and simple tall crown, royal robe in lapis and gold, one open hand holding a softly glowing clay cylinder. Waist-up, three-quarter view, leaning toward the viewer, energetic pose. The top of the head (and any raised weapon, crown or wings) sits inside the top 12% of the image; the body is cut at the waist exactly at the bottom edge; nothing touches the left or right edges. Background: perfectly flat solid pure chroma green #00FF00, no shadow on the background, no gradient, no green anywhere on the character, clean sharp edges, no motion blur on the outline. Vertical 2:3 portrait (1024x1536). No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI.
+```
+
+### `sattar_khan`
+
+`sattar_khan_bg.png`
+```
+Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Background plate only, NO people, NO animals, NO characters. Tabriz brick rooftops and domes at dusk, lantern light, smoke drifting, dramatic orange sky. Vertical 2:3 portrait (1024x1536). Horizon in the lower third; strongest light and detail in the upper two-thirds; the bottom quarter darker and calm. Soft depth haze between layers. No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI.
+```
+
+`sattar_khan_fg.png`
+```
+Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Single character cutout: Sattar Khan, constitutional-revolution hero (historical early 1900s), thick mustache, wool hat, crossed bandoliers, rifle held upright with the muzzle near the top of the image, proud resolute look. Waist-up, three-quarter view, leaning toward the viewer, energetic pose. The top of the head (and any raised weapon, crown or wings) sits inside the top 12% of the image; the body is cut at the waist exactly at the bottom edge; nothing touches the left or right edges. Background: perfectly flat solid pure chroma green #00FF00, no shadow on the background, no gradient, no green anywhere on the character, clean sharp edges, no motion blur on the outline. Vertical 2:3 portrait (1024x1536). No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI.
+```
+
+### `mirza_kuchak_khan`
+
+`mirza_kuchak_khan_bg.png`
+```
+Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Background plate only, NO people, NO animals, NO characters. Misty green Gilan forest with tall trees, rain, moss and god rays, a wooden bridge. Vertical 2:3 portrait (1024x1536). Horizon in the lower third; strongest light and detail in the upper two-thirds; the bottom quarter darker and calm. Soft depth haze between layers. No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI.
+```
+
+`mirza_kuchak_khan_fg.png`
+```
+Premium collectible card game splash art, bold stylized semi-realistic digital painting with clean confident comic inking, Persian miniature-inspired ornament, rich lapis blue, turquoise, saffron gold and crimson palette, warm key light from the upper right and cool turquoise rim light from the left, high contrast, crisp readable silhouette at small size, teen-friendly, epic, no gore. Single character cutout: Mirza Kuchak Khan, Jangal movement leader (historical early 1900s), long hair and full beard, simple wool cap, rifle over shoulder, calm determined eyes, green and brown clothes. Waist-up, three-quarter view, leaning toward the viewer, energetic pose. The top of the head (and any raised weapon, crown or wings) sits inside the top 12% of the image; the body is cut at the waist exactly at the bottom edge; nothing touches the left or right edges. Background: perfectly flat solid pure chroma green #00FF00, no shadow on the background, no gradient, no green anywhere on the character, clean sharp edges, no motion blur on the outline. Vertical 2:3 portrait (1024x1536). No text, no letters, no numbers, no logo, no watermark, no signature, no card frame, no border, no UI.
+```
+
 ## STYLE (cards and commanders)
 
 ```
@@ -86,6 +167,8 @@ Wide 16:9 composition, simple centre so cards can sit on top.
 - `zal` — Zal, wise white-haired hero raised by the Simorgh, holding a glowing feather, Simorgh's wing behind.
 - `pourya_vali` — Pourya-ye Vali, legendary wrestler-poet, humble robe over a strong body, rosary and calm eyes.
 - `artemisia` — Artemisia, ancient Carian naval commander, bronze armor, standing on a ship's prow, sea and sails.
+
+Save each as `assets/art/commanders/<id>.png`, square 1:1, at least 512x512. The battle screen shows it in a round gold medallion, so add this to each prompt: "square 1:1 bust portrait, head and shoulders centered, face filling the middle third, simple dark lapis-blue background, no text, no frame, no border". A transparent PNG background also works.
 
 ## Locations (use the location STYLE)
 - `damavand` — Mount Damavand, snow-capped volcano above clouds at sunrise.

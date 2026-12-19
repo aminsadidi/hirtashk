@@ -1,6 +1,6 @@
 class_name SettingsStore
 extends RefCounted
-## تنظیمات بازیکن (بلندی صدا و لرزش) که در یک فایل ConfigFile روی گوشی ذخیره می‌شود.
+## تنظیمات بازیکن (بلندی صدا، لرزش و جلوه‌های سبک) که در یک فایل ConfigFile روی گوشی ذخیره می‌شود.
 
 const DEFAULT_PATH: String = "user://settings.cfg"
 const MAX_VOLUME: int = 100
@@ -13,8 +13,13 @@ var music_volume: int = 80
 var sfx_volume: int = 80
 ## لرزش گوشی (فقط اندروید) هنگام نابودی، رجز و پایان مسابقه.
 var vibration: bool = true
+## جلوه‌های سبک برای گوشی‌های ضعیف: بدون برق ورق طلا، هاله، اخگر و لرزش صفحه.
+var light_effects: bool = false
 ## گزارش ناشناس خطا به سرور (متن خطا و نسخه‌ی بازی، بدون داده‌ی شخصی). پیش‌فرض خاموش: فقط با رضایت بازیکن.
 var error_reports: bool = false
+
+## «جلوه‌های سبک» در حافظه، تا کارت‌ها و جلوه‌ها هر بار فایل تنظیمات را نخوانند (۱- = هنوز خوانده نشده).
+static var _light_cache: int = -1
 
 
 ## تنظیمات را از فایل می‌خواند؛ اگر فایل نبود یا خراب بود، مقدارهای پیش‌فرض برمی‌گردد.
@@ -26,16 +31,28 @@ static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
 		store.sfx_volume = _read_volume(file, "sfx_volume", store.sfx_volume)
 		var vib: Variant = file.get_value(_GAME, "vibration", true)
 		store.vibration = vib if typeof(vib) == TYPE_BOOL else true
+		var light: Variant = file.get_value(_GAME, "light_effects", false)
+		store.light_effects = light if typeof(light) == TYPE_BOOL else false
 		var rep: Variant = file.get_value(_GAME, "error_reports", false)
 		store.error_reports = rep if typeof(rep) == TYPE_BOOL else false
 	return store
 
 
+## جلوه‌های سبک روشن است؟ یک بار از فایل خوانده و تا ذخیره‌ی بعدی نگه داشته می‌شود.
+static func light() -> bool:
+	if _light_cache < 0:
+		_light_cache = 1 if load_from().light_effects else 0
+	return _light_cache == 1
+
+
 func save_to(path: String = DEFAULT_PATH) -> Error:
+	if path == DEFAULT_PATH:
+		_light_cache = 1 if light_effects else 0
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value(_SECTION, "music_volume", music_volume)
 	file.set_value(_SECTION, "sfx_volume", sfx_volume)
 	file.set_value(_GAME, "vibration", vibration)
+	file.set_value(_GAME, "light_effects", light_effects)
 	file.set_value(_GAME, "error_reports", error_reports)
 	return file.save(path)
 

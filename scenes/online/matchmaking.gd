@@ -4,7 +4,10 @@ extends SubScreen
 
 enum State { CONNECTING, SEARCHING, FOUND, ERROR, FRIEND, CREATING, ROOM, JOIN }
 
+const ERROR_TEXT: Color = Color(1.0, 0.62, 0.5)
 const BOARD_SCENE: String = "res://scenes/board/board.tscn"
+const SEEKER_SHADER: Shader = preload("res://assets/shaders/seeker.gdshader")
+const SEEKER_SIZE: Vector2 = Vector2(260, 260)
 const CODE_LENGTH: int = 6
 const ERROR_KEYS: Dictionary = {
 	"bad_version": "MM_ERR_VERSION", "server_full": "MM_ERR_FULL", "bad_deck": "MM_ERR_DECK",
@@ -35,6 +38,7 @@ const ARABIC_DIGITS: String = "٠١٢٣٤٥٦٧٨٩"
 var client: OnlineClient
 var state: State = State.CONNECTING
 var searched: float = 0.0
+var _seeker: ColorRect
 var _auto_retries: int = 0
 
 
@@ -48,6 +52,7 @@ func _ready() -> void:
 	_join_edit.text_changed.connect(_upper_join_text)
 	for button: Button in [_main_button, _friend_button, _create_button, _join_choice_button, _copy_button, _join_button]:
 		UiMotion.add_press_bounce(button)
+	_add_seeker()
 	if client == null:
 		client = OnlineClient.new()
 		add_child(client)
@@ -208,6 +213,35 @@ func _show(new_state: State, status_key: String, button_key: String) -> void:
 	_join_edit.visible = new_state == State.JOIN
 	_join_button.visible = new_state == State.JOIN
 	_hint.visible = false
+	# خطا: پیام به رنگ گرم هشدار و «تلاش دوباره» دکمه‌ی اصلی طلایی
+	var failed: bool = new_state == State.ERROR
+	if failed:
+		_status.add_theme_color_override("font_color", ERROR_TEXT)
+	else:
+		_status.remove_theme_color_override("font_color")
+	_main_button.theme_type_variation = &"PrimaryButton" if failed else &""
+	_style_seeker()
+
+
+## نشان رادار بالای پیام وضعیت؛ هنگام اتصال و جست‌وجو می‌چرخد.
+func _add_seeker() -> void:
+	_seeker = ColorRect.new()
+	_seeker.custom_minimum_size = SEEKER_SIZE
+	_seeker.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_seeker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_seeker.material = ShaderMaterial.new()
+	(_seeker.material as ShaderMaterial).shader = SEEKER_SHADER
+	_status.get_parent().add_child(_seeker)
+	_status.get_parent().move_child(_seeker, 0)
+
+
+func _style_seeker() -> void:
+	var busy: bool = state in [State.CONNECTING, State.SEARCHING, State.FOUND, State.CREATING]
+	_seeker.visible = busy or state == State.ERROR
+	var mat: ShaderMaterial = _seeker.material as ShaderMaterial
+	mat.set_shader_parameter("active", 1.0 if busy else 0.0)
+	mat.set_shader_parameter("found", 1.0 if state == State.FOUND else 0.0)
+	mat.set_shader_parameter("failed", 1.0 if state == State.ERROR else 0.0)
 
 
 func _on_main_pressed() -> void:

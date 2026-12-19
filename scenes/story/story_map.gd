@@ -5,6 +5,15 @@ extends SubScreen
 const BOARD_SCENE: String = "res://scenes/board/board.tscn"
 const BOSS: int = 7
 const TEAL: Color = Color(0.6, 1.0, 0.92)
+## جای افقی هر خوان روی مسیر مارپیچ (از ۱ تا ۶).
+const ZIGZAG: Array[int] = [Control.SIZE_SHRINK_CENTER, Control.SIZE_SHRINK_END, Control.SIZE_SHRINK_BEGIN, Control.SIZE_SHRINK_END, Control.SIZE_SHRINK_BEGIN, Control.SIZE_SHRINK_CENTER]
+const NODE_WIDTH: float = 300.0
+const BADGE: float = 62.0
+const BADGE_BOSS: float = 96.0
+const INTRO_BADGE: float = 110.0
+const BOSS_EDGE: Color = Color(0.95, 0.32, 0.22)
+const BOSS_BG: Color = Color(0.16, 0.04, 0.06)
+const BOSS_TITLE: Color = Color(1.0, 0.55, 0.42)
 
 ## پیشرفت بازیکن؛ اگر پیش از ورود به صحنه ست نشود از فایل ذخیره خوانده می‌شود.
 var save: SaveData
@@ -13,6 +22,8 @@ var story: StoryData
 var chapter: int = -1
 var khan_buttons: Array[Button] = []
 var _selected: int = 0
+var _trail: TrailLine
+var _intro_badge: KhanBadge
 var _starting: bool = false
 
 @onready var _title: Label = %Title
@@ -37,6 +48,12 @@ func _ready() -> void:
 	_age.text = tr("STORY_AGE_FMT") % tr(HirtashkAge.key(save.wins, save.story_khan))
 	if chapter < 0:
 		chapter = mini(StoryData.chapter_of(save.story_khan + 1), _chapter_count() - 1)
+	_trail = TrailLine.new()
+	_trail.source = _path
+	add_child(_trail)
+	move_child(_trail, 1)
+	_trail.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_path.add_theme_constant_override("separation", 20)
 	_show_chapter(chapter)
 	_back.pressed.connect(go_back)
 	_prev.pressed.connect(_show_chapter.bind(-1, true))
@@ -79,14 +96,19 @@ func _build_path() -> void:
 	for n: int in range(BOSS, 0, -1):
 		var b: Button = Button.new()
 		b.name = "Khan%d" % n
-		b.custom_minimum_size = Vector2(0, 132 if n == BOSS else 92)
-		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if n != BOSS else Control.SIZE_FILL
+		b.custom_minimum_size = Vector2(0, 132 if n == BOSS else 84)
+		b.size_flags_horizontal = ZIGZAG[n - 1] if n != BOSS else Control.SIZE_FILL
 		if n != BOSS:
-			b.custom_minimum_size.x = 560
+			b.custom_minimum_size.x = NODE_WIDTH
+			b.add_theme_font_size_override("font_size", 34)
+		else:
+			b.theme_type_variation = &"BossButton"
 		_style(b, n)
 		b.pressed.connect(_open_intro.bind(n))
 		UiMotion.add_press_bounce(b)
 		_path.add_child(b)
+	if _trail != null:
+		_trail.done_count = clampi(save.story_khan - chapter * StoryData.KHAN_COUNT + 1, 0, BOSS)
 	khan_buttons.clear()
 	for n: int in range(1, BOSS + 1):
 		khan_buttons.append(_path.get_node("Khan%d" % n) as Button)
@@ -100,15 +122,32 @@ func _global(n: int) -> int:
 func _style(b: Button, n: int) -> void:
 	var title: String = str(story.khans[n - 1]["title_fa"]) if story.khans.size() >= n else ""
 	var g: int = _global(n)
-	b.text = "%s  %s" % [Fa.digits(n), title]
+	b.text = title
 	if n == BOSS:
 		b.add_theme_font_size_override("font_size", 56)
 	b.disabled = not StoryData.is_unlocked(g, save)
+	var state: String = "locked"
 	if g <= save.story_khan:
 		b.modulate = TEAL
-		b.text += "  ✓"
+		state = "done"
 	elif g == save.story_khan + 1:
 		b.theme_type_variation = &"PrimaryButton"
+		UiMotion.nudge.call_deferred(b, true)
+		state = "current"
+	_add_badge.call_deferred(b, n, state)
+
+
+## ستاره‌ی شماره در ابتدای دکمه (سمت راست)؛ متن از آن فاصله می‌گیرد.
+func _add_badge(b: Button, n: int, state: String) -> void:
+	var side: float = BADGE_BOSS if n == BOSS else BADGE
+	var badge: KhanBadge = KhanBadge.new(n, state, side)
+	b.add_child(badge)
+	b.resized.connect(func() -> void: badge.position = Vector2(b.size.x - side - 8.0, (b.size.y - side) * 0.5))
+	badge.position = Vector2(b.size.x - side - 8.0, (b.size.y - side) * 0.5)
+	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		var style: StyleBox = b.get_theme_stylebox(st).duplicate()
+		style.content_margin_right = side + 12.0
+		b.add_theme_stylebox_override(st, style)
 
 
 func _open_intro(n: int) -> void:
@@ -120,8 +159,45 @@ func _open_intro(n: int) -> void:
 	_intro_text.text = str(k["intro_fa"])
 	_win_text.text = str(k["win_fa"]) if _global(n) <= save.story_khan else ""
 	_win_text.visible = _global(n) <= save.story_khan
+	_show_intro_badge(n)
+	_style_boss_intro(n == BOSS)
 	_overlay.show()
 	UiMotion.play_intro([_panel])
+
+
+## خوان رئیس: قاب و عنوان شنگرفی با درخشش سرخ، تا نبرد بزرگ از بقیه جدا باشد.
+func _style_boss_intro(boss: bool) -> void:
+	_panel.remove_theme_stylebox_override("panel")
+	_intro_title.remove_theme_color_override("font_color")
+	if not boss:
+		return
+	var style: StyleBoxFlat = (_panel.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
+	style.border_color = BOSS_EDGE
+	style.set_border_width_all(4)
+	style.shadow_color = Color(BOSS_EDGE, 0.5)
+	style.shadow_size = 22
+	style.bg_color = BOSS_BG
+	_panel.add_theme_stylebox_override("panel", style)
+	_intro_title.add_theme_color_override("font_color", BOSS_TITLE)
+
+
+## ستاره‌ی بزرگ شماره‌ی خوان بالای عنوان پنجره‌ی معرفی، که با فنر کوچک فرود می‌آید.
+func _show_intro_badge(n: int) -> void:
+	if _intro_badge != null:
+		_intro_badge.queue_free()
+	var g: int = _global(n)
+	var state: String = "done" if g <= save.story_khan else ("current" if g == save.story_khan + 1 else "locked")
+	_intro_badge = KhanBadge.new(n, state, INTRO_BADGE * (1.25 if n == BOSS else 1.0))
+	_intro_badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var column: Node = _intro_title.get_parent()
+	column.add_child(_intro_badge)
+	column.move_child(_intro_badge, _intro_title.get_index())
+	_intro_badge.pivot_offset = _intro_badge.size * 0.5
+	_intro_badge.scale = Vector2.ZERO
+	_intro_badge.rotation = -0.6
+	var pop: Tween = _intro_badge.create_tween().set_parallel()
+	pop.tween_property(_intro_badge, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.15)
+	pop.tween_property(_intro_badge, "rotation", 0.0, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.15)
 
 
 func _start_khan() -> void:
@@ -129,7 +205,7 @@ func _start_khan() -> void:
 		return
 	_starting = true # دابل‌کلیک «نبرد» دو بار صحنه را عوض نکند
 	StoryRun.current_khan = _global(_selected)
-	get_tree().change_scene_to_file(BOARD_SCENE)
+	ScreenTransition.go(get_tree(), BOARD_SCENE)
 
 
 ## وقتی معرفی باز است، برگشت فقط آن را می‌بندد.

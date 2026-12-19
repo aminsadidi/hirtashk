@@ -203,7 +203,9 @@ func test_online_button_is_disabled_without_server_url() -> void:
 	var button: Button = runner.find_child("OnlineButton")
 	assert_bool(OnlineClient.server_url().is_empty()).is_true()
 	assert_bool(button.disabled).is_true()
-	assert_str(button.text).is_equal(tr("MENU_ONLINE_SOON"))
+	await runner.simulate_frames(2)
+	assert_str(button.text).is_equal("MENU_ONLINE")
+	assert_str((runner.find_child("SoonTag") as Label).text).is_equal(tr("MENU_ONLINE_SOON"))
 
 
 func test_online_button_is_enabled_with_server_url() -> void:

@@ -13,21 +13,51 @@ signal drop_rejected(card: Card)
 const MAX_CARDS: int = 4
 const SLOT_SIZE: Vector2 = Vector2(100, 140)
 const SLOT_GAP: float = 8.0
+const SLOT_SHADER: Shader = preload("res://assets/shaders/slot_inlay.gdshader")
+## خانه‌های خالی سمت حریف کمی سرخ‌فام‌اند تا دو سمت از هم جدا خوانده شوند.
+const OPPONENT_TINT: Color = Color(1.0, 0.55, 0.45)
+const GLOW_TIME: float = 0.2
 
 ## سمت حریف نباید از بازیکن کارت بپذیرد.
 @export var accepts_player_drops: bool = true
+## سمت حریف: کارت‌ها از ردیف نزدیک به سنگر (پایین) پر می‌شوند.
+@export var fill_from_bottom: bool = false
 ## (کارت) -> bool؛ اگر تنظیم باشد، رها کردن فقط وقتی true بدهد پذیرفته می‌شود.
 var can_drop: Callable
+## یک ماده برای هر چهار خانه، تا روشن کردنشان یک تنظیم باشد.
+var slot_material: ShaderMaterial
+var _glow: float = 0.0
 ## (کارت) -> bool؛ کارت‌های این سمت فقط وقتی true بدهد کشیده می‌شوند (کارت‌های گذاشته‌شده‌ی همین نوبت). بدون آن همه قفل‌اند.
 var can_move: Callable
 
 
 func _ready() -> void:
 	super._ready()
+	slot_material = ShaderMaterial.new()
+	slot_material.shader = SLOT_SHADER
+	slot_material.set_shader_parameter("glow", 0.0)
+	if not accepts_player_drops:
+		slot_material.set_shader_parameter("tint", OPPONENT_TINT)
 	for i: int in MAX_CARDS:
 		var slot: Control = $Slots.get_child(i)
 		slot.position = _slot_offset(i)
 		slot.size = SLOT_SIZE
+		var inlay: ColorRect = ColorRect.new()
+		inlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inlay.material = slot_material
+		inlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+		slot.add_child(inlay)
+
+
+## خانه‌های خالی هنگام کشیدن کارت طلایی و تپنده می‌شوند.
+func set_slot_glow(on: bool) -> void:
+	var target: float = 1.0 if on else 0.0
+	create_tween().tween_method(_set_glow, _glow, target, GLOW_TIME)
+
+
+func _set_glow(value: float) -> void:
+	_glow = value
+	slot_material.set_shader_parameter("glow", value)
 
 
 ## مجموع قدرت کارت‌های روی این سمت.
@@ -79,6 +109,9 @@ func _update_card_states() -> void:
 	for card: Card in _held_cards:
 		card.show_front = true
 		card.can_be_interacted_with = can_move.is_valid() and can_move.call(card)
+		if card.original_scale != Vector2.ONE: # از دست درشت آمده: با فنر کوچک می‌شود
+			card.original_scale = Vector2.ONE
+			card.create_tween().tween_property(card, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## قفل‌ها را دوباره می‌سنجد (بدون چیدن دوباره‌ی کارت‌ها).
@@ -94,4 +127,7 @@ func get_target_pose_for(card: Card) -> Dictionary:
 
 
 func _slot_offset(index: int) -> Vector2:
-	return Vector2(index % 2, floori(index / 2.0)) * (SLOT_SIZE + Vector2(SLOT_GAP, SLOT_GAP))
+	var row: int = floori(index / 2.0)
+	if fill_from_bottom:
+		row = floori((MAX_CARDS - 1) / 2.0) - row
+	return Vector2(index % 2, row) * (SLOT_SIZE + Vector2(SLOT_GAP, SLOT_GAP))

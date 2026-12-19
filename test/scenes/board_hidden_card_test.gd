@@ -73,7 +73,7 @@ func test_online_masked_card_renders_as_back_without_error() -> void:
 	_assert_back(_card(board))
 	assert_bool(CardZoom.is_open(get_tree())).is_false()
 	card_zoom_does_not_open(_card(board))
-	assert_str((board.locations[0] as LocationColumn).opponent_power.text).is_equal(tr("CARD_POWER_FMT") % Fa.digits(0))
+	assert_str((board.locations[0] as LocationColumn).opponent_power.text).is_equal(Fa.digits(0)) # لوزی قدرت سنگر فقط عدد را نشان می‌دهد
 	assert_int(session.preview().size()).is_equal(3)
 
 
@@ -120,7 +120,7 @@ func test_offline_hidden_card_is_face_down_and_not_counted() -> void:
 	board.attach(offline)
 	await await_millis(100)
 	_assert_back(_card(board)) # state حاوی رستم واقعی است ولی بازیکن نباید ببیند
-	assert_str((board.locations[0] as LocationColumn).opponent_power.text).is_equal(tr("CARD_POWER_FMT") % Fa.digits(0))
+	assert_str((board.locations[0] as LocationColumn).opponent_power.text).is_equal(Fa.digits(0)) # لوزی قدرت سنگر فقط عدد را نشان می‌دهد
 	assert_int((board.locations[0] as LocationColumn).opponent_side.get_total_power()).is_equal(0)
 	assert_int(offline.preview()[0][1]).is_equal(0)
 
