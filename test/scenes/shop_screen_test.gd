@@ -64,6 +64,17 @@ func test_bigger_coin_offer_shows_a_taller_stack() -> void:
 		assert_bool(Rect2(Vector2.ZERO, stack.size).encloses(Rect2(coin.position, coin.size))).is_true()
 
 
+func test_chest_icons_keep_one_size_in_every_row() -> void:
+	var runner: GdUnitSceneRunner = _runner()
+	await await_idle_frame()
+	var sizes: Array[Vector2] = []
+	for sku: String in [Store.STARTER_PACK, Store.GOLD_CHEST]:
+		var holder: Control = _button(runner, sku).get_parent().find_child("ChestIcon", false, false)
+		assert_vector(holder.size).is_equal(Vector2(110, 92))
+		sizes.append((holder.get_child(0) as Control).size)
+	assert_vector(sizes[0]).is_equal(sizes[1])
+
+
 func test_unavailable_shows_dash_and_message() -> void:
 	var runner: GdUnitSceneRunner = _runner(false)
 	assert_str(_button(runner, Store.COINS_SMALL).text).is_equal("—")

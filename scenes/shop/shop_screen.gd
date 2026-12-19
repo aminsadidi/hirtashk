@@ -9,6 +9,7 @@ const STATUS_KEYS: Dictionary = {
 }
 const CHEST_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER", "gold": "CHEST_GOLD"}
 const ICON_SIZE: Vector2 = Vector2(110, 92)
+const CHEST_ICON_SIZE: Vector2 = Vector2(110, 124)
 const OFFER_GOLD: Color = Color(1.0, 0.8, 0.36)
 const BUY_SIZE: Vector2 = Vector2(190, 68)
 const OFFER_GLOW_MIN: int = 10
@@ -97,9 +98,18 @@ func _build_cards() -> void:
 ## نماد محصول: صندوق (اگر صندوق دارد) یا سکه‌ی طلایی.
 static func _product_icon(product: Dictionary) -> Control:
 	if product["chest"] != "":
-		var chest: ColorRect = ChestLook.make(ICON_SIZE)
+		# قاب ثابت به اندازه‌ی نماد سکه؛ صندوق بلندتر است و پرتوهایش از بالای قاب بیرون می‌زند.
+		# بدون این، ردیف بلندتر صندوق را کش می‌داد و ردیف کوتاه‌تر آن را بی‌پرتو و کوچک نشان می‌داد.
+		var holder: Control = Control.new()
+		holder.name = "ChestIcon"
+		holder.custom_minimum_size = ICON_SIZE
+		holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var chest: ColorRect = ChestLook.make(CHEST_ICON_SIZE)
 		ChestLook.style(chest, product["chest"], "ready")
-		return chest
+		chest.position = Vector2(0, ICON_SIZE.y - CHEST_ICON_SIZE.y)
+		holder.add_child(chest)
+		return holder
 	var stack: Control = Control.new()
 	stack.name = "CoinStack"
 	stack.custom_minimum_size = ICON_SIZE
