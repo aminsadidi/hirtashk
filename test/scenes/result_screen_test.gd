@@ -81,3 +81,13 @@ func test_rows_stamp_in_and_settle() -> void:
 	await await_millis(int((ResultScreen.ROW_STAMP_DELAY + ResultScreen.ROW_STAMP_STEP * 5.0) * 1000.0))
 	for row: Node in rows:
 		assert_vector((row as Control).scale).is_equal(Vector2.ONE)
+
+
+func test_win_with_chest_fits_the_portrait_screen() -> void:
+	var screen: ResultScreen = _show(0, "locations")
+	screen.size = Vector2(720, 1280)
+	screen.show_chest("gold")
+	await await_idle_frame()
+	await await_idle_frame()
+	var menu: Control = screen.find_child("MenuButton")
+	assert_float(menu.get_global_rect().end.y).is_less_equal(screen.size.y)
