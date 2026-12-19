@@ -177,9 +177,12 @@ func test_unreachable_server_shows_error_and_retry_reconnects() -> void:
 	assert_int(_screen.state).is_equal(Matchmaking.State.ERROR)
 	var status: Label = _screen.find_child("StatusLabel", true, false)
 	assert_str(status.text).is_equal(tr("MM_ERR_UNREACHABLE"))
+	var back: Button = _screen.find_child("ErrorBackButton", true, false)
+	assert_bool(back.visible).is_true() # خطا بن‌بست نیست
 	var opens: int = _fake.opens
 	_screen._on_main_pressed()
 	assert_int(_screen.state).is_equal(Matchmaking.State.CONNECTING)
+	assert_bool(back.visible).is_false()
 	assert_int(_fake.opens).is_equal(opens + 1)
 
 
