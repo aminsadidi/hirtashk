@@ -32,6 +32,7 @@ func _ready() -> void:
 	session = MatchSession.start(SEED, BotSim.DECK, BotSim.DECK, COMMANDERS, PassiveBot.new())
 	board = BOARD_SCENE.instantiate() as Board
 	board.session = session  # تا تخته جلسه‌ی خودش را نسازد
+	board.timed = false
 	add_child(board)
 	move_child(board, 0)
 	board.match_finished.connect(func(_w: int) -> void:

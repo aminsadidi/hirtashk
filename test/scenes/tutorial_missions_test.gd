@@ -46,6 +46,19 @@ func test_tutorial_first_step_and_play_advances() -> void:
 	assert_str((runner.find_child("CoachText") as Label).text).is_equal(tr(TutorialFlow.TEXT_KEYS[TutorialFlow.END_TURN]))
 
 
+func test_tutorial_turn_has_no_timer() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(_tutorial())
+	await await_millis(300)
+	var board: Board = runner.scene().get("board")
+	assert_bool(board.timed).is_false()
+	board.set("_time_left", 0.05)
+	await await_millis(300)
+	var session: MatchSession = runner.scene().get("session")
+	assert_int(session.state.turn).is_equal(1)
+	assert_str(session.state.phase).is_equal(MatchState.PHASE_ACTION)
+	assert_bool((board.find_child("TimerLabel", true, false) as Label).visible).is_false()
+
+
 func test_tutorial_coach_is_hirtashk_and_text_types_in() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(_tutorial())
 	var text: Label = runner.find_child("CoachText") as Label
