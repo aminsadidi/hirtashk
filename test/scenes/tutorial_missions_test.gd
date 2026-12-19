@@ -107,6 +107,20 @@ func test_missions_screen_shows_three_rows_and_countdown() -> void:
 	assert_bool(SaveStore.load_from(PATH).missions.has("list")).is_true()
 
 
+func test_mission_title_gets_full_row_width() -> void:
+	var data: SaveData = PlayerData.load(PATH)
+	var screen: Control = auto_free(load(MISSIONS).instantiate())
+	screen.set("save", data)
+	screen.set("save_path", PATH)
+	screen.set("now", NOW)
+	scene_runner(screen)
+	await await_millis(100)
+	for row: Dictionary in screen.get("rows"):
+		var button: Button = row["button"]
+		assert_object(button.get_parent()).is_same((row["bar"] as ProgressBar).get_parent())
+		assert_int((row["text"] as Label).get_line_count()).is_equal(1)
+
+
 func test_missions_claim_button_gives_coins_once() -> void:
 	var data: SaveData = PlayerData.load(PATH)
 	Missions.ensure(data.missions, NOW, 1)
