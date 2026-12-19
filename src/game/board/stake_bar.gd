@@ -30,6 +30,7 @@ func _ready() -> void:
 	_dialog.ok_button_text = tr("COMMON_YES")
 	_dialog.cancel_button_text = tr("COMMON_NO")
 	_dialog.min_size = DIALOG_SIZE
+	_dialog.transparent_bg = true # بدون این، گوشه‌های گرد پنل روی مربع تیره‌ی پنجره می‌نشینند
 	_dialog.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dialog.get_label().horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_style_dialog_buttons()
