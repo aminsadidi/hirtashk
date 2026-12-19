@@ -51,6 +51,19 @@ func test_renders_all_products() -> void:
 	assert_str(tr((runner.find_child("RestoreButton") as Button).text)).is_equal("بازیابی خریدها")
 
 
+func test_bigger_coin_offer_shows_a_taller_stack() -> void:
+	var script: GDScript = load("res://scenes/shop/shop_screen.gd")
+	assert_int(script.coin_count(100)).is_equal(1)
+	assert_int(script.coin_count(300)).is_equal(2)
+	assert_int(script.coin_count(600)).is_equal(3)
+	var runner: GdUnitSceneRunner = _runner()
+	var line: Control = _button(runner, Store.COINS_LARGE).get_parent()
+	var stack: Control = line.find_child("CoinStack", false, false)
+	assert_int(stack.get_child_count()).is_equal(3)
+	for coin: Control in stack.get_children():
+		assert_bool(Rect2(Vector2.ZERO, stack.size).encloses(Rect2(coin.position, coin.size))).is_true()
+
+
 func test_unavailable_shows_dash_and_message() -> void:
 	var runner: GdUnitSceneRunner = _runner(false)
 	assert_str(_button(runner, Store.COINS_SMALL).text).is_equal("—")

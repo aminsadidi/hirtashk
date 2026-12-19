@@ -14,6 +14,8 @@ const BUY_SIZE: Vector2 = Vector2(190, 68)
 const OFFER_GLOW_MIN: int = 10
 const OFFER_GLOW_MAX: int = 24
 const OFFER_PULSE: float = 1.1
+const STACK_STEP: Vector2 = Vector2(14, 12)
+const COINS_PER_STACK_STEP: int = 250
 
 ## درگاه و مسیر ذخیره؛ تست‌ها پیش از ورود به درخت می‌گذارند. store خالی = انتخاب خودکار.
 var store: Store
@@ -98,10 +100,26 @@ static func _product_icon(product: Dictionary) -> Control:
 		var chest: ColorRect = ChestLook.make(ICON_SIZE)
 		ChestLook.style(chest, product["chest"], "ready")
 		return chest
-	var coin: Control = RewardTile.coin()
-	coin.custom_minimum_size = Vector2(ICON_SIZE.y, ICON_SIZE.y)
-	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	return coin
+	var stack: Control = Control.new()
+	stack.name = "CoinStack"
+	stack.custom_minimum_size = ICON_SIZE
+	stack.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var count: int = coin_count(int(product["coins"]))
+	var side: float = ICON_SIZE.y - STACK_STEP.y * (count - 1)
+	for i in count:
+		var coin: Control = RewardTile.coin()
+		coin.custom_minimum_size = Vector2(side, side)
+		coin.size = coin.custom_minimum_size
+		# سکه‌ی آخر (بالا و جلو) روی بقیه کشیده می‌شود.
+		coin.position = Vector2((ICON_SIZE.x - side) * 0.5, 0) + STACK_STEP * Vector2(i - (count - 1) * 0.5, count - 1 - i)
+		stack.add_child(coin)
+	return stack
+
+
+## چند سکه در نماد: بسته‌ی بزرگ‌تر = توده‌ی بلندتر (۱ تا ۳)، تا ارزش‌ها از هم پیدا باشند.
+static func coin_count(coins: int) -> int:
+	return clampi(1 + coins / COINS_PER_STACK_STEP, 1, 3)
 
 
 ## بسته‌ی شروع: قاب طلایی پهن با درخشش.
