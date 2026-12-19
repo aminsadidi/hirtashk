@@ -130,3 +130,24 @@ func test_boss_has_no_marker() -> void:
 	await await_idle_frame()
 	var buttons: Array = runner.scene().get("khan_buttons")
 	assert_object((buttons[6] as Button).get_node_or_null("HereMarker")).is_null()
+
+
+func test_intro_shows_khan_art_with_badge_on_its_edge_and_fits() -> void:
+	var runner: GdUnitSceneRunner = _map(7) # فصل ۱ تمام: متن پیروزی هم دیده می‌شود (بلندترین حالت)
+	await await_idle_frame()
+	var screen: Node = runner.scene()
+	screen.set("chapter", 0)
+	screen.call("_show_chapter", 0)
+	await await_idle_frame()
+	var seen: int = 0
+	for n: int in range(1, 8):
+		screen.call("_open_intro", n)
+		await await_idle_frame()
+		var art: Control = runner.find_child("IntroArt")
+		if art == null:
+			continue # این خوان نقاشی ندارد
+		seen += 1
+		assert_object(screen.get("_intro_badge").get_parent()).is_same(art)
+		var panel: Control = runner.find_child("Panel")
+		assert_float(panel.get_combined_minimum_size().y).is_less_equal(1280.0)
+	assert_int(seen).is_greater(0)
