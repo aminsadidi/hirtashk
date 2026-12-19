@@ -167,14 +167,14 @@ STORY_CHAPTER_NEXT,فصل بعد
 TUTORIAL_DONE,آموزش تمام شد
 TUTORIAL_END_TURN,فرّ هر نوبت یکی بیشتر می‌شود؛ پایان نوبت را بزن
 TUTORIAL_FINISH,حالا خودت ادامه بده!
-TUTORIAL_LOCATIONS,هر سنگر قانون مخصوص خودش را دارد و بعد از باز شدن اجرا می‌شود؛ نام سنگرها را بخوان.
+TUTORIAL_LOCATIONS,هر سنگر پس از رو شدن، قانون خودش را دارد.
 TUTORIAL_PLAY,این کارت را روی یک سنگر بکش
-TUTORIAL_RAJAZ,رجز یعنی گرو را دو برابر کنی: اگر مطمئنی جلویی رجز بخوان، وگرنه عقب‌نشینی کم‌ضرر است.
-TUTORIAL_REVEAL,کارت‌ها هم‌زمان رو می‌شوند: هرکس قدرتش بیشتر است اول رو می‌کند و قدرت ویژه‌ی کارت‌ها همان لحظه کار می‌کند.
+TUTORIAL_RAJAZ,رجز گرو را دو برابر می‌کند؛ فقط وقتی جلویی بخوان.
+TUTORIAL_REVEAL,کارت‌ها هم‌زمان رو می‌شوند و قدرت ویژه‌شان همان‌جا کار می‌کند.
 TUTORIAL_SKIP,رد کردن
 TUTORIAL_START,شروع بازی!
 TUTORIAL_STEP_FMT,آموزش · گام %s از %s
-TUTORIAL_WIN,بعد از نوبت ۶، هرکس سنگر بیشتری ببرد برنده است؛ دو سنگر از سه تا کافی است.
+TUTORIAL_WIN,بعد از نوبت ۶، دو سنگر از سه را ببر.
 COLLECTION_TAB_COMMANDER,فرمانده
 COLLECTION_AGE_FMT,سن هیرتاشک: %s
 COLLECTION_LOCKED_FMT,پس از خوان %s
