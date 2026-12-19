@@ -2,7 +2,11 @@
 	"id": "zal",
 	"name_fa": "زال",
 	"farman": {
-		"effect": "return_destroyed",
-		"target": "chosen_destroyed_card_mine"
+		"effect": "add_power",
+		"target": "cards_mine",
+		"amount": 1,
+		"condition": {
+			"era": "myth"
+		}
 	}
 }

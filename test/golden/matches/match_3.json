@@ -34,7 +34,7 @@
 		]
 	],
 	"final": {
-		"end_reason": "total",
+		"end_reason": "locations",
 		"locations": [
 			{
 				"cards": [
@@ -68,7 +68,7 @@
 							"def_id": "anushirvan",
 							"hidden_until": 0,
 							"owner": 1,
-							"power_base": 3,
+							"power_base": 4,
 							"power_mods": 0,
 							"power_ongoing": 0,
 							"uid": 23,
@@ -79,7 +79,7 @@
 							"def_id": "esfandiyar",
 							"hidden_until": 0,
 							"owner": 1,
-							"power_base": 5,
+							"power_base": 6,
 							"power_mods": 0,
 							"power_ongoing": 0,
 							"uid": 16,
@@ -90,7 +90,7 @@
 							"def_id": "jangali_fighter",
 							"hidden_until": 0,
 							"owner": 1,
-							"power_base": 2,
+							"power_base": 1,
 							"power_mods": 0,
 							"power_ongoing": 0,
 							"uid": 18,
@@ -205,7 +205,7 @@
 							"def_id": "topchi",
 							"hidden_until": 0,
 							"owner": 1,
-							"power_base": 6,
+							"power_base": 5,
 							"power_mods": -3,
 							"power_ongoing": 0,
 							"uid": 19,
@@ -238,7 +238,7 @@
 						"def_id": "anushirvan",
 						"hidden_until": 0,
 						"owner": 0,
-						"power_base": 3,
+						"power_base": 4,
 						"power_mods": 0,
 						"power_ongoing": 0,
 						"uid": 6,
@@ -249,7 +249,7 @@
 						"def_id": "esfandiyar",
 						"hidden_until": 0,
 						"owner": 0,
-						"power_base": 5,
+						"power_base": 6,
 						"power_mods": 0,
 						"power_ongoing": 0,
 						"uid": 12,
@@ -338,7 +338,7 @@
 						"def_id": "nader_shah",
 						"hidden_until": 0,
 						"owner": 1,
-						"power_base": 5,
+						"power_base": 6,
 						"power_mods": 0,
 						"power_ongoing": 0,
 						"uid": 22,
@@ -367,7 +367,7 @@
 						"def_id": "ariobarzan",
 						"hidden_until": 0,
 						"owner": 1,
-						"power_base": 3,
+						"power_base": 5,
 						"power_mods": 0,
 						"power_ongoing": 0,
 						"uid": 21,
@@ -399,7 +399,7 @@
 		"stake": 8,
 		"stake_doubles": 0,
 		"turn": 6,
-		"winner": 0
+		"winner": 1
 	},
 	"seed": 310,
 	"turns": [
@@ -507,5 +507,5 @@
 			"rajaz": []
 		}
 	],
-	"winner": 0
+	"winner": 1
 }

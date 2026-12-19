@@ -5,7 +5,7 @@
 	"rarity": "rare",
 	"era": "modern",
 	"cost": 4,
-	"power": 6,
+	"power": 5,
 	"abilities": [
 		{
 			"trigger": "on_reveal",

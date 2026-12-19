@@ -82,7 +82,7 @@ func test_bisotun_counts_ongoing_twice() -> void:
 	var sattar: CardInstance = TestFixture.to_hand(s, 1, "sattar_khan")
 	var r: TurnResult = RulesEngine.resolve_turn(s, _play(javidan.uid, 0), _play(sattar.uid, 0))
 	assert_int(_power(r.state, 0, 0, javidan.uid)).is_equal(5)
-	assert_int(_power(r.state, 0, 1, sattar.uid)).is_equal(11)
+	assert_int(_power(r.state, 0, 1, sattar.uid)).is_equal(10)
 
 
 func test_kavir_lut_no_plays_on_turns_4_and_5() -> void:
@@ -120,7 +120,7 @@ func _again(s: MatchState) -> MatchState:
 
 
 func test_white_div_cave_weakens_myth_both_sides() -> void:
-	var s: MatchState = _board(3, "white_div_cave")
+	var s: MatchState = _board(6, "white_div_cave")
 	var myth: CardInstance = TestFixture.to_hand(s, 0, "rakhsh")
 	var foe_myth: CardInstance = TestFixture.to_hand(s, 1, "kaveh")
 	var kings: CardInstance = TestFixture.to_hand(s, 1, "javidan")

@@ -101,26 +101,6 @@ func test_artemisia_highlights_locations_after_card() -> void:
 	assert_bool(session.farman_pending()).is_true()
 
 
-func test_zal_shows_graveyard_picker() -> void:
-	var ctx: Array = await _setup("zal")
-	var board: Board = ctx[1]
-	var session: MatchSession = ctx[2]
-	session.state.players[0].graveyard.append(session.state.players[0].hand.pop_back())
-	board.refresh()
-	await await_millis(100)
-	var button: FarmanBar = board.find_child("FarmanButton", true, false) as FarmanBar
-	button.pressed.emit()
-	await await_millis(50)
-	var picks: Array[Button] = []
-	for node: Node in board.find_children("*", "Button", true, false):
-		if node.get_parent() is VBoxContainer and node.get_parent().get_parent() is PanelContainer and node.get_parent().get_parent().get_parent() is FarmanUi:
-			picks.append(node as Button)
-	assert_int(picks.size()).is_equal(1)
-	picks[0].pressed.emit()
-	await await_millis(100)
-	assert_bool(session.farman_pending()).is_true()
-
-
 func test_button_disabled_and_labelled_after_use() -> void:
 	var ctx: Array = await _setup("pourya_vali")
 	var board: Board = ctx[1]

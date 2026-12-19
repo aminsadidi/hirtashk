@@ -22,11 +22,11 @@ func _farman(s: MatchState, a: PlayAction) -> MatchState:
 	return r.state
 
 
-func test_empty_and_simorgh_letter_give_plus_three_to_chosen() -> void:
+func test_empty_and_simorgh_letter_give_plus_two_to_chosen() -> void:
 	for letter: String in ["", "simorgh_letter"]:
 		var s: MatchState = _board(letter)
 		var c: CardInstance = TestFixture.to_board(s, 0, "javidan", 0)
-		assert_int(RulesEngine.board_card(_farman(s, PlayAction.make_farman(c.uid)), 0, c.uid).power()).is_equal(6)
+		assert_int(RulesEngine.board_card(_farman(s, PlayAction.make_farman(c.uid)), 0, c.uid).power()).is_equal(5)
 
 
 func test_kaveh_letter_buffs_cheap_cards_only() -> void:
@@ -44,12 +44,13 @@ func test_rostam_letter_buffs_heroes_only() -> void:
 	var hero: CardInstance = TestFixture.to_board(s, 0, "kaveh", 1)
 	var result: MatchState = _farman(s, PlayAction.make_farman())
 	assert_int(RulesEngine.board_card(result, 0, soldier.uid).power()).is_equal(3)
-	assert_int(RulesEngine.board_card(result, 0, hero.uid).power()).is_equal(3)
+	assert_int(RulesEngine.board_card(result, 0, hero.uid).power()).is_equal(2)
 
 
 func test_letter_is_ignored_for_other_commanders() -> void:
 	var s: MatchState = _board("kaveh_letter", "zal")
-	assert_str(Farman.ability(s, 0)["effect"]).is_equal("return_destroyed")
+	assert_str(Farman.ability(s, 0)["effect"]).is_equal("add_power")
+	assert_str(Farman.ability(s, 0)["condition"]["era"]).is_equal("myth")
 
 
 func test_letter_validation_follows_letter_target() -> void:

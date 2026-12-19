@@ -4,6 +4,7 @@ extends SceneTree
 ##   ... -- run <seeds_per_pair> <shard> <nshards> <out.json> [p,q,...]                    (یک تکه؛ چند پردازش موازی؛
 ##        فهرست اختیاری بازیکن‌ها (۰..۹ = سطح ۱..۱۰، ۱۰ = Greedy، ۱۱ = Hard): فقط بین آن‌ها بازی و بدون سنجش دسته)
 ##   ... -- merge <seeds_per_pair> a.json b.json ...                                        (جمع‌بندی، نوشتن گزارش و elo)
+## متغیر محیطی اختیاری HZ_BOT_MAX_SIMS=<n>: سقف sim_budget هر ExpertBot (مثل سقف سرور ابری)؛ داده و رفتار بازی عوض نمی‌شود.
 ## هر seed یک بازی با هر دو ترتیب صندلی (دو بازی با همان seed و همان دسته برای هر بات). دسته‌ها: درجه‌ی ۳ برای هر دو طرف.
 ## نوشته‌ها: reports/bot_calibration.md، "elo" در data/bots/levels.json، "tier_elo" در data/bots/decks.json.
 
@@ -70,7 +71,12 @@ func _make(idx: int, seed_value: int) -> Bot:
 		return GreedyBot.new()
 	if idx == HARD:
 		return HardBot.new(seed_value)
-	return _cat.make_bot(idx + 1, "balanced", seed_value + 101 + idx)
+	var cap: int = int(OS.get_environment("HZ_BOT_MAX_SIMS"))
+	if cap <= 0:
+		return _cat.make_bot(idx + 1, "balanced", seed_value + 101 + idx)
+	var p: BotProfile = _cat.profile(idx + 1, "balanced")
+	p.sim_budget = mini(p.sim_budget, cap)
+	return ExpertBot.new(p, seed_value + 101 + idx)
 
 
 func _deck(tier: int, seed_value: int, side: int) -> Array[String]:

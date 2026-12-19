@@ -49,7 +49,7 @@ func test_shipped_letters_load() -> void:
 	assert_str((db.letters["kaveh_letter"] as LetterDef).name_fa).is_equal("نامه‌ی کاوه")
 	var simorgh: Dictionary = (db.letters["simorgh_letter"] as LetterDef).farman
 	assert_str(simorgh["effect"]).is_equal("add_power")
-	assert_int(simorgh["amount"]).is_equal(3)
+	assert_int(simorgh["amount"]).is_equal(2)
 	for l: LetterDef in db.letters.values():
 		assert_dict(LetterDef.from_dict(ContentDb.normalize(JSON.parse_string(JSON.stringify(l.to_dict())))).to_dict()).is_equal(l.to_dict())
 

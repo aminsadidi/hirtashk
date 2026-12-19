@@ -5,7 +5,7 @@
 	"rarity": "epic",
 	"era": "myth",
 	"cost": 4,
-	"power": 5,
+	"power": 6,
 	"abilities": [
 		{
 			"trigger": "ongoing",

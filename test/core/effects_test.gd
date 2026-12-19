@@ -22,7 +22,7 @@ func _ctx(s: MatchState, source: CardInstance, player: int, loc: int) -> EffectC
 
 
 func test_kaveh_buffs_next_own_card_same_turn() -> void:
-	var s: MatchState = TestFixture.plain_board(3)
+	var s: MatchState = TestFixture.plain_board(6)
 	var kaveh: CardInstance = TestFixture.to_hand(s, 0, "kaveh")
 	var rakhsh: CardInstance = TestFixture.to_hand(s, 0, "rakhsh")
 	var p0: Array[PlayAction] = [PlayAction.make(kaveh.uid, 0), PlayAction.make(rakhsh.uid, 0)]
@@ -34,7 +34,7 @@ func test_kaveh_buffs_next_own_card_same_turn() -> void:
 
 
 func test_kaveh_buff_waits_for_next_turn_and_ignores_enemy() -> void:
-	var s: MatchState = TestFixture.plain_board(1)
+	var s: MatchState = TestFixture.plain_board(2)
 	var kaveh: CardInstance = TestFixture.to_hand(s, 0, "kaveh")
 	var s1: MatchState = RulesEngine.resolve_turn(s, _play(kaveh.uid, 0), _none()).state
 	assert_int(s1.locations[0].next_card_buffs.size()).is_equal(1)
