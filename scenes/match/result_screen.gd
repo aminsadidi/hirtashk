@@ -34,6 +34,10 @@ const STAKE_BG: Color = Color(0.42, 0.08, 0.07)
 const STAKE_EDGE: Color = Color(1.0, 0.78, 0.35)
 const STAKE_TEXT: Color = Color(1.0, 0.9, 0.7)
 const CHEST_ART_SIZE: Vector2 = Vector2(150, 120)
+## پس از فرود عنوان، سطرهای سنگر یکی‌یکی مهر می‌خورند؛ سطر بردهٔ ما جرقهٔ طلایی می‌گیرد.
+const ROW_STAMP_DELAY: float = 0.55
+const ROW_STAMP_STEP: float = 0.22
+const ROW_STAMP_SCALE: float = 1.12
 
 var _stake_pill: Control
 
@@ -84,11 +88,34 @@ func show_result(state: MatchState) -> void:
 	for child: Node in _rows.get_children():
 		child.queue_free()
 	for i: int in state.locations.size():
-		_rows.add_child(_make_row(state, i))
+		var row: Control = _make_row(state, i)
+		row.set_meta("won", RulesEngine.location_power(state, i, 0) > RulesEngine.location_power(state, i, 1))
+		_rows.add_child(row)
 	show()
 	var items: Array[Control] = [_reason, _stake_pill, _rows, _again, _menu]
 	UiMotion.play_intro(items)
 	_play_mood(kind)
+	_stamp_rows()
+
+
+func _stamp_rows() -> void:
+	var tween: Tween = create_tween()
+	tween.tween_interval(ROW_STAMP_DELAY)
+	for row: Node in _rows.get_children():
+		tween.tween_callback(_stamp.bind(row as Control))
+		tween.tween_interval(ROW_STAMP_STEP)
+
+
+func _stamp(row: Control) -> void:
+	if not is_instance_valid(row):
+		return
+	row.pivot_offset = row.size / 2.0
+	row.scale = Vector2(ROW_STAMP_SCALE, ROW_STAMP_SCALE)
+	row.create_tween().tween_property(row, "scale", Vector2.ONE, ROW_STAMP_STEP).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if row.get_meta("won", false):
+		Sfx.play("power_up")
+		Juice.burst(self, row, WIN_ROW)
+		Haptics.buzz(12)
 
 
 ## پرتوها رنگ نتیجه را می‌گیرند و عنوان با ضربه فرود می‌آید؛ در پیروزی کاغذرنگی طلایی می‌بارد.

@@ -71,3 +71,13 @@ func test_chest_notice() -> void:
 	assert_str(label.text).is_equal("صندوق چوبی گرفتی!")
 	screen.show_chest("")
 	assert_bool(label.visible).is_false()
+
+
+func test_rows_stamp_in_and_settle() -> void:
+	var screen: ResultScreen = _show(0, "locations")
+	var rows: Array[Node] = (screen.find_child("Rows") as VBoxContainer).get_children()
+	for row: Node in rows:
+		assert_bool(row.has_meta("won")).is_true()
+	await await_millis(int((ResultScreen.ROW_STAMP_DELAY + ResultScreen.ROW_STAMP_STEP * 5.0) * 1000.0))
+	for row: Node in rows:
+		assert_vector((row as Control).scale).is_equal(Vector2.ONE)
