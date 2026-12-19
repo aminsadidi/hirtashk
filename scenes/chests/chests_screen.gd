@@ -10,6 +10,8 @@ const BOARD_CARD: PackedScene = preload("res://scenes/board/board_card.tscn")
 const CARD_THEME: Theme = preload("res://assets/theme/board_theme.tres")
 const REWARD_CARD_SCALE: float = 1.3
 const OPEN_SECONDS: float = 0.6
+## صندوق هر ردیف (نسبت همان ۱٫۲ شیدر).
+const ROW_CHEST: Vector2 = Vector2(146, 122)
 ## لرزش و نور درزها پیش از باز شدن، با چند تپش لرزش (و ویبره) فزاینده.
 const CHARGE_SECONDS: float = 1.1
 const CHARGE_BEATS: int = 3
@@ -89,7 +91,7 @@ func _build_rows() -> void:
 		button.add_theme_font_override("font", get_theme_default_font())
 		button.pressed.connect(_on_slot.bind(i))
 		UiMotion.add_press_bounce(button)
-		var art: ColorRect = ChestLook.make(Vector2(132, 112))
+		var art: ColorRect = ChestLook.make(ROW_CHEST)
 		info.add_child(type_label)
 		info.add_child(state_label)
 		info.add_child(bar)
