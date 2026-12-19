@@ -45,8 +45,8 @@ func test_attach_renders_hand_and_location_names() -> void:
 	await await_millis(100)
 	assert_int(board.hand.get_card_count()).is_equal(session.state.players[0].hand.size())
 	var first_name: String = (board.locations[0] as LocationColumn).find_child("NameLabel").text
-	assert_str(first_name).is_not_equal(tr(Board.HIDDEN_NAME_KEY))
-	assert_str((board.locations[2] as LocationColumn).find_child("NameLabel").text).is_equal(tr(Board.HIDDEN_NAME_KEY))
+	assert_str(first_name).is_not_equal("نوبت ۱ رو می‌شود")
+	assert_str((board.locations[2] as LocationColumn).find_child("NameLabel").text).is_equal("نوبت ۳ رو می‌شود") # سنگر سوم در نوبت ۳ رو می‌شود
 
 
 func test_end_turn_button_advances_session() -> void:

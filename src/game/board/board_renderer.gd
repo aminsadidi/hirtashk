@@ -61,7 +61,7 @@ func render(session: MatchSession) -> void:
 	for i: int in _columns.size():
 		var loc: LocationState = state.locations[i]
 		var column: LocationColumn = _columns[i]
-		column.set_location_name((state.db.locations[loc.def_id] as LocationDef).name_fa if loc.revealed else String(TranslationServer.translate(Board.HIDDEN_NAME_KEY)), loc.def_id if loc.revealed else "")
+		column.set_location_name((state.db.locations[loc.def_id] as LocationDef).name_fa if loc.revealed else String(TranslationServer.translate(Board.HIDDEN_NAME_FMT)) % Fa.digits(i + 1), loc.def_id if loc.revealed else "")
 		column.show_totals(RulesEngine.location_power(state, i, 0), RulesEngine.location_power(state, i, 1))
 
 
