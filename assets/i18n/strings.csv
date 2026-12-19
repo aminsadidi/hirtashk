@@ -233,7 +233,7 @@ BOARD_DROP_INVALID,این کارت را نمی‌شود اینجا گذاشت.
 DAILY_TITLE,جایزه‌ی ورود روزانه
 DAILY_DAY_FMT,روز %s
 DAILY_COINS_FMT,%s سکه
-DAILY_CHEST,صندوق
+DAILY_CHEST_FMT,صندوق %s
 DAILY_CLAIM,دریافت
 DAILY_GOT_COINS_FMT,%s سکه گرفتی!
 DAILY_GOT_CHEST_FMT,صندوق %s گرفتی!

@@ -32,6 +32,17 @@ func test_dialog_shown_when_claim_available() -> void:
 	assert_object(runner.find_child("GrandPrize")).is_not_null()
 
 
+func test_grand_prize_names_its_chest_and_glows() -> void:
+	var runner: GdUnitSceneRunner = _menu(true)
+	var prize: Control = runner.find_child("GrandPrize")
+	var texts: Array[String] = []
+	for l: Node in prize.find_children("*", "Label", true, false):
+		texts.append((l as Label).text)
+	assert_array(texts).contains([tr("DAILY_CHEST_FMT") % tr("CHEST_" + DailyLogin.CHEST_TYPE.to_upper())])
+	var chest: ColorRect = prize.get_child(0).get_child(1)
+	assert_float((chest.material as ShaderMaterial).get_shader_parameter("ready")).is_equal(1.0)
+
+
 func test_dialog_hidden_during_tutorial() -> void:
 	var runner: GdUnitSceneRunner = _menu(false)
 	assert_bool((runner.find_child("DailyOverlay") as Control).visible).is_false()

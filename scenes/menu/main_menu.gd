@@ -252,6 +252,8 @@ func _add_grand_prize(today: int) -> void:
 	# صندوق درشت‌تر در ردیف پهن (همان نسبت ۱٫۳ نماد کاشی، پس aspect شیدر عوض نمی‌شود)
 	var chest: Control = _grand_prize.get_child(0).get_child(1) as Control
 	chest.custom_minimum_size = GRAND_CHEST
+	# پرتوهای صندوق از همین حالا: جایزه‌ی بزرگ باید وسوسه کند، نه خاموش بماند.
+	ChestLook.style(chest as ColorRect, DailyLogin.CHEST_TYPE, "ready")
 	var parent: Node = _daily_days.get_parent()
 	parent.add_child(_grand_prize)
 	parent.move_child(_grand_prize, _daily_days.get_index() + 1)
@@ -260,7 +262,7 @@ func _add_grand_prize(today: int) -> void:
 
 func _day_cell(day: int, today: int) -> Control:
 	var last: bool = day == DailyLogin.CYCLE
-	var amount: String = tr("DAILY_CHEST") if last else tr("DAILY_COINS_FMT") % Fa.digits(DailyLogin.COINS[day - 1])
+	var amount: String = tr("DAILY_CHEST_FMT") % tr("CHEST_" + DailyLogin.CHEST_TYPE.to_upper()) if last else tr("DAILY_COINS_FMT") % Fa.digits(DailyLogin.COINS[day - 1])
 	var state: String = "claimed" if day < today else ("today" if day == today else "later")
 	return RewardTile.make(tr("DAILY_DAY_FMT") % Fa.digits(day), amount, DailyLogin.CHEST_TYPE if last else "", state)
 
