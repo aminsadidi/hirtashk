@@ -8,6 +8,7 @@ const ERROR_TEXT: Color = Color(1.0, 0.62, 0.5)
 const BOARD_SCENE: String = "res://scenes/board/board.tscn"
 const SEEKER_SHADER: Shader = preload("res://assets/shaders/seeker.gdshader")
 const SEEKER_SIZE: Vector2 = Vector2(260, 260)
+const ERROR_BACK_HEIGHT: float = 84.0
 const CODE_LENGTH: int = 6
 const ERROR_KEYS: Dictionary = {
 	"bad_version": "MM_ERR_VERSION", "server_full": "MM_ERR_FULL", "bad_deck": "MM_ERR_DECK",
@@ -39,6 +40,7 @@ var client: OnlineClient
 var state: State = State.CONNECTING
 var searched: float = 0.0
 var _seeker: ColorRect
+var _error_back: Button
 var _auto_retries: int = 0
 
 
@@ -53,6 +55,7 @@ func _ready() -> void:
 	for button: Button in [_main_button, _friend_button, _create_button, _join_choice_button, _copy_button, _join_button]:
 		UiMotion.add_press_bounce(button)
 	_add_seeker()
+	_add_error_back()
 	if client == null:
 		client = OnlineClient.new()
 		add_child(client)
@@ -222,7 +225,20 @@ func _show(new_state: State, status_key: String, button_key: String) -> void:
 	else:
 		_status.remove_theme_color_override("font_color")
 	_main_button.theme_type_variation = &"PrimaryButton" if failed else &""
+	_error_back.visible = failed
 	_style_seeker()
+
+
+## در حالت خطا «تلاش دوباره» دکمه‌ی اصلی است؛ این دکمه‌ی دوم راه برگشت را نشان می‌دهد تا صفحه بن‌بست نباشد.
+func _add_error_back() -> void:
+	_error_back = Button.new()
+	_error_back.name = "ErrorBackButton"
+	_error_back.text = "COMMON_BACK"
+	_error_back.custom_minimum_size = Vector2(0, ERROR_BACK_HEIGHT)
+	_error_back.visible = false
+	_error_back.pressed.connect(go_back)
+	UiMotion.add_press_bounce(_error_back)
+	_main_button.get_parent().add_child(_error_back)
 
 
 ## نشان رادار بالای پیام وضعیت؛ هنگام اتصال و جست‌وجو می‌چرخد.
