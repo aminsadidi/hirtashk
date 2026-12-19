@@ -260,7 +260,7 @@ func _on_confirm_yes() -> void:
 
 func _open_leaderboard() -> void:
 	_leave()
-	get_tree().change_scene_to_file(LEADERBOARD_SCENE)
+	ScreenTransition.go(get_tree(), LEADERBOARD_SCENE)
 
 
 func _leave() -> void:

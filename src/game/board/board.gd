@@ -423,13 +423,13 @@ func _leave() -> void:
 	_renderer.cancel_drags()
 	if session != null:
 		session.close()  # آنلاین: اگر مسابقه تمام نشده retreat می‌فرستد
-	get_tree().change_scene_to_file(StoryRun.MAP_SCENE if session != null and session.story else MENU_SCENE)
+	ScreenTransition.go(get_tree(), StoryRun.MAP_SCENE if session != null and session.story else MENU_SCENE)
 
 
 func _play_again() -> void:
 	if session.is_online():
 		session.close()
-		get_tree().change_scene_to_file(MATCHMAKING_SCENE)
+		ScreenTransition.go(get_tree(), MATCHMAKING_SCENE)
 	else:
 		get_tree().reload_current_scene()
 

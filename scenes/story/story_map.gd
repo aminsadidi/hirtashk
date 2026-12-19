@@ -205,7 +205,7 @@ func _start_khan() -> void:
 		return
 	_starting = true # دابل‌کلیک «نبرد» دو بار صحنه را عوض نکند
 	StoryRun.current_khan = _global(_selected)
-	get_tree().change_scene_to_file(BOARD_SCENE)
+	ScreenTransition.go(get_tree(), BOARD_SCENE)
 
 
 ## وقتی معرفی باز است، برگشت فقط آن را می‌بندد.

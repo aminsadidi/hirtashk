@@ -338,7 +338,7 @@ func _quick_match() -> void:
 
 
 func _open(scene_path: String) -> void:
-	get_tree().change_scene_to_file(scene_path)
+	ScreenTransition.go(get_tree(), scene_path)
 
 
 func _quit() -> void:

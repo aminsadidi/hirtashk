@@ -119,7 +119,7 @@ func _finish(skipped: bool) -> void:
 	data.tutorial_done = true
 	SaveStore.save(data, save_path)
 	if skipped:
-		get_tree().change_scene_to_file(MENU_SCENE)
+		ScreenTransition.go(get_tree(), MENU_SCENE)
 		return
 	_text.text = flow.text()
 	_step_label.text = tr("TUTORIAL_DONE")
