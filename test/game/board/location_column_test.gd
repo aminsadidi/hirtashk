@@ -16,3 +16,13 @@ func test_power_change_pops_then_settles() -> void:
 	assert_vector(column.player_power.scale).is_equal_approx(Vector2.ONE, Vector2(0.001, 0.001))
 	assert_object(column.player_power.modulate).is_equal(Color.WHITE)
 	assert_str(column.player_power.text).is_equal("۷")
+
+
+func test_revealed_tile_keeps_the_current_lead() -> void:
+	var column: LocationColumn = auto_free(COLUMN.instantiate())
+	add_child(column)
+	column.show_totals(2, 9)
+	column.set_location_name("تخت جمشید", "takht_jamshid")
+	await await_millis(1500) # پس از برگشتن کاشی، ماده‌ی تازه جای پنهان را گرفته است
+	var art: ColorRect = column.find_child("TileArt", true, false)
+	assert_float((art.material as ShaderMaterial).get_shader_parameter("lead")).is_equal(-1.0)
