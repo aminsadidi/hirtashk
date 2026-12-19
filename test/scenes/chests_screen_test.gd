@@ -79,3 +79,27 @@ func test_opening_ready_chest_shows_rewards() -> void:
 func test_format_time_uses_persian_digits() -> void:
 	var script: GDScript = load("res://scenes/chests/chests_screen.gd")
 	assert_str(script.format_time(900)).is_equal("۰۰:۱۵:۰۰")
+
+
+func test_reveal_order_saves_the_rarest_for_last() -> void:
+	var db: ContentDb = PlayerData.content()
+	var ids: Dictionary = {}
+	for id: String in db.cards:
+		ids[(db.cards[id] as CardDef).rarity] = id
+	var cards: Array = [{"id": ids["legendary"]}, {"id": ids["common"]}, {"id": ids["epic"]}, {"id": ids["rare"]}]
+	var script: GDScript = load("res://scenes/chests/chests_screen.gd")
+	var order: Array = script.reveal_order(cards, db)
+	var rarities: Array = order.map(func(c: Dictionary) -> String: return (db.cards[c["id"]] as CardDef).rarity)
+	assert_array(rarities).is_equal(["common", "rare", "epic", "legendary"])
+
+
+func test_reward_cards_end_face_up_at_rest() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	(_row(runner, 2)["button"] as Button).pressed.emit()
+	await await_millis(5500)
+	for holder: Node in (runner.scene().get("_reward_cards") as Control).get_children():
+		var card: BoardCard = holder.get_child(0) as BoardCard
+		assert_bool(card.show_front).is_true()
+		assert_float(card.rotation).is_equal_approx(0.0, 0.001)
+		assert_float(card.scale.x).is_equal_approx(1.3, 0.001)
+		assert_float(card.modulate.a).is_equal(1.0)

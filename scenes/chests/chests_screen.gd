@@ -10,6 +10,16 @@ const BOARD_CARD: PackedScene = preload("res://scenes/board/board_card.tscn")
 const CARD_THEME: Theme = preload("res://assets/theme/board_theme.tres")
 const REWARD_CARD_SCALE: float = 1.3
 const OPEN_SECONDS: float = 0.6
+## لرزش و نور درزها پیش از باز شدن، با چند تپش لرزش (و ویبره) فزاینده.
+const CHARGE_SECONDS: float = 1.1
+const CHARGE_BEATS: int = 3
+## کارت از دهانه‌ی صندوق (بالاتر) پایین می‌آید.
+const REWARD_RISE: float = 70.0
+const REVEAL_GAP: float = 0.05
+const RARITY_ORDER: Array[String] = ["common", "rare", "epic", "legendary"]
+## مکث پشت‌ورو پیش از رو شدن و رنگ جلوه‌ی هر کمیابی، به همان ترتیب.
+const REVEAL_HANG: Array[float] = [0.08, 0.18, 0.4, 0.65]
+const RARITY_FX: Array[Color] = [Color(0.95, 0.72, 0.55), Color(0.55, 0.82, 1.0), Color(0.78, 0.52, 1.0), Color(1.0, 0.72, 0.25)]
 const TAG_GOLD: Color = Color(1.0, 0.8, 0.36)
 const TAG_NEW: Color = Color(0.4, 0.9, 0.8)
 const TAG_EDGE: Color = Color(0.08, 0.06, 0.16)
@@ -180,7 +190,7 @@ func _show_rewards() -> void:
 	_show_reward_cards()
 
 
-## بالای پنجره‌ی جایزه صندوق بزرگ می‌لرزد و درش با نور و جرقه باز می‌شود.
+## بالای پنجره‌ی جایزه صندوق بزرگ اول می‌لرزد و نور از درزهایش بیرون می‌زند، بعد درش با انفجار نور باز می‌شود.
 func _play_chest_open() -> void:
 	if _big_chest == null:
 		_big_chest = ChestLook.make(Vector2(300, 230))
@@ -197,22 +207,46 @@ func _play_chest_open() -> void:
 	ChestLook.style(_big_chest, _opened_type, "ready")
 	var mat: ShaderMaterial = _big_chest.material as ShaderMaterial
 	mat.set_shader_parameter("opening", 0.0)
+	mat.set_shader_parameter("charge", 0.0)
 	var tween: Tween = create_tween()
-	tween.tween_interval(0.35)
+	tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("charge", v), 0.0, 1.0, CHARGE_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# تپش‌های لرزش که هر بار قوی‌تر می‌شوند
+	for i: int in CHARGE_BEATS:
+		var at: float = CHARGE_SECONDS * float(i + 1) / float(CHARGE_BEATS + 1)
+		tween.parallel().tween_callback(_charge_beat.bind(i)).set_delay(at)
 	tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("opening", v), 0.0, 1.0, OPEN_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_callback(func() -> void:
-		Juice.burst(self, _big_chest)
-		Juice.flash_screen(self)
-		Haptics.buzz(30))
+	tween.parallel().tween_callback(func() -> void:
+		Sfx.play("chest_open")
+		Juice.burst(self, _big_chest, TYPE_COLORS.get(_opened_type, Juice.GOLD_COLOR))
+		Juice.flash_screen(self, Juice.FLASH_COLOR, 0.22)
+		Juice.shake(_panel)
+		Haptics.buzz(45)).set_delay(OPEN_SECONDS * 0.25)
 
 
-## کارت‌های جایزه پشت‌ورو می‌آیند و یکی‌یکی برمی‌گردند.
+func _charge_beat(i: int) -> void:
+	Sfx.play("chest_shake")
+	Haptics.buzz(8 + 7 * i)
+
+
+## ترتیب رو شدن: از معمولی به افسانه‌ای، تا بهترین کارت آخر بیاید (هم‌رده‌ها به ترتیب جایزه).
+static func reveal_order(cards: Array, db: ContentDb) -> Array:
+	var order: Array = []
+	for rank: int in RARITY_ORDER.size():
+		for c: Dictionary in cards:
+			var rarity: String = (db.cards[c["id"]] as CardDef).rarity
+			if RARITY_ORDER.find(rarity) == rank or (rank == 0 and RARITY_ORDER.find(rarity) < 0):
+				order.append(c)
+	return order
+
+
+## کارت‌های جایزه از دهانه‌ی صندوق بیرون می‌پرند، پشت‌ورو مکث می‌کنند (کمیاب‌تر = مکث و لرزش بیشتر) و برمی‌گردند.
 func _show_reward_cards() -> void:
 	for child: Node in _reward_cards.get_children():
 		child.queue_free()
-	var delay: float = 0.35 + OPEN_SECONDS
-	for c: Dictionary in last_rewards["cards"]:
+	var delay: float = CHARGE_SECONDS + OPEN_SECONDS * 0.4
+	for c: Dictionary in reveal_order(last_rewards["cards"], _db):
 		var def: CardDef = _db.cards[c["id"]]
+		var rank: int = maxi(RARITY_ORDER.find(def.rarity), 0)
 		var holder: Control = Control.new()
 		holder.custom_minimum_size = Vector2(100, 140) * REWARD_CARD_SCALE
 		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -226,15 +260,44 @@ func _show_reward_cards() -> void:
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.size = Vector2(100, 140)
 		card.pivot_offset = card.size / 2.0
-		card.scale = Vector2.ONE * REWARD_CARD_SCALE
+		card.scale = Vector2.ONE * REWARD_CARD_SCALE * 0.4
+		card.position = Vector2(0, -REWARD_RISE)
+		card.modulate.a = 0.0
 		card.show_front = false
-		var flip: Tween = card.create_tween()
-		flip.tween_interval(delay)
-		flip.tween_property(card, "scale:x", 0.0, 0.12)
-		flip.tween_callback(func() -> void: card.show_front = true)
-		flip.tween_property(card, "scale:x", REWARD_CARD_SCALE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		flip.tween_callback(_add_card_tags.bind(holder, int(c["copies"]), bool(c["new"])))
-		delay += 0.25
+		var t: Tween = card.create_tween()
+		t.tween_interval(delay)
+		t.tween_property(card, "modulate:a", 1.0, 0.1)
+		t.parallel().tween_property(card, "scale", Vector2.ONE * REWARD_CARD_SCALE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_property(card, "position", Vector2.ZERO, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		var hang: float = REVEAL_HANG[rank]
+		if rank >= 2: # حماسی و افسانه‌ای پیش از رو شدن می‌لرزند
+			var wobbles: int = 2 * rank
+			for w: int in wobbles:
+				t.tween_property(card, "rotation", deg_to_rad(4.0 if w % 2 == 0 else -4.0), hang / (wobbles + 1))
+			t.tween_property(card, "rotation", 0.0, hang / (wobbles + 1))
+		else:
+			t.tween_interval(hang)
+		t.tween_property(card, "scale:x", 0.0, 0.12)
+		t.tween_callback(func() -> void: card.show_front = true)
+		t.tween_property(card, "scale:x", REWARD_CARD_SCALE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_callback(_rarity_hit.bind(holder, card, rank))
+		t.tween_callback(_add_card_tags.bind(holder, int(c["copies"]), bool(c["new"])))
+		delay += 0.28 + hang + 0.3 + REVEAL_GAP
+
+
+## ضربه‌ی رو شدن کارت به رنگ کمیابی‌اش؛ هرچه کمیاب‌تر، نور و لرزش بیشتر.
+func _rarity_hit(holder: Control, card: Control, rank: int) -> void:
+	var color: Color = RARITY_FX[rank]
+	Sfx.play("card_reveal" if rank < 2 else "power_up")
+	Juice.flash_ring(self, card)
+	Juice.burst(self, card, color)
+	Haptics.buzz(10 + 12 * rank)
+	if rank >= 2:
+		Juice.flash_screen(self, color, 0.08 * rank)
+		Juice.shake(_panel)
+	if rank >= 3:
+		Juice.burst(self, card, Juice.GOLD_COLOR)
+		holder.create_tween().tween_callback(Juice.flash_ring.bind(self, card)).set_delay(0.12)
 
 
 ## روی کارت برگشته: «×تعداد» طلایی پایین و نوار «جدید!» فیروزه‌ای بالا، با پرش کوچک.

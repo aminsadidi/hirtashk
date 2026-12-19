@@ -1,6 +1,6 @@
 class_name Sfx
 extends RefCounted
-## پخش افکت‌های کوتاه: card_place, card_reveal, power_up, power_down, destroy, rajaz, win, lose, button.
+## پخش افکت‌های کوتاه: card_place, card_reveal, power_up, power_down, destroy, rajaz, win, lose, button, chest_shake, chest_open.
 ## فایل res://assets/audio/sfx/<id>.ogg اگر نباشد، بی‌صدا و بدون خطا رد می‌شود.
 
 const DIR: String = "res://assets/audio/sfx/"

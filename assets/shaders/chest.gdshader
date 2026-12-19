@@ -12,6 +12,7 @@ uniform float ready = 0.0;
 uniform float unlocking = 0.0;
 uniform float empty = 0.0;
 uniform float opening = 0.0;
+uniform float charge = 0.0; // پیش از باز شدن: لرزش فزاینده و نور از درزها (۰ تا ۱)
 uniform float aspect = 1.2; // عرض به ارتفاع
 
 float sd_round_box(vec2 p, vec2 b, float r) {
@@ -37,7 +38,7 @@ void fragment() {
 	p.x *= aspect;
 	float t = TIME;
 	// لرزش هنگام آماده بودن یا باز شدن
-	float jiggle = (ready * 0.012 * step(0.82, fract(t * 0.45)) + opening * 0.03) * sin(t * 60.0);
+	float jiggle = (ready * 0.012 * step(0.82, fract(t * 0.45)) + opening * 0.03 + charge * charge * 0.05) * sin(t * (60.0 + charge * 25.0));
 	p.x += jiggle;
 	vec4 col = vec4(0.0);
 
@@ -46,7 +47,7 @@ void fragment() {
 	float ang = atan(p.y - 0.05, p.x);
 	float rays = pow(0.5 + 0.5 * sin(ang * 10.0 + t * 0.8), 8.0) * smoothstep(1.25, 0.2, r);
 	float halo = exp(-r * 2.2);
-	float shine = max(ready, opening);
+	float shine = max(max(ready, opening), charge);
 	vec2 edge = min(UV, 1.0 - UV);
 	float frame_fade = smoothstep(0.0, 0.18, min(edge.x, edge.y));
 	col = vec4(glow_color.rgb, (rays * 0.55 + halo * 0.5) * shine * frame_fade);
@@ -106,5 +107,19 @@ void fragment() {
 	}
 	col.rgb = mix(col.rgb, chest.rgb, chest.a);
 	col.a = max(col.a, chest.a);
+
+	// نور از درزها: خط داغ زیر در، ترک‌های روی نوارها و پرتوهای باریک رو به بالا
+	float seam_k = charge * (1.0 - opening);
+	if (seam_k > 0.001) {
+		float seam_y = bp.y + 0.06;
+		float along = smoothstep(0.82, 0.6, abs(bp.x));
+		float seam = (exp(-abs(seam_y) * 26.0) + 0.35 * exp(-abs(seam_y) * 7.0)) * along;
+		float cracks = exp(-abs(abs(bp.x) - 0.48) * 60.0) * smoothstep(0.3, -0.06, bp.y) * step(-0.08, bp.y) * smoothstep(0.35, 0.8, charge);
+		float flick = 0.8 + 0.2 * sin(t * 37.0 + bp.x * 9.0);
+		float beams = pow(0.5 + 0.5 * sin(p.x * 22.0 + t * 3.0), 12.0) * smoothstep(0.0, -0.9, seam_y) * step(seam_y, 0.0) * along * smoothstep(0.5, 1.0, charge);
+		float light = (seam * 2.0 + cracks * 1.3 + beams * 0.8) * seam_k * flick;
+		col.rgb = mix(col.rgb, glow_color.rgb * 1.5 + vec3(0.25), clamp(light, 0.0, 1.0));
+		col.a = max(col.a, clamp(light, 0.0, 1.0) * frame_fade);
+	}
 	COLOR = col;
 }
