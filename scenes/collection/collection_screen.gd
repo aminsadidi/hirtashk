@@ -19,7 +19,11 @@ const CELL_BAR_GAP: float = 14.0 # زیر سپر قدرت که از پایین �
 const CELL_BAR_EDGE: Color = Color(1.0, 0.8, 0.45, 0.55)
 ## کارت به‌دست‌نیامده: پشت کارت تیره.
 ## کارت بزرگ بالای پنجره‌ی جزئیات.
-const DETAIL_CARD_SCALE: float = 2.3
+const DETAIL_CARD_SCALE: float = 2.1
+## «مسیر رده‌ها»: چهار کارت کوچک (سطح ۱، ۴، ۷، ۱۰) زیر کارت بزرگ؛ رده‌های نرسیده کدر.
+const TIER_CARD_SCALE: float = 0.62
+const TIER_LOCKED: Color = Color(0.42, 0.42, 0.55)
+const TIER_NOW: Color = Color(1.0, 0.82, 0.36)
 const COPIES_FILL: Color = Color(0.25, 0.8, 0.7)
 const COPIES_READY: Color = Color(1.0, 0.8, 0.35)
 const ROW_MEDALLION: float = 88.0
@@ -57,6 +61,9 @@ var cell_bars: Dictionary = {}  # id -> ProgressBar: نوار نسخه‌ها ت
 var _detail_holder: Control
 var _detail_card: BoardCard
 var _copies_bar: ProgressBar
+var _tier_path: HBoxContainer
+var _tier_cards: Array[BoardCard] = []
+var _tier_labels: Array[Label] = []
 var _ability: Label
 var _keyword: Label
 
@@ -297,6 +304,7 @@ func _build_detail_extras() -> void:
 	_detail_card.size = Vector2(100, 140)
 	_detail_card.scale = Vector2.ONE * DETAIL_CARD_SCALE
 	_detail_holder.resized.connect(func() -> void: _detail_card.position = Vector2((_detail_holder.size.x - 100.0 * DETAIL_CARD_SCALE) / 2.0, 0.0))
+	_build_tier_path(box)
 	_ability = Label.new()
 	_ability.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ability.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -310,6 +318,56 @@ func _build_detail_extras() -> void:
 	_copies_bar.add_theme_stylebox_override("background", _round_style(Color(0.06, 0.07, 0.18, 0.95)))
 	box.add_child(_copies_bar)
 	box.move_child(_copies_bar, _progress.get_index() + 1)
+
+
+func _build_tier_path(box: Control) -> void:
+	_tier_path = HBoxContainer.new()
+	_tier_path.alignment = BoxContainer.ALIGNMENT_CENTER
+	_tier_path.add_theme_constant_override("separation", 12)
+	_tier_path.layout_direction = Control.LAYOUT_DIRECTION_LTR # از چپ به راست مثل پیشرفت
+	box.add_child(_tier_path)
+	box.move_child(_tier_path, _detail_holder.get_index() + 1)
+	for t: int in CardLook.MAX_TIER:
+		var cell: VBoxContainer = VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 2)
+		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_tier_path.add_child(cell)
+		var holder: Control = Control.new()
+		holder.custom_minimum_size = Vector2(100, 140) * TIER_CARD_SCALE
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_child(holder)
+		var card: BoardCard = BOARD_CARD.instantiate()
+		card.theme = CARD_THEME
+		holder.add_child(card)
+		_ignore_mouse(card)
+		card.can_be_interacted_with = false
+		card.size = Vector2(100, 140)
+		card.scale = Vector2.ONE * TIER_CARD_SCALE
+		_tier_cards.append(card)
+		var label: Label = Label.new()
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 22)
+		cell.add_child(label)
+		_tier_labels.append(label)
+
+
+## سطح اولِ رده‌ی t (۱، ۴، ۷، ۱۰).
+static func tier_first_level(t: int) -> int:
+	return mini((t - 1) * CardLook.LEVELS_PER_TIER + 1, Collection.MAX_LEVEL)
+
+
+func _refresh_tier_path(def: CardDef, lv: int) -> void:
+	var now: int = CardLook.art_tier(lv)
+	for i: int in _tier_cards.size():
+		var t: int = i + 1
+		var level: int = tier_first_level(t)
+		var card: BoardCard = _tier_cards[i]
+		if int(card.card_info.get("level", -1)) != level or card.card_info.get("id", "") != def.id:
+			card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": level}
+			card.show_info()
+		(card.get_parent() as Control).modulate = Color.WHITE if t <= now else TIER_LOCKED
+		_tier_labels[i].text = tr("COLLECTION_TIER_LEVEL_FMT") % Fa.digits(level)
+		_tier_labels[i].add_theme_color_override("font_color", TIER_NOW if t == now else (Color.WHITE if t < now else TIER_LOCKED))
 
 
 static func _round_style(color: Color) -> StyleBoxFlat:
@@ -327,6 +385,7 @@ func _refresh_detail() -> void:
 	var lv: int = col.level_of(_selected)
 	_detail_card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": save.player.collection.level_of(def.id)}
 	_detail_card.show_info()
+	_refresh_tier_path(def, lv)
 	AbilityTag.show(_keyword, _ability, def.text_fa)
 	_ability.visible = not def.text_fa.is_empty()
 	_name.text = tr("COLLECTION_NAME_FMT") % [def.name_fa, Fa.digits(lv)]

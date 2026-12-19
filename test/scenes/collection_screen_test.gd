@@ -195,3 +195,16 @@ func test_saved_deck_with_unknown_card_does_not_crash() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(screen)
 	assert_int((runner.scene().get("deck") as Array).size()).is_equal(11)
 	assert_bool((runner.find_child("SaveButton") as Button).disabled).is_true()
+
+
+func test_detail_shows_tier_path_with_unreached_tiers_dimmed() -> void:
+	var runner: GdUnitSceneRunner = _screen(5000)
+	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
+	col.cards["kaveh"]["level"] = 5
+	runner.scene().call("_open_detail", "kaveh")
+	var cards: Array = runner.scene().get("_tier_cards")
+	assert_int(cards.size()).is_equal(4)
+	var levels: Array = cards.map(func(c: BoardCard) -> int: return int(c.card_info["level"]))
+	assert_array(levels).is_equal([1, 4, 7, 10])
+	var dimmed: Array = cards.map(func(c: BoardCard) -> bool: return (c.get_parent() as Control).modulate != Color.WHITE)
+	assert_array(dimmed).is_equal([false, false, true, true])
