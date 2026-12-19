@@ -78,6 +78,8 @@ var _keyword: Label
 @onready var _era_row: HBoxContainer = %EraRow
 @onready var _deck_box: VBoxContainer = %DeckBox
 @onready var _deck_grid: GridContainer = %DeckGrid
+var _curve: DeckCurve
+
 @onready var _deck_count: Label = %DeckCount
 var _count_pill: PanelContainer
 @onready var _save_button: Button = %SaveButton
@@ -102,6 +104,9 @@ func _ready() -> void:
 	_count_pill.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
 	_count_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_deck_count.add_theme_font_size_override("font_size", COUNT_FONT)
+	_curve = DeckCurve.new()
+	_count_pill.get_parent().add_child(_curve)
+	_count_pill.get_parent().move_child(_curve, 0)
 	_build_eras()
 	_build_cells()
 	_cards_tab.pressed.connect(_set_mode.bind(false))
@@ -439,6 +444,10 @@ func _refresh() -> void:
 	(_count_pill.get_theme_stylebox("panel") as StyleBoxFlat).border_color = edge
 	_deck_count.add_theme_color_override("font_color", edge.lightened(0.6))
 	_save_button.disabled = not valid
+	var costs: Array[int] = []
+	for id: String in deck:
+		costs.append((db.cards[id] as CardDef).cost)
+	_curve.set_costs(costs)
 
 
 func _refresh_cell(id: String, col: Collection) -> void:
