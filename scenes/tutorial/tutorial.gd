@@ -8,6 +8,8 @@ const COMMANDERS: Array[String] = ["hirtashk", "hirtashk"]
 const FINAL_TEXT_SECONDS: float = 3.0
 ## اشاره‌گر بعد از آمدن کارت‌ها به دست شروع می‌شود.
 const POINTER_DELAY: float = 1.2
+const PORTRAIT_SIDE: float = 104.0
+const TYPE_SECONDS_PER_CHAR: float = 0.025
 
 ## مسیر ذخیره (تست‌ها عوض می‌کنند).
 var save_path: String = StoryRun.save_path
@@ -41,9 +43,33 @@ func _ready() -> void:
 		UiMotion.add_press_bounce(b)
 	pointer = CoachPointer.new()
 	add_child(pointer)
+	_add_coach_portrait()
 	_refresh()
 	# با await روی process_frame نه: اگر صحنه پیش از این دو فریم آزاد شود، await روی نود آزادشده خطا می‌دهد.
 	get_tree().process_frame.connect(_attach_first_frame, CONNECT_ONE_SHOT)
+
+
+## مدال هیرتاشک با نامش کنار متن مربی، تا آموزش از زبان خود فرمانده باشد.
+func _add_coach_portrait() -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	var box: Control = _text.get_parent()
+	box.add_child(row)
+	box.move_child(row, _text.get_index())
+	var who: VBoxContainer = VBoxContainer.new()
+	who.add_theme_constant_override("separation", -4)
+	row.add_child(who)
+	var medal: CommanderMedallion = CommanderMedallion.make(PORTRAIT_SIDE)
+	medal.set_commander(COMMANDERS[0])
+	who.add_child(medal)
+	var name_label: Label = Label.new()
+	name_label.text = (PlayerData.content().commanders[COMMANDERS[0]] as CommanderDef).name_fa
+	name_label.theme_type_variation = &"AccentLabel"
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	who.add_child(name_label)
+	_text.reparent(row)
+	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 
 func _attach_first_frame() -> void:
@@ -74,7 +100,8 @@ func _refresh() -> void:
 	_step_label.text = tr("TUTORIAL_STEP_FMT") % [Fa.digits(flow.step + 1), Fa.digits(TutorialFlow.DONE)]
 	_next.visible = not flow.is_action()
 	_next.text = flow.button_label()
-	UiMotion.play_intro([_text])
+	_text.visible_ratio = 0.0 # متن حرف‌به‌حرف، انگار فرمانده می‌گوید
+	create_tween().tween_property(_text, "visible_ratio", 1.0, minf(TYPE_SECONDS_PER_CHAR * _text.text.length(), 1.2))
 	_point()
 
 
