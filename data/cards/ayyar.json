@@ -11,8 +11,8 @@
 			"trigger": "on_reveal",
 			"effect": "delayed_power",
 			"target": "self",
-			"amount": 2
+			"amount": 1
 		}
 	],
-	"text_fa": "اگر نوبت بعد کارت دیگری اینجا نگذاری +۲"
+	"text_fa": "اگر نوبت بعد کارت دیگری اینجا نگذاری +۱"
 }

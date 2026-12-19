@@ -5,7 +5,7 @@
 	"rarity": "epic",
 	"era": "modern",
 	"cost": 2,
-	"power": 3,
+	"power": 2,
 	"abilities": [
 		{
 			"trigger": "ongoing",
