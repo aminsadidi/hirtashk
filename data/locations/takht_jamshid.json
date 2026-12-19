@@ -1,6 +1,7 @@
 {
 	"id": "takht_jamshid",
 	"name_fa": "تخت جمشید",
+	"text_fa": "اولین کارتی که هر طرف اینجا بگذارد +۳",
 	"slots": 4,
 	"tags": [],
 	"rule": {

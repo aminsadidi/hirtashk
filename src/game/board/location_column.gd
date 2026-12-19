@@ -30,12 +30,20 @@ const VERDICT_PAD: float = 4.0
 const BACKDROP_ALPHA: float = 0.3
 const BACKDROP_FADE: float = 0.9
 const BACKDROP_SHADER: Shader = preload("res://assets/shaders/lane_backdrop.gdshader")
+## سنگر رو‌شده: نام بالاتر می‌رود و قانونش (مثل «کارت‌های اسطوره اینجا +۲») زیرش روی کاشی می‌نشیند.
+const NAME_TOP_HIDDEN: Vector2 = Vector2(58.0, 104.0)
+const NAME_TOP_RULE: Vector2 = Vector2(26.0, 60.0)
+const RULE_BOX: Rect2 = Rect2(10.0, 58.0, 188.0, 56.0)
+const RULE_FONT: int = 15
+const RULE_LINE_SPACING: int = -6
+const RULE_COLOR: Color = Color(1.0, 0.97, 0.9)
 
 var _mine: int = 0
 var _theirs: int = 0
 var _drop_hint: bool = false
 var _hint_tween: Tween
 var _backdrop: ColorRect
+var _rule_label: Label
 
 
 func _ready() -> void:
@@ -49,6 +57,7 @@ func _ready() -> void:
 
 ## نام سنگر؛ shown_id شناسه‌ی سنگر رو‌شده است (خالی = پنهان) و منظره‌ی کاشی را عوض می‌کند.
 func set_location_name(name_fa: String, shown_id: String = "") -> void:
+	_show_rule(LocationLook.rule_text(shown_id))
 	if _tile_art.get_meta("shown_id", "") == shown_id:
 		_name_label.text = name_fa
 		return
@@ -66,6 +75,30 @@ func set_location_name(name_fa: String, shown_id: String = "") -> void:
 func _set_tile_material(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("lead", signf(_mine - _theirs))
 	_tile_art.material = mat
+
+
+## متن قانون زیر نام؛ بی‌متن (سنگر پنهان) نام به وسط کاشی برمی‌گردد.
+func _show_rule(text: String) -> void:
+	if _rule_label == null:
+		_rule_label = Label.new()
+		_rule_label.name = "RuleLabel"
+		_rule_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_rule_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_rule_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_rule_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		_rule_label.add_theme_font_size_override("font_size", RULE_FONT)
+		_rule_label.add_theme_color_override("font_color", RULE_COLOR)
+		_rule_label.add_theme_color_override("font_outline_color", Color(0.04, 0.02, 0.08))
+		_rule_label.add_theme_constant_override("outline_size", 6)
+		_rule_label.add_theme_constant_override("line_spacing", RULE_LINE_SPACING)
+		_rule_label.position = RULE_BOX.position
+		_rule_label.size = RULE_BOX.size
+		_name_label.add_sibling(_rule_label)
+	_rule_label.text = text
+	_rule_label.visible = not text.is_empty()
+	var span: Vector2 = NAME_TOP_HIDDEN if text.is_empty() else NAME_TOP_RULE
+	_name_label.offset_top = span.x
+	_name_label.offset_bottom = span.y
 
 
 func _add_backdrop() -> void:
@@ -97,12 +130,17 @@ func _play_reveal(revealed: ShaderMaterial, name_fa: String) -> void:
 	tile.pivot_offset = tile.size * 0.5
 	_name_label.text = name_fa # متن همین حالا درست است؛ فقط تا لحظه‌ی برگشتن دیده نمی‌شود
 	_name_label.visible = false
+	var rule_shown: bool = _rule_label != null and _rule_label.visible
+	if _rule_label != null:
+		_rule_label.visible = false # قانون هم با برگشتن کاشی پیدا می‌شود
 	var tween: Tween = create_tween()
 	tween.tween_interval(REVEAL_DELAY)
 	tween.tween_property(tile, "scale", Vector2(0.0, 1.15), FLIP_HALF).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void:
 		_set_tile_material(revealed)
-		_name_label.visible = true)
+		_name_label.visible = true
+		if _rule_label != null:
+			_rule_label.visible = rule_shown)
 	tween.tween_property(tile, "scale", Vector2(1.12, 1.12), 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.tween_callback(_reveal_impact.bind(tile))
 	tween.parallel().tween_method(_set_flash, 1.0, 0.0, 0.7)

@@ -1,6 +1,7 @@
 {
 	"id": "gilan_forest",
 	"name_fa": "جنگل گیلان",
+	"text_fa": "کارت‌های اینجا جابه‌جا یا نابود نمی‌شوند",
 	"slots": 4,
 	"tags": [
 		"forest"

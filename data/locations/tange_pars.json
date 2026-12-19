@@ -1,6 +1,7 @@
 {
 	"id": "tange_pars",
 	"name_fa": "تنگه‌ی پارس",
+	"text_fa": "فقط ۳ خانه برای هر طرف",
 	"slots": 3,
 	"tags": [],
 	"rule": {
