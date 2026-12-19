@@ -72,6 +72,17 @@ func test_about_screen_shows_version_and_all_licenses() -> void:
 		assert_str(licenses).contains(name)
 
 
+func test_about_text_fade_hides_at_the_end() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(ABOUT)
+	await await_millis(100)
+	var scroll: ScrollContainer = runner.find_child("Scroll")
+	var fade: TextureRect = scroll.get_parent().find_children("*", "TextureRect", false, false)[0]
+	assert_bool(fade.visible).is_true() # متن لایسنس بلند است
+	var bar: VScrollBar = scroll.get_v_scroll_bar()
+	bar.value = bar.max_value
+	assert_bool(fade.visible).is_false()
+
+
 func test_about_licenses_file_is_exported() -> void:
 	var presets: ConfigFile = ConfigFile.new()
 	assert_int(presets.load("res://export_presets.cfg")).is_equal(OK)
