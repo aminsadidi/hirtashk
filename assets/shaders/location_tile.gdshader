@@ -98,7 +98,18 @@ vec3 scene(vec2 p) {
 		c += vec3(0.9, 0.95, 1.0) * 0.4 * exp(-length(p - vec2(s.x * 0.5, s.y * 0.85)) / 25.0);
 	} else {
 		float mist = 0.5 + 0.5 * sin(p.x * 0.05 + TIME * 0.6) * sin(p.y * 0.08 - TIME * 0.4);
+		float veil = 0.5 + 0.5 * sin(p.x * 0.09 - TIME * 0.35 + sin(p.y * 0.06 + TIME * 0.25) * 2.0);
 		c = mix(vec3(0.07, 0.08, 0.2), vec3(0.2, 0.24, 0.45), mist * smoothstep(0.0, 1.0, v));
+		c += vec3(0.25, 0.3, 0.55) * veil * 0.18;
+		// ستاره‌ی هشت‌پر گره، کم‌رنگ و آرام چرخان، پشت مه: سنگر هست ولی هنوز رو نشده
+		vec2 q = p - s * vec2(0.5, 0.56);
+		float a = TIME * 0.15;
+		q = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * q;
+		vec2 q45 = vec2(q.x + q.y, q.x - q.y) * 0.70710678;
+		float star = min(sd_box(q, vec2(30.0)), sd_box(q45, vec2(30.0)));
+		float glow = 0.6 + 0.4 * sin(TIME * 1.2);
+		c = mix(c, GOLD, fill(abs(star) - 1.2) * 0.35 * glow);
+		c = mix(c, GOLD, fill(abs(star + 9.0) - 0.8) * 0.18 * glow);
 	}
 	c = mix(c, ground_color.rgb, clamp(g, 0.0, 1.0));
 	return c;
