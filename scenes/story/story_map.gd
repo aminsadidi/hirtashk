@@ -14,6 +14,7 @@ const BADGE: float = 62.0
 const BADGE_BOSS: float = 96.0
 const INTRO_BADGE: float = 110.0
 const HERE_SIZE: float = 76.0
+const INTRO_ART_HEIGHT: float = 190.0
 const HERE_GAP: float = 14.0
 const HERE_BOB: float = 6.0
 const BOSS_EDGE: Color = Color(0.95, 0.32, 0.22)
@@ -29,6 +30,7 @@ var khan_buttons: Array[Button] = []
 var _selected: int = 0
 var _trail: TrailLine
 var _intro_badge: KhanBadge
+var _intro_art: Control
 var _starting: bool = false
 
 @onready var _title: Label = %Title
@@ -244,6 +246,7 @@ func _open_intro(n: int) -> void:
 	_intro_text.text = str(k["intro_fa"])
 	_win_text.text = str(k["win_fa"]) if _global(n) <= save.story_khan else ""
 	_win_text.visible = _global(n) <= save.story_khan
+	_show_intro_art(n)
 	_show_intro_badge(n)
 	_style_boss_intro(n == BOSS)
 	_overlay.show()
@@ -266,17 +269,62 @@ func _style_boss_intro(boss: bool) -> void:
 	_intro_title.add_theme_color_override("font_color", BOSS_TITLE)
 
 
+## نقاشی سنگرِ خوان بالای پنجره‌ی معرفی (بسته: تیره و سنگی، باز: روشن با برق طلایی) و ستاره‌ی شماره روی لبه‌ی پایینش؛
+## بی‌نقاشی یا با جلوه‌ی سبک، هیچ.
+func _show_intro_art(n: int) -> void:
+	if _intro_art != null:
+		_intro_art.queue_free()
+		_intro_art = null
+	var locs: Array = story.khans[n - 1].get("locations", [])
+	var art: Texture2D = LocationLook.art_for(str(locs[0]), "") if not locs.is_empty() else null
+	if art == null or SettingsStore.light():
+		return
+	var side: float = INTRO_BADGE * (1.25 if n == BOSS else 1.0)
+	_intro_art = Control.new() # جای نقاشی و نیمه‌ی بیرونی ستاره، تا ستاره روی عنوان نیفتد
+	_intro_art.name = "IntroArt"
+	_intro_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_intro_art.custom_minimum_size = Vector2(0, INTRO_ART_HEIGHT + side * 0.45)
+	var rect: ColorRect = ColorRect.new()
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = KHAN_ART
+	mat.set_shader_parameter("art", art)
+	mat.set_shader_parameter("skew", 0.0)
+	mat.set_shader_parameter("radius", 18.0)
+	mat.set_shader_parameter("state", 0 if _global(n) > save.story_khan + 1 else 1)
+	rect.material = mat
+	_intro_art.add_child(rect)
+	rect.anchor_right = 1.0
+	rect.offset_bottom = INTRO_ART_HEIGHT
+	var column: Node = _intro_title.get_parent()
+	column.add_child(_intro_art)
+	column.move_child(_intro_art, _intro_title.get_index())
+	var fit: Callable = func() -> void:
+		mat.set_shader_parameter("box", rect.size)
+		mat.set_shader_parameter("art_rect", CardLook.cover_rect(art.get_size(), rect.size))
+		if _intro_badge != null and _intro_badge.get_parent() == _intro_art:
+			_intro_badge.position = Vector2((_intro_art.size.x - side) * 0.5, INTRO_ART_HEIGHT - side * 0.55)
+	rect.resized.connect(fit)
+	fit.call()
+
+
 ## ستاره‌ی بزرگ شماره‌ی خوان بالای عنوان پنجره‌ی معرفی، که با فنر کوچک فرود می‌آید.
 func _show_intro_badge(n: int) -> void:
 	if _intro_badge != null:
 		_intro_badge.queue_free()
 	var g: int = _global(n)
 	var state: String = "done" if g <= save.story_khan else ("current" if g == save.story_khan + 1 else "locked")
-	_intro_badge = KhanBadge.new(n, state, INTRO_BADGE * (1.25 if n == BOSS else 1.0))
-	_intro_badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var column: Node = _intro_title.get_parent()
-	column.add_child(_intro_badge)
-	column.move_child(_intro_badge, _intro_title.get_index())
+	var side: float = INTRO_BADGE * (1.25 if n == BOSS else 1.0)
+	_intro_badge = KhanBadge.new(n, state, side)
+	if _intro_art != null:
+		# ستاره روی لبه‌ی پایین نقاشی می‌نشیند، نیمی روی تصویر و نیمی بیرون
+		_intro_art.add_child(_intro_badge)
+		_intro_badge.position = Vector2((_intro_art.size.x - side) * 0.5, INTRO_ART_HEIGHT - side * 0.55)
+	else:
+		_intro_badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var column: Node = _intro_title.get_parent()
+		column.add_child(_intro_badge)
+		column.move_child(_intro_badge, _intro_title.get_index())
 	_intro_badge.pivot_offset = _intro_badge.size * 0.5
 	_intro_badge.scale = Vector2.ZERO
 	_intro_badge.rotation = -0.6
