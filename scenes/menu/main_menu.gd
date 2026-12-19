@@ -18,6 +18,9 @@ const ACCOUNT_SCENE: String = "res://scenes/menu/account_screen.tscn"
 ## کارت ویترین وسط منو؛ بزرگ، شناور و آرام چرخان (مثل نمایش قهرمان در بازی‌های کارتی).
 const HERO_ID: String = "rostam"
 const HERO_SCALE: float = 2.5
+const HERO_SCALE_MAX: float = 3.2
+## فضای آزاد بالا و پایین کارت قهرمان در ویترین (برای بالا و پایین رفتنش و نشان سطح).
+const HERO_ROOM: float = 90.0
 const FLOAT_PIXELS: float = 12.0
 const FLOAT_SECONDS: float = 2.4
 const NAV_ICON_DIR: String = "res://assets/ui/icons/"
@@ -150,7 +153,11 @@ func _show_hero() -> void:
 
 
 func _place_hero(halo: Control) -> void:
-	var card_size: Vector2 = _hero.size * HERO_SCALE
+	# گوشی بلند (۲۰:۹): ویترین بلندتر است و کارت قهرمان بزرگ‌تر می‌شود تا جای خالی نماند؛ در ۱۲۸۰ همان ۲٫۵.
+	var hero_scale: float = hero_scale_for(_showcase.size.y, _hero.size.y)
+	_hero.scale = Vector2.ONE * hero_scale
+	halo.scale = Vector2.ONE * (hero_scale / HERO_SCALE)
+	var card_size: Vector2 = _hero.size * hero_scale
 	var top_left: Vector2 = (_showcase.size - card_size) / 2.0
 	halo.position = _showcase.size / 2.0 - halo.size / 2.0
 	var bob: Tween = _hero.get_meta("bob") as Tween if _hero.has_meta("bob") else null
@@ -161,6 +168,12 @@ func _place_hero(halo: Control) -> void:
 	bob.tween_property(_hero, "position:y", top_left.y - FLOAT_PIXELS, FLOAT_SECONDS).set_trans(Tween.TRANS_SINE)
 	bob.tween_property(_hero, "position:y", top_left.y + FLOAT_PIXELS, FLOAT_SECONDS).set_trans(Tween.TRANS_SINE)
 	_hero.set_meta("bob", bob)
+
+
+static func hero_scale_for(showcase_height: float, card_height: float) -> float:
+	if card_height <= 0.0:
+		return HERO_SCALE
+	return clampf((showcase_height - HERO_ROOM) / card_height, HERO_SCALE, HERO_SCALE_MAX)
 
 
 static func _halo_texture() -> Texture2D:
