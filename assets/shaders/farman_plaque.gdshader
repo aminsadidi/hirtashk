@@ -42,5 +42,5 @@ void fragment() {
 	col += vec3(1.0, 0.8, 0.4) * rim * 0.5;
 	float grey = dot(col, vec3(0.3, 0.59, 0.11));
 	col = mix(col, vec3(grey) * 0.6, used);
-	COLOR = vec4(col, mask);
+	COLOR = vec4(col, mask) * COLOR; // modulate گره روی شیدر هم اثر کند
 }

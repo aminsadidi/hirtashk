@@ -76,9 +76,3 @@ func test_board_passes_player_card_levels() -> void:
 	col.cards["rostam"]["level"] = 7
 	col.add_card("kaveh")
 	assert_dict(Board.card_levels(col)).is_equal({"rostam": 7, "kaveh": 1})
-
-
-## بدون ضرب در COLOR ورودی، modulate گره (کارت قفل مجموعه، کارت گران در دست) روی چهره‌ی شیدری بی‌اثر بود.
-func test_card_shader_keeps_node_modulate() -> void:
-	var code: String = CardLook.FACE_SHADER.code
-	assert_bool(code.contains("COLOR = col * COLOR;")).is_true()

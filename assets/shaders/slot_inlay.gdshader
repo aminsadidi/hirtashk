@@ -45,5 +45,5 @@ void fragment() {
 	alpha += rim * (0.22 + 0.6 * glow * pulse);
 	alpha += arch_line * inside * (0.1 + 0.25 * glow);
 	alpha += star * 0.16 + star_fill * (0.04 + 0.25 * glow * pulse);
-	COLOR = vec4(col, clamp(alpha, 0.0, 1.0));
+	COLOR = vec4(col, clamp(alpha, 0.0, 1.0)) * COLOR; // modulate گره روی شیدر هم اثر کند
 }

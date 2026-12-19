@@ -59,5 +59,5 @@ void fragment() {
 	body += vec3(1.0) * pulse * 0.35;
 	col = mix(col, vec4(body, 1.0), aa_fill(sphere));
 	col = mix(col, vec4(1.0, 0.96, 0.8, 1.0), aa_fill(abs(sphere) - 0.015) * 0.8);
-	COLOR = col;
+	COLOR = col * COLOR; // modulate گره (محو شدن، کم‌رنگ شدن) روی شیدر هم اثر کند
 }

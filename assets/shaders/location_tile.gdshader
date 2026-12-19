@@ -151,5 +151,5 @@ void fragment() {
 		col = mix(col, vec4(side == 0 ? vec3(1.0, 0.82, 0.78) : vec3(0.85, 1.0, 0.96), 1.0), fill(d));
 		col = mix(col, vec4(fillc, 1.0), fill(d + 2.0));
 	}
-	COLOR = col;
+	COLOR = col * COLOR; // modulate گره (محو شدن، کم‌رنگ شدن) روی شیدر هم اثر کند
 }

@@ -49,5 +49,5 @@ void fragment() {
 	vec3 star_col = mix(vec3(1.0, 0.95, 0.75), vec3(0.75, 0.45, 0.08), smoothstep(-0.2, 0.1, q.y));
 	col = mix(col, vec4(mix(star_col, vec3(0.6, 0.25, 0.2), failed), 1.0), aa_fill(star));
 	col.rgb += gold * exp(-r * 4.0) * (0.25 + 0.6 * found);
-	COLOR = col;
+	COLOR = col * COLOR; // modulate گره (محو شدن، کم‌رنگ شدن) روی شیدر هم اثر کند
 }
