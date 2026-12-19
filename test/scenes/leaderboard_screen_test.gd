@@ -82,6 +82,16 @@ func test_offline_message() -> void:
 	assert_bool((_screen.find_child("HeaderRow", true, false) as Control).visible).is_false()
 
 
+func test_offline_message_sits_mid_screen_not_at_the_top() -> void:
+	_open(true)
+	var podium: Control = _screen.get("_podium")
+	await await_idle_frame()
+	assert_int(podium.size_flags_vertical).is_equal(Control.SIZE_EXPAND | Control.SIZE_SHRINK_END)
+	# سکو در نیمه‌ی بالایی جای خالی به پایین می‌چسبد، پس بالایش فاصله دارد.
+	var ornament: Control = _screen.find_child("Ornament", true, false)
+	assert_float(podium.position.y - ornament.get_rect().end.y).is_greater(60.0)
+
+
 func test_server_error_is_shown_instead_of_a_blank_page() -> void:
 	_open()
 	_client._process(0.1)
