@@ -121,3 +121,10 @@ func test_reward_cards_end_face_up_at_rest() -> void:
 		assert_float(card.rotation).is_equal_approx(0.0, 0.001)
 		assert_float(card.scale.x).is_equal_approx(1.3, 0.001)
 		assert_float(card.modulate.a).is_equal(1.0)
+
+
+func test_chest_slots_sit_centred_on_tall_screens() -> void:
+	var root: Control = auto_free(load(SCREEN).instantiate())
+	var slots: VBoxContainer = root.find_child("Slots")
+	assert_int(slots.alignment).is_equal(BoxContainer.ALIGNMENT_CENTER)
+	assert_bool(slots.size_flags_vertical & Control.SIZE_EXPAND != 0).is_true()
