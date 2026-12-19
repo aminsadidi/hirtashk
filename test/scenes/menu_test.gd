@@ -174,3 +174,12 @@ func test_hero_card_grows_on_tall_showcase_only() -> void:
 	assert_float(HomeMenu.hero_scale_for(309.0, 140.0)).is_equal(2.5)
 	assert_float(HomeMenu.hero_scale_for(629.0, 140.0)).is_equal(3.2)
 	assert_float(HomeMenu.hero_scale_for(500.0, 0.0)).is_equal(2.5)
+
+
+
+func test_about_uses_the_list_screen_margins() -> void:
+	# مثل مأموریت‌ها و حساب: حاشیه‌ی بالای کم، تا متن حریم خصوصی جای بیشتری داشته باشد
+	var about: Control = auto_free(load(ABOUT).instantiate())
+	var column: Control = about.get_node("Column")
+	assert_float(column.offset_top).is_equal(60.0)
+	assert_float(column.offset_bottom).is_equal(-50.0)
