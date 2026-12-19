@@ -88,12 +88,12 @@ func _build_rows() -> void:
 		UiMotion.add_press_bounce(button)
 		line.add_child(bar)
 		line.add_child(count)
+		line.add_child(button) # دکمه زیر عنوان، تا عنوان تمام عرض را داشته باشد و نشکند
 		box.add_child(text)
 		box.add_child(line)
 		button.add_child(_button_coin())
 		row.add_child(emblem)
 		row.add_child(box)
-		row.add_child(button)
 		panel.add_child(row)
 		_list.add_child(panel)
 		rows.append({"panel": panel, "emblem": emblem, "text": text, "bar": bar, "count": count, "button": button})
