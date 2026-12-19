@@ -17,6 +17,7 @@ uniform vec4 art_rect = vec4(0.0, 0.0, 1.0, 1.0); // برش cover: offset.xy, sc
 uniform bool has_near = false; // لایه‌ی جلو (صخره، درخت) با تکان آرام برای عمق
 uniform sampler2D near_texture : filter_linear_mipmap, repeat_disable;
 uniform float flash = 0.0; // برق کوتاه هنگام رو شدن سنگر
+uniform bool calm = false; // «جلوه‌های سبک»: بی‌ستاره‌ی چرخان و بی‌هاله‌ی تپنده
 
 const vec3 GOLD = vec3(0.96, 0.82, 0.48);
 const vec3 INK = vec3(0.05, 0.03, 0.1);
@@ -101,6 +102,9 @@ vec3 scene(vec2 p) {
 		float veil = 0.5 + 0.5 * sin(p.x * 0.09 - TIME * 0.35 + sin(p.y * 0.06 + TIME * 0.25) * 2.0);
 		c = mix(vec3(0.07, 0.08, 0.2), vec3(0.2, 0.24, 0.45), mist * smoothstep(0.0, 1.0, v));
 		c += vec3(0.25, 0.3, 0.55) * veil * 0.18;
+		if (calm) {
+			return c;
+		}
 		// ستاره‌ی هشت‌پر گره، کم‌رنگ و آرام چرخان، پشت مه: سنگر هست ولی هنوز رو نشده
 		vec2 q = p - s * vec2(0.5, 0.56);
 		float a = TIME * 0.15;
@@ -154,7 +158,7 @@ void fragment() {
 		vec3 base = side == 0 ? vec3(0.82, 0.26, 0.17) : vec3(0.09, 0.62, 0.56);
 		vec3 dark = side == 0 ? vec3(0.45, 0.06, 0.03) : vec3(0.02, 0.3, 0.27);
 		vec3 fillc = wins ? mix(base, dark, smoothstep(-14.0, 14.0, gp.y)) : mix(vec3(0.36, 0.38, 0.52), vec3(0.15, 0.16, 0.28), smoothstep(-14.0, 14.0, gp.y));
-		if (wins) {
+		if (wins && !calm) {
 			float pulse = 0.75 + 0.25 * sin(TIME * 3.0);
 			col = mix(col, vec4(base * 1.3, 1.0), exp(-max(d, 0.0) / 5.0) * pulse * (1.0 - fill(d)));
 		}
