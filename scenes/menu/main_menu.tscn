@@ -4,6 +4,8 @@
 [ext_resource type="Theme" path="res://assets/theme/game_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="background"]
 [ext_resource type="Script" path="res://src/game/ui/ornament.gd" id="ornament"]
+[ext_resource type="PackedScene" path="res://scenes/board/board_card.tscn" id="card"]
+[ext_resource type="Theme" path="res://assets/theme/board_theme.tres" id="card_theme"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -24,18 +26,55 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 56.0
-offset_top = 96.0
-offset_right = -56.0
-offset_bottom = -70.0
+offset_left = 28.0
+offset_top = 28.0
+offset_right = -28.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="TopRow" type="HBoxContainer" parent="Column"]
+layout_mode = 2
 theme_override_constants/separation = 10
+
+[node name="SettingsButton" type="Button" parent="Column/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_type_variation = &"SmallButton"
+text = "MENU_SETTINGS"
+
+[node name="ContactButton" type="Button" parent="Column/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_type_variation = &"SmallButton"
+text = "MENU_CONTACT"
+
+[node name="AccountButton" type="Button" parent="Column/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_type_variation = &"SmallButton"
+text = "MENU_ACCOUNT"
+
+[node name="TopGap" type="Control" parent="Column/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="QuitButton" type="Button" parent="Column/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_type_variation = &"SmallButton"
+text = "MENU_QUIT"
 
 [node name="Title" type="Label" parent="Column"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 100
 text = "MENU_TITLE"
 horizontal_alignment = 1
 
@@ -52,6 +91,19 @@ layout_mode = 2
 size_flags_horizontal = 4
 script = ExtResource("ornament")
 
+[node name="Showcase" type="Control" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="HeroCard" parent="Column/Showcase" instance=ExtResource("card")]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+layout_direction = 2
+theme = ExtResource("card_theme")
+
 [node name="EventBanner" type="PanelContainer" parent="Column"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -64,105 +116,79 @@ theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Spacer" type="Control" parent="Column"]
-layout_mode = 2
-size_flags_vertical = 3
-
 [node name="StoryButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 116)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 60
+text = "MENU_STORY"
+
+[node name="Modes" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PlayButton" type="Button" parent="Column/Modes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MENU_PLAY"
+
+[node name="OnlineButton" type="Button" parent="Column/Modes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MENU_ONLINE"
+
+[node name="Gap" type="Control" parent="Column"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="NavBar" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ShopButton" type="Button" parent="Column/NavBar"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 92)
 layout_mode = 2
-theme_type_variation = &"PrimaryButton"
-text = "MENU_STORY"
-
-[node name="PlayButton" type="Button" parent="Column"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-text = "MENU_PLAY"
-
-[node name="OnlineButton" type="Button" parent="Column"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-text = "MENU_ONLINE"
-
-[node name="CollectionButton" type="Button" parent="Column"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-text = "MENU_COLLECTION"
-
-[node name="Economy" type="HBoxContainer" parent="Column"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="ChestsButton" type="Button" parent="Column/Economy"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
 size_flags_horizontal = 3
-text = "MENU_CHESTS"
-
-[node name="ShopButton" type="Button" parent="Column/Economy"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-size_flags_horizontal = 3
+theme_type_variation = &"NavButton"
 text = "MENU_SHOP"
 
-[node name="Daily" type="HBoxContainer" parent="Column"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="MissionsButton" type="Button" parent="Column/Daily"]
+[node name="ChestsButton" type="Button" parent="Column/NavBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 92)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"NavButton"
+text = "MENU_CHESTS"
+
+[node name="CollectionButton" type="Button" parent="Column/NavBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"NavButton"
+text = "MENU_COLLECTION"
+
+[node name="MissionsButton" type="Button" parent="Column/NavBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"NavButton"
 text = "MENU_MISSIONS"
 
-[node name="TutorialButton" type="Button" parent="Column/Daily"]
+[node name="TutorialButton" type="Button" parent="Column/NavBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 92)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"NavButton"
 text = "MENU_TUTORIAL"
-
-[node name="Gap" type="Control" parent="Column"]
-custom_minimum_size = Vector2(0, 8)
-layout_mode = 2
-
-[node name="Secondary" type="HBoxContainer" parent="Column"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="AccountButton" type="Button" parent="Column/Secondary"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-size_flags_horizontal = 3
-text = "MENU_ACCOUNT"
-
-[node name="SettingsButton" type="Button" parent="Column/Secondary"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-size_flags_horizontal = 3
-text = "MENU_SETTINGS"
-
-[node name="ContactButton" type="Button" parent="Column/Secondary"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-size_flags_horizontal = 3
-text = "MENU_CONTACT"
-
-[node name="QuitButton" type="Button" parent="Column"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-text = "MENU_QUIT"
 
 [node name="DailyOverlay" type="Control" parent="."]
 unique_name_in_owner = true

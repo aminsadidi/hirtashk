@@ -2,8 +2,11 @@
 
 [ext_resource type="FontFile" path="res://assets/fonts/lalezar/Lalezar-Regular.ttf" id="lalezar"]
 [ext_resource type="FontFile" path="res://assets/fonts/vazirmatn/Vazirmatn-Medium.ttf" id="vazir"]
+[ext_resource type="Texture2D" path="res://assets/theme/switch_on.png" id="switch_on"]
+[ext_resource type="Texture2D" path="res://assets/theme/switch_off.png" id="switch_off"]
 
 [sub_resource type="StyleBoxFlat" id="btn_normal"]
+skew = Vector2(0.18, 0)
 content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
@@ -24,6 +27,7 @@ shadow_offset = Vector2(0, 7)
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="btn_hover"]
+skew = Vector2(0.18, 0)
 content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
@@ -44,6 +48,7 @@ shadow_offset = Vector2(0, 7)
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="btn_pressed"]
+skew = Vector2(0.18, 0)
 content_margin_left = 24.0
 content_margin_top = 19.0
 content_margin_right = 24.0
@@ -64,6 +69,7 @@ shadow_offset = Vector2(0, 2)
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="btn_disabled"]
+skew = Vector2(0.18, 0)
 content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
@@ -84,6 +90,7 @@ shadow_offset = Vector2(0, 4)
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="btn_focus"]
+skew = Vector2(0.18, 0)
 content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
@@ -101,11 +108,12 @@ corner_radius_bottom_left = 26
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="pri_normal"]
+skew = Vector2(0.18, 0)
 content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
 content_margin_bottom = 20.0
-bg_color = Color(0.1, 0.62, 0.6, 1)
+bg_color = Color(0.95, 0.67, 0.18, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
@@ -115,17 +123,18 @@ corner_radius_top_left = 26
 corner_radius_top_right = 26
 corner_radius_bottom_right = 26
 corner_radius_bottom_left = 26
-shadow_color = Color(0.03, 0.3, 0.3, 1)
+shadow_color = Color(0.42, 0.23, 0.02, 1)
 shadow_size = 1
 shadow_offset = Vector2(0, 7)
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="pri_hover"]
+skew = Vector2(0.18, 0)
 content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
 content_margin_bottom = 20.0
-bg_color = Color(0.13, 0.7, 0.67, 1)
+bg_color = Color(1, 0.77, 0.3, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
@@ -135,17 +144,18 @@ corner_radius_top_left = 26
 corner_radius_top_right = 26
 corner_radius_bottom_right = 26
 corner_radius_bottom_left = 26
-shadow_color = Color(0.03, 0.3, 0.3, 1)
+shadow_color = Color(0.42, 0.23, 0.02, 1)
 shadow_size = 1
 shadow_offset = Vector2(0, 7)
 anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="pri_pressed"]
+skew = Vector2(0.18, 0)
 content_margin_left = 24.0
 content_margin_top = 19.0
 content_margin_right = 24.0
 content_margin_bottom = 15.0
-bg_color = Color(0.07, 0.5, 0.48, 1)
+bg_color = Color(0.82, 0.55, 0.12, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
@@ -155,7 +165,7 @@ corner_radius_top_left = 26
 corner_radius_top_right = 26
 corner_radius_bottom_right = 26
 corner_radius_bottom_left = 26
-shadow_color = Color(0.03, 0.3, 0.3, 1)
+shadow_color = Color(0.42, 0.23, 0.02, 1)
 shadow_size = 1
 shadow_offset = Vector2(0, 2)
 anti_aliasing_size = 1.5
@@ -221,6 +231,79 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(0.5, 0)
 
+[sub_resource type="StyleBoxFlat" id="nav"]
+bg_color = Color(0.05, 0.05, 0.16, 0.9)
+border_width_top = 3
+border_color = Color(0.95, 0.71, 0.27, 0.85)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+content_margin_left = 4.0
+content_margin_top = 8.0
+content_margin_right = 4.0
+content_margin_bottom = 8.0
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="nav_pressed"]
+bg_color = Color(0.12, 0.18, 0.5, 0.95)
+border_width_top = 3
+border_color = Color(1, 0.85, 0.45, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+content_margin_left = 4.0
+content_margin_top = 8.0
+content_margin_right = 4.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="boss"]
+skew = Vector2(0.18, 0)
+bg_color = Color(0.55, 0.08, 0.08, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 9
+border_color = Color(1, 0.78, 0.35, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+shadow_color = Color(1, 0.25, 0.15, 0.45)
+shadow_size = 18
+
+[sub_resource type="StyleBoxFlat" id="toggle_row"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 1, 1, 0.03)
+border_width_bottom = 2
+border_color = Color(1, 0.8, 0.45, 0.22)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="toggle_row_hover"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 0.85, 0.5, 0.08)
+border_width_bottom = 2
+border_color = Color(1, 0.8, 0.45, 0.45)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
 [resource]
 default_font = ExtResource("vazir")
 default_font_size = 30
@@ -239,8 +322,25 @@ Button/styles/hover = SubResource("btn_hover")
 Button/styles/hover_pressed = SubResource("btn_pressed")
 Button/styles/normal = SubResource("btn_normal")
 Button/styles/pressed = SubResource("btn_pressed")
+CheckButton/colors/font_color = Color(1, 0.96, 0.86, 1)
+CheckButton/colors/font_hover_color = Color(1, 1, 0.94, 1)
+CheckButton/colors/font_pressed_color = Color(1, 0.96, 0.86, 1)
+CheckButton/colors/font_hover_pressed_color = Color(1, 1, 0.94, 1)
+CheckButton/colors/font_focus_color = Color(1, 0.96, 0.86, 1)
+CheckButton/constants/outline_size = 0
+CheckButton/font_sizes/font_size = 32
+CheckButton/fonts/font = ExtResource("vazir")
+CheckButton/icons/checked = ExtResource("switch_on")
+CheckButton/icons/checked_mirrored = ExtResource("switch_on")
+CheckButton/icons/unchecked = ExtResource("switch_off")
+CheckButton/icons/unchecked_mirrored = ExtResource("switch_off")
+CheckButton/styles/focus = SubResource("toggle_row_hover")
+CheckButton/styles/hover = SubResource("toggle_row_hover")
+CheckButton/styles/hover_pressed = SubResource("toggle_row_hover")
+CheckButton/styles/normal = SubResource("toggle_row")
+CheckButton/styles/pressed = SubResource("toggle_row")
 PrimaryButton/base_type = &"Button"
-PrimaryButton/colors/font_outline_color = Color(0.02, 0.22, 0.22, 1)
+PrimaryButton/colors/font_outline_color = Color(0.36, 0.17, 0.0, 1)
 PrimaryButton/font_sizes/font_size = 50
 PrimaryButton/styles/hover = SubResource("pri_hover")
 PrimaryButton/styles/hover_pressed = SubResource("pri_pressed")
@@ -278,3 +378,18 @@ HSlider/icons/grabber_highlight = SubResource("knob")
 HSlider/styles/grabber_area = SubResource("slider_fill")
 HSlider/styles/grabber_area_highlight = SubResource("slider_fill")
 HSlider/styles/slider = SubResource("slider_track")
+SmallButton/base_type = &"Button"
+SmallButton/font_sizes/font_size = 24
+NavButton/base_type = &"Button"
+NavButton/font_sizes/font_size = 24
+NavButton/styles/normal = SubResource("nav")
+NavButton/styles/hover = SubResource("nav")
+NavButton/styles/pressed = SubResource("nav_pressed")
+NavButton/styles/hover_pressed = SubResource("nav_pressed")
+BossButton/base_type = &"Button"
+BossButton/styles/normal = SubResource("boss")
+BossButton/styles/hover = SubResource("boss")
+BossButton/styles/pressed = SubResource("boss")
+BossButton/styles/hover_pressed = SubResource("boss")
+BossButton/styles/disabled = SubResource("boss")
+BossButton/colors/font_disabled_color = Color(0.86, 0.62, 0.55, 1)

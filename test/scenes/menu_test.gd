@@ -7,6 +7,7 @@ const COLLECTION: String = "res://scenes/collection/collection_screen.tscn"
 const CHESTS: String = "res://scenes/chests/chests_screen.tscn"
 const SHOP: String = "res://scenes/shop/shop_screen.tscn"
 const CONTACT: String = "res://scenes/menu/contact_screen.tscn"
+const ABOUT: String = "res://scenes/menu/about_screen.tscn"
 const SETTINGS_PATH: String = "user://menu_test_settings.cfg"
 
 
@@ -20,7 +21,7 @@ func test_main_menu_is_the_start_scene() -> void:
 
 
 func test_all_screens_are_rtl() -> void:
-	for path: String in [MAIN_MENU, SETTINGS, CONTACT, COLLECTION, CHESTS, SHOP]:
+	for path: String in [MAIN_MENU, SETTINGS, CONTACT, ABOUT, COLLECTION, CHESTS, SHOP]:
 		var scene: PackedScene = load(path)
 		assert_object(scene).is_not_null()
 		var root: Control = auto_free(scene.instantiate())
@@ -52,6 +53,29 @@ func test_contact_screen_shows_pending_without_network() -> void:
 	var phone: Label = runner.find_child("PhoneValue")
 	assert_str(email.text).is_equal(SupportInfo.display(SupportInfo.EMAIL))
 	assert_str(phone.text).is_equal(SupportInfo.display(SupportInfo.PHONE))
+
+
+func test_contact_screen_links_to_about() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(CONTACT)
+	var about: Button = runner.find_child("AboutButton")
+	assert_int(about.pressed.get_connections().size()).is_equal(1)
+	var constants: Dictionary = load("res://scenes/menu/contact_screen.gd").get_script_constant_map()
+	assert_bool(ResourceLoader.exists(constants["ABOUT_SCENE"])).is_true()
+
+
+func test_about_screen_shows_version_and_all_licenses() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(ABOUT)
+	var version: Label = runner.find_child("Version")
+	assert_str(version.text).contains(Fa.digits(str(ProjectSettings.get_setting("application/config/version"))))
+	var licenses: String = (runner.find_child("Licenses") as Label).text
+	for name: String in ["Godot Engine", "Card Framework", "Myket IAP", "maaacks_game_template", "Vazirmatn", "Lalezar", "Estedad"]:
+		assert_str(licenses).contains(name)
+
+
+func test_about_licenses_file_is_exported() -> void:
+	var presets: ConfigFile = ConfigFile.new()
+	assert_int(presets.load("res://export_presets.cfg")).is_equal(OK)
+	assert_str(str(presets.get_value("preset.0", "include_filter"))).contains("assets/legal/")
 
 
 func test_settings_slider_saves_value() -> void:
@@ -97,3 +121,16 @@ func test_error_reports_toggle_is_off_by_default_and_saves() -> void:
 	assert_bool(toggle.button_pressed).is_false() # فقط با رضایت بازیکن
 	toggle.button_pressed = true
 	assert_bool(SettingsStore.load_from(SETTINGS_PATH).error_reports).is_true()
+
+
+func test_home_hero_is_highest_level_card() -> void:
+	var db: ContentDb = PlayerData.content()
+	var col: Collection = Collection.new()
+	assert_str(HomeMenu.hero_card(col, db)).is_equal("rostam")
+	col.add_card("kaveh")
+	col.add_card("arash")
+	assert_str(HomeMenu.hero_card(col, db)).is_equal("rostam") # همه سطح ۱
+	col.cards["kaveh"]["level"] = 4
+	assert_str(HomeMenu.hero_card(col, db)).is_equal("kaveh")
+	col.cards["arash"]["level"] = 7
+	assert_str(HomeMenu.hero_card(col, db)).is_equal("arash")

@@ -8,12 +8,19 @@ const STATUS_KEYS: Dictionary = {
 	"rejected": "SHOP_STATUS_REJECTED",
 }
 const CHEST_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER", "gold": "CHEST_GOLD"}
+const ICON_SIZE: Vector2 = Vector2(110, 92)
+const OFFER_GOLD: Color = Color(1.0, 0.8, 0.36)
+const BUY_SIZE: Vector2 = Vector2(190, 68)
+const OFFER_GLOW_MIN: int = 10
+const OFFER_GLOW_MAX: int = 24
+const OFFER_PULSE: float = 1.1
 
 ## درگاه و مسیر ذخیره؛ تست‌ها پیش از ورود به درخت می‌گذارند. store خالی = انتخاب خودکار.
 var store: Store
 var save_path: String = ""
 var rows: Dictionary = {}  # sku -> {"button": Button}؛ متن دکمه همان قیمت است
 var last_status: String = ""
+var _wallet: Control
 
 @onready var _products: VBoxContainer = %Products
 @onready var _coins: Label = %CoinsLabel
@@ -26,6 +33,7 @@ func _ready() -> void:
 	if store == null:
 		store = Store.new(null, save_path)
 	_build_cards()
+	_wallet = WalletPill.wrap(_coins)
 	_back.pressed.connect(go_back)
 	_restore.pressed.connect(store.restore)
 	for b: Button in [_back, _restore]:
@@ -51,7 +59,7 @@ func _build_cards() -> void:
 		name_label.add_theme_color_override("font_color", Color(1, 0.85, 0.35))
 		var contents: Label = Label.new()
 		contents.text = _contents_text(product)
-		contents.add_theme_font_size_override("font_size", 28)
+		contents.add_theme_font_size_override("font_size", 26)
 		contents.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info.add_child(name_label)
 		if contents.text != name_label.text:
@@ -65,17 +73,60 @@ func _build_cards() -> void:
 			once.add_theme_color_override("font_color", Color(0.6, 1.0, 0.8))
 			info.add_child(once)
 		var button: Button = Button.new()
-		button.custom_minimum_size = Vector2(230, 68)
+		button.custom_minimum_size = BUY_SIZE
 		button.add_theme_font_size_override("font_size", 34)
 		button.theme_type_variation = &"PrimaryButton"
 		button.pressed.connect(store.buy.bind(sku))
 		UiMotion.add_press_bounce(button)
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(_product_icon(product))
 		line.add_child(info)
 		line.add_child(button)
 		panel.add_child(line)
 		_products.add_child(panel)
+		if sku == Store.STARTER_PACK:
+			# بعد از ورود به درخت، تا قاب پایه از تم بازی بیاید (با حاشیه‌ی درونی‌اش)، نه تم پیش‌فرض.
+			var offer: StyleBox = _offer_style(panel.get_theme_stylebox("panel"))
+			panel.add_theme_stylebox_override("panel", offer)
+			_pulse_offer(offer)
 		rows[sku] = {"button": button}
+
+
+## نماد محصول: صندوق (اگر صندوق دارد) یا سکه‌ی طلایی.
+static func _product_icon(product: Dictionary) -> Control:
+	if product["chest"] != "":
+		var chest: ColorRect = ChestLook.make(ICON_SIZE)
+		ChestLook.style(chest, product["chest"], "ready")
+		return chest
+	var coin: Control = RewardTile.coin()
+	coin.custom_minimum_size = Vector2(ICON_SIZE.y, ICON_SIZE.y)
+	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return coin
+
+
+## بسته‌ی شروع: قاب طلایی پهن با درخشش.
+static func _offer_style(base: StyleBox) -> StyleBox:
+	var style: StyleBox = base.duplicate()
+	if style is StyleBoxFlat:
+		var flat: StyleBoxFlat = style as StyleBoxFlat
+		flat.border_color = OFFER_GOLD
+		flat.set_border_width_all(4)
+		flat.shadow_color = Color(OFFER_GOLD, 0.35)
+		flat.shadow_size = OFFER_GLOW_MIN
+		flat.bg_color = Color(0.12, 0.1, 0.28, 0.95)
+		flat.set_corner_radius_all(26)
+		flat.content_margin_top = 10
+		flat.content_margin_bottom = 12
+	return style
+
+
+## درخشش آرام قاب بسته‌ی شروع (تپش سایه‌ی طلایی) تا چشم به پیشنهاد ویژه برود.
+func _pulse_offer(offer: StyleBox) -> void:
+	if not offer is StyleBoxFlat or SettingsStore.light():
+		return
+	var tween: Tween = create_tween().set_loops()
+	tween.tween_property(offer, "shadow_size", OFFER_GLOW_MAX, OFFER_PULSE).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(offer, "shadow_size", OFFER_GLOW_MIN, OFFER_PULSE).set_trans(Tween.TRANS_SINE)
 
 
 func _contents_text(product: Dictionary) -> String:
@@ -106,3 +157,14 @@ func _on_status(code: String) -> void:
 	else:
 		_status.text = tr(STATUS_KEYS[code])
 	_refresh()
+	if code == "success" or code == "restored":
+		_celebrate()
+
+
+## خرید موفق: جرقه‌ی طلایی و نور روی موجودی سکه، شمارنده می‌تپد.
+func _celebrate() -> void:
+	Juice.flash_screen(self, OFFER_GOLD, 0.18)
+	Juice.burst(self, _wallet, OFFER_GOLD)
+	Haptics.buzz(25)
+	Sfx.play("power_up")
+	WalletPill.bump(_wallet)

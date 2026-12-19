@@ -94,6 +94,12 @@ autowrap_mode = 3
 layout_mode = 2
 size_flags_vertical = 3
 
+[node name="AboutButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+text = "ABOUT_TITLE"
+
 [node name="BackButton" type="Button" parent="Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 104)

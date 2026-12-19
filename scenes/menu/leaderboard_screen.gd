@@ -106,4 +106,4 @@ func _fill_row(row: HBoxContainer, cells: Array, highlight: bool) -> void:
 func go_back() -> void:
 	if is_instance_valid(client):
 		client.disconnect_from_server()
-	get_tree().change_scene_to_file(ACCOUNT_SCENE)
+	ScreenTransition.go(get_tree(), ACCOUNT_SCENE)

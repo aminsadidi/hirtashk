@@ -1,5 +1,8 @@
 extends SubScreen
-## صفحه‌ی تنظیمات: بلندی موسیقی و صداها و لرزش. هر تغییر فوراً اعمال و ذخیره می‌شود.
+## صفحه‌ی تنظیمات: بلندی موسیقی و صداها، لرزش و جلوه‌های سبک. هر تغییر فوراً اعمال و ذخیره می‌شود.
+
+const PREVIEW_SFX: String = "button"
+const PREVIEW_BUZZ_MS: int = 30
 
 ## مسیر فایل تنظیمات؛ تست‌ها پیش از افزودن صحنه آن را عوض می‌کنند.
 var settings_path: String = SettingsStore.DEFAULT_PATH
@@ -11,6 +14,7 @@ var _store: SettingsStore
 @onready var _sfx_slider: HSlider = %SfxSlider
 @onready var _sfx_value: Label = %SfxValue
 @onready var _vibration: CheckButton = %VibrationToggle
+@onready var _light_fx: CheckButton = %LightFxToggle
 @onready var _error_reports: CheckButton = %ErrorReportsToggle
 @onready var _back_button: Button = %BackButton
 @onready var _title: Label = %Title
@@ -24,15 +28,32 @@ func _ready() -> void:
 	_music_slider.set_value_no_signal(_store.music_volume)
 	_sfx_slider.set_value_no_signal(_store.sfx_volume)
 	_vibration.set_pressed_no_signal(_store.vibration)
+	_light_fx.set_pressed_no_signal(_store.light_effects)
 	_error_reports.set_pressed_no_signal(_store.error_reports)
 	_refresh_labels()
 	_vibration.toggled.connect(_on_vibration_toggled)
+	_light_fx.toggled.connect(_on_light_fx_toggled)
 	_error_reports.toggled.connect(_on_error_reports_toggled)
 	_music_slider.value_changed.connect(_on_music_changed)
 	_sfx_slider.value_changed.connect(_on_sfx_changed)
+	_sfx_slider.drag_ended.connect(func(_changed: bool) -> void: Sfx.play(PREVIEW_SFX))
 	_back_button.pressed.connect(go_back)
 	UiMotion.add_press_bounce(_back_button)
+	for row: Control in [_music_slider.get_parent(), _sfx_slider.get_parent()]:
+		_frame_row(row)
 	UiMotion.play_intro([_title, _panel, _back_button])
+
+
+## ردیف اسلایدر در همان قاب ردیف کلیدها، تا همه‌ی ردیف‌ها یک‌دست باشند.
+func _frame_row(row: Control) -> void:
+	var frame: PanelContainer = PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", _vibration.get_theme_stylebox("normal"))
+	var parent: Node = row.get_parent()
+	var index: int = row.get_index()
+	parent.remove_child(row)
+	frame.add_child(row)
+	parent.add_child(frame)
+	parent.move_child(frame, index)
 
 
 func _on_music_changed(value: float) -> void:
@@ -47,6 +68,13 @@ func _on_sfx_changed(value: float) -> void:
 
 func _on_vibration_toggled(on: bool) -> void:
 	_store.vibration = on
+	_commit()
+	if on:
+		Haptics.buzz(PREVIEW_BUZZ_MS) # لرزش نمونه تا بازیکن حسش کند
+
+
+func _on_light_fx_toggled(on: bool) -> void:
+	_store.light_effects = on
 	_commit()
 
 

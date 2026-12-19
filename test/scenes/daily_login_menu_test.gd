@@ -28,7 +28,8 @@ func _menu(tutorial_done: bool, claimed_today: bool = false) -> GdUnitSceneRunne
 func test_dialog_shown_when_claim_available() -> void:
 	var runner: GdUnitSceneRunner = _menu(true)
 	assert_bool((runner.find_child("DailyOverlay") as Control).visible).is_true()
-	assert_int((runner.find_child("Days") as Control).get_child_count()).is_equal(7)
+	assert_int((runner.find_child("Days") as Control).get_child_count()).is_equal(6) # روز ۷ ردیف پهن جداست
+	assert_object(runner.find_child("GrandPrize")).is_not_null()
 
 
 func test_dialog_hidden_during_tutorial() -> void:

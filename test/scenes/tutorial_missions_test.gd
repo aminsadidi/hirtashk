@@ -46,6 +46,16 @@ func test_tutorial_first_step_and_play_advances() -> void:
 	assert_str((runner.find_child("CoachText") as Label).text).is_equal(tr(TutorialFlow.TEXT_KEYS[TutorialFlow.END_TURN]))
 
 
+func test_tutorial_coach_is_hirtashk_and_text_types_in() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(_tutorial())
+	var text: Label = runner.find_child("CoachText") as Label
+	assert_float(text.visible_ratio).is_less(1.0)
+	await await_millis(1400)
+	assert_float(text.visible_ratio).is_equal(1.0)
+	var medals: Array[Node] = runner.scene().find_children("*", "CommanderMedallion", true, false)
+	assert_bool(medals.any(func(m: Node) -> bool: return (runner.find_child("Coach") as Node).is_ancestor_of(m))).is_true()
+
+
 func test_tutorial_skip_marks_done() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(_tutorial())
 	await await_millis(200)

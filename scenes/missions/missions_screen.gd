@@ -1,14 +1,21 @@
 extends SubScreen
 ## «مأموریت‌های روزانه»: سه مأموریت با نوار پیشرفت، دکمه‌ی گرفتن سکه و شمارش معکوس تا تازه شدن.
 
+const TIMER_BG: Color = Color(0.05, 0.12, 0.2, 0.92)
+const TIMER_EDGE: Color = Color(0.4, 0.9, 0.8)
 const DONE_COLOR: Color = Color(0.6, 1.0, 0.8)
 const COIN_COLOR: Color = Color(1, 0.85, 0.35)
+## رنگ متن دکمه‌ی غیرفعال باید مات باشد؛ رنگ نیمه‌شفاف روی اتصال حروف فارسی خط روشن می‌اندازد.
+const DISABLED_TEXT: Color = Color(0.6, 0.62, 0.7)
+const TRACK_COLOR: Color = Color(0.06, 0.07, 0.18, 0.95)
+const FILL_COLOR: Color = Color(0.25, 0.8, 0.7)
+const CLAIMED_TINT: Color = Color(0.55, 0.55, 0.62) # تیره، نه شفاف (اتصال حروف)
 
 ## پیشرفت بازیکن و مسیر ذخیره؛ now (ثانیه‌ی یونیکس) برای تست است و اگر منفی باشد ساعت سیستم خوانده می‌شود.
 var save: SaveData
 var save_path: String = ""
 var now: int = -1
-var rows: Array[Dictionary] = []  # هر مأموریت: {"text", "bar", "count", "button"}
+var rows: Array[Dictionary] = []  # هر مأموریت: {"panel", "text", "bar", "count", "button"}
 
 @onready var _list: VBoxContainer = %List
 @onready var _timer_label: Label = %RefreshLabel
@@ -28,7 +35,8 @@ func _ready() -> void:
 	timer.timeout.connect(_refresh)
 	add_child(timer)
 	_refresh()
-	UiMotion.play_intro([%Title, _list, _timer_label, _back])
+	var timer_pill: Control = Pill.wrap(_timer_label, TIMER_BG, TIMER_EDGE)
+	UiMotion.play_intro([%Title, _list, timer_pill, _back])
 
 
 func _now() -> int:
@@ -49,25 +57,34 @@ static func format_time(seconds: int) -> String:
 func _build_rows() -> void:
 	for i: int in Missions.COUNT:
 		var panel: PanelContainer = PanelContainer.new()
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 18)
 		var box: VBoxContainer = VBoxContainer.new()
-		box.add_theme_constant_override("separation", 10)
+		box.add_theme_constant_override("separation", 14)
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		box.alignment = BoxContainer.ALIGNMENT_CENTER
 		var text: Label = Label.new()
-		text.add_theme_font_size_override("font_size", 36)
+		text.add_theme_font_size_override("font_size", 34)
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var line: HBoxContainer = HBoxContainer.new()
-		line.add_theme_constant_override("separation", 16)
+		line.add_theme_constant_override("separation", 14)
 		var bar: ProgressBar = ProgressBar.new()
 		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(0, 34)
+		bar.custom_minimum_size = Vector2(0, 30)
 		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		bar.add_theme_stylebox_override("background", _bar_style(Color(0.1, 0.12, 0.25, 0.9)))
-		bar.add_theme_stylebox_override("fill", _bar_style(Color(0.25, 0.8, 0.7)))
+		bar.add_theme_stylebox_override("background", _bar_style(TRACK_COLOR, Color(1, 0.8, 0.4, 0.35)))
 		var count: Label = Label.new()
 		count.add_theme_font_size_override("font_size", 30)
+		# ستون جایزه: سکه‌ی طلایی و دکمه‌ی گرفتن زیرش
+		var reward: VBoxContainer = VBoxContainer.new()
+		reward.add_theme_constant_override("separation", 6)
+		reward.alignment = BoxContainer.ALIGNMENT_CENTER
+		var coin: Control = RewardTile.coin()
+		coin.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		var button: Button = Button.new()
-		button.custom_minimum_size = Vector2(260, 84)
-		button.add_theme_font_size_override("font_size", 32)
+		button.custom_minimum_size = Vector2(200, 72)
+		button.add_theme_font_size_override("font_size", 28)
 		button.add_theme_font_override("font", get_theme_default_font())
 		button.pressed.connect(_on_claim.bind(i))
 		UiMotion.add_press_bounce(button)
@@ -75,19 +92,26 @@ func _build_rows() -> void:
 		line.add_child(count)
 		box.add_child(text)
 		box.add_child(line)
-		box.add_child(button)
-		panel.add_child(box)
+		reward.add_child(coin)
+		reward.add_child(button)
+		row.add_child(box)
+		row.add_child(reward)
+		panel.add_child(row)
 		_list.add_child(panel)
-		rows.append({"text": text, "bar": bar, "count": count, "button": button})
+		rows.append({"panel": panel, "text": text, "bar": bar, "count": count, "button": button})
 
 
-func _bar_style(color: Color) -> StyleBoxFlat:
+func _bar_style(color: Color, border: Color = Color.TRANSPARENT) -> StyleBoxFlat:
 	var s: StyleBoxFlat = StyleBoxFlat.new()
 	s.bg_color = color
-	s.set_corner_radius_all(17)
+	s.set_corner_radius_all(15)
+	if border.a > 0.0:
+		s.set_border_width_all(2)
+		s.border_color = border
 	return s
 
 
+## قاب مأموریتِ آماده‌ی گرفتن: حاشیه‌ی طلایی با هاله.
 func _refresh() -> void:
 	var t: int = _now()
 	if int(save.missions.get("day", -1)) < Missions.day_of(t):  # نیمه‌شب گذشته
@@ -106,12 +130,17 @@ func _refresh_row(i: int) -> void:
 	(row["text"] as Label).text = def["text"]
 	(row["bar"] as ProgressBar).max_value = def["goal"]
 	(row["bar"] as ProgressBar).value = m["progress"]
-	(row["count"] as Label).text = "%s/%s" % [Fa.digits(m["progress"]), Fa.digits(def["goal"])]
+	(row["bar"] as ProgressBar).add_theme_stylebox_override("fill", _bar_style(COIN_COLOR if done else FILL_COLOR))
+	var panel: PanelContainer = row["panel"]
+	ReadyFrame.apply(panel, done and not m["claimed"])
+	panel.modulate = CLAIMED_TINT if m["claimed"] else Color.WHITE
+	(row["count"] as Label).text = "%s/%s" % [Fa.digits(mini(int(m["progress"]), int(def["goal"]))), Fa.digits(def["goal"])]
 	(row["count"] as Label).add_theme_color_override("font_color", DONE_COLOR if done else Color.WHITE)
 	button.text = tr("MISSIONS_CLAIMED") if m["claimed"] else tr("MISSIONS_CLAIM_FMT") % Fa.digits(def["reward"])
+	UiMotion.nudge(button, done and not m["claimed"])
 	button.disabled = not done or m["claimed"]
 	button.theme_type_variation = &"PrimaryButton" if done and not m["claimed"] else &""
-	button.add_theme_color_override("font_disabled_color", COIN_COLOR if m["claimed"] else Color(1, 1, 1, 0.45))
+	button.add_theme_color_override("font_disabled_color", COIN_COLOR if m["claimed"] else DISABLED_TEXT)
 
 
 func _on_claim(i: int) -> void:

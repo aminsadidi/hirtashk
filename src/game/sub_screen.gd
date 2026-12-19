@@ -6,7 +6,7 @@ const MAIN_MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
 
 
 func go_back() -> void:
-	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	ScreenTransition.go(get_tree(), MAIN_MENU_SCENE)
 
 
 func _notification(what: int) -> void:

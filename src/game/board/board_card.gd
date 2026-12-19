@@ -1,20 +1,36 @@
 class_name BoardCard
 extends Card
-## کارت آزمایشی بدون تصویر: نام، توانایی، هزینه‌ی فرّ و قدرت؛ قاب به رنگ کمیابی.
+## کارت تخته: چهره‌ی شیدری (قاب کمیابی، طاق تصویر، ستاره‌ی هزینه، سپر قدرت) با نام و اعداد فارسی.
+## متن توانایی روی کارت کوچک دیده نمی‌شود؛ در بزرگ‌نما می‌آید.
 ## نگه‌داشتن ۰٫۴ ثانیه، راست‌کلیک یا لمس کارت روی تخته، بزرگ‌نمای کارت را باز می‌کند.
 
 const HOLD_SEC: float = 0.4
 const MOVE_SLOP: float = 12.0
+## کج شدن کارت زیر انگشت: بیشینه‌ی چرخش (رادیان) و حساسیت به سرعت کشیدن.
+const MAX_LEAN: float = 0.35
+const LEAN_PER_SPEED: float = 0.0009
+const LIFT_SCALE: float = 1.12
+const COUNT_SECONDS: float = 0.35
+const UNAFFORDABLE: Color = Color(0.7, 0.7, 0.78)
+const COST_SHORT: Color = Color(1.0, 0.45, 0.4)
 
 @onready var _name_label: Label = %NameLabel
 @onready var _text_label: Label = %TextLabel
 @onready var _cost_label: Label = %CostLabel
 @onready var _power_label: Label = %PowerLabel
 @onready var _frame: Panel = %Frame
+@onready var _face_art: ColorRect = %FaceArt
+@onready var _back_art: ColorRect = %BackArt
+@onready var _front: Control = $FrontFace
 
 var _press_pos: Vector2 = Vector2.ZERO
 var _press_time: float = 0.0
 var _pressing: bool = false
+var _last_pos: Vector2 = Vector2.ZERO
+var _tilt: Vector2 = Vector2.ZERO
+var _shown_power: int = 0
+## کجی آرام وقتی کارت در دست نیست (مثلاً کارت ویترین منوی اصلی که آرام می‌چرخد).
+var idle_tilt: Vector2 = Vector2.ZERO
 var _was_held: bool = false
 
 
@@ -33,18 +49,83 @@ func show_info() -> void:
 		_frame.add_theme_stylebox_override("panel", CardLook.framed(_frame.get_theme_stylebox("panel"), ""))
 		return
 	_name_label.text = card_info.get("name_fa", "")
+	_name_label.add_theme_font_size_override("font_size", name_font_size(_name_label.text))
 	_text_label.text = card_info.get("text_fa", "")
 	_cost_label.text = Fa.digits(card_info.get("cost", 0))
 	_power_label.text = Fa.digits(card_info.get("power", 0))
-	_frame.add_theme_stylebox_override("panel", CardLook.framed(_frame.get_theme_stylebox("panel"), card_info.get("rarity", "")))
+	_shown_power = int(card_info.get("power", 0))
+	var rarity: String = card_info.get("rarity", "")
+	_frame.add_theme_stylebox_override("panel", CardLook.framed(_frame.get_theme_stylebox("panel"), rarity))
+	var def: CardDef = card_info.get("def") as CardDef
+	var era: String = def.era if def != null else ""
+	var id: String = card_info.get("id", "")
+	_face_art.material = CardLook.face_material(rarity, era, id, false, SettingsStore.light(), int(card_info.get("level", 1)))
+	_back_art.material = CardLook.face_material(rarity, era, id, true)
 
 
-## قدرت نمایش‌داده‌شده را عوض می‌کند.
+## کارتی که با فرّ مانده بازی نمی‌شود کدر می‌شود و هزینه‌اش سرخ (مثل دکمه‌ی خاموش).
+func set_affordable(on: bool) -> void:
+	_front.modulate = Color.WHITE if on else UNAFFORDABLE
+	var mat: ShaderMaterial = _face_art.material as ShaderMaterial
+	if mat != null:
+		mat.set_shader_parameter("dim", 0.0 if on else 1.0)
+	_cost_label.add_theme_color_override("font_color", Color.WHITE if on else COST_SHORT)
+
+
+## اندازه‌ی قلم نام تا نام بلند هم در یک خط زیر طاق جا شود.
+static func name_font_size(card_name: String) -> int:
+	if card_name.length() <= 9:
+		return 14
+	return 12 if card_name.length() <= 12 else 10
+
+
+## قدرت نمایش‌داده‌شده را عوض می‌کند؛ عدد از مقدار قبلی تا مقدار تازه شمرده می‌شود و سپر می‌پرد.
 func set_power(power: int) -> void:
 	if card_info.get("hidden", false):
 		return
 	card_info["power"] = power
-	_power_label.text = Fa.digits(power)
+	if not is_inside_tree() or power == _shown_power:
+		_shown_power = power
+		_power_label.text = Fa.digits(power)
+		return
+	var tween: Tween = create_tween()
+	tween.tween_method(_show_counted_power, _shown_power, power, COUNT_SECONDS)
+	_power_label.pivot_offset = _power_label.size / 2.0
+	var pop: Tween = create_tween()
+	pop.tween_property(_power_label, "scale", Vector2(1.7, 1.7), COUNT_SECONDS * 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	pop.tween_property(_power_label, "scale", Vector2.ONE, COUNT_SECONDS).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	_shown_power = power
+
+
+func _show_counted_power(value: int) -> void:
+	_power_label.text = Fa.digits(value)
+
+
+## کارت در دست بالا می‌آید و هنگام کشیدن به سمت حرکت کج می‌شود؛ تصویر درون طاق کمی جابه‌جا می‌شود (عمق سه‌بعدی).
+func _process(delta: float) -> void:
+	super._process(delta)
+	var holding: bool = current_state == DraggableState.HOLDING
+	var velocity: Vector2 = (global_position - _last_pos) / maxf(delta, 0.001)
+	_last_pos = global_position
+	var want: Vector2 = idle_tilt
+	if holding:
+		want = (velocity * LEAN_PER_SPEED).limit_length(1.0)
+		rotation = lerpf(rotation, clampf(want.x * MAX_LEAN, -MAX_LEAN, MAX_LEAN), 0.25)
+	_tilt = _tilt.lerp(want, 0.2)
+	var mat: ShaderMaterial = _face_art.material as ShaderMaterial
+	if mat != null and _tilt.length() > 0.002:
+		mat.set_shader_parameter("tilt", _tilt)
+	elif mat != null:
+		mat.set_shader_parameter("tilt", Vector2.ZERO)
+	_update_press(delta)
+
+
+func _enter_state(state: DraggableState, from_state: DraggableState) -> void:
+	super._enter_state(state, from_state)
+	if state == DraggableState.HOLDING:
+		_was_held = true
+		pivot_offset = size / 2.0
+		create_tween().tween_property(self, "scale", original_scale * LIFT_SCALE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## کارت الان در دست بازیکن است (کشیده می‌شود)؟
@@ -63,8 +144,7 @@ func cancel_drag() -> void:
 	return_card()
 
 
-func _process(delta: float) -> void:
-	super._process(delta)
+func _update_press(delta: float) -> void:
 	if not _pressing:
 		return
 	if _moved():
@@ -83,12 +163,6 @@ func _notification(what: int) -> void:
 			Card.holding_card_count = maxi(0, Card.holding_card_count - 1)
 		elif current_state == DraggableState.HOVERING:
 			Card.hovering_card_count = maxi(0, Card.hovering_card_count - 1)
-
-
-func _enter_state(state: DraggableState, from_state: DraggableState) -> void:
-	super._enter_state(state, from_state)
-	if state == DraggableState.HOLDING:
-		_was_held = true
 
 
 func _can_start_hovering() -> bool:
@@ -134,5 +208,5 @@ func _zoom_open() -> bool:
 ## بزرگ‌نما را باز می‌کند؛ اگر کارت همان لحظه در دست بود، کشیدنش لغو می‌شود (رهاکردن زیر پنل گم می‌شد).
 func _open_zoom() -> void:
 	var def: CardDef = card_info.get("def") as CardDef
-	if def != null and CardZoom.open(self, def) != null:
+	if def != null and CardZoom.open(self, def, int(card_info.get("level", 1))) != null:
 		cancel_drag()
