@@ -14,7 +14,6 @@ const CARD_THEME: Theme = preload("res://assets/theme/board_theme.tres")
 const CELL_CARD_SCALE: float = 1.5
 const CELL_TEXT_HEIGHT: float = 66.0
 const CELL_TOP: float = 12.0
-const NEW_TIER_TOAST_Y: float = 0.012
 const CELL_BAR: Vector2 = Vector2(120.0, 12.0)
 const CELL_BAR_GAP: float = 14.0 # زیر سپر قدرت که از پایین کارت بیرون زده
 const CELL_BAR_EDGE: Color = Color(1.0, 0.8, 0.45, 0.55)
@@ -266,19 +265,19 @@ func _do_level_up() -> void:
 		WalletPill.bump(_wallet)
 		_refresh()
 		_refresh_detail()
-		_celebrate_level_up(CardLook.art_tier(save.player.collection.level_of(_selected)) > old_tier)
+		var new_level: int = save.player.collection.level_of(_selected)
+		_celebrate_level_up(CardLook.art_tier(new_level) > old_tier, new_level)
 		return
 	_refresh()
 	_refresh_detail()
 
 
-## لحظه‌ی ارتقا: حلقه‌ی نور و جرقه دور کارت؛ اگر تصویر رده‌ی تازه باز شد، پیام و برق صفحه هم.
-func _celebrate_level_up(new_tier: bool) -> void:
+## لحظه‌ی ارتقا: حلقه‌ی نور و جرقه دور کارت؛ اگر تصویر رده‌ی تازه باز شد، صحنه‌ی تمام‌صفحه‌ی تبدیل تصویر.
+func _celebrate_level_up(new_tier: bool, new_level: int) -> void:
 	Juice.flash_ring(self, _detail_card)
 	Juice.burst(self, _detail_card)
 	if new_tier:
-		Juice.flash_screen(self)
-		Juice.toast(self, tr("COLLECTION_NEW_TIER"), Juice.BANNER_COLOR, NEW_TIER_TOAST_Y) # بالای پنجره، روی نام و سطح تازه نیفتد
+		TierUpScene.open(self, db.cards[_selected], new_level - 1, new_level)
 
 
 ## کارت بزرگ و نوار نسخه‌ها را یک بار به پنجره اضافه می‌کند.
