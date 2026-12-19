@@ -79,6 +79,8 @@ func test_shows_profile_after_welcome() -> void:
 	assert_str(_label("RatingLabel").text).contains("۱۰۴۰")
 	assert_str(_label("RecordLabel").text).is_equal("برد ۳، باخت ۲، مساوی ۱")
 	assert_bool(_button("BackupButton").disabled).is_false()
+	var avatar: CommanderMedallion = _label("NameLabel").get_parent().get_parent().get_node("Avatar")
+	assert_float((avatar.material as ShaderMaterial).get_shader_parameter("ready")).is_equal(0.0)
 
 
 func test_recovery_code_is_shown_with_warning() -> void:

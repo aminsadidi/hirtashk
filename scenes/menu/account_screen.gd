@@ -4,6 +4,9 @@ extends SubScreen
 
 const LEADERBOARD_SCENE: String = "res://scenes/menu/leaderboard_screen.tscn"
 const CODE_LENGTH: int = 12
+const AVATAR_SIDE: float = 104.0
+const AVATAR_COMMANDER: String = "hirtashk"
+const NAME_FONT: int = 32
 ## سقف پشتیبان (بایت UTF-8) طبق docs/online-protocol.md.
 const MAX_BLOB_BYTES: int = 65536
 const ERROR_KEYS: Dictionary = {
@@ -46,6 +49,7 @@ var _restore_blob: String = ""
 
 
 func _ready() -> void:
+	_add_avatar()
 	_recovery_button.pressed.connect(_on_recovery_pressed)
 	_copy_button.pressed.connect(_copy_code)
 	_recover_button.pressed.connect(_toggle_recover)
@@ -80,6 +84,26 @@ func _ready() -> void:
 		_status.text = tr("ACCOUNT_CONNECTING")
 		client.connect_to_server()
 	UiMotion.play_intro([%Title, _back_button])
+
+
+## مدال هیرتاشک کنار نام و امتیاز، تا کارت هویت بازیکن چهره داشته باشد.
+func _add_avatar() -> void:
+	var box: Control = _name.get_parent()
+	var panel: Node = box.get_parent()
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	panel.remove_child(box)
+	panel.add_child(row)
+	var avatar: CommanderMedallion = CommanderMedallion.make(AVATAR_SIDE)
+	avatar.name = "Avatar"
+	avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	avatar.set_commander(AVATAR_COMMANDER)
+	(avatar.material as ShaderMaterial).set_shader_parameter("ready", 0.0) # هاله‌ی «فرمان آماده» این‌جا معنا ندارد
+	_name.add_theme_font_size_override("font_size", NAME_FONT)
+	row.add_child(avatar)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(box)
 
 
 func _set_online(value: bool) -> void:
