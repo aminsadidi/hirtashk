@@ -3,7 +3,7 @@ extends RefCounted
 ## راه‌های تماس با پشتیبانی که در صفحه‌ی «تماس با ما» نشان داده می‌شوند (قانون مایکت).
 ## تا پیش از انتشار در مایکت باید پر شوند.
 
-const EMAIL: String = ""
+const EMAIL: String = "support@botikamin.ir"
 const PHONE: String = ""
 const PENDING_KEY: String = "CONTACT_PENDING"
 
