@@ -50,20 +50,28 @@ script = ExtResource("ornament")
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
 
-[node name="Body" type="VBoxContainer" parent="Column/Scroll"]
+[node name="Pad" type="MarginContainer" parent="Column/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Body" type="VBoxContainer" parent="Column/Scroll/Pad"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 14
 
-[node name="ProfilePanel" type="PanelContainer" parent="Column/Scroll/Body"]
+[node name="ProfilePanel" type="PanelContainer" parent="Column/Scroll/Pad/Body"]
 layout_mode = 2
 
-[node name="ProfileBox" type="VBoxContainer" parent="Column/Scroll/Body/ProfilePanel"]
+[node name="ProfileBox" type="VBoxContainer" parent="Column/Scroll/Pad/Body/ProfilePanel"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="NameLabel" type="Label" parent="Column/Scroll/Body/ProfilePanel/ProfileBox"]
+[node name="NameLabel" type="Label" parent="Column/Scroll/Pad/Body/ProfilePanel/ProfileBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"ValueLabel"
@@ -71,7 +79,7 @@ text = "-"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="RatingLabel" type="Label" parent="Column/Scroll/Body/ProfilePanel/ProfileBox"]
+[node name="RatingLabel" type="Label" parent="Column/Scroll/Pad/Body/ProfilePanel/ProfileBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
@@ -79,14 +87,14 @@ text = "-"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="RecordLabel" type="Label" parent="Column/Scroll/Body/ProfilePanel/ProfileBox"]
+[node name="RecordLabel" type="Label" parent="Column/Scroll/Pad/Body/ProfilePanel/ProfileBox"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "-"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="StatusLabel" type="Label" parent="Column/Scroll/Body"]
+[node name="StatusLabel" type="Label" parent="Column/Scroll/Pad/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
@@ -95,22 +103,23 @@ text = ""
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="RecoveryButton" type="Button" parent="Column/Scroll/Body"]
+[node name="RecoveryButton" type="Button" parent="Column/Scroll/Pad/Body"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
+theme_override_font_sizes/font_size = 34
 layout_mode = 2
 text = "ACCOUNT_RECOVERY_BUTTON"
 
-[node name="RecoveryPanel" type="PanelContainer" parent="Column/Scroll/Body"]
+[node name="RecoveryPanel" type="PanelContainer" parent="Column/Scroll/Pad/Body"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="RecoveryBox" type="VBoxContainer" parent="Column/Scroll/Body/RecoveryPanel"]
+[node name="RecoveryBox" type="VBoxContainer" parent="Column/Scroll/Pad/Body/RecoveryPanel"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="WarningLabel" type="Label" parent="Column/Scroll/Body/RecoveryPanel/RecoveryBox"]
+[node name="WarningLabel" type="Label" parent="Column/Scroll/Pad/Body/RecoveryPanel/RecoveryBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
@@ -118,7 +127,7 @@ text = "ACCOUNT_RECOVERY_WARNING"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="CodeEdit" type="LineEdit" parent="Column/Scroll/Body/RecoveryPanel/RecoveryBox"]
+[node name="CodeEdit" type="LineEdit" parent="Column/Scroll/Pad/Body/RecoveryPanel/RecoveryBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
@@ -128,28 +137,29 @@ alignment = 1
 editable = false
 context_menu_enabled = false
 
-[node name="CopyButton" type="Button" parent="Column/Scroll/Body/RecoveryPanel/RecoveryBox"]
+[node name="CopyButton" type="Button" parent="Column/Scroll/Pad/Body/RecoveryPanel/RecoveryBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 text = "ACCOUNT_COPY"
 
-[node name="RecoverButton" type="Button" parent="Column/Scroll/Body"]
+[node name="RecoverButton" type="Button" parent="Column/Scroll/Pad/Body"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
+theme_override_font_sizes/font_size = 34
 layout_mode = 2
 text = "ACCOUNT_RECOVER_BUTTON"
 
-[node name="RecoverPanel" type="PanelContainer" parent="Column/Scroll/Body"]
+[node name="RecoverPanel" type="PanelContainer" parent="Column/Scroll/Pad/Body"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="RecoverBox" type="VBoxContainer" parent="Column/Scroll/Body/RecoverPanel"]
+[node name="RecoverBox" type="VBoxContainer" parent="Column/Scroll/Pad/Body/RecoverPanel"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="RecoverHint" type="Label" parent="Column/Scroll/Body/RecoverPanel/RecoverBox"]
+[node name="RecoverHint" type="Label" parent="Column/Scroll/Pad/Body/RecoverPanel/RecoverBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
@@ -157,7 +167,7 @@ text = "ACCOUNT_RECOVER_HINT"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="RecoverEdit" type="LineEdit" parent="Column/Scroll/Body/RecoverPanel/RecoverBox"]
+[node name="RecoverEdit" type="LineEdit" parent="Column/Scroll/Pad/Body/RecoverPanel/RecoverBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
@@ -165,20 +175,21 @@ theme_override_font_sizes/font_size = 40
 alignment = 1
 max_length = 24
 
-[node name="RecoverEnterButton" type="Button" parent="Column/Scroll/Body/RecoverPanel/RecoverBox"]
+[node name="RecoverEnterButton" type="Button" parent="Column/Scroll/Pad/Body/RecoverPanel/RecoverBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "ACCOUNT_RECOVER_ENTER"
 
-[node name="BackupButton" type="Button" parent="Column/Scroll/Body"]
+[node name="BackupButton" type="Button" parent="Column/Scroll/Pad/Body"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
+theme_override_font_sizes/font_size = 34
 layout_mode = 2
 text = "ACCOUNT_BACKUP_BUTTON"
 
-[node name="BackupLabel" type="Label" parent="Column/Scroll/Body"]
+[node name="BackupLabel" type="Label" parent="Column/Scroll/Pad/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
@@ -186,15 +197,17 @@ text = "-"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="RestoreButton" type="Button" parent="Column/Scroll/Body"]
+[node name="RestoreButton" type="Button" parent="Column/Scroll/Pad/Body"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
+theme_override_font_sizes/font_size = 34
 layout_mode = 2
 text = "ACCOUNT_RESTORE_BUTTON"
 
-[node name="LeaderboardButton" type="Button" parent="Column/Scroll/Body"]
+[node name="LeaderboardButton" type="Button" parent="Column/Scroll/Pad/Body"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
+theme_override_font_sizes/font_size = 34
 layout_mode = 2
 text = "ACCOUNT_LEADERBOARD_BUTTON"
 

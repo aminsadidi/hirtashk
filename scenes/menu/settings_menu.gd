@@ -3,6 +3,8 @@ extends SubScreen
 
 const PREVIEW_SFX: String = "button"
 const PREVIEW_BUZZ_MS: int = 30
+const ICON_ROOM: float = 56.0
+const ICON_INSET: float = 14.0
 
 ## مسیر فایل تنظیمات؛ تست‌ها پیش از افزودن صحنه آن را عوض می‌کنند.
 var settings_path: String = SettingsStore.DEFAULT_PATH
@@ -41,6 +43,7 @@ func _ready() -> void:
 	UiMotion.add_press_bounce(_back_button)
 	for row: Control in [_music_slider.get_parent(), _sfx_slider.get_parent()]:
 		_frame_row(row)
+	_add_icons()
 	UiMotion.play_intro([_title, _panel, _back_button])
 
 
@@ -54,6 +57,32 @@ func _frame_row(row: Control) -> void:
 	frame.add_child(row)
 	parent.add_child(frame)
 	parent.move_child(frame, index)
+
+
+## نماد طلایی سر هر ردیف: در ردیف اسلایدر نخستین فرزند (راست، RTL)، در کلید روی لبه‌ی راست با جای خالی برای متن.
+func _add_icons() -> void:
+	for pair: Array in [[_music_slider.get_parent(), "music"], [_sfx_slider.get_parent(), "sfx"]]:
+		var row: Control = pair[0]
+		var icon: SettingsIcon = SettingsIcon.new(pair[1])
+		row.add_child(icon)
+		row.move_child(icon, 0)
+	for pair: Array in [[_vibration, "haptics"], [_light_fx, "light"], [_error_reports, "report"]]:
+		var toggle: CheckButton = pair[0]
+		for style_name: String in ["normal", "pressed", "hover", "hover_pressed", "focus"]:
+			var style: StyleBox = toggle.get_theme_stylebox(style_name).duplicate()
+			style.content_margin_right += ICON_ROOM
+			toggle.add_theme_stylebox_override(style_name, style)
+		var icon: SettingsIcon = SettingsIcon.new(pair[1])
+		icon.layout_direction = Control.LAYOUT_DIRECTION_LTR
+		icon.anchor_left = 1.0
+		icon.anchor_right = 1.0
+		icon.anchor_top = 0.5
+		icon.anchor_bottom = 0.5
+		icon.offset_left = -ICON_INSET - SettingsIcon.SIDE
+		icon.offset_right = -ICON_INSET
+		icon.offset_top = -SettingsIcon.SIDE * 0.5
+		icon.offset_bottom = SettingsIcon.SIDE * 0.5
+		toggle.add_child(icon)
 
 
 func _on_music_changed(value: float) -> void:
