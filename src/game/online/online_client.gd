@@ -36,7 +36,7 @@ signal leaderboard_received(msg: Dictionary)
 ## پاسخ verify_purchase (docs/online-protocol.md).
 signal purchase_verified(msg: Dictionary)
 ## حریف قطع شد (connected=false) یا برگشت؛ فقط وسط مسابقه.
-signal opponent_status(connected: bool)
+signal opponent_status(connected: bool, grace_ms: int)
 ## سرور اعتبارنامه‌ی ذخیره‌شده را نشناخت و پروفایل تازه ساخت (پروفایل قبلی در account.prev_pid می‌ماند).
 signal profile_replaced
 
@@ -280,7 +280,7 @@ func handle_text(text: String) -> void:
 			opponent_locked.emit(int(msg.get("turn", 0)))
 		"opponent_status":
 			if msg.get("connected") is bool:
-				opponent_status.emit(msg["connected"])
+				opponent_status.emit(msg["connected"], int(msg.get("grace_ms", 0)) if msg.get("grace_ms") is float or msg.get("grace_ms") is int else 0)
 		"rajaz":
 			rajaz_received.emit(msg)
 		"turn":

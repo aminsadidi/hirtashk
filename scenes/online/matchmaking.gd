@@ -217,7 +217,8 @@ func _show(new_state: State, status_key: String, button_key: String) -> void:
 	_copy_button.visible = new_state == State.ROOM
 	_join_edit.visible = new_state == State.JOIN
 	_join_button.visible = new_state == State.JOIN
-	_hint.visible = false
+	_hint.visible = new_state in [State.FRIEND, State.ROOM, State.JOIN]
+	_hint.text = tr("MM_FRIEND_UNRATED")  # بازی دوستانه امتیازی ندارد
 	# خطا: پیام به رنگ گرم هشدار و «تلاش دوباره» دکمه‌ی اصلی طلایی
 	var failed: bool = new_state == State.ERROR
 	if failed:

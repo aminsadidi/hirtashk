@@ -178,7 +178,7 @@ func test_bad_version_stops_cleanly_without_a_second_failure_signal() -> void:
 
 func test_opponent_status_signal() -> void:
 	var seen: Array[bool] = []
-	_client.opponent_status.connect(func(connected: bool) -> void: seen.append(connected))
+	_client.opponent_status.connect(func(connected: bool, _grace_ms: int) -> void: seen.append(connected))
 	_client.handle_text('{"t":"opponent_status","connected":false,"grace_ms":30000}')
 	_client.handle_text('{"t":"opponent_status","connected":"x"}')
 	_client.handle_text('{"t":"opponent_status","connected":true}')

@@ -73,6 +73,8 @@ func test_friend_menu_cancels_queue_and_offers_create_and_join() -> void:
 	assert_str(_fake.last("cancel_queue")["t"]).is_equal("cancel_queue")
 	assert_bool(_button("CreateButton").visible).is_true()
 	assert_bool(_button("JoinChoiceButton").visible).is_true()
+	assert_bool(_label("HintLabel").visible).is_true()
+	assert_str(_label("HintLabel").text).is_equal(tr("MM_FRIEND_UNRATED"))
 
 
 func _create_room() -> void:

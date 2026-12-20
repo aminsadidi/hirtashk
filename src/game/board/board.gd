@@ -45,6 +45,8 @@ var _deck_pile: DeckPile
 var _opp_hand: OpponentHandBadge
 var _busy: bool = false
 var _left: bool = false
+## برچسب حریف الان پیام «حریف قطع شد» را نشان می‌دهد.
+var _opp_notice: bool = false
 var _time_left: float = TURN_SECONDS
 ## false = نوبت زمان ندارد (آموزش: بازیکن تازه‌کار باید وقت خواندن داشته باشد، نه اینکه نوبتش خودکار تمام شود).
 var timed: bool = true
@@ -99,6 +101,8 @@ func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 	if not session.updated.is_connected(_on_session_updated):
 		session.updated.connect(_on_session_updated)
 		session.opponent_ready.connect(_say.bind(tr("BOARD_OPPONENT_READY")))
+		if session is OnlineSession:
+			(session as OnlineSession).opponent_presence_changed.connect(_on_opponent_presence)
 	_opponent_label.text = _opponent_text()
 	_add_opponent_medallion()
 	_time_left = session.turn_seconds()
@@ -109,6 +113,7 @@ func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 	_render()
 	_taunts = TauntTracker.new(taunts) if not taunts.is_empty() else null
 	_say(_taunts.start_line() if _taunts != null else "")
+	_refresh_opponent_label()
 
 
 ## سطح کارت‌های بازیکن (شناسه -> سطح)؛ کارت‌های خودش در نبرد هم تصویر رده‌ی خودشان را نشان می‌دهند.
@@ -136,6 +141,28 @@ func refresh() -> void:
 	_render()
 
 
+## حریف آنلاین قطع است؟ متن برچسب حریف با ثانیه‌ی باقی‌مانده عوض می‌شود (بدون شبکه؛ فقط ساعت محلی).
+func _opponent_down() -> bool:
+	var online: OnlineSession = session as OnlineSession
+	return online != null and not online.opponent_connected and online.state.phase == MatchState.PHASE_ACTION
+
+
+func _refresh_opponent_label() -> void:
+	var text: String = _opponent_text()
+	_opp_notice = _opponent_down()
+	if _opp_notice:
+		var left: int = (session as OnlineSession).opponent_grace_seconds()
+		text = tr("BOARD_OPPONENT_DOWN_FMT") % Fa.digits(left) if left > 0 else tr("BOARD_OPPONENT_DOWN")
+	if _opponent_label.text != text:
+		_opponent_label.text = text
+
+
+func _on_opponent_presence() -> void:
+	_refresh_opponent_label()
+	if not _opponent_down():
+		_say(tr("BOARD_OPPONENT_BACK"))
+
+
 func _say(line: String) -> void:
 	_bubble.say(line, _top_bar)
 
@@ -158,6 +185,8 @@ func set_turn(turn: int) -> void:
 
 func _process(delta: float) -> void:
 	_show_drop_hints()
+	if _opp_notice or _opponent_down():
+		_refresh_opponent_label()
 	if _render_after_drag and not _renderer.is_dragging():
 		_render()
 	if session == null or _busy or session.state.phase != MatchState.PHASE_ACTION:

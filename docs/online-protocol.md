@@ -106,6 +106,9 @@ by the next `begin_turn` events. `match_start`/`turn` repeat for every turn; `ra
   players all start at 1000, so they pair at once. A player who has waited `BOT_AFTER_MS` (default 20 s, env
   overridable) in the queue with no human opponent is paired with a **server bot** (unless they sent
   `bots: false`); `match_start` looks exactly like a human match (no bot flag).
+  **The queue never pairs two players on the same IP** (IPv6: same /64): they stay queued and, like anyone with no
+  opponent, get a server bot after the bot delay. Unknown and loopback addresses are not compared (local dev/tests still
+  pair). Setting the env `RATED_ALLOW_SAME_IP=1` lifts the restriction.
   The bot is the GreedyBot (TypeScript port, identical choices to the
   GDScript `GreedyBot`): it plays a copy of the player's deck/commander/letter, submits right after each turn opens
   (the player gets `opponent_locked` at once), never calls `rajaz` and never retreats; it does not use the
@@ -117,7 +120,8 @@ by the next `begin_turn` events. `match_start`/`turn` repeat for every turn; `ra
   while queued or in a match (and cannot `queue` while it has an open room). `cancel_room` closes it; closing the socket does too.
   A room that nobody joined within `ROOM_TTL_MS` (default 10 min) is removed and the creator gets `error{code:"room_expired"}`.
   While the room's match runs, the code stays reserved: another `join_room` gets `room_full`; after the match ends it is
-  `room_not_found`. Joining your own room gets `bad_message`. A bad deck on join gets `bad_deck` and leaves the room open.
+  `room_not_found`. Friend rooms are **always unrated** (no rating, wins/losses or leaderboard change; the client shows
+  "بازی دوستانه امتیازی ندارد") and may pair players on the same IP. Joining your own room gets `bad_message`. A bad deck on join gets `bad_deck` and leaves the room open.
 
 ## Profiles, rating, backup, leaderboard
 

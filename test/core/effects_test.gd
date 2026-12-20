@@ -133,3 +133,14 @@ func test_unknown_effect_is_ignored() -> void:
 	var s: MatchState = TestFixture.plain_board(3)
 	var src: CardInstance = TestFixture.to_board(s, 0, "javidan", 0)
 	assert_bool(EffectRegistry.apply(_ctx(s, src, 0, 0), {"effect": "no_such_effect", "target": "self"})).is_false()
+
+
+func test_add_farr_never_goes_negative() -> void:
+	var s: MatchState = TestFixture.plain_board(2)
+	var ctx: EffectContext = _ctx(s, null, 0, 0)
+	AddFarrEffect.apply(ctx, {"type": "add_farr", "amount": -5})
+	assert_int(s.players[0].farr).is_equal(0)
+	AddFarrEffect.apply(ctx, {"type": "add_farr", "amount": -3, "delay_turns": 1})
+	assert_int(s.players[0].farr_next).is_equal(0)
+	AddFarrEffect.apply(ctx, {"type": "add_farr", "amount": 2})
+	assert_int(s.players[0].farr).is_equal(2)

@@ -119,7 +119,21 @@ func test_settings_slider_saves_value() -> void:
 	assert_float(slider.value).is_equal(80.0)
 	slider.value = 42
 	assert_str(label.text).is_equal("۴۲")
+	screen.flush()
 	assert_int(SettingsStore.load_from(SETTINGS_PATH).music_volume).is_equal(42)
+	SettingsStore.new().apply()
+
+
+func test_settings_slider_drag_writes_once_after_the_delay() -> void:
+	var screen: Control = auto_free(load(SETTINGS).instantiate())
+	screen.set("settings_path", SETTINGS_PATH)
+	var runner: GdUnitSceneRunner = scene_runner(screen)
+	var slider: HSlider = runner.find_child("MusicSlider")
+	for v: int in [60, 55, 50, 45]:
+		slider.value = v
+	assert_bool(FileAccess.file_exists(SETTINGS_PATH)).is_false() # هنوز روی دیسک نیست
+	await await_millis(700)
+	assert_int(SettingsStore.load_from(SETTINGS_PATH).music_volume).is_equal(45)
 	SettingsStore.new().apply()
 
 
