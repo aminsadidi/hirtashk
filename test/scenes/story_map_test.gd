@@ -151,3 +151,23 @@ func test_intro_shows_khan_art_with_badge_on_its_edge_and_fits() -> void:
 		var panel: Control = runner.find_child("Panel")
 		assert_float(panel.get_combined_minimum_size().y).is_less_equal(1280.0)
 	assert_int(seen).is_greater(0)
+
+
+func test_every_khan_of_every_chapter_shows_its_own_picture() -> void:
+	var runner: GdUnitSceneRunner = _map(20) # همه‌ی فصل‌ها باز
+	await await_idle_frame()
+	var screen: Node = runner.scene()
+	for ch: int in 3:
+		screen.call("_show_chapter", ch)
+		for n: int in range(1, 8):
+			var art: Texture2D = screen.call("khan_art", n)
+			assert_str(art.resource_path).is_equal("res://assets/art/story/c%d_khan_%d.jpg" % [ch + 1, n])
+
+
+func test_portrait_khan_art_is_cropped_around_faces_not_sky() -> void:
+	var runner: GdUnitSceneRunner = _map(1)
+	await await_idle_frame()
+	var art: Texture2D = runner.scene().call("khan_art", 1)
+	var r: Vector4 = runner.scene().call("_art_rect", art, Vector2(300, 110))
+	assert_float(r.y + r.w * 0.5).is_equal_approx(0.36, 0.001) # مرکز برش در یک‌سوم بالا
+	assert_float(r.z).is_equal(1.0) # تمام پهنا
