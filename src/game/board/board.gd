@@ -523,7 +523,8 @@ func _play_again() -> void:
 		get_tree().reload_current_scene()
 
 
-## بازگشت اندروید: اول بزرگ‌نما بسته می‌شود، بعد کشیدنِ در جریان لغو می‌شود، بعد انتخاب هدف فرمان؛ آخر خروج.
+## بازگشت اندروید: اول بزرگ‌نما بسته می‌شود، بعد کشیدنِ در جریان لغو می‌شود، بعد انتخاب هدف فرمان؛
+## وسط بازی پنجره‌ی عقب‌نشینی باز/بسته می‌شود؛ بعد از پایان بازی خروج.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if CardZoom.close_open(get_tree()):
@@ -531,7 +532,10 @@ func _notification(what: int) -> void:
 		if _renderer.is_dragging():
 			_renderer.cancel_drags()
 		elif not _farman.cancel_targeting():
-			_leave()
+			if session != null and not _left and session.state.phase != MatchState.PHASE_ENDED:
+				_stake_bar.toggle_retreat_dialog() # وسط بازی بازگشت یعنی «عقب‌نشینی؟»، نه باخت بی‌صدا
+			else:
+				_leave()
 	elif what == NOTIFICATION_EXIT_TREE:
 		CardZoom.close_open(get_tree())
 		_free_card_history()

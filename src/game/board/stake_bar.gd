@@ -87,6 +87,16 @@ func _add_dim() -> void:
 	_dialog.visibility_changed.connect(func() -> void: _dim.visible = _dialog.visible)
 
 
+## دکمه‌ی بازگشت اندروید وسط بازی: پنجره‌ی «عقب‌نشینی؟» باز می‌شود (اگر باز است، بسته می‌شود).
+## true یعنی بازگشت مصرف شد.
+func toggle_retreat_dialog() -> bool:
+	if _dialog.visible:
+		_dialog.hide()
+	else:
+		_ask_retreat()
+	return true
+
+
 func _ask_retreat() -> void:
 	_dim.modulate.a = 0.0
 	_dialog.popup_centered()
