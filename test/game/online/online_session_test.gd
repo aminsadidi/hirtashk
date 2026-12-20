@@ -262,6 +262,44 @@ func test_opponent_status_updates_and_resume_flag_is_read() -> void:
 	assert_bool(_session.opponent_connected).is_false()
 
 
+func test_opponent_presence_signal_and_grace_seconds() -> void:
+	var seen: Array[int] = [0]
+	_session.opponent_presence_changed.connect(func() -> void: seen[0] += 1)
+	assert_int(_session.opponent_grace_seconds()).is_equal(0)
+	_client.handle_text('{"t":"opponent_status","connected":false,"grace_ms":30000}')
+	assert_int(seen[0]).is_equal(1)
+	assert_int(_session.opponent_grace_seconds()).is_between(29, 30)
+	_client.handle_text('{"t":"opponent_status","connected":true}')
+	assert_int(seen[0]).is_equal(2)
+	assert_int(_session.opponent_grace_seconds()).is_equal(0)
+
+
+func test_retreat_while_offline_is_queued_and_sent_once_after_resume() -> void:
+	_fake.state = WebSocketPeer.STATE_CLOSED
+	_session.retreat()
+	assert_dict(_fake.last("retreat")).is_empty()
+	assert_int(_session.state.winner).is_equal(1)
+	_fake.state = WebSocketPeer.STATE_OPEN
+	_client.handle_text(OnlineHelper.start_msg(_offline.state)) # resume: match still running
+	assert_str(_fake.last("retreat").get("t", "")).is_equal("retreat")
+	assert_int(_session.state.winner).is_equal(1)
+	assert_str(_session.state.end_reason).is_equal("retreat")
+	_fake.sent.clear()
+	_client.handle_text(OnlineHelper.start_msg(_offline.state)) # a second resume must not repeat it
+	assert_dict(_fake.last("retreat")).is_empty()
+
+
+func test_queued_retreat_is_dropped_when_match_already_ended() -> void:
+	_fake.state = WebSocketPeer.STATE_CLOSED
+	_session.retreat()
+	_fake.state = WebSocketPeer.STATE_OPEN
+	var last: MatchState = _offline.state.copy()
+	last.phase = MatchState.PHASE_ENDED
+	_client.handle_text(JSON.stringify({"t": "match_end", "view": OnlineHelper.view_of(last), "events": [], "winner": 1, "reason": "grace"}))
+	_client.handle_text(OnlineHelper.start_msg(_offline.state))
+	assert_dict(_fake.last("retreat")).is_empty()
+
+
 func test_match_end_with_broken_view_still_ends_the_match() -> void:
 	var done: Array[bool] = [false]
 	var run: Callable = func() -> void:

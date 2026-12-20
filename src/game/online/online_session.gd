@@ -3,10 +3,14 @@ extends MatchSession
 ## مسابقه‌ی آنلاین: وضعیت از نمای سرور (بازیکن من همیشه ۰) بارگذاری می‌شود؛ بقیه‌ی API همان MatchSession است.
 
 signal _resolved(events: Array[GameEvent])
+## وضعیت اتصال حریف عوض شد (برای تخته؛ جدا از updated چون وسط انتظار نوبت هم باید دیده شود).
+signal opponent_presence_changed
 
 const ZERO_HEX: String = "0000000000000000"
 ## تأخیر شبکه: شمارنده‌ی تخته کمی زودتر از مهلت سرور تمام می‌شود تا ارسال خودکار دیر نرسد.
 const SERVER_MARGIN_SECONDS: float = 1.0
+## مهلت پیش‌فرض بازگشت حریف قطع‌شده وقتی سرور فقط match_start می‌فرستد (همان ۳۰ ثانیه‌ی سرور).
+const OPPONENT_GRACE_MS: int = 30000
 
 var client: OnlineClient
 var match_id: String = ""
@@ -20,6 +24,10 @@ var opponent_rating: int = -1
 ## حریف الان وصل است (false = قطع شده و تا ۳۰ ثانیه فرصت دارد برگردد).
 var opponent_connected: bool = true
 var _deadline_at_msec: int = 0
+## پایان مهلت بازگشت حریف (ساعت محلی)؛ فقط وقتی حریف قطع است معنا دارد.
+var _grace_until_msec: int = 0
+## عقب‌نشینی‌ای که هنگام قطع بودن سوکت زده شد و پس از ازسرگیری یک بار فرستاده می‌شود.
+var _retreat_queued: bool = false
 var _closed: bool = false
 var _submitted: bool = false
 var _submitted_turn: int = 0
@@ -68,7 +76,14 @@ func load_view(msg: Dictionary) -> bool:
 		deadline_ms = int(msg["deadline_ms"])
 		_deadline_at_msec = Time.get_ticks_msec() + deadline_ms
 	if msg.get("opponent_connected") is bool:
+		var was: bool = opponent_connected
 		opponent_connected = msg["opponent_connected"]
+		if opponent_connected:
+			_grace_until_msec = 0
+		elif was:
+			_grace_until_msec = Time.get_ticks_msec() + OPPONENT_GRACE_MS
+		if was != opponent_connected:
+			opponent_presence_changed.emit()
 	_load_opponent(msg.get("opponent"))
 	return true
 
@@ -121,7 +136,15 @@ func rajaz() -> bool:
 
 func retreat() -> void:
 	super.retreat()
-	client.send({"t": "retreat"})
+	if not client.send({"t": "retreat"}):
+		_retreat_queued = true  # سوکت قطع است؛ بعد از ازسرگیری فرستاده می‌شود
+
+
+## ثانیه‌ی باقی‌مانده تا پایان مهلت بازگشت حریف قطع‌شده؛ ۰ اگر مهلت نامعلوم یا تمام شده.
+func opponent_grace_seconds() -> int:
+	if opponent_connected or _grace_until_msec <= 0:
+		return 0
+	return maxi(0, ceili((_grace_until_msec - Time.get_ticks_msec()) / 1000.0))
 
 
 ## بازی‌ها را می‌فرستد و تا پیام turn / match_end سرور صبر می‌کند؛ رویدادهای آن نوبت برمی‌گردند.
@@ -151,6 +174,7 @@ func _on_turn(msg: Dictionary) -> void:
 func _on_end(msg: Dictionary) -> void:
 	if _closed:
 		return
+	_retreat_queued = false  # مسابقه خودش تمام شده؛ دیگر عقب‌نشینی لازم نیست
 	# نمای خراب هم نباید تخته را برای همیشه منتظر بگذارد: مسابقه با نتیجه‌ی سرور تمام می‌شود.
 	load_view(msg)
 	state.phase = MatchState.PHASE_ENDED
@@ -170,10 +194,12 @@ func _on_locked(_turn: int) -> void:
 	opponent_ready.emit()
 
 
-func _on_opponent_status(connected: bool) -> void:
+func _on_opponent_status(connected: bool, grace_ms: int) -> void:
 	if _closed or opponent_connected == connected:
 		return
 	opponent_connected = connected
+	_grace_until_msec = 0 if connected or grace_ms <= 0 else Time.get_ticks_msec() + grace_ms
+	opponent_presence_changed.emit()
 	updated.emit()
 
 
@@ -181,6 +207,12 @@ func _on_opponent_status(connected: bool) -> void:
 ## opponent_locked = حریف قفل کرده. اگر submit من به سرور نرسیده بود و نوبت همان است، دوباره فرستاده می‌شود.
 func _on_restart(msg: Dictionary) -> void:
 	if _closed or not load_view(msg):
+		return
+	if _retreat_queued:
+		_retreat_queued = false
+		if state.phase != MatchState.PHASE_ENDED:  # مسابقه هنوز جاری است: یک بار عقب‌نشینی را می‌فرستیم
+			client.send({"t": "retreat"})
+			super.retreat()
 		return
 	if msg.get("opponent_locked") is bool and msg["opponent_locked"]:
 		opponent_ready.emit()

@@ -321,6 +321,13 @@ func test_android_back_closes_zoom_then_cancels_drag_then_leaves() -> void:
 	board._notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	assert_bool(card.is_dragging()).is_false()
 	assert_bool(board._left).is_false()
+	var dialog: ConfirmationDialog = board._stake_bar._dialog
+	board._notification(NOTIFICATION_WM_GO_BACK_REQUEST) # وسط بازی: فقط پنجره‌ی عقب‌نشینی، نه خروج
+	assert_bool(dialog.visible).is_true()
+	assert_bool(board._left).is_false()
+	board._notification(NOTIFICATION_WM_GO_BACK_REQUEST) # دوباره: پنجره بسته می‌شود
+	assert_bool(dialog.visible).is_false()
+	assert_bool(board._left).is_false()
 
 
 func test_hold_zoom_cancels_the_drag_and_input_works_afterwards() -> void:

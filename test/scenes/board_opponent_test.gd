@@ -51,3 +51,22 @@ func test_missing_opponent_info_falls_back() -> void:
 	assert_str(_label(board).text).is_equal(tr("BOARD_OPPONENT"))
 	board.attach(_session(false, null))
 	assert_str(_label(board).text).is_equal(tr("BOARD_OPPONENT"))
+
+
+func test_opponent_disconnect_notice_and_return() -> void:
+	var board: Board = scene_runner(BOARD).scene() as Board
+	var session: OnlineSession = _session(false, {"name": "پهلوان ۱۲۳۴", "rating": 1040})
+	board.attach(session)
+	session._on_opponent_status(false, 30000)
+	assert_str(_label(board).text).starts_with(tr("BOARD_OPPONENT_DOWN").trim_suffix("…"))
+	assert_str(_label(board).text).contains("۳۰")
+	session._on_opponent_status(true, 0)
+	assert_str(_label(board).text).is_equal("پهلوان ۱۲۳۴، امتیاز ۱۰۴۰")
+
+
+func test_attach_with_opponent_already_down_shows_notice() -> void:
+	var board: Board = scene_runner(BOARD).scene() as Board
+	var session: OnlineSession = _session(false, null)
+	session.opponent_connected = false
+	board.attach(session)
+	assert_str(_label(board).text).starts_with("حریف قطع شد")

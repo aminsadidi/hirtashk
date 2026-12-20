@@ -1,15 +1,19 @@
 extends SubScreen
-## صفحه‌ی تنظیمات: بلندی موسیقی و صداها، لرزش و جلوه‌های سبک. هر تغییر فوراً اعمال و ذخیره می‌شود.
+## صفحه‌ی تنظیمات: بلندی موسیقی و صداها، لرزش و جلوه‌های سبک. هر تغییر فوراً اعمال می‌شود؛ ذخیره روی دیسک با تأخیر کوتاه (یک بار برای یک کشیدن) یا هنگام رها کردن/خروج انجام می‌شود.
 
 const PREVIEW_SFX: String = "button"
 const PREVIEW_BUZZ_MS: int = 30
 const ICON_ROOM: float = 56.0
 const ICON_INSET: float = 14.0
+## بعد از آخرین تغییر اسلایدر این‌قدر صبر می‌کنیم و بعد یک بار می‌نویسیم.
+const SAVE_DELAY_SECONDS: float = 0.4
 
 ## مسیر فایل تنظیمات؛ تست‌ها پیش از افزودن صحنه آن را عوض می‌کنند.
 var settings_path: String = SettingsStore.DEFAULT_PATH
 
 var _store: SettingsStore
+var _save_timer: Timer
+var _dirty: bool = false
 
 @onready var _music_slider: HSlider = %MusicSlider
 @onready var _music_value: Label = %MusicValue
@@ -36,9 +40,17 @@ func _ready() -> void:
 	_vibration.toggled.connect(_on_vibration_toggled)
 	_light_fx.toggled.connect(_on_light_fx_toggled)
 	_error_reports.toggled.connect(_on_error_reports_toggled)
+	_save_timer = Timer.new()
+	_save_timer.one_shot = true
+	_save_timer.wait_time = SAVE_DELAY_SECONDS
+	_save_timer.timeout.connect(flush)
+	add_child(_save_timer)
 	_music_slider.value_changed.connect(_on_music_changed)
 	_sfx_slider.value_changed.connect(_on_sfx_changed)
-	_sfx_slider.drag_ended.connect(func(_changed: bool) -> void: Sfx.play(PREVIEW_SFX))
+	_music_slider.drag_ended.connect(func(_changed: bool) -> void: flush())
+	_sfx_slider.drag_ended.connect(func(_changed: bool) -> void:
+		flush()
+		Sfx.play(PREVIEW_SFX))
 	_back_button.pressed.connect(go_back)
 	UiMotion.add_press_bounce(_back_button)
 	for row: Control in [_music_slider.get_parent(), _sfx_slider.get_parent()]:
@@ -87,12 +99,12 @@ func _add_icons() -> void:
 
 func _on_music_changed(value: float) -> void:
 	_store.music_volume = roundi(value)
-	_commit()
+	_commit(false)
 
 
 func _on_sfx_changed(value: float) -> void:
 	_store.sfx_volume = roundi(value)
-	_commit()
+	_commit(false)
 
 
 func _on_vibration_toggled(on: bool) -> void:
@@ -112,10 +124,28 @@ func _on_error_reports_toggled(on: bool) -> void:
 	_commit()
 
 
-func _commit() -> void:
+## save_now=false (اسلایدر): فقط اعمال می‌شود و نوشتن روی دیسک به تأخیر می‌افتد.
+func _commit(save_now: bool = true) -> void:
 	_refresh_labels()
 	_store.apply()
+	_dirty = true
+	if save_now:
+		flush()
+	else:
+		_save_timer.start()
+
+
+## اگر تغییر ذخیره‌نشده‌ای هست یک بار روی دیسک می‌نویسد.
+func flush() -> void:
+	if not _dirty:
+		return
+	_dirty = false
+	_save_timer.stop()
 	_store.save_to(settings_path)
+
+
+func _exit_tree() -> void:
+	flush()
 
 
 func _refresh_labels() -> void:
