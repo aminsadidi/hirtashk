@@ -6,6 +6,8 @@ const BOARD_SCENE: String = "res://scenes/board/board.tscn"
 const BOSS: int = 7
 const TEAL: Color = Color(0.6, 1.0, 0.92)
 const KHAN_ART: Shader = preload("res://assets/shaders/khan_art.gdshader")
+const STORY_ART_DIR: String = "res://assets/art/story/"
+const PORTRAIT_FOCUS: float = 0.36 # مرکز برش عمودی نقاشی ایستاده
 const ART_TEXT: Dictionary = {"locked": Color(0.72, 0.74, 0.85), "current": Color(1.0, 0.9, 0.6), "done": Color(0.85, 1.0, 0.96)}
 ## جای افقی هر خوان روی مسیر مارپیچ (از ۱ تا ۶).
 const ZIGZAG: Array[int] = [Control.SIZE_SHRINK_CENTER, Control.SIZE_SHRINK_END, Control.SIZE_SHRINK_BEGIN, Control.SIZE_SHRINK_END, Control.SIZE_SHRINK_BEGIN, Control.SIZE_SHRINK_CENTER]
@@ -167,12 +169,29 @@ func _add_here_marker(b: Button) -> void:
 	bob.tween_property(marker, "position:y", y, 0.9).set_trans(Tween.TRANS_SINE)
 
 
-## نقاشی اولین سنگر خوان پشت دکمه (بسته: سنگی تیره، جاری: برق طلایی، گذشته: فیروزه‌ای).
+## نقاشی خودِ خوان (assets/art/story/c<فصل>_khan_<n>)؛ اگر نباشد، نقاشی اولین سنگرش.
+func khan_art(n: int) -> Texture2D:
+	for ext: String in CardLook.ART_EXTENSIONS:
+		var path: String = STORY_ART_DIR + "c%d_khan_%d%s" % [chapter + 1, n, ext]
+		if ResourceLoader.exists(path):
+			return load(path) as Texture2D
+	var locs: Array = story.khans[n - 1].get("locations", []) if story.khans.size() >= n else []
+	return LocationLook.art_for(str(locs[0]), "") if not locs.is_empty() else null
+
+
+## برش پرکننده؛ نقاشی ایستاده‌ی خوان از نوار یک‌سومِ بالایش (جای چهره‌ها) دیده می‌شود، نه از آسمان.
+static func _art_rect(art: Texture2D, box: Vector2) -> Vector4:
+	var r: Vector4 = CardLook.cover_rect(art.get_size(), box)
+	if art.get_height() > art.get_width():
+		r.y = clampf(PORTRAIT_FOCUS - r.w * 0.5, 0.0, 1.0 - r.w)
+	return r
+
+
+## نقاشی خوان پشت دکمه (بسته: سنگی تیره، جاری: برق طلایی، گذشته: فیروزه‌ای).
 func _add_art(b: Button, n: int, state: String) -> void:
 	if story.khans.size() < n or SettingsStore.light():
 		return
-	var locs: Array = story.khans[n - 1].get("locations", [])
-	var art: Texture2D = LocationLook.art_for(str(locs[0]), "") if not locs.is_empty() else null
+	var art: Texture2D = khan_art(n)
 	if art == null:
 		return
 	var rect: ColorRect = ColorRect.new()
@@ -189,7 +208,7 @@ func _add_art(b: Button, n: int, state: String) -> void:
 	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var fit: Callable = func() -> void:
 		mat.set_shader_parameter("box", b.size)
-		mat.set_shader_parameter("art_rect", CardLook.cover_rect(art.get_size(), b.size))
+		mat.set_shader_parameter("art_rect", _art_rect(art, b.size))
 	b.resized.connect(fit)
 	fit.call()
 	# متن دکمه زیر نقاشی می‌افتد؛ برچسبی هم‌متن روی آن و رنگ متن خود دکمه شفاف
@@ -269,14 +288,13 @@ func _style_boss_intro(boss: bool) -> void:
 	_intro_title.add_theme_color_override("font_color", BOSS_TITLE)
 
 
-## نقاشی سنگرِ خوان بالای پنجره‌ی معرفی (بسته: تیره و سنگی، باز: روشن با برق طلایی) و ستاره‌ی شماره روی لبه‌ی پایینش؛
+## نقاشی خوان بالای پنجره‌ی معرفی (بسته: تیره و سنگی، باز: روشن با برق طلایی) و ستاره‌ی شماره روی لبه‌ی پایینش؛
 ## بی‌نقاشی یا با جلوه‌ی سبک، هیچ.
 func _show_intro_art(n: int) -> void:
 	if _intro_art != null:
 		_intro_art.queue_free()
 		_intro_art = null
-	var locs: Array = story.khans[n - 1].get("locations", [])
-	var art: Texture2D = LocationLook.art_for(str(locs[0]), "") if not locs.is_empty() else null
+	var art: Texture2D = khan_art(n)
 	if art == null or SettingsStore.light():
 		return
 	var side: float = INTRO_BADGE * (1.25 if n == BOSS else 1.0)
@@ -301,7 +319,7 @@ func _show_intro_art(n: int) -> void:
 	column.move_child(_intro_art, _intro_title.get_index())
 	var fit: Callable = func() -> void:
 		mat.set_shader_parameter("box", rect.size)
-		mat.set_shader_parameter("art_rect", CardLook.cover_rect(art.get_size(), rect.size))
+		mat.set_shader_parameter("art_rect", _art_rect(art, rect.size))
 		if _intro_badge != null and _intro_badge.get_parent() == _intro_art:
 			_intro_badge.position = Vector2((_intro_art.size.x - side) * 0.5, INTRO_ART_HEIGHT - side * 0.55)
 	rect.resized.connect(fit)
