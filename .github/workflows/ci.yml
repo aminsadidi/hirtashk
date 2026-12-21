@@ -61,6 +61,11 @@ jobs:
       # تصاویر فقط در همین نسخه‌ی CI به WebP فشرده تبدیل می‌شوند (حجم APK چند برابر کمتر).
       - name: Compress textures
         run: sh tools/compress_textures.sh
+      # APK آزمایشی به سرور واقعی وصل است تا بازی آنلاین تست شود (آدرس سرور راز نیست).
+      - name: Server URL for the test APK
+        env:
+          SERVER_URL: ${{ vars.SERVER_URL || 'wss://play.botikamin.ir' }}
+        run: sed -i "s|^server_url=\"\"|server_url=\"$SERVER_URL\"|" project.godot && grep -n '^server_url=' project.godot
       - name: Import project
         run: godot --headless --import || true
       # APK آزمایشی با موتور release (کوچک‌تر و سریع‌تر، مثل نسخه‌ی نهایی) ولی با یک کلید یک‌بارمصرف؛
