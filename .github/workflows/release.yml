@@ -40,6 +40,11 @@ jobs:
           [ -d ~/.config/godot ] || mv /root/.config/godot ~/.config/godot
           [ -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable ] || \
             mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+      # موتور کم‌حجم (tools/engine): اگر release آن موجود باشد جایگزین android_source.zip می‌شود، وگرنه همان قالب رسمی.
+      - name: Use slim engine template (if published)
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: bash tools/engine/fetch_template.sh "$GODOT_VERSION" ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
       - name: Install Android SDK parts the Gradle build needs
         run: yes | sdkmanager --licenses > /dev/null; sdkmanager "platforms;android-36" "build-tools;36.1.0" > /dev/null
       - name: Cache Gradle
