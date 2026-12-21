@@ -39,6 +39,7 @@ static func open(host: Node, def: CardDef, level: int = 1) -> CardZoom:
 	if is_open(host.get_tree()):
 		return null
 	var zoom: CardZoom = (load(SCENE_PATH) as PackedScene).instantiate() as CardZoom
+	Sfx.play("zoom")
 	host.get_tree().root.add_child(zoom)
 	zoom.show_def(def, level)
 	return zoom

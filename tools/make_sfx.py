@@ -1,18 +1,17 @@
 """Synthesizes Hirtashk's sound effects from scratch (no samples), so they are our own work.
 
-Run: python3 tools/make_sfx.py   (needs numpy and ffmpeg with libvorbis)
-Writes assets/audio/sfx/<id>.ogg. Timbres: plucked santur/tar strings (Karplus-Strong),
+Run: python3 tools/make_sfx.py <rawdir>   (needs numpy)
+Writes <rawdir>/<id>.wav (raw 44.1 kHz mono). tools/build_audio.py then trims, loudness-matches,
+mixes them with the CC0 samples and encodes assets/audio/sfx/<id>.ogg. Timbres: plucked santur/tar strings (Karplus-Strong),
 daf frame drum (pitched membrane + noise slap), metal shimmer and filtered noise.
 """
 import os
-import subprocess
-import tempfile
+import sys
 import wave
 
 import numpy as np
 
 SR = 44100
-OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "audio", "sfx")
 rng = np.random.default_rng(7)
 
 
@@ -125,22 +124,83 @@ def sounds():
     return s
 
 
-def write_ogg(name, data):
+def gong(freq, sec, amp=1.0):
+    """Bell/gong: inharmonic partials with long, staggered decays."""
+    x = t(sec)
+    out = np.zeros(len(x))
+    for ratio, a, d in [(1.0, 1.0, 0.9), (1.51, 0.6, 0.6), (2.0, 0.5, 0.5), (2.76, 0.4, 0.35), (4.1, 0.2, 0.2)]:
+        out += a * np.sin(2 * np.pi * freq * ratio * x) * env(len(x), 0.003, d)
+    return out * amp * 0.4
+
+
+def rim(sec=0.07, f=900.0):
+    """Short tombak/daf rim click used for the timer tick."""
+    x = t(sec)
+    body = np.sin(2 * np.pi * f * x * (1 + 0.5 * np.exp(-x * 90))) * env(len(x), 0.0005, 0.02)
+    click = rng.uniform(-1, 1, len(x)) * env(len(x), 0.0003, 0.006) * 0.5
+    return body + click
+
+
+def whoosh_down(sec, f0=3000.0, f1=400.0):
+    n = int(SR * sec)
+    noise = rng.uniform(-1, 1, n)
+    out = np.zeros(n)
+    for k in range(8):  # stepped low-pass sweep, cheap and good enough for a swish
+        a, b = int(n * k / 8), int(n * (k + 1) / 8)
+        out[a:b] = lowpass(noise, f0 * (f1 / f0) ** (k / 7))[a:b]
+    return out * np.sin(np.linspace(0, np.pi, n)) ** 0.7
+
+
+def sounds_extra():
+    s = {}
+    # farman: the commander speaks; two deep daf hits under a gong and a D-G-A tar chord
+    s["farman"] = norm(pad(mix((0, daf(0.6, 58, 1.0)), (0.17, daf(0.8, 52, 1.0)), (0.17, gong(SHUR[0] / 2, 1.3)),
+                               (0.0, pluck(SHUR[0], 1.0, 0.5) * 0.5), (0.05, pluck(SHUR[3], 1.0, 0.5) * 0.5),
+                               (0.1, pluck(SHUR[4], 1.0, 0.5) * 0.5), (0.2, shimmer(0.9, 500, 2200) * 0.4)), 0.2), 0.9)
+    # retreat: falling tar notes, a swish and a low drum
+    ret = [(i * 0.11, pluck(f, 0.7, 0.3) * 0.6) for i, f in enumerate([SHUR[7], SHUR[5], SHUR[3], SHUR[0]])]
+    s["retreat"] = norm(pad(mix(*ret, (0, whoosh_down(0.55) * 0.5), (0.4, daf(0.5, 62, 0.5) * 0.9)), 0.1), 0.75)
+    # match_found: gong, rolling daf and a rising santur flourish
+    flourish = [(0.62 + i * 0.07, pluck(f * 2, 0.9, 0.7) * 0.5) for i, f in enumerate([SHUR[0], SHUR[2], SHUR[4], SHUR[7], SHUR[4] * 2])]
+    s["match_found"] = norm(pad(mix((0, gong(SHUR[0], 1.8)), (0, daf(0.5, 70, 0.9)), (0.2, daf(0.4, 78, 0.8)),
+                                    (0.4, daf(0.4, 78, 0.8)), (0.52, daf(0.7, 60, 1.0)), (0.6, shimmer(1.0, 700, 2800) * 0.4), *flourish), 0.2), 0.9)
+    # tier_up: rising arpeggio, shimmer, a big gong landing
+    arp = [(i * 0.1, pluck(f * 2, 1.0, 0.65) * 0.55) for i, f in enumerate([SHUR[0], SHUR[2], SHUR[4], SHUR[6], SHUR[7]])]
+    s["tier_up"] = norm(pad(mix(*arp, (0, shimmer(0.9, 500, 3000) * 0.5), (0.52, gong(SHUR[0], 1.2)), (0.52, daf(0.7, 64, 1.0))), 0.2), 0.9)
+    # reward: bright three-note rise with coin-like pings
+    pings = [(0.05 + i * 0.09, gong(f * 4, 0.5, 0.35)) for i, f in enumerate([SHUR[4], SHUR[6], SHUR[7]])]
+    s["reward"] = norm(pad(mix((0, pluck(SHUR[4], 0.9, 0.6) * 0.5), (0.1, pluck(SHUR[6], 0.9, 0.6) * 0.5), (0.2, pluck(SHUR[7], 0.9, 0.6) * 0.6),
+                               (0.2, shimmer(0.7, 1200, 3200) * 0.5), *pings), 0.1), 0.85)
+    # mission: two daf taps, then a short rising tar phrase
+    s["mission"] = norm(pad(mix((0, daf(0.25, 85, 0.6)), (0.12, daf(0.25, 85, 0.6)),
+                                (0.24, pluck(SHUR[2] * 2, 0.7, 0.6) * 0.6), (0.34, pluck(SHUR[4] * 2, 0.8, 0.6) * 0.6),
+                                (0.44, pluck(SHUR[7] * 2, 0.9, 0.6) * 0.6)), 0.1), 0.8)
+    # opponent away / back: soft falling or rising tar pair
+    s["opponent_away"] = norm(mix((0, pluck(SHUR[4], 0.8, 0.3) * 0.7), (0.16, pluck(SHUR[1], 0.9, 0.3) * 0.7), (0.16, daf(0.4, 60, 0.3) * 0.5)), 0.6)
+    s["opponent_back"] = norm(mix((0, pluck(SHUR[1], 0.8, 0.4) * 0.7), (0.14, pluck(SHUR[4], 0.8, 0.5) * 0.7), (0.14, shimmer(0.4, 900, 1800) * 0.3)), 0.6)
+    # turn_start: crisp daf thump and one bright note
+    s["turn_start"] = norm(mix((0, daf(0.35, 75, 0.8)), (0.03, pluck(SHUR[4], 0.6, 0.6) * 0.6)), 0.75)
+    s["timer_tick"] = norm(rim(), 0.7)
+    # layers used by build_audio.py when mixing with samples
+    s["layer_thump"] = norm(daf(0.25, 60, 0.4), 0.8)
+    s["layer_ping"] = norm(gong(SHUR[7] * 4, 0.45, 1.0), 0.6)
+    return s
+
+
+def write_wav(name, data, outdir):
     pcm = (np.clip(data, -1, 1) * 32767).astype(np.int16)
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
-        path = f.name
-    with wave.open(path, "wb") as w:
+    with wave.open(os.path.join(outdir, name + ".wav"), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes(pcm.tobytes())
-    out = os.path.join(OUT, name + ".ogg")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-c:a", "libvorbis", "-q:a", "4", out], check=True)
-    os.remove(path)
 
 
 if __name__ == "__main__":
-    os.makedirs(OUT, exist_ok=True)
-    for name, data in sounds().items():
-        write_ogg(name, data)
+    outdir = sys.argv[1]
+    os.makedirs(outdir, exist_ok=True)
+    allsounds = sounds()  # order matters: the seeded RNG makes the original sounds identical to before
+    allsounds.update(sounds_extra())
+    for name, data in allsounds.items():
+        write_wav(name, data, outdir)
         print(name, round(len(data) / SR, 2), "s")

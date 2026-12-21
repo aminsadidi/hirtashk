@@ -428,3 +428,22 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
+
+==== Sound effects and percussion (CC0 1.0, Public Domain Dedication) ====
+Kenney (kenney.nl): Casino Audio, Interface Sounds, RPG Audio
+https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+https://opengameart.org/content/interface-sounds
+https://opengameart.org/content/50-rpg-sound-effects
+rubberduck: 75 CC0 breaking / falling / hit sfx
+https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+RastSound: Middle East Ethnic Tribal Percussion (90 bpm), CC0
+https://freesound.org/people/RastSound/sounds/322327/
+
+==== Music: Santur recording (CC BY 4.0) ====
+"Santur" by xserra (Freesound), Iranian santur music played by Peyman Heydarian.
+https://freesound.org/people/xserra/sounds/125654/
+Licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Changes: cut, tempo changes, EQ, reverb, mixed with a drone and percussion, looped.
+
+The sound effects and the percussion loop listed under CC0 are released under CC0 1.0 Universal
+(https://creativecommons.org/publicdomain/zero/1.0/). Credit is not required; it is given here with thanks.

@@ -22,6 +22,7 @@ const HIDDEN_NAME_FMT: String = "BOARD_REVEALS_FMT" # سنگر پنهان می�
 const MATCH_END_BUZZ_MS: int = 80
 const OPP_MEDALLION: float = 58.0
 const OFFLINE_RETRY_SECONDS: float = 2.0
+const TICK_FROM_SECONDS: int = 5
 
 @onready var card_manager: CardManager = %CardManager
 @onready var hand: PlayerHand = %Hand
@@ -48,6 +49,7 @@ var _left: bool = false
 ## برچسب حریف الان پیام «حریف قطع شد» را نشان می‌دهد.
 var _opp_notice: bool = false
 var _time_left: float = TURN_SECONDS
+var _last_tick: int = 0
 ## false = نوبت زمان ندارد (آموزش: بازیکن تازه‌کار باید وقت خواندن داشته باشد، نه اینکه نوبتش خودکار تمام شود).
 var timed: bool = true
 var _shown_turn: int = 0
@@ -106,6 +108,7 @@ func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 	_opponent_label.text = _opponent_text()
 	_add_opponent_medallion()
 	_time_left = session.turn_seconds()
+	_last_tick = 0
 	_renderer.clear()
 	if _renderer.levels.is_empty():
 		_renderer.levels = card_levels(PlayerData.load().player.collection)
@@ -160,7 +163,10 @@ func _refresh_opponent_label() -> void:
 func _on_opponent_presence() -> void:
 	_refresh_opponent_label()
 	if not _opponent_down():
+		Sfx.play("opponent_back")
 		_say(tr("BOARD_OPPONENT_BACK"))
+	else:
+		Sfx.play("opponent_away")
 
 
 func _say(line: String) -> void:
@@ -179,6 +185,7 @@ func set_turn(turn: int) -> void:
 	if _turn_pips != null:
 		_turn_pips.set_turn(turn)
 	if turn > _shown_turn and _shown_turn > 0 and is_inside_tree():
+		Sfx.play("turn_start")
 		Juice.sweep_banner(self, tr("BOARD_FINAL_TURN") if turn == MAX_TURNS else tr("BOARD_TURN_BANNER_FMT") % Fa.digits(turn))
 	_shown_turn = turn
 
@@ -195,9 +202,19 @@ func _process(delta: float) -> void:
 	if not timed:
 		return
 	_time_left -= delta
+	_tick_last_seconds()
 	_timer_label.text = tr("BOARD_TIME_FMT") % Fa.digits(maxi(0, ceili(_time_left)))
 	if _time_left <= 0.0:
 		_end_turn()
+
+
+## پنج ثانیه‌ی آخر نوبت‌های زمان‌دار، هر ثانیه یک تیک.
+func _tick_last_seconds() -> void:
+	var left: int = ceili(_time_left)
+	if left == _last_tick or left < 1 or left > TICK_FROM_SECONDS:
+		return
+	_last_tick = left
+	Sfx.play("timer_tick")
 
 
 ## گوشی‌های بلند (۲۰:۹، نمای ۷۲۰×۱۶۰۰): یک‌سوم فضای اضافه بالای سنگرها می‌رود و بقیه زیرشان،
@@ -253,10 +270,11 @@ func _can_drop(card: Card, loc: int) -> bool:
 
 func _on_card_played(card: Card, loc: int) -> void:
 	var uid: int = _uid_of(card)
-	var ok: bool = session.move_pending(uid, loc) if session.is_pending(uid) else session.play(uid, loc)
+	var moving: bool = session.is_pending(uid)
+	var ok: bool = session.move_pending(uid, loc) if moving else session.play(uid, loc)
 	_free_card_history()
 	if ok:
-		Sfx.play("card_place")
+		Sfx.play("card_move" if moving else "card_place")
 		Juice.flash_ring(self, card)
 		Haptics.buzz(PLACE_BUZZ_MS)
 		_after_pending_change()
@@ -268,7 +286,7 @@ func _on_card_played(card: Card, loc: int) -> void:
 func _on_card_returned(card: Card) -> void:
 	_free_card_history()
 	if session.unplay(_uid_of(card)):
-		Sfx.play("card_place")
+		Sfx.play("card_return")
 		_after_pending_change()
 	else:
 		_render()
@@ -281,6 +299,7 @@ func _on_drop_rejected(card: Card, loc: int) -> void:
 	var uid: int = _uid_of(card)
 	if session.pending_location(uid) == loc:
 		return
+	Sfx.play("invalid")
 	var key: String = "BOARD_DROP_INVALID"
 	if (locations[loc] as LocationColumn).player_side.get_card_count() >= LocationSide.MAX_CARDS:
 		key = "BOARD_DROP_FULL"
@@ -335,6 +354,7 @@ func _end_turn() -> void:
 		_time_left = OFFLINE_RETRY_SECONDS
 		return
 	_set_busy(true)
+	Sfx.play("end_turn")
 	if session.is_online():
 		_say(tr("BOARD_WAITING_OPPONENT"))
 	@warning_ignore("redundant_await")
@@ -349,6 +369,7 @@ func _end_turn() -> void:
 	_say(_taunts.check(session.state) if _taunts != null else "")
 	_set_busy(false)
 	_time_left = session.turn_seconds()
+	_last_tick = 0
 	if session.state.phase == MatchState.PHASE_ENDED:
 		_show_result()
 
@@ -396,6 +417,7 @@ func _on_rajaz() -> void:
 func _on_retreat() -> void:
 	if _busy or session.state.phase != MatchState.PHASE_ACTION:
 		return
+	Sfx.play("retreat")
 	session.retreat()
 	_show_result(false)
 

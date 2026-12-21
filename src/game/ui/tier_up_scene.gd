@@ -163,7 +163,7 @@ func _wipe(v: float) -> void:
 
 func _impact() -> void:
 	_clip.clip_contents = false # پرتوهای رده‌ی ۴ بیرون قاب
-	Sfx.play("power_up")
+	Sfx.play("tier_up")
 	Juice.flash_screen(self, Juice.FLASH_COLOR, 0.35)
 	# Juice فقط مقیاس خود کارت را می‌بیند؛ جانشینی به اندازه‌ی کارت بزرگ‌شده
 	var proxy: Control = Control.new()

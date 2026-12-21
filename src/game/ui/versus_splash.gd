@@ -42,7 +42,7 @@ func _build(me: String, them: String) -> void:
 	t.parallel().tween_property(bottom, "position:x", 0.0, IN_SECONDS).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	t.tween_method(_set_star, 0.0, 1.0, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_callback(func() -> void:
-		Sfx.play("rajaz")
+		Sfx.play("match_found")
 		Haptics.buzz(30)
 		Juice.shake(top)
 		Juice.shake(bottom))

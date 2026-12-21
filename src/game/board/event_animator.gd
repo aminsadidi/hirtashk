@@ -13,6 +13,8 @@ const SETTLE_SECONDS: float = 0.22
 const SQUASH: Vector2 = Vector2(1.12, 0.88)
 const SHAKE_AGAIN: float = 0.12
 const BUZZ_DESTROY_MS: int = 40
+## رویدادهای جابه‌جایی کارت که فقط صدا دارند.
+const CARD_MOVE_SFX: Dictionary = {"card_moved": "card_move", "card_returned": "card_return", "card_hidden": "card_hide"}
 const BUZZ_REVEAL_MS: int = 15
 const BUZZ_RAJAZ_MS: int = 60
 const TOAST_WAIT: float = 0.5
@@ -25,7 +27,7 @@ const OPP_COLOR: Color = Color(1.0, 0.42, 0.35)
 static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db: ContentDb = null) -> void:
 	for e: GameEvent in events:
 		if db != null and (e.type == "farman" or e.type == "farman_fizzled"):
-			Sfx.play("rajaz") # جایگزین تا افکت اختصاصی بیاید
+			Sfx.play("invalid" if e.type == "farman_fizzled" else "farman")
 			FarmanBanner.show(host, FarmanBanner.text_for(e, db))
 			await host.get_tree().create_timer(STEP).timeout
 			continue
@@ -38,6 +40,9 @@ static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db:
 		if e.type == "rajaz":
 			Sfx.play("rajaz")
 			Haptics.buzz(BUZZ_RAJAZ_MS)
+			continue
+		if CARD_MOVE_SFX.has(e.type):
+			Sfx.play(CARD_MOVE_SFX[e.type])
 			continue
 		var card: BoardCard = cards.get(int(e.data.get("uid", -1))) as BoardCard
 		if card == null or not is_instance_valid(card):

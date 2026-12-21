@@ -35,9 +35,20 @@
 
 ## صداها
 
-| صدا | مسیر | سازنده | لایسنس |
-| --- | --- | --- | --- |
-| همه‌ی افکت‌های صوتی (کارت، رجز، برد و باخت، صندوق، دکمه) | `assets/audio/sfx/*.ogg` | ساخته‌ی خود پروژه با کد `tools/make_sfx.py` (سنتز از صفر: سیم زخمه‌ای شبیه سنتور و تار، دف، نویز؛ بدون هیچ نمونه‌ی صوتی بیرونی) | مال خود پروژه |
+افکت‌های «syn» ساخته‌ی خود پروژه‌اند؛ بقیه از بسته‌های **CC0** (دامنه‌ی عمومی، استفاده‌ی تجاری آزاد و بدون اجبار به نام بردن) که روی OpenGameArt با فیلد لایسنس CC0 ثبت شده‌اند. جدول کامل هر صدا و منبعش در `assets/audio/sfx/README.md`.
 
-- برای ساختن دوباره: `python3 tools/make_sfx.py` (به numpy و ffmpeg با libvorbis نیاز دارد).
-- موسیقی هنوز نداریم. هر موسیقی بیرونی باید لایسنس CC0 یا تجاری آزاد داشته باشد و اینجا ثبت شود (قرارداد مایکت، بند مالکیت معنوی).
+| منبع | سازنده | لایسنس | صفحه‌ی منبع | فایل اصلی | کجا استفاده شده |
+| --- | --- | --- | --- | --- | --- |
+| Casino Audio (54 casino sound effects) | Kenney (kenney.nl) | CC0 1.0 | https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips | `kenney_casino-audio.zip`: card-place-2, card-slide-1, card-slide-3, card-shove-1, chips-stack-3 (`.ogg`) | card_place, card_return, card_move, card_hide, purchase |
+| Interface Sounds | Kenney (kenney.nl) | CC0 1.0 | https://opengameart.org/content/interface-sounds | `kenney_interfaceSounds.zip`: error_001, error_003, maximize_004, pluck_002, click_004, toggle_002, back_002 | invalid, error, zoom, select, tab, toggle, back |
+| 50 RPG sound effects | Kenney (kenney.nl) | CC0 1.0 | https://opengameart.org/content/50-rpg-sound-effects | `RPGsounds_Kenney.zip`: metalLatch, clothBelt2, handleCoins, handleCoins2 | end_turn, retreat, coins, reward, purchase |
+| 75 CC0 breaking / falling / hit sfx | rubberduck | CC0 1.0 | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | `sfx_breaking_and_falling.zip`: bfh1_rock_breaking_02.ogg | destroy (لایه‌ی زیرین) |
+| Santur.wav (سنتورنوازی ایرانی؛ نوازنده Peyman Heydarian، ضبط ۲۰۱۱ در SOAS لندن) | xserra (Freesound) | **CC BY 4.0** (نام بردن اجباری؛ در «درباره‌ی بازی» آمده) | https://freesound.org/people/xserra/sounds/125654/ | `Santur.wav` (پیش‌نمایش hq همان صفحه) | موسیقی منو و نبرد (`assets/audio/music/*.ogg`)؛ تغییر: برش، سرعت ۹۲٪ و ۱۱۲٪، EQ، ریورب، لایه‌ی دورون، لوپ بی‌درز |
+| Middle East Ethnic Tribal Percussion (90 bpm) | RastSound (Freesound) | CC0 1.0 | https://freesound.org/people/RastSound/sounds/322327/ | `Middle East Ethnic Tribal Percussion (90 bpm)` (پیش‌نمایش hq) | بستر ضرب موسیقی نبرد |
+| ساخته‌ی خود پروژه | پروژه | مال خود پروژه | `tools/make_sfx.py` | - | همه‌ی افکت‌های «syn» (سنتز از صفر: سیم زخمه‌ای شبیه سنتور و تار، دف، گنگ، نویز) |
+
+- همه را `tools/build_audio.py` پردازش می‌کند (بریدن سکوت، هم‌سطح کردن بلندی، تک‌کاناله ۴۴٫۱ کیلوهرتز Ogg Vorbis؛ موسیقی استریو ۸۰kbps).
+- برای ساختن دوباره: `python3 tools/make_sfx.py <rawdir>`، `python3 tools/make_music.py <fsdir> <rawdir>` و بعد `python3 tools/build_audio.py <rawdir> <srcdir>` (به numpy و ffmpeg با libvorbis نیاز دارد).
+- هر موسیقی یا صدای بیرونی دیگر باید لایسنس CC0 یا تجاری آزاد داشته باشد و اینجا ثبت شود (قرارداد مایکت، بند مالکیت معنوی).
+- موسیقی نبرد روی ضرب واقعی RastSound یک الگوی دف/تمبک ساخته‌ی خود پروژه (`tools/make_music.py`) هم دارد. هیچ ملودی‌ای ساخته نشده؛ فقط ضبط سنتور ویرایش شده است.
+- ضبط‌ها «پیش‌نمایش» Freesound هستند (MP3 با کیفیت بالا)، چون دانلود فایل اصلی حساب کاربری می‌خواهد. اگر نسخه‌ی اصلی WAV گرفته شد، `make_music.py` را دوباره اجرا کنید.

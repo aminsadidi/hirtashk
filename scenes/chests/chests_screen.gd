@@ -16,6 +16,7 @@ const OPEN_BUTTON_WIDTH: float = 180.0
 ## لرزش و نور درزها پیش از باز شدن، با چند تپش لرزش (و ویبره) فزاینده.
 const CHARGE_SECONDS: float = 1.1
 const CHARGE_BEATS: int = 3
+const COINS_SFX_DELAY: float = 0.55
 ## کارت از دهانه‌ی صندوق (بالاتر) پایین می‌آید.
 const REWARD_RISE: float = 70.0
 const REVEAL_GAP: float = 0.05
@@ -176,6 +177,7 @@ func _on_slot(i: int) -> void:
 	match chests.status(i, t):
 		"locked":
 			chests.start_unlock(i, t)
+			Sfx.play("select")
 		"ready":
 			_opened_type = chests.slots[i]["type"]
 			last_rewards = Profile.open_ready(save.player, i, t)
@@ -223,6 +225,7 @@ func _play_chest_open() -> void:
 	tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("opening", v), 0.0, 1.0, OPEN_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_callback(func() -> void:
 		Sfx.play("chest_open")
+		get_tree().create_timer(COINS_SFX_DELAY).timeout.connect(Sfx.play.bind("coins"))
 		Juice.burst(self, _big_chest, TYPE_COLORS.get(_opened_type, Juice.GOLD_COLOR))
 		Juice.flash_screen(self, Juice.FLASH_COLOR, 0.22)
 		Juice.shake(_panel)

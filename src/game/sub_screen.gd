@@ -6,6 +6,7 @@ const MAIN_MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
 
 
 func go_back() -> void:
+	Sfx.play("back")
 	ScreenTransition.go(get_tree(), MAIN_MENU_SCENE)
 
 

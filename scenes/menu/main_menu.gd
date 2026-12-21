@@ -290,6 +290,7 @@ func _on_daily_button() -> void:
 		return
 	PlayerData.save(save, save_path)
 	_claimed = true
+	Sfx.play("reward")
 	_daily_days.hide()
 	_grand_prize.hide()
 	_daily_result.text = _result_text(result)

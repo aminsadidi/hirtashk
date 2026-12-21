@@ -157,5 +157,6 @@ func _refresh_row(i: int) -> void:
 
 func _on_claim(i: int) -> void:
 	if Missions.claim(save.missions, i, save.player.collection) > 0:
+		Sfx.play("mission")
 		PlayerData.save(save, save_path)
 	_refresh()
