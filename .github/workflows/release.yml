@@ -56,6 +56,8 @@ jobs:
         run: |
           sh tools/prepare_release.sh
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+      - name: Compress textures
+        run: sh tools/compress_textures.sh
       - name: Import project
         run: godot --headless --import || true
       - name: Export signed APK
