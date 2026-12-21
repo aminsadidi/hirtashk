@@ -58,23 +58,34 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-${{ hashFiles('export_presets.cfg') }}
           restore-keys: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-
+      # تصاویر فقط در همین نسخه‌ی CI به WebP فشرده تبدیل می‌شوند (حجم APK چند برابر کمتر).
+      - name: Compress textures
+        run: sh tools/compress_textures.sh
       - name: Import project
         run: godot --headless --import || true
-      - name: Export debug APK
+      # APK آزمایشی با موتور release (کوچک‌تر و سریع‌تر، مثل نسخه‌ی نهایی) ولی با یک کلید یک‌بارمصرف؛
+      # برای نصب روی گوشی و تست، نه برای مایکت.
+      - name: Throwaway signing key
+        run: keytool -genkeypair -keystore "$RUNNER_TEMP/test.keystore" -storepass testpass -keypass testpass -alias test -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Hirtashk test" >/dev/null
+      - name: Export test APK (release engine)
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/test.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: test
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: testpass
         run: |
           mkdir -p build
           # یک بار تکرار در صورت خطای شبکه‌ی گذرا هنگام دانلود وابستگی‌های Gradle
           for attempt in 1 2; do
-            godot --headless --verbose --install-android-build-template --export-debug "Android" build/hirtashk-debug.apk && break
+            godot --headless --install-android-build-template --export-release "Android" build/hirtashk-test.apk && break
             echo "export failed (attempt $attempt), retrying"; sleep 20
           done
           ls -la build
-          test -s build/hirtashk-debug.apk
+          test -s build/hirtashk-test.apk
       - name: Check APK has no AD_ID permission
-        run: bash tools/check_no_ad_id.sh build/hirtashk-debug.apk
+        run: bash tools/check_no_ad_id.sh build/hirtashk-test.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: hirtashk-debug-apk
-          path: build/hirtashk-debug.apk
+          name: hirtashk-test-apk
+          path: build/hirtashk-test.apk
           if-no-files-found: error
