@@ -9,8 +9,26 @@
 			"bot": "random",
 			"level": 1,
 			"commander": "hirtashk",
-			"deck": ["chapar", "ayyar", "alborz_archer", "parsi_archer", "jangali_fighter", "qaem_magham", "kaveh", "zurkhaneh_pahlavan", "mashruteh_fadai", "tangestani_rifleman", "bagher_khan", "takhti"],
-			"locations": ["damavand", "takht_jamshid", "tange_pars", "bisotun"],
+			"deck": [
+				"chapar",
+				"ayyar",
+				"alborz_archer",
+				"parsi_archer",
+				"jangali_fighter",
+				"qaem_magham",
+				"kaveh",
+				"zurkhaneh_pahlavan",
+				"mashruteh_fadai",
+				"tangestani_rifleman",
+				"bagher_khan",
+				"takhti"
+			],
+			"locations": [
+				"damavand",
+				"takht_jamshid",
+				"tange_pars",
+				"bisotun"
+			],
 			"win_fa": "رخش شیر را شکست داد و رستم از خواب بیدار شد."
 		},
 		{
@@ -20,8 +38,26 @@
 			"bot": "random",
 			"level": 1,
 			"commander": "pourya_vali",
-			"deck": ["chapar", "ayyar", "alborz_archer", "parsi_archer", "jangali_fighter", "qaem_magham", "takhti", "zurkhaneh_pahlavan", "mashruteh_fadai", "javidan", "tahmineh", "sasanian_rider"],
-			"locations": ["kavir_lut", "arg_bam", "persian_gulf", "damavand"],
+			"deck": [
+				"chapar",
+				"ayyar",
+				"alborz_archer",
+				"parsi_archer",
+				"jangali_fighter",
+				"qaem_magham",
+				"takhti",
+				"zurkhaneh_pahlavan",
+				"mashruteh_fadai",
+				"persepolis_architect",
+				"tahmineh",
+				"kaveh"
+			],
+			"locations": [
+				"kavir_lut",
+				"arg_bam",
+				"persian_gulf",
+				"damavand"
+			],
 			"win_fa": "قوچی راه را به چشمه نشان داد و رستم سیراب شد."
 		},
 		{
@@ -29,10 +65,28 @@
 			"title_fa": "اژدها",
 			"intro_fa": "شبانگاه اژدهایی بزرگ سر راه می‌آید. رخش رستم را بیدار می‌کند تا با هم بجنگند.",
 			"bot": "random",
-			"level": 2,
+			"level": 1,
 			"commander": "gordafarid",
-			"deck": ["ayyar", "kaveh", "javidan", "yaqub_leys", "shapur", "divband", "bagher_khan", "sattar_khan", "takhti", "sasanian_rider", "mashruteh_fadai", "tangestani_rifleman"],
-			"locations": ["damavand", "tange_pars", "bisotun", "takht_jamshid"],
+			"deck": [
+				"chapar",
+				"ayyar",
+				"alborz_archer",
+				"parsi_archer",
+				"jangali_fighter",
+				"qaem_magham",
+				"kaveh",
+				"zurkhaneh_pahlavan",
+				"mashruteh_fadai",
+				"tahmineh",
+				"javidan",
+				"tangestani_rifleman"
+			],
+			"locations": [
+				"damavand",
+				"tange_pars",
+				"bisotun",
+				"takht_jamshid"
+			],
 			"win_fa": "رستم اژدها را از پا درآورد و راه باز شد."
 		},
 		{
@@ -40,10 +94,28 @@
 			"title_fa": "زن جادو",
 			"intro_fa": "کنار سفره‌ای رنگین، زنی زیبا می‌نشیند اما در دلش فریب است. چشم‌هایت را باز نگه دار!",
 			"bot": "greedy",
-			"level": 3,
+			"level": 2,
 			"commander": "artemisia",
-			"deck": ["kaveh", "rakhsh", "yaqub_leys", "shapur", "anushirvan", "divband", "sattar_khan", "bagher_khan", "amir_kabir", "javidan", "raisali_delvari", "mirza_kuchak_khan"],
-			"locations": ["gilan_forest", "damavand", "tange_pars", "bisotun"],
+			"deck": [
+				"chapar",
+				"ayyar",
+				"alborz_archer",
+				"kaveh",
+				"qaem_magham",
+				"zurkhaneh_pahlavan",
+				"mashruteh_fadai",
+				"takhti",
+				"javidan",
+				"tangestani_rifleman",
+				"bagher_khan",
+				"sattar_khan"
+			],
+			"locations": [
+				"gilan_forest",
+				"damavand",
+				"tange_pars",
+				"bisotun"
+			],
 			"win_fa": "نام خدا که آمد، جادو از هم پاشید."
 		},
 		{
@@ -53,10 +125,32 @@
 			"bot": "greedy",
 			"level": 3,
 			"commander": "zal",
-			"deck": ["rakhsh", "esfandiyar", "shah_abbas", "nader_shah", "yaqub_leys", "divband", "sasanian_rider", "topchi", "amir_kabir", "bibi_maryam", "javidan", "sattar_khan"],
-			"locations": ["takht_jamshid", "bisotun", "tange_pars", "damavand"],
+			"deck": [
+				"rakhsh",
+				"esfandiyar",
+				"shah_abbas",
+				"nader_shah",
+				"yaqub_leys",
+				"divband",
+				"sasanian_rider",
+				"topchi",
+				"amir_kabir",
+				"bibi_maryam",
+				"javidan",
+				"sattar_khan"
+			],
+			"locations": [
+				"takht_jamshid",
+				"bisotun",
+				"tange_pars",
+				"damavand"
+			],
 			"win_fa": "اولاد به دام افتاد و راه ارژنگ دیو پیدا شد.",
-			"taunts": {"start": "راه گنج را از من نمی‌پرسی، رستم!", "losing": "دستم را خواندی، اما هنوز تمام نشده!", "winning": "حالا کجا فرار می‌کنی، پهلوان؟"}
+			"taunts": {
+				"start": "راه گنج را از من نمی‌پرسی، رستم!",
+				"losing": "دستم را خواندی، اما هنوز تمام نشده!",
+				"winning": "حالا کجا فرار می‌کنی، پهلوان؟"
+			}
 		},
 		{
 			"id": "khan_6",
@@ -65,10 +159,32 @@
 			"bot": "greedy",
 			"level": 4,
 			"commander": "pourya_vali",
-			"deck": ["esfandiyar", "fereydun", "shah_abbas", "nader_shah", "kourosh", "divband", "elephant_rider", "topchi", "simorgh", "sasanian_rider", "rakhsh", "bibi_maryam"],
-			"locations": ["arg_bam", "damavand", "kavir_lut", "bisotun"],
+			"deck": [
+				"esfandiyar",
+				"fereydun",
+				"shah_abbas",
+				"nader_shah",
+				"kourosh",
+				"divband",
+				"elephant_rider",
+				"topchi",
+				"simorgh",
+				"sasanian_rider",
+				"rakhsh",
+				"bibi_maryam"
+			],
+			"locations": [
+				"arg_bam",
+				"damavand",
+				"kavir_lut",
+				"bisotun"
+			],
 			"win_fa": "ارژنگ دیو شکست خورد و سپاهش پراکنده شد.",
-			"taunts": {"start": "سپاه من بی‌شمار است، تنها آمده‌ای؟", "losing": "ای سپاه، پایداری کنید!", "winning": "بگریز پهلوان، هنوز دیر نیست!"}
+			"taunts": {
+				"start": "سپاه من بی‌شمار است، تنها آمده‌ای؟",
+				"losing": "ای سپاه، پایداری کنید!",
+				"winning": "بگریز پهلوان، هنوز دیر نیست!"
+			}
 		},
 		{
 			"id": "khan_7",
@@ -78,10 +194,31 @@
 			"level": 6,
 			"boss": true,
 			"commander": "hirtashk",
-			"deck": ["elephant_rider", "dariush", "fereydun", "sohrab", "esfandiyar", "kourosh", "nader_shah", "topchi", "simorgh", "shah_abbas", "yaqub_leys", "divband"],
-			"locations": ["white_div_cave", "arg_bam", "bisotun"],
+			"deck": [
+				"elephant_rider",
+				"dariush",
+				"fereydun",
+				"sohrab",
+				"esfandiyar",
+				"kourosh",
+				"nader_shah",
+				"topchi",
+				"simorgh",
+				"shah_abbas",
+				"yaqub_leys",
+				"divband"
+			],
+			"locations": [
+				"white_div_cave",
+				"arg_bam",
+				"bisotun"
+			],
 			"win_fa": "دیو سپید افتاد و هفت‌خوان به پایان رسید. آفرین، پهلوان!",
-			"taunts": {"start": "به غار من خوش آمدی، در تاریکی گم می‌شوی.", "losing": "نه! این دلاور از من قوی‌تر است...", "winning": "تاریکی تو را می‌بلعد، رستم!"}
+			"taunts": {
+				"start": "به غار من خوش آمدی، در تاریکی گم می‌شوی.",
+				"losing": "نه! این دلاور از من قوی‌تر است...",
+				"winning": "تاریکی تو را می‌بلعد، رستم!"
+			}
 		}
 	]
 }

@@ -11,4 +11,16 @@ for f in $(grep -rl --include='*.import' '^importer="texture"' . 2>/dev/null | g
 		n=$((n + 1))
 	fi
 done
+# Phone performance: the art is drawn 3-6x smaller than its source (512x768 card art in a ~100x140 card, 1280x720 location art in a
+# ~208x132 tile) and the shaders already ask for filter_linear_mipmap, but the .import files have mipmaps/generate=false, so every
+# sample hit the full-size texture (cache misses + shimmering). Mipmaps cost +33% texture memory, but the GPU then samples the small
+# level. Only painted art; UI icons and fonts stay as they are.
+m=0
+for f in $(grep -rl --include='*.import' '^importer="texture"' ./assets/art 2>/dev/null); do
+	if grep -q '^mipmaps/generate=false' "$f"; then
+		sed -i 's/^mipmaps\/generate=false/mipmaps\/generate=true/' "$f"
+		m=$((m + 1))
+	fi
+done
+echo "compress_textures: $m art textures got mipmaps"
 echo "compress_textures: $n textures switched to lossy WebP (quality $QUALITY)"

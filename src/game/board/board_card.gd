@@ -28,6 +28,7 @@ var _press_time: float = 0.0
 var _pressing: bool = false
 var _last_pos: Vector2 = Vector2.ZERO
 var _tilt: Vector2 = Vector2.ZERO
+var _tilt_sent: Vector2 = Vector2.ZERO
 var _shown_power: int = 0
 ## کجی آرام وقتی کارت در دست نیست (مثلاً کارت ویترین منوی اصلی که آرام می‌چرخد).
 var idle_tilt: Vector2 = Vector2.ZERO
@@ -113,10 +114,12 @@ func _process(delta: float) -> void:
 		rotation = lerpf(rotation, clampf(want.x * MAX_LEAN, -MAX_LEAN, MAX_LEAN), 0.25)
 	_tilt = _tilt.lerp(want, 0.2)
 	var mat: ShaderMaterial = _face_art.material as ShaderMaterial
-	if mat != null and _tilt.length() > 0.002:
-		mat.set_shader_parameter("tilt", _tilt)
-	elif mat != null:
-		mat.set_shader_parameter("tilt", Vector2.ZERO)
+	if mat != null:
+		# تنها وقتی عوض شده به شیدر می‌رود: ۱۲ کارت × هر فریم، یونیفورم‌ها را بی‌دلیل کثیف می‌کرد
+		var sent: Vector2 = _tilt if _tilt.length() > 0.002 else Vector2.ZERO
+		if sent != _tilt_sent:
+			_tilt_sent = sent
+			mat.set_shader_parameter("tilt", sent)
 	_update_press(delta)
 
 
