@@ -1,6 +1,6 @@
 class_name Prologue
 extends Control
-## مقدمه‌ی داستان: هفت نما و چهارده خط کوتاه. هیچ‌چیز خودش عوض نمی‌شود؛ هر خط می‌ماند تا بازیکن لمس کند.
+## مقدمه‌ی داستان: هفت نما و بیست‌ویک خط کوتاه. هیچ‌چیز خودش عوض نمی‌شود؛ هر خط می‌ماند تا بازیکن لمس کند.
 ## بار اول به آموزش می‌رود؛ اگر بازیکن آن را از نقشه‌ی داستان باز کرده باشد به همان‌جا برمی‌گردد.
 
 const TUTORIAL_SCENE: String = "res://scenes/tutorial/tutorial.tscn"
@@ -18,19 +18,26 @@ const HITS: Array[float] = [6.5, 8.5, 10.5, 14.0, 27.5, 33.5, 38.35]
 ## هر خط: [نما، گوینده (خالی = راوی)، ثانیه‌ای از نما که با لمس به آن می‌پریم (۱- = پرش لازم نیست)، ثانیه‌ای که نما آنجا منتظر می‌ماند].
 ## متن خط iام PROLOGUE_{i+1} است.
 const LINES: Array[Array] = [
-	[PrologueStage.Shot.BOOK, "", -1.0, 3.6],
+	[PrologueStage.Shot.BOOK, "", -1.0, 2.4],
+	[PrologueStage.Shot.BOOK, "", -1.0, 4.4],
 	[PrologueStage.Shot.BOOK, "", -1.0, 6.1],
 	[PrologueStage.Shot.HEROES, "", 0.0, 1.95],
 	[PrologueStage.Shot.HEROES, "", 2.0, 3.95],
 	[PrologueStage.Shot.HEROES, "", 4.0, 5.9],
 	[PrologueStage.Shot.THIEF, "", -1.0, 2.35],
-	[PrologueStage.Shot.THIEF, "thief", -1.0, 6.9],
+	[PrologueStage.Shot.THIEF, "thief", -1.0, 4.2],
+	[PrologueStage.Shot.THIEF, "thief", -1.0, 5.8],
+	[PrologueStage.Shot.THIEF, "", -1.0, 6.9],
 	[PrologueStage.Shot.FORGOTTEN, "rostam", -1.0, 1.6],
+	[PrologueStage.Shot.FORGOTTEN, "", -1.0, 3.6],
 	[PrologueStage.Shot.FORGOTTEN, "", -1.0, 5.2],
-	[PrologueStage.Shot.SIMORGH, "", -1.0, 2.4],
+	[PrologueStage.Shot.SIMORGH, "", -1.0, 1.6],
+	[PrologueStage.Shot.SIMORGH, "simorgh", -1.0, 2.4],
 	[PrologueStage.Shot.SIMORGH, "simorgh", 2.4, 5.8],
+	[PrologueStage.Shot.BORN, "", -1.0, 2.2],
 	[PrologueStage.Shot.BORN, "", -1.0, 3.6],
-	[PrologueStage.Shot.BORN, "hirtashk", -1.0, 6.1],
+	[PrologueStage.Shot.BORN, "hirtashk", -1.0, 4.8],
+	[PrologueStage.Shot.BORN, "", -1.0, 6.1],
 	[PrologueStage.Shot.TITLE, "", -1.0, 1000.0],
 ]
 

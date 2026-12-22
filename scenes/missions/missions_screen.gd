@@ -18,6 +18,8 @@ var save_path: String = ""
 var now: int = -1
 var rows: Array[Dictionary] = []  # هر مأموریت: {"panel", "emblem", "text", "bar", "count", "button"}
 
+var _tales: Button
+
 @onready var _list: VBoxContainer = %List
 @onready var _timer_label: Label = %RefreshLabel
 @onready var _back: Button = %BackButton
@@ -27,6 +29,7 @@ func _ready() -> void:
 	if save == null:
 		save = PlayerData.load(save_path)
 	_ensure_today()
+	_build_tales()
 	_build_rows()
 	_back.pressed.connect(go_back)
 	UiMotion.add_press_bounce(_back)
@@ -53,6 +56,25 @@ func _ensure_today() -> void:
 static func format_time(seconds: int) -> String:
 	@warning_ignore("integer_division")
 	return Fa.digits("%02d:%02d:%02d" % [seconds / 3600, seconds / 60 % 60, seconds % 60])
+
+
+## نوار «قصه‌های شب» بالای فهرست: چند مأموریت تا شب بعد مانده، یا شبی که آماده‌ی خواندن است.
+func _build_tales() -> void:
+	_tales = Button.new()
+	_tales.name = "TalesButton"
+	_tales.custom_minimum_size = Vector2(0, 116)
+	_tales.add_theme_font_override("font", StoryDialogue.FONT)
+	_tales.add_theme_font_size_override("font_size", 32)
+	_tales.pressed.connect(func() -> void: ScreenTransition.go(get_tree(), TalesScreen.PATH))
+	UiMotion.add_press_bounce(_tales)
+	_list.add_child(_tales)
+
+
+func _refresh_tales() -> void:
+	var unread: bool = Tales.has_unread(save.missions, TaleBook.total())
+	_tales.theme_type_variation = &"PrimaryButton" if unread else &""
+	_tales.text = "%s\n%s" % [tr("TALES_TITLE"), tr("TALES_READY") if unread else TalesScreen.unlock_text(save.missions)]
+	UiMotion.nudge(_tales, unread)
 
 
 func _build_rows() -> void:
@@ -128,6 +150,7 @@ func _refresh() -> void:
 	if int(save.missions.get("day", -1)) < Missions.day_of(t):  # نیمه‌شب گذشته
 		_ensure_today()
 	_timer_label.text = tr("MISSIONS_REFRESH_FMT") % format_time(Missions.seconds_left(t))
+	_refresh_tales()
 	for i: int in Missions.COUNT:
 		_refresh_row(i)
 

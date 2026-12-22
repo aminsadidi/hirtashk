@@ -13,6 +13,7 @@ const HERO: String = "hirtashk"
 const FONT: Font = preload("res://assets/fonts/lalezar/Lalezar-Regular.ttf")
 const THEME: Theme = preload("res://assets/theme/game_theme.tres")
 const GOLD: Color = Color(1.0, 0.86, 0.5)
+const CREAM: Color = Color(1.0, 0.97, 0.9)
 const INK: Color = Color(0.03, 0.02, 0.08)
 const LETTERS_PER_SECOND: float = 38.0
 const SIDE_X: Dictionary = {1: 0.7, -1: 0.3} # هیرتاشک راست، دیگران چپ
@@ -134,20 +135,20 @@ func _build_panel() -> void:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", 6)
 	_panel.add_child(column)
-	_name_label = _label(46, GOLD)
+	_name_label = label(46, GOLD)
 	column.add_child(_name_label)
-	_text = _label(40, Color(1.0, 0.97, 0.9))
+	_text = label(40, Color(1.0, 0.97, 0.9))
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING # حروف فارسی هنگام تایپ از هم جدا نشوند
 	column.add_child(_text)
-	_hint = _label(26, Color(0.62, 0.85, 0.95))
+	_hint = label(26, Color(0.62, 0.85, 0.95))
 	_hint.text = "DIALOGUE_TAP"
 	column.add_child(_hint)
 
 
-func _label(font_size: int, color: Color) -> Label:
+static func label(font_size: int, color: Color) -> Label:
 	var l: Label = Label.new()
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.text_direction = Control.TEXT_DIRECTION_RTL
