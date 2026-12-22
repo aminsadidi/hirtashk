@@ -16,13 +16,7 @@ const OPEN_BUTTON_WIDTH: float = 180.0
 const CHARGE_SECONDS: float = 1.1
 const CHARGE_BEATS: int = 3
 const COINS_SFX_DELAY: float = 0.55
-## کارت از دهانه‌ی صندوق (بالاتر) پایین می‌آید.
-const REWARD_RISE: float = 70.0
-const REVEAL_GAP: float = 0.05
 const RARITY_ORDER: Array[String] = ["common", "rare", "epic", "legendary"]
-## مکث پشت‌ورو پیش از رو شدن و رنگ جلوه‌ی هر کمیابی، به همان ترتیب.
-const REVEAL_HANG: Array[float] = [0.08, 0.18, 0.4, 0.65]
-const RARITY_FX: Array[Color] = [Color(0.95, 0.72, 0.55), Color(0.55, 0.82, 1.0), Color(0.78, 0.52, 1.0), Color(1.0, 0.72, 0.25)]
 const TAG_GOLD: Color = Color(1.0, 0.8, 0.36)
 const TAG_NEW: Color = Color(0.4, 0.9, 0.8)
 const TAG_EDGE: Color = Color(0.08, 0.06, 0.16)
@@ -36,6 +30,7 @@ var last_rewards: Dictionary = {}
 var _db: ContentDb
 var _skip: SkipPopup
 var _big_chest: RewardArt
+var _opening: PackOpening
 var _opened_type: String = ""
 var _card_scale: float = REWARD_CARD_SCALE
 var _reward_cards: HBoxContainer
@@ -65,6 +60,10 @@ func _ready() -> void:
 	_skip.clock = _now
 	add_child(_skip)
 	_skip.accepted.connect(_on_skip)
+	_opening = PackOpening.new()
+	_opening.backdrop = 0.95
+	add_child(_opening)
+	_opening.finished.connect(_show_rewards.bind(true))
 	var timer: Timer = Timer.new()
 	timer.wait_time = 1.0
 	timer.autostart = true
@@ -217,7 +216,10 @@ func _on_slot(i: int) -> void:
 			last_rewards = Profile.open_ready(save.player, i, t)
 			PlayerData.save(save, save_path) # پیش از ساختن انیمیشن، تا وقفه‌ی نوشتن فایل از زمان آن کم نکند
 			_refresh()
-			_show_rewards()
+			if _opened_type.begins_with("pack"): # بسته را خود بازیکن پاره می‌کند
+				_opening.open(_opened_type, reveal_order(last_rewards["cards"], _db), _db)
+			else:
+				_show_rewards()
 			return
 	PlayerData.save(save, save_path)
 	_refresh()
@@ -230,7 +232,8 @@ func _on_skip(i: int) -> void:
 	_on_slot(i)
 
 
-func _show_rewards() -> void:
+## seen: کارت‌ها همین حالا یکی‌یکی دیده شده‌اند؛ فقط جمع‌بندی آماده نشان داده می‌شود.
+func _show_rewards(seen: bool = false) -> void:
 	_play_chest_open()
 	for child: Node in _lines.get_children():
 		child.free()
@@ -243,7 +246,17 @@ func _show_rewards() -> void:
 	UiMotion.play_intro([_panel])
 	UiMotion.play_intro(items)
 	_show_reward_cards()
+	if seen:
+		_settle_rewards()
 	_release_held_tweens()
+
+
+func _settle_rewards() -> void:
+	for tween: Tween in _held_tweens:
+		tween.kill()
+	_held_tweens.clear()
+	_big_chest.charge = 1.0
+	_big_chest.opening = 1.0
 
 
 ## بالای پنجره‌ی جایزه صندوق بزرگ اول می‌لرزد و نور از درزهایش بیرون می‌زند، بعد درش با انفجار نور باز می‌شود.
@@ -318,17 +331,16 @@ static func reveal_order(cards: Array, db: ContentDb) -> Array:
 	return order
 
 
-## کارت‌های جایزه از دهانه‌ی صندوق بیرون می‌پرند، پشت‌ورو مکث می‌کنند (کمیاب‌تر = مکث و لرزش بیشتر) و برمی‌گردند.
+## جمع‌بندی کارت‌ها: همه رو، با ×تعداد و «جدید!» (یکی‌یکی بیرون آمدنشان کار PackOpening است).
 func _show_reward_cards() -> void:
 	for child: Node in _reward_cards.get_children():
+		_reward_cards.remove_child(child)
 		child.queue_free()
 	var cards: Array = last_rewards["cards"]
 	_reward_cards.visible = not cards.is_empty()
 	_card_scale = minf(REWARD_CARD_SCALE, (REWARD_ROW - 14.0 * (cards.size() - 1)) / (100.0 * maxi(cards.size(), 1)))
-	var delay: float = CHARGE_SECONDS + OPEN_SECONDS * 0.4
-	for c: Dictionary in reveal_order(last_rewards["cards"], _db):
+	for c: Dictionary in reveal_order(cards, _db):
 		var def: CardDef = _db.cards[c["id"]]
-		var rank: int = maxi(RARITY_ORDER.find(def.rarity), 0)
 		var holder: Control = Control.new()
 		holder.custom_minimum_size = Vector2(100, 140) * _card_scale
 		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -342,44 +354,9 @@ func _show_reward_cards() -> void:
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.size = Vector2(100, 140)
 		card.pivot_offset = card.size / 2.0
-		card.scale = Vector2.ONE * _card_scale * 0.4
-		card.position = Vector2(0, -REWARD_RISE)
-		card.modulate.a = 0.0
-		card.show_front = false
-		var t: Tween = _hold(card.create_tween())
-		t.tween_interval(delay)
-		t.tween_property(card, "modulate:a", 1.0, 0.1)
-		t.parallel().tween_property(card, "scale", Vector2.ONE * _card_scale, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		t.parallel().tween_property(card, "position", Vector2.ZERO, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		var hang: float = REVEAL_HANG[rank]
-		if rank >= 2: # حماسی و افسانه‌ای پیش از رو شدن می‌لرزند
-			var wobbles: int = 2 * rank
-			for w: int in wobbles:
-				t.tween_property(card, "rotation", deg_to_rad(4.0 if w % 2 == 0 else -4.0), hang / (wobbles + 1))
-			t.tween_property(card, "rotation", 0.0, hang / (wobbles + 1))
-		else:
-			t.tween_interval(hang)
-		t.tween_property(card, "scale:x", 0.0, 0.12)
-		t.tween_callback(func() -> void: card.show_front = true)
-		t.tween_property(card, "scale:x", _card_scale, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		t.tween_callback(_rarity_hit.bind(holder, card, rank))
-		t.tween_callback(_add_card_tags.bind(holder, int(c["copies"]), bool(c["new"])))
-		delay += 0.28 + hang + 0.3 + REVEAL_GAP
-
-
-## ضربه‌ی رو شدن کارت به رنگ کمیابی‌اش؛ هرچه کمیاب‌تر، نور و لرزش بیشتر.
-func _rarity_hit(holder: Control, card: Control, rank: int) -> void:
-	var color: Color = RARITY_FX[rank]
-	Sfx.play("card_reveal" if rank < 2 else "reward" if rank == 2 else "legendary")
-	Juice.flash_ring(self, card)
-	Juice.burst(self, card, color)
-	Haptics.buzz(10 + 12 * rank)
-	if rank >= 2:
-		Juice.flash_screen(self, color, 0.08 * rank)
-		Juice.shake(_panel)
-	if rank >= 3:
-		Juice.burst(self, card, Juice.GOLD_COLOR)
-		holder.create_tween().tween_callback(Juice.flash_ring.bind(self, card)).set_delay(0.12)
+		card.scale = Vector2.ONE * _card_scale
+		card.position = Vector2.ZERO
+		_add_card_tags(holder, int(c["copies"]), bool(c["new"]))
 
 
 ## روی کارت برگشته: «×تعداد» طلایی پایین و نوار «جدید!» فیروزه‌ای بالا، با پرش کوچک.
@@ -434,6 +411,8 @@ func _line(text: String, color: Color) -> Label:
 func go_back() -> void:
 	if _skip.visible:
 		_skip.hide()
+	elif _opening.visible:
+		_opening.skip() # برگشت وسط نمایش: جایزه‌ها یک‌جا
 	elif _overlay.visible:
 		_overlay.hide()
 	else:
