@@ -46,6 +46,9 @@ static func fix_future_days(now: int, path: String = "") -> bool:
 	if data.login_day > today:
 		data.login_day = today
 		changed = true
+	if data.puzzle_day > today:
+		data.puzzle_day = today
+		changed = true
 	if Lenient.int_or(data.missions.get("day"), -1) > today:
 		data.missions["day"] = today
 		changed = true

@@ -3,6 +3,8 @@ extends Control
 ## منوی اصلی: نوار بالا (سکه، امتیاز، منو)، سه صفحه‌ی کشیدنی (کارت‌ها | خانه | فروشگاه)، دکمه‌ی بزرگ نبرد با انتخاب حالت،
 ## نوار صندوق‌ها و نوار تب پایین. پنجره‌ها (منو، جایزه‌ی صندوق، مأموریت‌ها) روی همین صفحه باز می‌شوند، نه صفحه‌ی جدا.
 
+const PUZZLE_MEDAL: float = 116.0
+const PUZZLE_SIZE: Vector2 = Vector2(136.0, 156.0)
 const STORY_SCENE: String = "res://scenes/story/story_map.tscn"
 const COLLECTION_SCENE: String = "res://scenes/collection/collection_screen.tscn"
 const CHESTS_SCENE: String = "res://scenes/chests/chests_screen.tscn"
@@ -74,6 +76,9 @@ const REVEAL_STEP: float = 0.4
 const COUNT_SECONDS: float = 0.8
 
 ## مسیرها و زمان (ثانیه‌ی یونیکس؛ منفی = ساعت سیستم)؛ تست‌ها عوض می‌کنند.
+var _puzzle_button: Button
+var _puzzle_label: Label
+var _puzzle_dot: Control
 var save_path: String = StoryRun.save_path
 var settings_path: String = SettingsStore.DEFAULT_PATH
 var account_path: String = AccountStore.DEFAULT_PATH
@@ -302,6 +307,7 @@ func _build_home_page(root: Control) -> void:
 	_hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_showcase.add_child(_hero)
 	_show_hero()
+	_build_puzzle_button()
 	_battle_button = Button.new()
 	_battle_button.name = "BattleButton"
 	_battle_button.custom_minimum_size = Vector2(BATTLE_WIDTH, BATTLE_HEIGHT)
@@ -324,6 +330,48 @@ func _build_home_page(root: Control) -> void:
 	column.add_child(_battle_button)
 	column.add_child(_build_mode_selector())
 	column.add_child(_build_chest_strip())
+
+
+## مدال سیمرغ کنار پهلوان: معمای روز؛ نقطه‌ی سرخ یعنی امروز هنوز حل نشده.
+func _build_puzzle_button() -> void:
+	_puzzle_button = Button.new()
+	_puzzle_button.name = "PuzzleButton"
+	_puzzle_button.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	for state: String in STATES:
+		_puzzle_button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	_showcase.add_child(_puzzle_button)
+	_puzzle_button.size = PUZZLE_SIZE
+	var medal: CommanderMedallion = CommanderMedallion.make(PUZZLE_MEDAL)
+	medal.set_portrait(load("res://assets/art/prologue/simorgh_face.webp"))
+	_puzzle_button.add_child(medal)
+	medal.position = Vector2((PUZZLE_SIZE.x - PUZZLE_MEDAL) * 0.5, 0.0)
+	_puzzle_label = _label("", 24, CREAM)
+	_puzzle_label.name = "PuzzleLabel"
+	_puzzle_label.add_theme_font_override("font", TITLE_FONT)
+	_puzzle_label.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.12))
+	_puzzle_label.add_theme_constant_override("outline_size", 8)
+	_puzzle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_puzzle_button.add_child(_puzzle_label)
+	_puzzle_label.position = Vector2(0.0, PUZZLE_MEDAL - 4.0)
+	_puzzle_label.size = Vector2(PUZZLE_SIZE.x, PUZZLE_SIZE.y - PUZZLE_MEDAL)
+	_puzzle_dot = _dot(_puzzle_button)
+	_puzzle_button.pressed.connect(_on_puzzle)
+	UiMotion.add_press_bounce(_puzzle_button)
+	_showcase.resized.connect(func() -> void:
+		_puzzle_button.position = Vector2(0.0, (_showcase.size.y - PUZZLE_SIZE.y) * 0.5))
+
+
+func _on_puzzle() -> void:
+	PuzzleRun.begin(_now())
+	_open(BOARD_SCENE)
+
+
+func _refresh_puzzle() -> void:
+	var solved: bool = PuzzleRun.solved_today(save, _now())
+	_puzzle_button.visible = save.tutorial_done
+	_puzzle_dot.visible = not solved
+	_puzzle_label.text = tr("PUZZLE_DONE") if solved else tr("PUZZLE_TITLE")
+	_puzzle_label.add_theme_color_override("font_color", TEAL if solved else CREAM)
 
 
 func _build_info_row() -> Control:
@@ -970,6 +1018,7 @@ func _refresh_all() -> void:
 	_refresh_rating()
 	_refresh_mode()
 	_refresh_info()
+	_refresh_puzzle()
 	_refresh_chests()
 	_refresh_tabs()
 	_tab_dots[Page.CARDS].visible = _has_new_cards() and page != Page.CARDS

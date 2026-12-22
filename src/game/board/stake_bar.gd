@@ -15,6 +15,8 @@ const DIM_COLOR: Color = Color(0.02, 0.02, 0.08, 0.62)
 const DIM_LAYER: int = 90
 
 var _dim: ColorRect
+## متن پرسش خروج در معمای روز؛ خالی = پرسش عادی عقب‌نشینی.
+var _leave_text: String = ""
 
 @onready var _stake_label: Label = %StakeLabel
 @onready var _rajaz_button: Button = %RajazButton
@@ -43,6 +45,8 @@ func _ready() -> void:
 func refresh(session: MatchSession, busy: bool) -> void:
 	var text: String = tr("BOARD_STAKE_FMT") % Fa.digits(session.stake_now())
 	_dialog.dialog_text = tr("BOARD_RETREAT_CONFIRM") % Fa.digits(session.stake_now())
+	if not _leave_text.is_empty():
+		_dialog.dialog_text = _leave_text
 	if session.stake_next() != session.stake_now():
 		text += " ← ×" + Fa.digits(session.stake_next())
 	if _stake_label.text != text and not _stake_label.text.is_empty():
@@ -51,6 +55,16 @@ func refresh(session: MatchSession, busy: bool) -> void:
 	var running: bool = session.state.phase == MatchState.PHASE_ACTION
 	_rajaz_button.disabled = busy or not session.can_rajaz()
 	_retreat_button.disabled = busy or not running
+
+
+## معمای روز گرو و رجز ندارد؛ جایشان خالی می‌ماند تا چیدمان نپرد. عقب‌نشینی می‌شود «خروج».
+func puzzle_mode() -> void:
+	_leave_text = tr("PUZZLE_LEAVE_CONFIRM")
+	_stake_label.modulate.a = 0.0
+	_rajaz_button.modulate.a = 0.0
+	_rajaz_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_retreat_button.text = tr("PUZZLE_LEAVE")
+	_dialog.title = tr("PUZZLE_LEAVE")
 
 
 ## گرو عوض شد (رجز یا دوبرابر شدن نوبت آخر): برچسب می‌کوبد و لحظه‌ای سرخ می‌شود.

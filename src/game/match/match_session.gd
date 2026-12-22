@@ -292,6 +292,7 @@ func end_turn_async() -> Array[GameEvent]:
 	var snapshot: MatchState = state
 	var task: int = WorkerThreadPool.add_task(func() -> void: box[0] = _bot_decide(snapshot))
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	await tree.process_frame # دست‌کم یک فریم: تحلیلِ زودتمام نباید لمسِ دوم همان فریم را نوبت بعد حساب کند
 	while not WorkerThreadPool.is_task_completed(task):
 		await tree.process_frame
 	WorkerThreadPool.wait_for_task_completion(task)

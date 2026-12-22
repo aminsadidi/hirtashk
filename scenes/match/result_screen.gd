@@ -147,6 +147,14 @@ func set_menu_label(text: String) -> void:
 	_menu.text = text
 
 
+## معمای روز: گرو ندارد، دلیل جای خود را به text می‌دهد و hint (اگر باشد) جای نکته‌ی تصادفی می‌نشیند.
+func show_puzzle(text: String, hint: String) -> void:
+	_stake_pill.hide()
+	_reason.text = text
+	_tip.visible = not hint.is_empty()
+	_tip_text.text = hint
+
+
 ## بردِ داستان: دکمه‌ی بزرگ به ادامه‌ی داستان می‌رود و «دوباره» دوم می‌شود.
 func offer_story_next(label_key: String = "RESULT_STORY_NEXT") -> void:
 	_again.text = tr(label_key)
