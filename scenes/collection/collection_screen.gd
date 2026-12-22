@@ -512,6 +512,7 @@ func _refresh_detail() -> void:
 	_detail_card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": maxi(lv, 1)}
 	_detail_card.show_info()
 	_detail_card.modulate = Color.WHITE if owned else LOCKED_CELL
+	_tier_path.visible = owned # قفل‌شده جا را برای متن راه به‌دست‌آوردن آزاد می‌گذارد
 	_refresh_tier_path(def, lv)
 	AbilityTag.show(_keyword, _ability, def.text_fa)
 	_ability.visible = not def.text_fa.is_empty()

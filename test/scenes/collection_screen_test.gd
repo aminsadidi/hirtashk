@@ -395,3 +395,11 @@ func test_deck_mode_leaves_room_to_scroll_the_pool() -> void:
 	runner.simulate_screen_touch_release(0)
 	await await_idle_frame()
 	assert_int(scroll.scroll_vertical).is_greater(50)
+
+
+func test_locked_detail_panel_fits_the_portrait_screen() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	runner.scene().call("_open_detail", "simorgh") # افسانه‌ای: متن شانس و تضمین بلندتر است
+	await await_idle_frame()
+	var panel: Control = runner.scene().get_node("Overlay/Panel")
+	assert_float(panel.get_combined_minimum_size().y).is_less_equal(1280.0 - 40.0)
