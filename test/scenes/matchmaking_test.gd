@@ -284,3 +284,31 @@ func test_server_busy_and_limit_errors_have_persian_messages() -> void:
 	_welcome()
 	_client.handle_text('{"t":"error","code":"rate_limited","msg":"x"}')
 	assert_str(_status()).is_equal(tr("MM_ERR_LIMIT"))
+
+
+func test_dead_socket_in_the_queue_is_noticed_within_ten_seconds() -> void:
+	_welcome()
+	var opens: int = _fake.opens
+	for i: int in 11: # سوکت باز است ولی سرور دیگر هیچ نمی‌گوید
+		_client._process(1.0)
+	assert_int(_fake.opens).is_greater(opens)
+
+
+func test_slow_connection_and_errors_offer_an_offline_battle() -> void:
+	var offline: Button = _button("OfflineButton")
+	assert_bool(offline.visible).is_false()
+	_screen._process(Matchmaking.SLOW_CONNECT_SECONDS + 0.1)
+	assert_bool(offline.visible).is_true()
+	_welcome()
+	assert_bool(offline.visible).is_false()
+	_screen._fail("MM_ERR_LOST")
+	assert_bool(offline.visible).is_true()
+
+
+func test_match_that_never_comes_queues_again() -> void:
+	_welcome()
+	var opens: int = _fake.opens
+	_screen._process(Matchmaking.SEARCH_LIMIT + 0.1)
+	assert_int(_fake.opens).is_equal(opens + 1)
+	assert_int(_screen.state).is_equal(Matchmaking.State.CONNECTING)
+	assert_bool(_button("OfflineButton").visible).is_true()

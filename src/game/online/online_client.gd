@@ -50,6 +50,9 @@ const RECONNECT_SECONDS: float = 30.0
 const RETRY_SECONDS: float = 2.0
 ## پس از پینگ، اگر این‌قدر هیچ پیامی از سرور نیامد اتصال مرده است (مثلاً تعویض Wi-Fi/داده) و دوباره وصل می‌شویم.
 const PONG_GRACE_SECONDS: float = 8.0
+## در صف حریف بازیکن فقط منتظر است؛ اتصال مرده باید زود معلوم شود، نه بعد از ۳۳ ثانیه.
+const WAITING_PING_SECONDS: float = 5.0
+const WAITING_GRACE_SECONDS: float = 5.0
 const DEVICE_PATH: String = "user://device_id"
 const MAX_PER_FRAME: int = 64
 ## سقف حجم پیام report (سرور بعد از welcome تا ۲۵۶ کیلوبایت می‌پذیرد).
@@ -67,6 +70,11 @@ var _report_done: bool = false
 ## حساب ذخیره‌شده؛ با load_account() و هر connect_to_server() از دیسک خوانده می‌شود.
 var account: AccountStore = AccountStore.new()
 var phase: Phase = Phase.IDLE
+## در صف حریف: پینگ تندتر و صبر کمتر.
+var waiting: bool = false:
+	set(v):
+		waiting = v
+		_ping_in = _ping_every()
 ## توکن resume مسابقه‌ی جاری؛ خالی = بیرون از مسابقه.
 var token: String = ""
 
@@ -120,7 +128,7 @@ func send(msg: Dictionary) -> bool:
 	if not can_send():
 		return false
 	transport.send_text(JSON.stringify(msg))
-	_ping_in = PING_SECONDS  # هر پیام برای سرور نشانه‌ی زنده‌بودن است؛ پینگ اضافه لازم نیست
+	_ping_in = _ping_every()  # هر پیام برای سرور نشانه‌ی زنده‌بودن است؛ پینگ اضافه لازم نیست
 	return true
 
 
@@ -136,7 +144,7 @@ func disconnect_from_server() -> void:
 
 func _open_attempt() -> void:
 	_attempt = 0.0
-	_ping_in = PING_SECONDS
+	_ping_in = _ping_every()
 	_pong_wait = 0.0
 	_hello_sent = false
 	_welcomed = false
@@ -197,11 +205,15 @@ func _on_open(delta: float) -> void:
 		_probe()
 
 
+func _ping_every() -> float:
+	return WAITING_PING_SECONDS if waiting else PING_SECONDS
+
+
 ## پینگ و شروع انتظار برای پاسخ.
 func _probe() -> void:
-	_ping_in = PING_SECONDS
+	_ping_in = _ping_every()
 	if send({"t": "ping"}) and _pong_wait <= 0.0:
-		_pong_wait = PONG_GRACE_SECONDS
+		_pong_wait = WAITING_GRACE_SECONDS if waiting else PONG_GRACE_SECONDS
 
 
 ## بعد از برگشت اپ از پس‌زمینه سوکت شاید مرده باشد؛ همان لحظه می‌سنجیم، نه ۲۵ ثانیه بعد.
