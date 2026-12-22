@@ -5,7 +5,7 @@ extends PanelContainer
 const SHOW_SECONDS: float = 2.5
 const FADE_SECONDS: float = 0.25
 
-@onready var _label: Label = %TauntLabel
+@onready var _label: Label = $TauntLabel
 
 var _tween: Tween
 
@@ -16,6 +16,10 @@ func _ready() -> void:
 
 ## text را زیر control نشان می‌دهد؛ متن خالی کاری نمی‌کند.
 func say(text: String, below: Control) -> void:
+	say_at(text, below.global_position.y + below.size.y + 6.0)
+
+
+func say_at(text: String, top: float) -> void:
 	if text.is_empty():
 		return
 	if _tween != null:
@@ -26,7 +30,7 @@ func say(text: String, below: Control) -> void:
 	await get_tree().process_frame
 	reset_size()
 	var parent_width: float = (get_parent() as Control).size.x
-	position = Vector2((parent_width - size.x) / 2.0, below.global_position.y + below.size.y + 6.0)
+	position = Vector2((parent_width - size.x) / 2.0, top)
 	modulate.a = 0.0
 	show()
 	_tween = create_tween()

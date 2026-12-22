@@ -39,6 +39,8 @@ signal purchase_verified(msg: Dictionary)
 signal rated(profile: Dictionary)
 ## حریف قطع شد (connected=false) یا برگشت؛ فقط وسط مسابقه.
 signal opponent_status(connected: bool, grace_ms: int)
+## حریف یک جمله‌ی آماده فرستاد (EmoteBar).
+signal emote_received(id: int)
 ## سرور اعتبارنامه‌ی ذخیره‌شده را نشناخت و پروفایل تازه ساخت (پروفایل قبلی در account.prev_pid می‌ماند).
 signal profile_replaced
 
@@ -298,6 +300,9 @@ func handle_text(text: String) -> void:
 		"opponent_status":
 			if msg.get("connected") is bool:
 				opponent_status.emit(msg["connected"], int(msg.get("grace_ms", 0)) if msg.get("grace_ms") is float or msg.get("grace_ms") is int else 0)
+		"emote":
+			if msg.get("id") is float or msg.get("id") is int:
+				emote_received.emit(int(msg["id"]))
 		"rajaz":
 			rajaz_received.emit(msg)
 		"turn":

@@ -18,6 +18,8 @@ var sfx_volume: int = 80
 var vibration: bool = true
 ## جلوه‌های سبک برای گوشی‌های ضعیف: بدون برق ورق طلا، هاله، اخگر و لرزش صفحه.
 var light_effects: bool = false
+## جمله‌های آماده‌ی حریف در نبرد آنلاین نشان داده شود.
+var emotes: bool = true
 ## گزارش ناشناس خطا به سرور (متن خطا و نسخه‌ی بازی، بدون داده‌ی شخصی). پیش‌فرض خاموش: فقط با رضایت بازیکن.
 var error_reports: bool = false
 ## حالت بازی انتخاب‌شده در منوی اصلی: "story" | "offline" | "online".
@@ -46,6 +48,8 @@ static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
 		store.vibration = vib if typeof(vib) == TYPE_BOOL else true
 		var light: Variant = file.get_value(_GAME, "light_effects", false)
 		store.light_effects = light if typeof(light) == TYPE_BOOL else false
+		var talk: Variant = file.get_value(_GAME, "emotes", true)
+		store.emotes = talk if typeof(talk) == TYPE_BOOL else true
 		var rep: Variant = file.get_value(_GAME, "error_reports", false)
 		store.error_reports = rep if typeof(rep) == TYPE_BOOL else false
 		var mode: Variant = file.get_value(_GAME, "play_mode", "story")
@@ -78,6 +82,7 @@ func save_to(path: String = DEFAULT_PATH) -> Error:
 	file.set_value(_SECTION, "sfx_volume", sfx_volume)
 	file.set_value(_GAME, "vibration", vibration)
 	file.set_value(_GAME, "light_effects", light_effects)
+	file.set_value(_GAME, "emotes", emotes)
 	file.set_value(_GAME, "error_reports", error_reports)
 	file.set_value(_GAME, "play_mode", play_mode)
 	file.set_value(_GAME, "tutorial_offered", tutorial_offered)

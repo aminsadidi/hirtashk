@@ -519,3 +519,11 @@ LEAGUE_BOTH_FMT,%s و %s جم
 LEAGUE_CLAIM_FMT,جایزه‌ی فصل %s: %s
 RESULT_RATING_FMT,امتیاز %s (%s%s)
 RESULT_LEAGUE_UP_FMT,به %s رسیدی
+EMOTE_0,درود پهلوان!
+EMOTE_1,آفرین بر تو!
+EMOTE_2,عجب حرکتی!
+EMOTE_3,حواست باشد!
+EMOTE_4,ای داد...
+EMOTE_5,نبرد خوبی بود
+EMOTE_MUTE,جمله‌های حریف را نشان نده
+EMOTE_UNMUTE,جمله‌های حریف را نشان بده
