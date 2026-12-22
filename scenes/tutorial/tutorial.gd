@@ -3,6 +3,7 @@ extends Control
 
 const BOARD_SCENE: PackedScene = preload("res://scenes/board/board.tscn")
 const MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
+const GUIDE_ART: Texture2D = preload("res://assets/art/prologue/simorgh_face.webp")
 const SEED: int = 4
 const COMMANDERS: Array[String] = ["hirtashk", "hirtashk"]
 const FINAL_TEXT_SECONDS: float = 3.0
@@ -50,7 +51,7 @@ func _ready() -> void:
 	get_tree().process_frame.connect(_attach_first_frame, CONNECT_ONE_SHOT)
 
 
-## مدال هیرتاشک با نامش کنار متن مربی، تا آموزش از زبان خود فرمانده باشد.
+## مدال سیمرغ با نامش کنار متن مربی: بازیکن هیرتاشک است و سیمرغ راهنمای او.
 func _add_coach_portrait() -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
@@ -61,10 +62,10 @@ func _add_coach_portrait() -> void:
 	who.add_theme_constant_override("separation", -4)
 	row.add_child(who)
 	var medal: CommanderMedallion = CommanderMedallion.make(PORTRAIT_SIDE)
-	medal.set_commander(COMMANDERS[0])
+	medal.set_portrait(GUIDE_ART)
 	who.add_child(medal)
 	var name_label: Label = Label.new()
-	name_label.text = (PlayerData.content().commanders[COMMANDERS[0]] as CommanderDef).name_fa
+	name_label.text = tr("TUTORIAL_GUIDE")
 	name_label.theme_type_variation = &"AccentLabel"
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	who.add_child(name_label)

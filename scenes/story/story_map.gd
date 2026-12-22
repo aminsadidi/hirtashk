@@ -3,6 +3,7 @@ extends SubScreen
 ## فصل بعدی تا تمام شدن فصل قبل قفل است؛ خوان باز با لمس، معرفی و «نبرد».
 
 const BOARD_SCENE: String = "res://scenes/board/board.tscn"
+const PROLOGUE_SCENE: String = "res://scenes/prologue/prologue.tscn"
 const BOSS: int = 7
 const TEAL: Color = Color(0.6, 1.0, 0.92)
 const KHAN_ART: Shader = preload("res://assets/shaders/khan_art.gdshader")
@@ -32,6 +33,7 @@ var _trail: TrailLine
 var _intro_badge: KhanBadge
 var _intro_art: Control
 var _starting: bool = false
+var _replay: Button
 
 @onready var _title: Label = %Title
 @onready var _age: Label = %Age
@@ -61,6 +63,7 @@ func _ready() -> void:
 	move_child(_trail, 1)
 	_trail.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_path.add_theme_constant_override("separation", 20)
+	_add_replay()
 	_show_chapter(chapter)
 	_back.pressed.connect(go_back)
 	_prev.pressed.connect(_show_chapter.bind(-1, true))
@@ -75,6 +78,24 @@ func _ready() -> void:
 	UiMotion.play_intro(items)
 
 
+## «تماشای داستان»: مقدمه را دوباره پخش می‌کند؛ کنار سن هیرتاشک، فقط در فصل اول.
+func _add_replay() -> void:
+	_replay = Button.new()
+	_replay.name = "ReplayButton"
+	_replay.text = "PROLOGUE_REPLAY"
+	_replay.theme_type_variation = &"GhostButton"
+	_replay.custom_minimum_size = Vector2(210, 56)
+	_replay.add_theme_font_size_override("font_size", 28)
+	_replay.pressed.connect(func() -> void: ScreenTransition.go(get_tree(), PROLOGUE_SCENE))
+	UiMotion.add_press_bounce(_replay)
+	var row: HBoxContainer = HBoxContainer.new() # هم‌ردیف سن، تا روی صفحه‌ی کوتاه جا کم نیاید
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	_age.add_sibling(row)
+	_age.reparent(row, false)
+	row.add_child(_replay)
+
+
 func _chapter_count() -> int:
 	return StoryData.chapter_paths().size()
 
@@ -87,6 +108,7 @@ func _show_chapter(index: int, relative: bool = false) -> void:
 	story = StoryData.load_index(chapter)
 	_title.text = story.title_fa
 	var open: bool = StoryData.chapter_open(chapter, save)
+	_replay.visible = chapter == 0
 	_chapter_label.text = tr("STORY_CHAPTER_FMT") % [Fa.digits(chapter + 1), Fa.digits(_chapter_count())]
 	if not open:
 		_chapter_label.text = tr("STORY_CHAPTER_LOCKED")
