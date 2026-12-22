@@ -14,13 +14,15 @@ const GOLD_CHEST: String = "gold_chest"
 const STARTER_PACK: String = "starter_pack"
 const GEMS_SMALL: String = "gems_small"
 const GEMS_LARGE: String = "gems_large"
-const ORDER: Array[String] = [STARTER_PACK, GEMS_SMALL, GEMS_LARGE, GOLD_CHEST, COINS_SMALL, COINS_LARGE]
+const MONTH_CARD: String = "month_card"
+const ORDER: Array[String] = [STARTER_PACK, MONTH_CARD, GEMS_SMALL, GEMS_LARGE, COINS_SMALL, COINS_LARGE, GOLD_CHEST]
 const ALREADY_OWNED_CODE: int = 7
 
 ## نام (کلید متن)، سکه، جم، نوع صندوق و مصرفی بودن هر محصول. عددها داده‌اند، نه منطق.
 const PRODUCTS: Dictionary = {
 	GEMS_SMALL: {"name": "SHOP_NAME_GEMS_SMALL", "coins": 0, "gems": 100, "chest": "", "consumable": true},
 	GEMS_LARGE: {"name": "SHOP_NAME_GEMS_LARGE", "coins": 0, "gems": 550, "chest": "", "consumable": true},
+	MONTH_CARD: {"name": "SHOP_NAME_MONTH_CARD", "coins": 0, "gems": 50, "chest": "", "consumable": true, "month": true},
 	COINS_SMALL: {"name": "SHOP_NAME_COINS_SMALL", "coins": 100, "gems": 0, "chest": "", "consumable": true},
 	COINS_LARGE: {"name": "SHOP_NAME_COINS_LARGE", "coins": 600, "gems": 0, "chest": "", "consumable": true},
 	GOLD_CHEST: {"name": "SHOP_NAME_GOLD_CHEST", "coins": 0, "gems": 0, "chest": "pack_l", "consumable": true},
@@ -69,12 +71,14 @@ static func pick_verifier() -> PurchaseVerifier:
 
 ## تکی بودن (بسته‌ی شروع) و جای خالی صندوق را نمی‌بیند؛ فقط جایزه را اعمال می‌کند.
 ## جایزه‌ی اعمال‌شده {"coins": int, "gems": int, "chest": String} یا {} اگر شناخته‌نشده یا جای صندوق نیست (بدون تغییر).
-static func grant(sku: String, profile: Profile) -> Dictionary:
+static func grant(sku: String, profile: Profile, now: int = -1) -> Dictionary:
 	if not PRODUCTS.has(sku) or not fits(sku, profile):
 		return {}
 	var product: Dictionary = PRODUCTS[sku]
 	profile.collection.coins += int(product["coins"])
 	profile.gems += int(product["gems"])
+	if product.get("month", false):
+		MonthCard.add(profile, now if now >= 0 else GameClock.now())
 	if product["chest"] != "":
 		profile.chests.add(product["chest"])
 	return {"coins": int(product["coins"]), "gems": int(product["gems"]), "chest": product["chest"]}
@@ -92,6 +96,27 @@ func skus() -> Array[String]:
 ## قیمت از درگاه یا "" وقتی در دسترس نیست.
 func price_of(sku: String) -> String:
 	return str(prices.get(sku, ""))
+
+
+## عدد داخل قیمت (رقم فارسی، عربی یا لاتین با جداکننده)؛ ۰ اگر عددی نباشد.
+static func amount_of(price: String) -> int:
+	var digits: String = ""
+	for c: String in price:
+		var at: int = maxi("۰۱۲۳۴۵۶۷۸۹".find(c), maxi("٠١٢٣٤٥٦٧٨٩".find(c), "0123456789".find(c)))
+		if at >= 0:
+			digits += str(at)
+	return digits.to_int()
+
+
+## بسته‌ی بزرگ نسبت به خرید همان مقدار با بسته‌ی کوچک چند درصد ارزان‌تر است؛ از قیمت‌های واقعی مایکت، ۰ اگر نباشد.
+func saving_percent(sku: String) -> int:
+	var small: String = {GEMS_LARGE: GEMS_SMALL, COINS_LARGE: COINS_SMALL}.get(sku, "")
+	if small == "":
+		return 0
+	var unit: String = "gems" if sku == GEMS_LARGE else "coins"
+	var full: float = float(amount_of(price_of(small))) * float(PRODUCTS[sku][unit]) / float(PRODUCTS[small][unit])
+	var paid: int = amount_of(price_of(sku))
+	return maxi(floori((1.0 - paid / full) * 100.0 + 0.001), 0) if full > 0.0 and paid > 0 else 0
 
 
 ## در حال خرید، بازیابی دستی یا بازیابی خودکارِ شروع برنامه (رابط باید منتظر بماند).

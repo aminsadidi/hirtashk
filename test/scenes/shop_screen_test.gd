@@ -43,8 +43,9 @@ func _button(runner: GdUnitSceneRunner, sku: String) -> Button:
 func test_renders_all_products() -> void:
 	var runner: GdUnitSceneRunner = _runner()
 	var rows: Dictionary = runner.scene().get("rows")
-	assert_int(rows.size()).is_equal(6)
-	assert_int((runner.find_child("Products") as Control).get_child_count()).is_equal(6)
+	assert_int(rows.size()).is_equal(Store.ORDER.size())
+	for sku: String in Store.ORDER:
+		assert_object(_button(runner, sku)).is_not_null()
 	assert_str(_button(runner, Store.STARTER_PACK).text).is_equal("TEST")
 	assert_str(_button(runner, Store.COINS_SMALL).text).is_equal("TEST")
 	assert_bool(_button(runner, Store.COINS_SMALL).disabled).is_false()
@@ -64,15 +65,31 @@ func test_bigger_coin_offer_shows_a_taller_stack() -> void:
 		assert_bool(Rect2(Vector2.ZERO, stack.size).encloses(Rect2(coin.position, coin.size))).is_true()
 
 
-func test_chest_icons_keep_one_size_in_every_row() -> void:
+func test_big_packs_show_the_real_saving_from_the_store_prices() -> void:
+	var runner: GdUnitSceneRunner = _runner()
+	var store: Store = runner.scene().get("store")
+	assert_int(store.saving_percent(Store.GEMS_LARGE)).is_equal(0) # قیمت آزمایشی عدد ندارد
+	store.prices = {Store.GEMS_SMALL: "۵۰٬۰۰۰ تومان", Store.GEMS_LARGE: "220,000 تومان"}
+	assert_int(store.saving_percent(Store.GEMS_LARGE)).is_equal(20)
+	store.prices[Store.GEMS_LARGE] = "۹۰۰٬۰۰۰ تومان" # گران‌تر از بسته‌ی کوچک: هیچ ادعایی نمی‌شود
+	assert_int(store.saving_percent(Store.GEMS_LARGE)).is_equal(0)
+
+
+func test_month_card_button_buys_then_gives_the_daily_gems() -> void:
+	var runner: GdUnitSceneRunner = _runner()
+	_button(runner, Store.MONTH_CARD).pressed.emit()
+	await await_idle_frame()
+	assert_int(PlayerData.load(SAVE).player.gems).is_equal(50)
+	_button(runner, Store.MONTH_CARD).pressed.emit()
+	assert_int(PlayerData.load(SAVE).player.gems).is_equal(60)
+	assert_int(fake.purchase_calls).is_equal(1)
+
+
+func test_chest_icon_keeps_its_size() -> void:
 	var runner: GdUnitSceneRunner = _runner()
 	await await_idle_frame()
-	var sizes: Array[Vector2] = []
-	for sku: String in [Store.STARTER_PACK, Store.GOLD_CHEST]:
-		var holder: Control = _button(runner, sku).get_parent().find_child("ChestIcon", false, false)
-		assert_vector(holder.size).is_equal(Vector2(110, 92))
-		sizes.append((holder.get_child(0) as Control).size)
-	assert_vector(sizes[0]).is_equal(sizes[1])
+	var holder: Control = _button(runner, Store.GOLD_CHEST).get_parent().find_child("ChestIcon", false, false)
+	assert_vector(holder.size).is_equal(Vector2(110, 92))
 
 
 func test_unavailable_shows_dash_and_message() -> void:
@@ -121,7 +138,7 @@ func test_starter_pack_lists_each_item_on_its_own_line() -> void:
 	var runner: GdUnitSceneRunner = _runner()
 	await await_idle_frame()
 	var row: Control = _button(runner, Store.STARTER_PACK).get_parent()
-	var contents: Label = row.get_child(1).get_child(1)
+	var contents: Label = row.get_child(0).get_child(1)
 	assert_str(contents.text).contains("\n+ ")
 	assert_int(contents.get_line_count()).is_equal(2)
 

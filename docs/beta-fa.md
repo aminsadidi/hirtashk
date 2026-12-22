@@ -26,6 +26,7 @@ base64 -w0 hirtashk-release.keystore > keystore.b64
 |---|---|---|
 | `coins_small` | مصرفی | ۱۰۰ سکه |
 | `coins_large` | مصرفی | ۶۰۰ سکه |
+| `month_card` | مصرفی | هدیه‌ی سیمرغ: ۵۰ جم همان لحظه و روزی ۱۰ جم تا ۳۰ روز |
 | `gems_small` | مصرفی | ۱۰۰ جم |
 | `gems_large` | مصرفی | ۵۵۰ جم |
 | `gold_chest` | مصرفی | یک صندوق طلایی |
