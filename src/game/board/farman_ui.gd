@@ -4,7 +4,9 @@ extends Control
 
 const GLOW: Color = Color(0.95, 0.78, 0.35)
 const DIM: Color = Color(0.45, 0.45, 0.45)
-const INFO_SECONDS: float = 2.5
+const INFO_SECONDS: float = 6.0 # توضیح فرمان را بشود در آرامش خواند
+const HINT_WIDE: float = 560.0
+const HINT_WRAP_CHARS: int = 36
 
 ## وضعیت انتخاب هدف یا صف فرمان عوض شد (تخته قفل کشیدن کارت‌ها را از نو می‌سنجد).
 signal targeting_changed
@@ -33,6 +35,7 @@ func setup(button: FarmanBar, renderer: BoardRenderer, columns: Array[Node]) -> 
 	z_index = 30
 	_hint = _make_panel()
 	_hint_label = Label.new()
+	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.add_child(_hint_label)
 	_picker = _make_panel()
 	_picker_list = VBoxContainer.new()
@@ -71,17 +74,24 @@ func _on_button() -> void:
 	if _busy:
 		return
 	targeting.press_button()
+	_redraw_and_note()
+
+
+## فرمان که در صف نشست، چند ثانیه توضیحش و راه برداشتنش دیده می‌شود.
+func _redraw_and_note() -> void:
 	_redraw()
+	if targeting.mode == FarmanTargeting.Mode.QUEUED:
+		_show_info(tr("FARMAN_QUEUED_HINT"))
 
 
 func _on_card(uid: int) -> void:
 	targeting.pick_card(uid)
-	_redraw()
+	_redraw_and_note()
 
 
 func _on_location(loc: int) -> void:
 	targeting.pick_location(loc)
-	_redraw()
+	_redraw_and_note()
 
 
 func _redraw() -> void:
@@ -104,7 +114,7 @@ func _redraw() -> void:
 
 
 func _glow_cards(uids: Array[int]) -> void:
-	_say(tr("FARMAN_HINT_CARD"))
+	_say(FarmanBar.description(_session) + "\n" + tr("FARMAN_HINT_CARD"))
 	for uid: int in _renderer.cards:
 		var card: BoardCard = _renderer.cards[uid] as BoardCard
 		if card == null or not is_instance_valid(card):
@@ -116,7 +126,7 @@ func _glow_cards(uids: Array[int]) -> void:
 
 
 func _glow_locations(locs: Array[int]) -> void:
-	_say(tr("FARMAN_HINT_LOCATION"))
+	_say(FarmanBar.description(_session) + "\n" + tr("FARMAN_HINT_LOCATION"))
 	for i: int in _columns.size():
 		var column: LocationColumn = _columns[i] as LocationColumn
 		if locs.has(i):
@@ -180,16 +190,19 @@ func _reset_dim() -> void:
 
 func _say(text: String) -> void:
 	_hint_label.text = text
+	var wide: bool = text.length() > HINT_WRAP_CHARS # متن بلند خط‌به‌خط می‌شود
+	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wide else TextServer.AUTOWRAP_OFF
+	_hint_label.custom_minimum_size.x = HINT_WIDE if wide else 0.0
 	_hint.show()
 	_hint.reset_size()
 	_hint.position = Vector2((size.x - _hint.size.x) / 2.0, _button.get_global_rect().end.y + 10.0 - global_position.y)
 
 
 ## توضیح فرمان با نگه‌داشتن دکمه؛ چند ثانیه می‌ماند.
-func _show_info() -> void:
+func _show_info(note: String = "") -> void:
 	_info_id += 1
 	var id: int = _info_id
-	_say(FarmanBar.description(_session))
+	_say(FarmanBar.description(_session) + "\n" + (note if note != "" else tr("FARMAN_WHEN")))
 	await get_tree().create_timer(INFO_SECONDS).timeout
 	if id == _info_id and not targeting.is_targeting():
 		_hint.hide()
