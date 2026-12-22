@@ -171,3 +171,59 @@ func test_portrait_khan_art_is_cropped_around_faces_not_sky() -> void:
 	var r: Vector4 = runner.scene().call("_art_rect", art, Vector2(300, 110))
 	assert_float(r.y + r.w * 0.5).is_equal_approx(0.36, 0.001) # مرکز برش در یک‌سوم بالا
 	assert_float(r.z).is_equal(1.0) # تمام پهنا
+
+
+## همه‌ی کنترل‌های دیدنی باید درون صفحه بمانند و روی هم نیفتند.
+func _assert_layout_valid(runner: GdUnitSceneRunner) -> void:
+	await await_idle_frame()
+	await await_idle_frame()
+	var screen: Rect2 = Rect2(Vector2.ZERO, runner.scene().get_viewport_rect().size)
+	var row: Control = runner.find_child("ChapterRow")
+	var column: Control = row.get_parent()
+	assert_bool(screen.encloses(column.get_global_rect().grow(-1.0))).is_true()
+	assert_bool(column.get_global_rect().encloses(row.get_global_rect().grow(-1.0))).is_true()
+	for name: String in ["PrevButton", "ChapterLabel", "NextButton"]:
+		var c: Control = runner.find_child(name)
+		assert_bool(row.get_global_rect().grow(1.0).encloses(c.get_global_rect())).is_true()
+	var prev_end: float = -1.0
+	var buttons: Array = runner.scene().get("khan_buttons")
+	for i: int in range(buttons.size() - 1, -1, -1): # از بالا (۷) به پایین (۱)
+		var r: Rect2 = (buttons[i] as Button).get_global_rect()
+		assert_bool(screen.encloses(r.grow(-1.0))).is_true()
+		assert_float(r.position.y).is_greater_equal(prev_end) # بدون هم‌پوشانی
+		prev_end = r.end.y
+	var back: Rect2 = (runner.find_child("BackButton") as Control).get_global_rect()
+	assert_float(prev_end).is_less_equal(back.position.y + 1.0)
+	assert_float(runner.find_child("ChapterLabel").get_global_rect().end.y).is_less_equal((runner.find_child("Path") as Control).get_global_rect().position.y)
+
+
+func test_switching_chapters_keeps_a_valid_layout_and_khan_list() -> void:
+	var runner: GdUnitSceneRunner = _map(3) # فصل ۲ و ۳ قفل‌اند: پیام قفل بلند است
+	var map: Control = runner.scene()
+	var next: Button = runner.find_child("NextButton")
+	var prev: Button = runner.find_child("PrevButton")
+	for step: Array in [[next, 1], [next, 2], [prev, 1], [prev, 0]]:
+		(step[0] as Button).pressed.emit()
+		await _assert_layout_valid(runner)
+		assert_int(map.get("chapter")).is_equal(step[1])
+		var story: StoryData = StoryData.load_index(step[1])
+		var buttons: Array = map.get("khan_buttons")
+		assert_int(buttons.size()).is_equal(7)
+		assert_int((runner.find_child("Path") as Node).get_child_count()).is_equal(7)
+		for i: int in 7:
+			assert_str((buttons[i] as Button).text).is_equal(str(story.khans[i]["title_fa"]))
+		assert_str((runner.find_child("Title") as Label).text).is_equal(story.title_fa)
+
+
+func test_quick_chapter_switching_does_not_decorate_removed_buttons() -> void:
+	var runner: GdUnitSceneRunner = _map(7)
+	var next: Button = runner.find_child("NextButton")
+	var prev: Button = runner.find_child("PrevButton")
+	next.pressed.emit()
+	prev.pressed.emit()
+	next.pressed.emit()
+	await await_idle_frame()
+	await await_idle_frame()
+	for b: Button in runner.scene().get("khan_buttons"):
+		assert_int(b.find_children("KhanArt", "", true, false).size()).is_less_equal(1)
+		assert_int(b.get_children().filter(func(c: Node) -> bool: return c is KhanBadge).size()).is_equal(1)

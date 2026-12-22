@@ -59,3 +59,15 @@ func test_light_effects_round_trip_and_default_off() -> void:
 	store.light_effects = true
 	store.save_to(PATH)
 	assert_bool(SettingsStore.load_from(PATH).light_effects).is_true()
+
+
+func test_collection_sort_round_trips_and_rejects_unknown_values() -> void:
+	var store: SettingsStore = SettingsStore.new()
+	assert_str(store.collection_sort).is_equal("level_desc")
+	store.collection_sort = "cost_asc"
+	store.save_to(PATH)
+	assert_str(SettingsStore.load_from(PATH).collection_sort).is_equal("cost_asc")
+	var file: ConfigFile = ConfigFile.new()
+	file.set_value("game", "collection_sort", "sideways")
+	file.save(PATH)
+	assert_str(SettingsStore.load_from(PATH).collection_sort).is_equal("level_desc")

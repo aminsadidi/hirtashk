@@ -4,10 +4,11 @@ extends GdUnitTestSuite
 const MENU: String = "res://scenes/menu/main_menu.tscn"
 const PATH: String = "user://daily_menu_test.json"
 const NOW: int = 20000 * 86400 + 3600
+const SETTINGS: String = "user://daily_menu_test_settings.cfg"
 
 
 func after_test() -> void:
-	for p: String in [PATH, PATH + ".bak", PATH + ".tmp"]:
+	for p: String in [PATH, PATH + ".bak", PATH + ".tmp", SETTINGS]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
 
@@ -20,7 +21,11 @@ func _menu(tutorial_done: bool, claimed_today: bool = false) -> GdUnitSceneRunne
 		DailyLogin.claim(d, NOW)
 	PlayerData.save(d, PATH)
 	var menu: Control = auto_free(load(MENU).instantiate())
+	var settings: SettingsStore = SettingsStore.new()
+	settings.tutorial_offered = true # بار اول مستقیم به آموزش نمی‌رود
+	settings.save_to(SETTINGS)
 	menu.set("save_path", PATH)
+	menu.set("settings_path", SETTINGS)
 	menu.set("now", NOW)
 	return scene_runner(menu)
 

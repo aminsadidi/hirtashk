@@ -151,8 +151,15 @@ func _style(b: Button, n: int) -> void:
 	_add_art.call_deferred(b, n, state)
 
 
+## دکمه‌ی فصلِ قبلی که هنگام جابه‌جایی فصل برداشته شده، تزئین دیرهنگام نمی‌گیرد.
+func _is_live(b: Button) -> bool:
+	return is_instance_valid(b) and b.get_parent() == _path
+
+
 ## «اینجایی»: مدال هیرتاشک کنار خوانِ جاری، در سمت خالی مسیر زیگزاگ، آرام بالا و پایین می‌رود.
 func _add_here_marker(b: Button) -> void:
+	if not _is_live(b):
+		return
 	var marker: CommanderMedallion = CommanderMedallion.make(HERE_SIZE)
 	marker.name = "HereMarker"
 	marker.set_commander("hirtashk")
@@ -189,7 +196,7 @@ static func _art_rect(art: Texture2D, box: Vector2) -> Vector4:
 
 ## نقاشی خوان پشت دکمه (بسته: سنگی تیره، جاری: برق طلایی، گذشته: فیروزه‌ای).
 func _add_art(b: Button, n: int, state: String) -> void:
-	if story.khans.size() < n or SettingsStore.light():
+	if not _is_live(b) or story.khans.size() < n or SettingsStore.light():
 		return
 	var art: Texture2D = khan_art(n)
 	if art == null:
@@ -245,6 +252,8 @@ func _add_art(b: Button, n: int, state: String) -> void:
 
 ## ستاره‌ی شماره در ابتدای دکمه (سمت راست)؛ متن از آن فاصله می‌گیرد.
 func _add_badge(b: Button, n: int, state: String) -> void:
+	if not _is_live(b):
+		return
 	var side: float = BADGE_BOSS if n == BOSS else BADGE
 	var badge: KhanBadge = KhanBadge.new(n, state, side)
 	b.add_child(badge)

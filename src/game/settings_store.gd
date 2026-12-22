@@ -4,8 +4,11 @@ extends RefCounted
 
 const DEFAULT_PATH: String = "user://settings.cfg"
 const MAX_VOLUME: int = 100
+const MODES: Array[String] = ["story", "offline", "online"]
 const _SECTION: String = "audio"
 const _GAME: String = "game"
+## ترتیب‌های مجاز فهرست «مجموعه»: <کلید>_<asc|desc>.
+const COLLECTION_SORTS: Array[String] = ["level_desc", "level_asc", "cost_asc", "cost_desc"]
 
 ## بلندی موسیقی، ۰ تا ۱۰۰.
 var music_volume: int = 80
@@ -17,6 +20,16 @@ var vibration: bool = true
 var light_effects: bool = false
 ## گزارش ناشناس خطا به سرور (متن خطا و نسخه‌ی بازی، بدون داده‌ی شخصی). پیش‌فرض خاموش: فقط با رضایت بازیکن.
 var error_reports: bool = false
+## حالت بازی انتخاب‌شده در منوی اصلی: "story" | "offline" | "online".
+var play_mode: String = "story"
+## آموزش بار اول یک‌بار به بازیکن پیشنهاد شده است (دیگر خودکار باز نمی‌شود).
+var tutorial_offered: bool = false
+
+## ترتیب کارت‌های صفحه‌ی مجموعه (یکی از COLLECTION_SORTS).
+var collection_sort: String = "level_desc"
+## کارت‌هایی که بازیکن در صفحه‌ی کارت‌ها دیده است (برای نقطه‌ی قرمز «کارت جدید»)؛ cards_seen_init=false یعنی هنوز مبنا ثبت نشده.
+var cards_seen: Array[String] = []
+var cards_seen_init: bool = false
 
 ## «جلوه‌های سبک» در حافظه، تا کارت‌ها و جلوه‌ها هر بار فایل تنظیمات را نخوانند (۱- = هنوز خوانده نشده).
 static var _light_cache: int = -1
@@ -35,6 +48,18 @@ static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
 		store.light_effects = light if typeof(light) == TYPE_BOOL else false
 		var rep: Variant = file.get_value(_GAME, "error_reports", false)
 		store.error_reports = rep if typeof(rep) == TYPE_BOOL else false
+		var mode: Variant = file.get_value(_GAME, "play_mode", "story")
+		store.play_mode = mode if typeof(mode) == TYPE_STRING and mode in MODES else "story"
+		var offered: Variant = file.get_value(_GAME, "tutorial_offered", false)
+		store.tutorial_offered = offered if typeof(offered) == TYPE_BOOL else false
+		var seen: Variant = file.get_value(_GAME, "cards_seen") if file.has_section_key(_GAME, "cards_seen") else null
+		store.cards_seen_init = seen is Array
+		if seen is Array:
+			for id: Variant in seen:
+				if id is String:
+					store.cards_seen.append(id)
+		var sort_key: Variant = file.get_value(_GAME, "collection_sort", "level_desc")
+		store.collection_sort = sort_key if typeof(sort_key) == TYPE_STRING and COLLECTION_SORTS.has(sort_key) else "level_desc"
 	return store
 
 
@@ -54,6 +79,11 @@ func save_to(path: String = DEFAULT_PATH) -> Error:
 	file.set_value(_GAME, "vibration", vibration)
 	file.set_value(_GAME, "light_effects", light_effects)
 	file.set_value(_GAME, "error_reports", error_reports)
+	file.set_value(_GAME, "play_mode", play_mode)
+	file.set_value(_GAME, "tutorial_offered", tutorial_offered)
+	file.set_value(_GAME, "collection_sort", collection_sort)
+	if cards_seen_init:
+		file.set_value(_GAME, "cards_seen", cards_seen)
 	return file.save(path)
 
 

@@ -5,17 +5,29 @@ const TUTORIAL: String = "res://scenes/tutorial/tutorial.tscn"
 const MISSIONS: String = "res://scenes/missions/missions_screen.tscn"
 const MENU: String = "res://scenes/menu/main_menu.tscn"
 const PATH: String = "user://tutorial_missions_test.json"
+const SETTINGS: String = "user://tutorial_missions_test_settings.cfg"
 const NOW: int = 20000 * 86400 + 5 * 3600
 
 
 func after_test() -> void:
-	for p: String in [PATH, PATH + ".bak", PATH + ".tmp"]:
+	for p: String in [PATH, PATH + ".bak", PATH + ".tmp", SETTINGS]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
 
 
 func _save(data: SaveData) -> void:
 	PlayerData.save(data, PATH)
+
+
+func _menu() -> Control:
+	var menu: Control = auto_free(load(MENU).instantiate())
+	var settings: SettingsStore = SettingsStore.new()
+	settings.tutorial_offered = true
+	settings.save_to(SETTINGS)
+	menu.set("save_path", PATH)
+	menu.set("settings_path", SETTINGS)
+	menu.set("now", NOW)
+	return menu
 
 
 func _tutorial() -> Control:
@@ -174,15 +186,12 @@ func test_save_data_fields_round_trip_and_lenient() -> void:
 	assert_dict(bad.missions).is_empty()
 
 
-func test_menu_new_buttons_and_banner() -> void:
-	var menu: Control = auto_free(load(MENU).instantiate())
-	menu.set("save_path", PATH)
-	menu.set("now", NOW)
+func test_menu_missions_entry_and_event_banner() -> void:
+	var menu: Control = _menu()
 	var runner: GdUnitSceneRunner = scene_runner(menu)
-	for n: String in ["MissionsButton", "TutorialButton"]:
-		var b: Button = runner.find_child(n)
-		assert_bool(b.disabled).is_false()
-		assert_int(b.pressed.get_connections().size()).is_equal(1)
+	var b: Button = runner.find_child("MissionsButton")
+	assert_bool(b.disabled).is_false()
+	assert_int(b.pressed.get_connections().size()).is_equal(1)
 	var db: ContentDb = PlayerData.content()
 	var name_fa: String = db.locations[WeeklyEvent.location_for(NOW, db)].name_fa
 	assert_str((runner.find_child("EventLabel") as Label).text).is_equal("رویداد هفته: %s — جایزه‌ی برد ۲۰ سکه" % name_fa)
@@ -191,8 +200,7 @@ func test_menu_new_buttons_and_banner() -> void:
 
 
 func test_story_button_opens_tutorial_until_done() -> void:
-	var menu: Control = auto_free(load(MENU).instantiate())
-	menu.set("save_path", PATH)
+	var menu: Control = _menu()
 	var runner: GdUnitSceneRunner = scene_runner(menu)
 	assert_bool(SaveStore.load_from(PATH).tutorial_done).is_false()
 	# منطق انتخاب: بدون ذخیره = آموزش، با tutorial_done = نقشه

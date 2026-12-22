@@ -80,11 +80,11 @@ CONTACT_TITLE,تماس با ما
 FARMAN_BANNER_FMT,فرمان %s!
 FARMAN_BTN_FMT,فرمان: %s
 FARMAN_CANCEL,لغو فرمان
-FARMAN_DESC_ARTEMISIA,یک کارت خودت را به سنگر دیگر ببر
-FARMAN_DESC_GORDAFARID,یک کارت حریف تا دو نوبت پنهان می‌شود
-FARMAN_DESC_HIRTASHK,یک کارت خودت +۲
-FARMAN_DESC_POURYA_VALI,همه‌ی کارت‌های ۱ و ۲ فرّی‌ات +۱
-FARMAN_DESC_ZAL,همه‌ی کارت‌های اسطوره‌ای‌ات +۱
+FARMAN_DESC_ARTEMISIA,"یک کارت روی زمینِ خودت را انتخاب می‌کنی و به سنگر دیگری که جا دارد می‌بری (سنگر قفل‌شده نمی‌شود)"
+FARMAN_DESC_GORDAFARID,"یک کارت روی زمینِ حریف را انتخاب می‌کنی؛ همین نوبت و دو نوبت بعد از کار می‌افتد: قدرت و توانایی‌اش حساب نمی‌شود"
+FARMAN_DESC_HIRTASHK,"یک کارت روی زمینِ خودت را انتخاب می‌کنی؛ ۲ قدرت دائمی می‌گیرد (کارتی که همین نوبت می‌گذاری هم می‌شود)"
+FARMAN_DESC_POURYA_VALI,"۱ قدرت دائمی به همه‌ی کارت‌های روی زمینِ تو با هزینه‌ی ۲ یا کمتر می‌دهد (کارت‌های توی دست حساب نمی‌شوند)"
+FARMAN_DESC_ZAL,"۱ قدرت دائمی به همه‌ی کارت‌های اسطوره‌ای روی زمینِ تو می‌دهد (کارت‌های توی دست حساب نمی‌شوند)"
 FARMAN_FIZZLED,فرمان بی‌اثر شد
 FARMAN_GRAVE_ITEM_FMT,%s · قدرت %s
 FARMAN_HINT_CARD,یک کارت را انتخاب کن
@@ -189,14 +189,14 @@ HIRTASHK_AGE_NEWBORN,نوزاد
 HIRTASHK_AGE_TEEN,نوجوان
 HIRTASHK_AGE_YOUNG,جوان
 HIRTASHK_AGE_SAGE,خردمند
-COMMANDER_DESC_HIRTASHK,فرمانش از نامه‌ی مجهز می‌آید
-COMMANDER_DESC_GORDAFARID,یک کارت رو‌شده‌ی حریف را دو نوبت از کار می‌اندازد
-COMMANDER_DESC_POURYA_VALI,یک قدرت به همه‌ی کارت‌های تو با هزینه‌ی ۲ یا کمتر می‌دهد
-COMMANDER_DESC_ARTEMISIA,یکی از کارت‌هایت را به سنگر دیگر می‌برد
-COMMANDER_DESC_ZAL,یک قدرت به همه‌ی کارت‌های اسطوره‌ای تو می‌دهد
-LETTER_DESC_SIMORGH_LETTER,دو قدرت به یک کارت دلخواه تو می‌دهد
-LETTER_DESC_KAVEH_LETTER,یک قدرت به همه‌ی کارت‌های تو با هزینه‌ی ۳ یا کمتر می‌دهد
-LETTER_DESC_ROSTAM_LETTER,یک قدرت به همه‌ی قهرمان‌های تو می‌دهد
+COMMANDER_DESC_HIRTASHK,"فرمانش به نامه‌ی مجهزش بستگی دارد (پایین عوضش کن). نامه‌ی مجهز تو: %s"
+COMMANDER_DESC_GORDAFARID,"یک کارت روی زمینِ حریف را انتخاب می‌کنی؛ همین نوبت و دو نوبت بعد از کار می‌افتد: قدرت و توانایی‌اش حساب نمی‌شود"
+COMMANDER_DESC_POURYA_VALI,"۱ قدرت دائمی به همه‌ی کارت‌های روی زمینِ تو با هزینه‌ی ۲ یا کمتر می‌دهد (کارت‌های توی دست حساب نمی‌شوند)"
+COMMANDER_DESC_ARTEMISIA,"یک کارت روی زمینِ خودت را انتخاب می‌کنی و به سنگر دیگری که جا دارد می‌بری (سنگر قفل‌شده نمی‌شود)"
+COMMANDER_DESC_ZAL,"۱ قدرت دائمی به همه‌ی کارت‌های اسطوره‌ای روی زمینِ تو می‌دهد (کارت‌های توی دست حساب نمی‌شوند)"
+LETTER_DESC_SIMORGH_LETTER,"یک کارت روی زمینِ خودت را انتخاب می‌کنی؛ ۲ قدرت دائمی می‌گیرد (کارتی که همین نوبت می‌گذاری هم می‌شود)"
+LETTER_DESC_KAVEH_LETTER,"۱ قدرت دائمی به همه‌ی کارت‌های روی زمینِ تو با هزینه‌ی ۳ یا کمتر می‌دهد (کارت‌های توی دست حساب نمی‌شوند)"
+LETTER_DESC_ROSTAM_LETTER,"۱ قدرت دائمی به همه‌ی قهرمان‌های روی زمینِ تو می‌دهد (کارت‌های توی دست حساب نمی‌شوند)"
 BOARD_OPPONENT_READY,حریف آماده است
 BOARD_WAITING_OPPONENT,منتظر حریف…
 MENU_ONLINE,بازی آنلاین
@@ -312,3 +312,47 @@ ABOUT_PRIVACY_BODY,"هیرتاشک برای بازی به هیچ اطلاعات 
 همه‌ی خریدها فقط از طریق مایکت است و اطلاعات پرداخت به ما داده نمی‌شود. بازی تبلیغ نشان نمی‌دهد و فقط دسترسی اینترنت، لرزش و پرداخت مایکت را دارد."
 ABOUT_LICENSES_TITLE,"لایسنس‌ها"
 ABOUT_LICENSES_INTRO,"هیرتاشک با موتور آزاد گودو ساخته شده و از این افزونه‌ها و فونت‌های آزاد استفاده می‌کند. متن کامل لایسنس هر کدام در ادامه آمده است."
+<<<<<<< HEAD
+HOME_TAB_CARDS,کارت‌ها
+HOME_TAB_HOME,خانه
+HOME_TAB_SHOP,فروشگاه
+HOME_MODE_STORY,داستان
+HOME_MODE_OFFLINE,با ربات
+HOME_MODE_ONLINE,آنلاین
+HOME_BATTLE_STORY,نبرد داستانی
+HOME_BATTLE_OFFLINE,نبرد با ربات
+HOME_BATTLE_ONLINE,نبرد آنلاین
+HOME_ONLINE_UNAVAILABLE,بازی آنلاین فعلاً در دسترس نیست
+HOME_RATING_FMT,امتیاز %s
+HOME_EVENT_NONE,رویدادی فعال نیست
+HOME_EVENT_NONE_HINT,رویداد بعدی به‌زودی اعلام می‌شود
+HOME_EVENT_TOAST_FMT,رویداد هفته: %s
+HOME_MISSIONS_TITLE,مأموریت‌های روزانه
+HOME_CHEST_EMPTY,خالی
+HOME_CHEST_EMPTY_TOAST,جایگاه خالی است؛ با هر برد یک صندوق می‌گیری
+HOME_CHEST_BUSY,صندوق دیگری در حال باز شدن است
+HOME_CHEST_STARTED,باز شدن صندوق شروع شد
+HOME_CHEST_LEFT_FMT,%s تا باز شدن مانده
+HOME_CHEST_LOCKED,قفل‌شده
+HOME_CHEST_READY,باز کن!
+HOME_REWARD_SKIP,برای رد کردن بزن
+HOME_MENU_TITLE,منو
+HOME_MENU_LEADERBOARD,جدول برترین‌ها
+HOME_MENU_ABOUT,درباره‌ی بازی
+HOME_MENU_RESTORE,بازیابی خریدها
+HOME_QUIT_CONFIRM,از بازی خارج می‌شوی؟
+HOME_REPLAY_TUTORIAL,تماشای دوباره‌ی آموزش
+=======
+COLLECTION_SORT_BY,ترتیب:
+COLLECTION_SORT_LEVEL,سطح
+COLLECTION_SORT_COST,هزینه
+COLLECTION_LOCKED_CELL,قفل‌شده
+COLLECTION_LOCKED_NAME_FMT,%s  (قفل‌شده)
+COLLECTION_LOCKED_NOT_IN_DECK,تا به‌دستش نیاوری در دسته جا نمی‌گیرد
+COLLECTION_HOW_TO_GET_FMT,"هنوز این کارت را نداری. از صندوق‌های جایزه‌ی برد در می‌آید؛ شانس کارت %s در هر بار باز کردن صندوق ٪%s است."
+COLLECTION_PITY_FMT,"اگر %s صندوق پشت‌سرهم افسانه‌ای نیاید، صندوق بعدی افسانه‌ای دارد."
+COLLECTION_DECK_HINT_FULL,برای عوض کردن: اول یک کارت از دسته بردار
+COLLECTION_DECK_HINT_FMT,"%s کارت دیگر به دسته اضافه کن"
+FARMAN_WHEN,"فرمان فقط یک بار در هر بازی و رایگان است. هر نوبت می‌توانی بزنی؛ اثرش بعد از رو شدن کارت‌های همان نوبت اجرا می‌شود و کارت‌های همان نوبتت هم شامل می‌شوند."
+FARMAN_QUEUED_HINT,"فرمان ثبت شد و با پایان نوبت اجرا می‌شود. برای برداشتنش دکمه را دوباره بزن."
+>>>>>>> task/bug-list

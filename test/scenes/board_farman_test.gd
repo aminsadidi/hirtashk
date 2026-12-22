@@ -129,3 +129,21 @@ func test_description_keys_exist_for_all_commanders() -> void:
 	for id: String in ["hirtashk", "gordafarid", "pourya_vali", "artemisia", "zal"]:
 		var key: String = "FARMAN_DESC_" + id.to_upper()
 		assert_str(tr(key)).is_not_equal(key)
+
+
+func test_targeting_hint_explains_the_farman_and_queued_note_follows() -> void:
+	var ctx: Array = await _setup("hirtashk")
+	var board: Board = ctx[1]
+	_play_first(board, ctx[2])
+	await await_millis(100)
+	var button: FarmanBar = board.find_child("FarmanButton", true, false) as FarmanBar
+	var ui: FarmanUi = board.get_node_or_null("FarmanUi") as FarmanUi
+	if ui == null:
+		ui = board.find_children("*", "FarmanUi", true, false)[0] as FarmanUi
+	button.pressed.emit()
+	await await_millis(50)
+	var hint: Label = ui._hint_label
+	assert_str(hint.text).contains(tr("FARMAN_DESC_HIRTASHK")).contains(tr("FARMAN_HINT_CARD"))
+	_overlays(board)[0].pressed.emit()
+	await await_millis(50)
+	assert_str(hint.text).contains(tr("FARMAN_QUEUED_HINT"))
