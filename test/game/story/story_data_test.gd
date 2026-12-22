@@ -128,10 +128,10 @@ func test_story_session_exposes_taunts() -> void:
 
 func test_chapter_list_loads_in_order() -> void:
 	var paths: Array[String] = StoryData.chapter_paths()
-	assert_int(paths.size()).is_equal(3)
+	assert_int(paths.size()).is_equal(4)
 	assert_str(paths[0]).is_equal(StoryData.CHAPTER_1)
 	assert_int(SaveData.MAX_KHAN).is_equal(paths.size() * StoryData.KHAN_COUNT)
-	assert_array(StoryData.load_index(3).errors).is_not_empty()
+	assert_array(StoryData.load_index(4).errors).is_not_empty()
 
 
 func test_chapter_2_validates_against_content_db() -> void:
@@ -214,7 +214,25 @@ func test_khan_14_opens_chapter_3_and_21_finishes_it() -> void:
 	StoryRun.apply_result(save, 21, true)
 	assert_int(save.story_khan).is_equal(21)
 	StoryRun.apply_result(save, 21, true)
+	assert_int(save.story_khan).is_equal(21) # بردِ دوباره چیزی باز نمی‌کند
+
+
+func test_last_chapter_is_valid_and_ends_with_the_farr_thief() -> void:
+	var story: StoryData = StoryData.load_index(3)
+	assert_array(story.errors).is_empty()
+	assert_bool(story.is_boss(7)).is_true()
+	assert_str(story.khans[6]["title_fa"]).is_equal("دزدِ فرّ")
+	var last: int = 0
+	for n: int in range(1, 8):
+		assert_int(story.base_level(n)).is_greater_equal(last)
+		last = story.base_level(n)
+	var save: SaveData = SaveData.new()
+	save.story_khan = 27
+	assert_int(StoryRun.apply_result(save, 28, true, 0, true)).is_equal(StoryRun.BOSS_GEMS)
 	assert_int(save.story_khan).is_equal(SaveData.MAX_KHAN)
+	StoryRun.apply_result(save, 28, true)
+	assert_int(save.story_khan).is_equal(SaveData.MAX_KHAN)
+	StoryRun.just_won = 0
 
 
 func test_chapter_3_khan_makes_story_session() -> void:

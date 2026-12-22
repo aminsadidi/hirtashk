@@ -98,7 +98,7 @@ func _build(next: int) -> void:
 				_add("fg%d" % i, _card(CUTS[i], "_fg.webp"), 1.0, Vector2(0.5, 0.5), 1.5).fx("sway", 0.004)
 			_particles(Color(1.0, 0.7, 0.35), 40, Vector2(1, -0.5), 260.0, Vector2(0.5, 0.6))
 		Shot.THIEF:
-			_add("cave", _location("white_div_cave", ".jpg"), 0.2).fx("grade", Color(0.42, 0.34, 0.62))
+			_add("hall", _prologue("farr_thief_bg.jpg"), 0.2).fx("grade", Color(0.62, 0.55, 0.8))
 			_add("white_div", _prologue("white_div_fg.webp"), 0.35, Vector2(0.13, 0.27), 1.15).fx("fade_bottom", 1.0)
 			_add("zahhak", _prologue("zahhak_fg.webp"), 0.35, Vector2(0.88, 0.25), 1.05).fx("fade_bottom", 1.0)
 			_add("thief", _prologue("farr_thief_fg.webp"), 0.7, Vector2(0.5, 0.45), 1.3).fx("sway", 0.008)

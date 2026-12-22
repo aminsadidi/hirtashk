@@ -1,0 +1,218 @@
+{
+ "id": "chapter_4",
+ "title_fa": "دزدِ فرّ",
+ "khans": [
+  {
+   "id": "c4_khan_1",
+   "title_fa": "شهرِ بی‌نام",
+   "intro_fa": "هیرتاشک به شهری می‌رسد که رنگ از دیوارهایش رفته است. مردم نام خودشان را هم به یاد ندارند و نگهبانان دزدِ فرّ راه را بسته‌اند.",
+   "bot": "greedy",
+   "level": 5,
+   "commander": "pourya_vali",
+   "deck": [
+    "javidan",
+    "shapur",
+    "yaqub_leys",
+    "ariobarzan",
+    "anushirvan",
+    "elephant_rider",
+    "topchi",
+    "simorgh",
+    "shah_abbas",
+    "nader_shah",
+    "kourosh",
+    "esfandiyar"
+   ],
+   "locations": [
+    "takht_jamshid",
+    "arg_bam",
+    "bisotun"
+   ],
+   "win_fa": "هیرتاشک نام‌ها را یکی‌یکی بلند خواند و رنگ به شهر برگشت."
+  },
+  {
+   "id": "c4_khan_2",
+   "title_fa": "تالارِ نقش‌های خاکستری",
+   "intro_fa": "در تالاری بزرگ، نقاشیِ پهلوانان بر دیوارهاست، اما نورشان رشته‌رشته به تاریکی کشیده می‌شود. باید پیش از خاموشیِ آخرین نقش رسید.",
+   "bot": "greedy",
+   "level": 5,
+   "commander": "artemisia",
+   "deck": [
+    "rostam",
+    "dariush",
+    "elephant_rider",
+    "sohrab",
+    "esfandiyar",
+    "kourosh",
+    "nader_shah",
+    "topchi",
+    "divband",
+    "simorgh",
+    "yaqub_leys",
+    "anushirvan"
+   ],
+   "locations": [
+    "takht_jamshid",
+    "tange_pars",
+    "bisotun"
+   ],
+   "win_fa": "رشته‌های نور برگشتند و نقش‌ها دوباره جان گرفتند."
+  },
+  {
+   "id": "c4_khan_3",
+   "title_fa": "بازگشتِ دیو سپید",
+   "intro_fa": "دزدِ فرّ شکستِ دیو سپید را از یادها برده و او دوباره برخاسته است؛ خشمگین‌تر از همیشه.",
+   "bot": "hard",
+   "level": 6,
+   "commander": "hirtashk",
+   "deck": [
+    "elephant_rider",
+    "dariush",
+    "fereydun",
+    "sohrab",
+    "esfandiyar",
+    "kourosh",
+    "nader_shah",
+    "topchi",
+    "simorgh",
+    "shah_abbas",
+    "yaqub_leys",
+    "divband"
+   ],
+   "locations": [
+    "white_div_cave",
+    "arg_bam",
+    "damavand"
+   ],
+   "win_fa": "دیو سپید فرو افتاد و این بار همه به یاد سپردند چرا."
+  },
+  {
+   "id": "c4_khan_4",
+   "title_fa": "زنجیرِ گسسته",
+   "intro_fa": "وقتی کسی زنجیرِ دماوند را به یاد نیاورد، زنجیر باز شد. ضحاک بر دامنه‌ی کوه ایستاده و راه را بسته است.",
+   "bot": "hard",
+   "level": 6,
+   "commander": "zal",
+   "deck": [
+    "rostam",
+    "dariush",
+    "elephant_rider",
+    "sohrab",
+    "esfandiyar",
+    "kourosh",
+    "nader_shah",
+    "topchi",
+    "divband",
+    "simorgh",
+    "yaqub_leys",
+    "anushirvan"
+   ],
+   "locations": [
+    "damavand",
+    "bisotun",
+    "kavir_lut"
+   ],
+   "win_fa": "نامِ فریدون بر کوه پیچید و زنجیر دوباره بسته شد."
+  },
+  {
+   "id": "c4_khan_5",
+   "title_fa": "سایه‌ی رستم",
+   "intro_fa": "پهلوانی خاکستری راه را گرفته است. چهره‌ی رستم را دارد، اما چشم‌هایش هیچ‌کس را نمی‌شناسند.",
+   "bot": "hard",
+   "level": 7,
+   "commander": "gordafarid",
+   "deck": [
+    "rostam",
+    "sohrab",
+    "rakhsh",
+    "esfandiyar",
+    "fereydun",
+    "simorgh",
+    "arash",
+    "divband",
+    "tahmineh",
+    "zurkhaneh_pahlavan",
+    "ayyar",
+    "elephant_rider"
+   ],
+   "locations": [
+    "kavir_lut",
+    "takht_jamshid",
+    "damavand"
+   ],
+   "taunts": {
+    "start": "من کیستم؟ هیچ‌کس به یاد ندارد.",
+    "losing": "این نام... یک جا شنیده بودمش.",
+    "winning": "سایه‌ها هیچ‌وقت خسته نمی‌شوند."
+   },
+   "win_fa": "سایه نامِ خودش را شنید، لبخند زد و در نور محو شد."
+  },
+  {
+   "id": "c4_khan_6",
+   "title_fa": "دروازه‌ی کتاب",
+   "intro_fa": "پشت این دروازه، آخرین ورقِ کتابِ یاد پنهان است. دزدِ فرّ همه‌ی یارانش را به پاسداری آن گماشته است.",
+   "bot": "hard",
+   "level": 7,
+   "commander": "artemisia",
+   "deck": [
+    "javidan",
+    "shapur",
+    "yaqub_leys",
+    "ariobarzan",
+    "anushirvan",
+    "elephant_rider",
+    "topchi",
+    "simorgh",
+    "shah_abbas",
+    "nader_shah",
+    "kourosh",
+    "esfandiyar"
+   ],
+   "locations": [
+    "takht_jamshid",
+    "arg_bam",
+    "tange_pars"
+   ],
+   "taunts": {
+    "start": "از این دروازه هیچ نامی رد نمی‌شود.",
+    "losing": "چطور همه‌ی این نام‌ها را به یاد داری؟",
+    "winning": "برگرد کودک، پیش از آنکه خودت هم فراموش شوی."
+   },
+   "win_fa": "دروازه باز شد. آخرین ورق سفید بود و تنها یک نقاب بر آن کشیده بودند."
+  },
+  {
+   "id": "c4_khan_7",
+   "title_fa": "دزدِ فرّ",
+   "intro_fa": "دزدِ فرّ با شیشه‌ای پر از نورِ پهلوانان روبه‌رویت ایستاده است. این آخرین نبرد است؛ همه‌ی نام‌ها چشم به تو دارند.",
+   "bot": "hard",
+   "level": 9,
+   "commander": "pourya_vali",
+   "deck": [
+    "rostam",
+    "sohrab",
+    "rakhsh",
+    "esfandiyar",
+    "fereydun",
+    "simorgh",
+    "arash",
+    "divband",
+    "tahmineh",
+    "zurkhaneh_pahlavan",
+    "ayyar",
+    "elephant_rider"
+   ],
+   "locations": [
+    "takht_jamshid",
+    "damavand",
+    "kavir_lut"
+   ],
+   "boss": true,
+   "taunts": {
+    "start": "نامت را هم از تو می‌گیرم، هیرتاشک.",
+    "losing": "نه... نورشان دارد به تو برمی‌گردد!",
+    "winning": "ببین چه آسان فراموش می‌شوند."
+   },
+   "win_fa": "شیشه شکست و نورِ همه‌ی پهلوانان به کتاب برگشت. کتابِ یاد کامل شد."
+  }
+ ]
+}
