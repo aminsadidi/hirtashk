@@ -12,6 +12,8 @@ const GREY: Color = Color(0.62, 0.64, 0.74)
 var save: SaveData
 var save_path: String = ""
 var pages: Dictionary = {} # شناسه -> Button
+var _art: Dictionary = {} # مسیر -> نقاشی خوانده‌شده
+var _frames: Dictionary = {} # مسیر -> TextureRect منتظر
 
 @onready var _list: VBoxContainer = %List
 @onready var _status: Label = %StatusLabel
@@ -26,6 +28,10 @@ func _ready() -> void:
 	UiMotion.add_press_bounce(_back)
 	_rules.text = tr("BOOK_RULES_FMT") % Fa.digits(HeroBook.NEED)
 	_build()
+	var warmup: ArtWarmup = ArtWarmup.new() # نقاشی‌ها یکی‌یکی پدیدار می‌شوند، به جای مکث هنگام باز شدن
+	warmup.loaded.connect(_show_art)
+	add_child(warmup)
+	warmup.start(Array(_frames.keys(), TYPE_STRING, "", null))
 	UiMotion.play_intro([%Title, _status, _rules, _scroll, _back])
 
 
@@ -48,6 +54,7 @@ func _build() -> void:
 		_list.remove_child(c)
 		c.queue_free()
 	pages.clear()
+	_frames.clear()
 	var s: Dictionary = HeroBook.state(save.missions)
 	var ids: Array[String] = heroes()
 	var living: int = ids.filter(func(id: String) -> bool: return HeroBook.alive(s, id)).size()
@@ -73,7 +80,9 @@ func _page(id: String, s: Dictionary) -> Button:
 	page.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	for layer: String in ["bg", "fg"]:
 		var art: TextureRect = TextureRect.new()
-		art.texture = CardLook.tier_art(id, 1, layer)
+		var path: String = CardLook.tier_art_path(id, 1, layer)
+		art.texture = _art.get(path)
+		_frames[path] = art
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -113,6 +122,14 @@ func _page(id: String, s: Dictionary) -> Button:
 		UiMotion.nudge(page, true)
 	pages[id] = page
 	return page
+
+
+func _show_art(path: String, art: Texture2D) -> void:
+	_art[path] = art
+	var frame: TextureRect = _frames[path]
+	frame.texture = art
+	frame.modulate.a = 0.0
+	frame.create_tween().tween_property(frame, "modulate:a", 1.0, 0.25)
 
 
 func take(id: String) -> void:
