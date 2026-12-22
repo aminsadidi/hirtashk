@@ -19,8 +19,6 @@ const HERE_SIZE: float = 76.0
 const INTRO_ART_HEIGHT: float = 190.0
 const HERE_GAP: float = 14.0
 const HERE_BOB: float = 6.0
-const BOSS_EDGE: Color = Color(0.95, 0.32, 0.22)
-const BOSS_BG: Color = Color(0.16, 0.04, 0.06)
 const BOSS_TITLE: Color = Color(1.0, 0.55, 0.42)
 
 ## پیشرفت بازیکن؛ اگر پیش از ورود به صحنه ست نشود از فایل ذخیره خوانده می‌شود.
@@ -287,13 +285,7 @@ func _style_boss_intro(boss: bool) -> void:
 	_intro_title.remove_theme_color_override("font_color")
 	if not boss:
 		return
-	var style: StyleBoxFlat = (_panel.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
-	style.border_color = BOSS_EDGE
-	style.set_border_width_all(4)
-	style.shadow_color = Color(BOSS_EDGE, 0.5)
-	style.shadow_size = 22
-	style.bg_color = BOSS_BG
-	_panel.add_theme_stylebox_override("panel", style)
+	_panel.add_theme_stylebox_override("panel", PlaqueBox.panel("panel_boss", _panel.get_theme_stylebox("panel")))
 	_intro_title.add_theme_color_override("font_color", BOSS_TITLE)
 
 

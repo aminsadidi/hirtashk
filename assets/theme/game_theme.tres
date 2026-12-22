@@ -1,93 +1,55 @@
 [gd_resource type="Theme" format=3]
 
+[ext_resource type="Script" path="res://src/game/ui/plaque_box.gd" id="plaque_box"]
+[ext_resource type="Texture2D" path="res://assets/ui/plaques/gold.png" id="pl_gold"]
+[ext_resource type="Texture2D" path="res://assets/ui/plaques/gold_down.png" id="pl_gold_down"]
+[ext_resource type="Texture2D" path="res://assets/ui/plaques/gold_hover.png" id="pl_gold_hover"]
+[ext_resource type="Texture2D" path="res://assets/ui/plaques/lapis.png" id="pl_lapis"]
+[ext_resource type="Texture2D" path="res://assets/ui/plaques/lapis_down.png" id="pl_lapis_down"]
+[ext_resource type="Texture2D" path="res://assets/ui/plaques/lapis_hover.png" id="pl_lapis_hover"]
+[ext_resource type="Texture2D" path="res://assets/ui/plaques/off.png" id="pl_off"]
+[ext_resource type="Texture2D" path="res://assets/ui/plaques/panel.png" id="pl_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/plaques/red.png" id="pl_red"]
 [ext_resource type="FontFile" path="res://assets/fonts/lalezar/Lalezar-Regular.ttf" id="lalezar"]
 [ext_resource type="FontFile" path="res://assets/fonts/vazirmatn/Vazirmatn-Medium.ttf" id="vazir"]
 [ext_resource type="Texture2D" path="res://assets/theme/switch_on.png" id="switch_on"]
 [ext_resource type="Texture2D" path="res://assets/theme/switch_off.png" id="switch_off"]
 
-[sub_resource type="StyleBoxFlat" id="btn_normal"]
-skew = Vector2(0.18, 0)
+[sub_resource type="StyleBox" id="btn_normal"]
+script = ExtResource("plaque_box")
+texture = ExtResource("pl_lapis")
+corner = 40.0
 content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
 content_margin_bottom = 20.0
-bg_color = Color(0.15, 0.2, 0.45, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.95, 0.71, 0.27, 1)
-corner_radius_top_left = 26
-corner_radius_top_right = 26
-corner_radius_bottom_right = 26
-corner_radius_bottom_left = 26
-shadow_color = Color(0.05, 0.06, 0.16, 1)
-shadow_size = 1
-shadow_offset = Vector2(0, 7)
-anti_aliasing_size = 1.5
 
-[sub_resource type="StyleBoxFlat" id="btn_hover"]
-skew = Vector2(0.18, 0)
+[sub_resource type="StyleBox" id="btn_hover"]
+script = ExtResource("plaque_box")
+texture = ExtResource("pl_lapis_hover")
+corner = 40.0
 content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
 content_margin_bottom = 20.0
-bg_color = Color(0.19, 0.25, 0.53, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.82, 0.42, 1)
-corner_radius_top_left = 26
-corner_radius_top_right = 26
-corner_radius_bottom_right = 26
-corner_radius_bottom_left = 26
-shadow_color = Color(0.05, 0.06, 0.16, 1)
-shadow_size = 1
-shadow_offset = Vector2(0, 7)
-anti_aliasing_size = 1.5
 
-[sub_resource type="StyleBoxFlat" id="btn_pressed"]
-skew = Vector2(0.18, 0)
+[sub_resource type="StyleBox" id="btn_pressed"]
+script = ExtResource("plaque_box")
+texture = ExtResource("pl_lapis_down")
+corner = 40.0
 content_margin_left = 24.0
 content_margin_top = 19.0
 content_margin_right = 24.0
 content_margin_bottom = 15.0
-bg_color = Color(0.11, 0.15, 0.36, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.62, 0.4, 0.12, 1)
-corner_radius_top_left = 26
-corner_radius_top_right = 26
-corner_radius_bottom_right = 26
-corner_radius_bottom_left = 26
-shadow_color = Color(0.05, 0.06, 0.16, 1)
-shadow_size = 1
-shadow_offset = Vector2(0, 2)
-anti_aliasing_size = 1.5
 
-[sub_resource type="StyleBoxFlat" id="btn_disabled"]
-skew = Vector2(0.18, 0)
+[sub_resource type="StyleBox" id="btn_disabled"]
+script = ExtResource("plaque_box")
+texture = ExtResource("pl_off")
+corner = 40.0
 content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
 content_margin_bottom = 20.0
-bg_color = Color(0.17, 0.19, 0.27, 0.9)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.33, 0.36, 0.46, 1)
-corner_radius_top_left = 26
-corner_radius_top_right = 26
-corner_radius_bottom_right = 26
-corner_radius_bottom_left = 26
-shadow_color = Color(0.06, 0.07, 0.11, 1)
-shadow_size = 1
-shadow_offset = Vector2(0, 4)
-anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="btn_focus"]
 skew = Vector2(0.18, 0)
@@ -107,88 +69,41 @@ corner_radius_bottom_right = 26
 corner_radius_bottom_left = 26
 anti_aliasing_size = 1.5
 
-[sub_resource type="StyleBoxFlat" id="pri_normal"]
-skew = Vector2(0.18, 0)
+[sub_resource type="StyleBox" id="pri_normal"]
+script = ExtResource("plaque_box")
+texture = ExtResource("pl_gold")
+corner = 40.0
 content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
 content_margin_bottom = 20.0
-bg_color = Color(0.95, 0.67, 0.18, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.95, 0.71, 0.27, 1)
-corner_radius_top_left = 26
-corner_radius_top_right = 26
-corner_radius_bottom_right = 26
-corner_radius_bottom_left = 26
-shadow_color = Color(0.42, 0.23, 0.02, 1)
-shadow_size = 1
-shadow_offset = Vector2(0, 7)
-anti_aliasing_size = 1.5
 
-[sub_resource type="StyleBoxFlat" id="pri_hover"]
-skew = Vector2(0.18, 0)
+[sub_resource type="StyleBox" id="pri_hover"]
+script = ExtResource("plaque_box")
+texture = ExtResource("pl_gold_hover")
+corner = 40.0
 content_margin_left = 24.0
 content_margin_top = 14.0
 content_margin_right = 24.0
 content_margin_bottom = 20.0
-bg_color = Color(1, 0.77, 0.3, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.82, 0.42, 1)
-corner_radius_top_left = 26
-corner_radius_top_right = 26
-corner_radius_bottom_right = 26
-corner_radius_bottom_left = 26
-shadow_color = Color(0.42, 0.23, 0.02, 1)
-shadow_size = 1
-shadow_offset = Vector2(0, 7)
-anti_aliasing_size = 1.5
 
-[sub_resource type="StyleBoxFlat" id="pri_pressed"]
-skew = Vector2(0.18, 0)
+[sub_resource type="StyleBox" id="pri_pressed"]
+script = ExtResource("plaque_box")
+texture = ExtResource("pl_gold_down")
+corner = 40.0
 content_margin_left = 24.0
 content_margin_top = 19.0
 content_margin_right = 24.0
 content_margin_bottom = 15.0
-bg_color = Color(0.82, 0.55, 0.12, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.62, 0.4, 0.12, 1)
-corner_radius_top_left = 26
-corner_radius_top_right = 26
-corner_radius_bottom_right = 26
-corner_radius_bottom_left = 26
-shadow_color = Color(0.42, 0.23, 0.02, 1)
-shadow_size = 1
-shadow_offset = Vector2(0, 2)
-anti_aliasing_size = 1.5
 
-[sub_resource type="StyleBoxFlat" id="panel"]
+[sub_resource type="StyleBox" id="panel"]
+script = ExtResource("plaque_box")
+texture = ExtResource("pl_panel")
+corner = 46.0
 content_margin_left = 36.0
 content_margin_top = 36.0
 content_margin_right = 36.0
 content_margin_bottom = 36.0
-bg_color = Color(0.05, 0.07, 0.18, 0.82)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.95, 0.71, 0.27, 0.85)
-corner_radius_top_left = 30
-corner_radius_top_right = 30
-corner_radius_bottom_right = 30
-corner_radius_bottom_left = 30
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 1
-shadow_offset = Vector2(0, 10)
-anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxFlat" id="slider_track"]
 content_margin_left = 0.0
@@ -259,24 +174,14 @@ content_margin_top = 8.0
 content_margin_right = 4.0
 content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="boss"]
-skew = Vector2(0.18, 0)
-bg_color = Color(0.55, 0.08, 0.08, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 9
-border_color = Color(1, 0.78, 0.35, 1)
-corner_radius_top_left = 22
-corner_radius_top_right = 22
-corner_radius_bottom_right = 22
-corner_radius_bottom_left = 22
+[sub_resource type="StyleBox" id="boss"]
+script = ExtResource("plaque_box")
+texture = ExtResource("pl_red")
+corner = 40.0
 content_margin_left = 24.0
 content_margin_top = 12.0
 content_margin_right = 24.0
 content_margin_bottom = 14.0
-shadow_color = Color(1, 0.25, 0.15, 0.45)
-shadow_size = 18
 
 [sub_resource type="StyleBoxFlat" id="toggle_row"]
 content_margin_left = 16.0
@@ -342,6 +247,7 @@ CheckButton/styles/pressed = SubResource("toggle_row")
 PrimaryButton/base_type = &"Button"
 PrimaryButton/colors/font_outline_color = Color(0.36, 0.17, 0.0, 1)
 PrimaryButton/font_sizes/font_size = 50
+PrimaryButton/colors/font_disabled_color = Color(0.58, 0.61, 0.7, 1)
 PrimaryButton/styles/hover = SubResource("pri_hover")
 PrimaryButton/styles/hover_pressed = SubResource("pri_pressed")
 PrimaryButton/styles/normal = SubResource("pri_normal")

@@ -11,8 +11,7 @@ const ICON_SIZE: Vector2 = Vector2(110, 92)
 const CHEST_ICON_SIZE: Vector2 = Vector2(110, 124)
 const OFFER_GOLD: Color = Color(1.0, 0.8, 0.36)
 const BUY_SIZE: Vector2 = Vector2(190, 68)
-const OFFER_GLOW_MIN: int = 10
-const OFFER_GLOW_MAX: int = 24
+const OFFER_BRIGHT: Color = Color(1.22, 1.18, 1.1)
 const OFFER_PULSE: float = 1.1
 const STACK_STEP: Vector2 = Vector2(14, 12)
 const COINS_PER_STACK_STEP: int = 250
@@ -134,27 +133,19 @@ static func coin_count(coins: int) -> int:
 
 ## بسته‌ی شروع: قاب طلایی پهن با درخشش.
 static func _offer_style(base: StyleBox) -> StyleBox:
-	var style: StyleBox = base.duplicate()
-	if style is StyleBoxFlat:
-		var flat: StyleBoxFlat = style as StyleBoxFlat
-		flat.border_color = OFFER_GOLD
-		flat.set_border_width_all(4)
-		flat.shadow_color = Color(OFFER_GOLD, 0.35)
-		flat.shadow_size = OFFER_GLOW_MIN
-		flat.bg_color = Color(0.12, 0.1, 0.28, 0.95)
-		flat.set_corner_radius_all(26)
-		flat.content_margin_top = 10
-		flat.content_margin_bottom = 12
+	var style: PlaqueBox = PlaqueBox.panel("panel_ready", base)
+	style.content_margin_top = 14
+	style.content_margin_bottom = 16
 	return style
 
 
 ## درخشش آرام قاب بسته‌ی شروع (تپش سایه‌ی طلایی) تا چشم به پیشنهاد ویژه برود.
 func _pulse_offer(offer: StyleBox) -> void:
-	if not offer is StyleBoxFlat or SettingsStore.light():
+	if SettingsStore.light():
 		return
 	var tween: Tween = create_tween().set_loops()
-	tween.tween_property(offer, "shadow_size", OFFER_GLOW_MAX, OFFER_PULSE).set_trans(Tween.TRANS_SINE)
-	tween.tween_property(offer, "shadow_size", OFFER_GLOW_MIN, OFFER_PULSE).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(offer, "tint", OFFER_BRIGHT, OFFER_PULSE).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(offer, "tint", Color.WHITE, OFFER_PULSE).set_trans(Tween.TRANS_SINE)
 
 
 func _contents_text(product: Dictionary) -> String:

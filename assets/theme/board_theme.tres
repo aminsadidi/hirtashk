@@ -1,5 +1,12 @@
 [gd_resource type="Theme" format=3]
 
+[ext_resource type="Script" path="res://src/game/ui/plaque_box.gd" id="plaque_box"]
+[ext_resource type="Texture2D" path="res://assets/ui/plaques/gold.png" id="pl_gold"]
+[ext_resource type="Texture2D" path="res://assets/ui/plaques/gold_down.png" id="pl_gold_down"]
+[ext_resource type="Texture2D" path="res://assets/ui/plaques/gold_hover.png" id="pl_gold_hover"]
+[ext_resource type="Texture2D" path="res://assets/ui/plaques/lapis.png" id="pl_lapis"]
+[ext_resource type="Texture2D" path="res://assets/ui/plaques/off.png" id="pl_off"]
+[ext_resource type="Texture2D" path="res://assets/ui/plaques/red.png" id="pl_red"]
 [ext_resource type="FontFile" path="res://assets/fonts/lalezar/Lalezar-Regular.ttf" id="title_font"]
 
 [sub_resource type="StyleBoxFlat" id="bg"]
@@ -62,99 +69,46 @@ bg_color = Color(0, 0, 0, 0)
 draw_center = false
 border_color = Color(0, 0, 0, 0)
 
-[sub_resource type="StyleBoxFlat" id="btn"]
-skew = Vector2(0.2, 0)
-bg_color = Color(0.93, 0.66, 0.19, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 7
-border_color = Color(0.42, 0.23, 0.02, 1)
-border_blend = false
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+[sub_resource type="StyleBox" id="btn"]
+script = ExtResource("plaque_box")
+texture = ExtResource("pl_gold")
+corner = 40.0
 content_margin_left = 16.0
 content_margin_top = 10.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-shadow_color = Color(1, 0.75, 0.3, 0.25)
-shadow_size = 10
 
-[sub_resource type="StyleBoxFlat" id="btnh"]
-skew = Vector2(0.2, 0)
-bg_color = Color(1.0, 0.76, 0.3, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 7
-border_color = Color(0.42, 0.23, 0.02, 1)
-border_blend = false
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+[sub_resource type="StyleBox" id="btnh"]
+script = ExtResource("plaque_box")
+texture = ExtResource("pl_gold_hover")
+corner = 40.0
 content_margin_left = 16.0
 content_margin_top = 10.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-shadow_color = Color(1, 0.75, 0.3, 0.45)
-shadow_size = 10
 
-[sub_resource type="StyleBoxFlat" id="btnp"]
-skew = Vector2(0.2, 0)
-bg_color = Color(0.82, 0.55, 0.12, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.42, 0.23, 0.02, 1)
-border_blend = false
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+[sub_resource type="StyleBox" id="btnp"]
+script = ExtResource("plaque_box")
+texture = ExtResource("pl_gold_down")
+corner = 40.0
 content_margin_left = 16.0
 content_margin_top = 15.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-shadow_color = Color(1, 0.75, 0.3, 0.1)
-shadow_size = 10
 
-[sub_resource type="StyleBoxFlat" id="rajaz"]
-skew = Vector2(0.2, 0)
-bg_color = Color(0.75, 0.17, 0.1, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 7
-border_color = Color(0.3, 0.04, 0.02, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+[sub_resource type="StyleBox" id="rajaz"]
+script = ExtResource("plaque_box")
+texture = ExtResource("pl_red")
+corner = 40.0
 content_margin_left = 16.0
 content_margin_top = 10.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-shadow_color = Color(1, 0.3, 0.2, 0.35)
-shadow_size = 10
 
-[sub_resource type="StyleBoxFlat" id="ghost"]
-skew = Vector2(0.2, 0)
-bg_color = Color(0.13, 0.22, 0.66, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 6
-border_color = Color(0.96, 0.82, 0.48, 0.9)
-shadow_color = Color(0.3, 0.5, 1, 0.35)
-shadow_size = 10
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+[sub_resource type="StyleBox" id="ghost"]
+script = ExtResource("plaque_box")
+texture = ExtResource("pl_lapis")
+corner = 40.0
 content_margin_left = 14.0
 content_margin_top = 10.0
 content_margin_right = 14.0
@@ -198,18 +152,10 @@ content_margin_bottom = 6.0
 shadow_color = Color(1, 0.25, 0.15, 0.3)
 shadow_size = 8
 
-[sub_resource type="StyleBoxFlat" id="btnd"]
-skew = Vector2(0.2, 0)
-bg_color = Color(0.22, 0.2, 0.3, 0.75)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 5
-border_color = Color(0.12, 0.1, 0.18, 0.9)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+[sub_resource type="StyleBox" id="btnd"]
+script = ExtResource("plaque_box")
+texture = ExtResource("pl_off")
+corner = 40.0
 content_margin_left = 16.0
 content_margin_top = 10.0
 content_margin_right = 16.0
@@ -265,9 +211,11 @@ Label/font_sizes/font_size = 26
 Button/font_sizes/font_size = 32
 Button/fonts/font = ExtResource("title_font")
 Button/colors/font_disabled_color = Color(0.46, 0.45, 0.58, 1)
-Button/colors/font_color = Color(0.1, 0.08, 0.05, 1)
-Button/colors/font_hover_color = Color(0.1, 0.08, 0.05, 1)
-Button/colors/font_pressed_color = Color(0.1, 0.08, 0.05, 1)
+Button/colors/font_color = Color(1, 0.96, 0.86, 1)
+Button/colors/font_hover_color = Color(1, 1, 0.94, 1)
+Button/colors/font_pressed_color = Color(0.95, 0.88, 0.72, 1)
+Button/colors/font_outline_color = Color(0.36, 0.17, 0, 1)
+Button/constants/outline_size = 8
 Button/styles/normal = SubResource("btn")
 Button/styles/hover = SubResource("btnh")
 Button/styles/pressed = SubResource("btnp")
@@ -322,6 +270,7 @@ CardPowerLabel/constants/outline_size = 6
 CardPowerLabel/fonts/font = ExtResource("title_font")
 CardPowerLabel/font_sizes/font_size = 23
 RajazButton/base_type = &"Button"
+RajazButton/colors/font_outline_color = Color(0.22, 0.02, 0.02, 1)
 RajazButton/colors/font_color = Color(1, 0.96, 0.9, 1)
 RajazButton/colors/font_hover_color = Color(1, 1, 1, 1)
 RajazButton/colors/font_pressed_color = Color(1, 0.9, 0.85, 1)
@@ -330,6 +279,7 @@ RajazButton/styles/hover = SubResource("rajaz")
 RajazButton/styles/pressed = SubResource("rajaz")
 RajazButton/styles/disabled = SubResource("btnd")
 GhostButton/base_type = &"Button"
+GhostButton/colors/font_outline_color = Color(0.04, 0.05, 0.14, 1)
 GhostButton/colors/font_color = Color(0.86, 0.86, 0.88, 1)
 GhostButton/colors/font_hover_color = Color(1, 1, 1, 1)
 GhostButton/colors/font_pressed_color = Color(0.72, 0.72, 0.76, 1)
@@ -368,6 +318,7 @@ StakeLabel/colors/font_color = Color(1, 0.86, 0.45, 1)
 StakeLabel/colors/font_outline_color = Color(0.25, 0.08, 0, 1)
 StakeLabel/constants/outline_size = 6
 LinkButtonish/base_type = &"Button"
+LinkButtonish/constants/outline_size = 0
 LinkButtonish/colors/font_color = Color(0.57, 0.57, 0.63, 1)
 LinkButtonish/colors/font_hover_color = Color(0.81, 0.81, 0.84, 1)
 LinkButtonish/colors/font_pressed_color = Color(0.43, 0.43, 0.5, 1)
