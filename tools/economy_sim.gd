@@ -46,6 +46,12 @@ func _play(who: Dictionary, seed_value: int, db: ContentDb, reached: Array[Array
 	for day: int in int(who["days"]):
 		p.collection.coins += FREE_COINS_PER_DAY
 		p.gems += int(who["gems"])
+		if day % 30 == 29: # لیگ: بدترین حالت، هر ماه بالاترین رده
+			p.collection.coins += int(League.RANKS.back()["coins"])
+			p.gems += int(League.RANKS.back()["gems"])
+		if day < 25: # دفتر یاد: روزی یک نام زنده
+			p.collection.coins += HeroBook.COINS
+			p.gems += int(HeroBook.GEMS.get(day + 1, 0))
 		var wins: int = 0
 		for c: int in checks:
 			var now: int = day * DAY + c * step
