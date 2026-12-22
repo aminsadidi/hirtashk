@@ -22,7 +22,7 @@ jobs:
       KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       MYKET_PUBLIC_KEY: ${{ secrets.MYKET_PUBLIC_KEY }}
-      SERVER_URL: ${{ vars.SERVER_URL }}
+      SERVER_URL: ${{ vars.SERVER_URL || 'wss://play.botikamin.ir' }}
     steps:
       - uses: actions/checkout@v4
       - name: Check secrets
@@ -33,7 +33,6 @@ jobs:
           done
           if [ -n "$missing" ]; then echo "::error::Missing secrets:$missing (see docs/release.md)"; exit 1; fi
           [ -n "$MYKET_PUBLIC_KEY" ] || echo "::warning::MYKET_PUBLIC_KEY not set: the shop will show 'unavailable'"
-          [ -n "$SERVER_URL" ] || echo "::warning::SERVER_URL not set: online play will show 'soon'"
       - name: Setup Godot paths
         run: |
           mkdir -p ~/.local/share/godot/export_templates/ ~/.config/

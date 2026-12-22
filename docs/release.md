@@ -22,7 +22,7 @@ Nothing secret is in the repo. The workflow reads these from GitHub
 | `ANDROID_KEY_ALIAS` | secret | the key alias inside the keystore |
 | `ANDROID_KEY_PASSWORD` | secret | the keystore/key password (use the same one for both) |
 | `MYKET_PUBLIC_KEY` | secret | RSA public key from the Myket developer panel (shop works only with it) |
-| `SERVER_URL` | variable | online server address, e.g. `wss://play.example.ir` (online play works only with it) |
+| `SERVER_URL` | variable (optional) | online server address; without it the build uses `wss://play.botikamin.ir`, like the test APK |
 
 ## Make the keystore once
 
