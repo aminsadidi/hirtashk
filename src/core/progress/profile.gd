@@ -7,16 +7,13 @@ const STARTER: Array[String] = ["kaveh", "rakhsh", "esfandiyar", "rostam", "pars
 ## کارت و سکه یکی در میان؛ زمان‌ها همان چرخه‌ی قدیم (۷ کوچک، ۴ متوسط، ۱ بزرگ).
 const CYCLE: Array[String] = ["pack_s", "pouch_s", "pack_m", "pouch_s", "pack_s", "pouch_m", "pack_s", "pack_l", "pouch_s", "pack_m", "pack_s", "pouch_m"]
 
-## جمِ هدیه‌ی شروع (بازیکنان قدیمی هم یک بار می‌گیرند): تا باز کردن با جم را امتحان کنند.
-const WELCOME_GEMS: int = 30
-
 var db: ContentDb  # داده‌ی بازی؛ ذخیره نمی‌شود
 var collection: Collection = Collection.new()
 var chests: ChestSlots = ChestSlots.new()
 var cycle_pos: int = 0
 var pity: int = 0
 var rng: Pcg32 = Pcg32.new()
-var gems: int = WELCOME_GEMS
+var gems: int = 0
 ## باز کردن با جم (GemSkip): آخرین روز استفاده و تعداد آن روز.
 var skip_day: int = -1
 var skip_count: int = 0
@@ -68,7 +65,7 @@ static func from_dict(d: Dictionary, content: ContentDb) -> Profile:
 	p.cycle_pos = posmod(Lenient.int_or(d["cycle_pos"], 0), CYCLE.size())
 	p.pity = maxi(Lenient.int_or(d["pity"], 0), 0)
 	p.rng = Pcg32.from_dict(d["rng"])
-	p.gems = maxi(Lenient.int_or(d.get("gems"), WELCOME_GEMS), 0)
+	p.gems = maxi(Lenient.int_or(d.get("gems"), 0), 0)
 	p.skip_day = maxi(Lenient.int_or(d.get("skip_day"), -1), -1)
 	p.skip_count = clampi(Lenient.int_or(d.get("skip_count"), 0), 0, GemSkip.MAX_DOUBLINGS)
 	return p

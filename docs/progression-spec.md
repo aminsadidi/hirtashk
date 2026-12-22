@@ -120,6 +120,6 @@ Shown in the collection screen header and on the story map.
 **UI**: the collection screen has a third tab «فرمانده» listing the 5 commanders (locked ones dimmed, with «پس از خوان N») and each farman's description; tapping an unlocked one saves it. While Hirtashk is selected, his letters are listed below (locked dimmed) and tapping an unlocked one equips it. Texts are in `assets/i18n/strings.csv` (`COMMANDER_DESC_*`, `LETTER_DESC_*`, `HIRTASHK_AGE_*`); names come from `name_fa` in the data.
 
 ## Gems
-- `GemSkip`: opens an unlocking reward at once. Price = ceil(seconds left / 600) × 2^(uses today); back to normal at midnight, Tehran time. There is no hard cap.
-- Earned: welcome 30, daily login 5/5/8/8/10/10/20, each mission 5, first clear of a khan 10 (boss 25). Bought: `gems_small` 100, `gems_large` 550.
+- `GemSkip`: opens an unlocking reward at once. Price = ceil(seconds left / 600) × 2^(uses today); back to normal at midnight, Tehran time. There is no hard cap. All of it is two saved numbers on the device (day, count): no timer and no server request.
+- Gems are rare on purpose: a pouch holds gems instead of coins at 3% (pouch_s, 1 gem) and 8% (pouch_m, 2 gems); the first win over a boss gives 3. Login, missions and normal wins give none.
 - Gems never buy cards, levels or battle power directly.

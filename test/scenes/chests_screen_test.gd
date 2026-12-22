@@ -195,6 +195,9 @@ func test_opening_plays_animation_and_shows_reward_view() -> void:
 ## کیسه‌ی زر فقط سکه می‌دهد: عدد سکه دیده می‌شود و ردیف کارت پنهان است.
 func test_opening_a_pouch_shows_only_coins() -> void:
 	var runner: GdUnitSceneRunner = _screen(true, "pouch_m")
+	var rng: Pcg32 = (runner.scene().get("save") as SaveData).player.rng
+	while Pcg32.from_dict(rng.to_dict()).range_int(0, 999) < int(ChestRoll.POUCHES["pouch_m"]["gem_odds"]):
+		rng.range_int(0, 1) # این بار کیسه‌ی سکه می‌خواهیم، نه جم
 	(_row(runner, 2)["button"] as Button).pressed.emit()
 	var rewards: Dictionary = runner.scene().get("last_rewards")
 	assert_int(rewards["coins"]).is_between(100, 150)

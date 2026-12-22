@@ -3,9 +3,8 @@ extends RefCounted
 ## وضعیت مسابقه‌ی داستانی جاری (بین صحنه‌ها) و ثبت نتیجه در ذخیره.
 
 const MAP_SCENE: String = "res://scenes/story/story_map.tscn"
-## جم بردِ نخستِ هر خوان و هر باس.
-const KHAN_GEMS: int = 10
-const BOSS_GEMS: int = 25
+## جم بردِ نخستِ هر باس (خوان معمولی جم ندارد؛ جم کمیاب است).
+const BOSS_GEMS: int = 3
 
 ## خوان کلِ در حال بازی (۱ تا ۷ فصل ۱، ۸ تا ۱۴ فصل ۲)؛ ۱- یعنی بازی سریع.
 static var current_khan: int = -1
@@ -59,7 +58,7 @@ static func make_session() -> MatchSession:
 	return session
 
 
-## جم بردِ نخستِ هر خوان را برمی‌گرداند (۰ = تکراری یا باخت).
+## جم بردِ نخستِ باس را برمی‌گرداند (۰ = خوان معمولی، تکراری یا باخت).
 ## نتیجه را روی save اعمال می‌کند: برد/باخت و باز شدن خوان بعدی (فقط بردِ خوانِ بعدیِ باز نشده).
 ## played_level > 0 یعنی مهارت پنهان، رشته و شمارنده‌ی باخت باس هم به‌روز شود.
 static func apply_result(save: SaveData, khan: int, won: bool, played_level: int = 0, boss: bool = false) -> int:
@@ -68,7 +67,7 @@ static func apply_result(save: SaveData, khan: int, won: bool, played_level: int
 		save.wins += 1
 		if khan == save.story_khan + 1:
 			save.story_khan = mini(khan, SaveData.MAX_KHAN)
-			gems = BOSS_GEMS if boss else KHAN_GEMS
+			gems = BOSS_GEMS if boss else 0
 			_add_gems(save, gems)
 	else:
 		save.losses += 1
@@ -82,7 +81,7 @@ static func _add_gems(save: SaveData, gems: int) -> void:
 	if save.player != null:
 		save.player.gems += gems
 	elif not save.profile.is_empty():
-		save.profile["gems"] = Lenient.int_or(save.profile.get("gems"), Profile.WELCOME_GEMS) + gems
+		save.profile["gems"] = Lenient.int_or(save.profile.get("gems"), 0) + gems
 
 
 static func _adapt(save: SaveData, khan: int, won: bool, played_level: int, boss: bool) -> void:

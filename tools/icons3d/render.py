@@ -193,14 +193,18 @@ def coin(loc, rot, r=0.17, m=None):
     return c
 
 
-def pouch(cloth, trim, open_=False, coins=5, seed=3):
+def pouch(cloth, trim, open_=False, coins=5, seed=3, gems=0):
     rng = random.Random(seed)
     if open_:
         prof = [(0.0, 0.02, 0), (0.45, 0.0, 0.005), (0.78, 0.22, 0.012), (0.84, 0.55, 0.018), (0.7, 0.9, 0.03), (0.6, 1.05, 0.04), (0.72, 1.2, 0.05), (0.8, 1.24, 0.05)]
         lathe(prof, cloth, 13)
         torus(0.61, 0.035, (0, 0, 1.03), trim)
         m = gold(0.2)
-        for i in range(46):
+        if gems:  # جایزه‌ی کمیاب: زمرد به‌جای سکه
+            spots = [(0, 0)] if gems == 1 else [(-0.27, 0.06), (0.25, -0.08)]
+            for x, y in spots:  # به همان تعدادی که کیسه می‌دهد
+                emerald((x, y, 1.42), (-14, x * 60, x * -30), 0.62 if gems == 1 else 0.54)
+        for i in range(0 if gems else 46):
             a, q = rng.random() * math.tau, math.sqrt(rng.random())
             coin((q * 0.6 * math.cos(a), q * 0.6 * math.sin(a), 1.05 + 0.42 * (1 - q * q) + rng.random() * 0.06),
                  (rng.uniform(-50, 70), rng.uniform(-45, 45), rng.uniform(0, 360)), 0.17, m)
@@ -444,11 +448,12 @@ def missions():
     coin((0.3, -0.18, 0.5), (90, 0, 0), 0.14, g)
 
 
-def emerald():
+def emerald(loc=(0, 0, 0), rot=(0, 0, 0), size=1.0):
     """جم بازی: زمرد کشیده با تراش پله‌ای و قاب باریک طلایی."""
     def ring(w, h, c, y):  # هشت‌ضلعی کشیده با گوشه‌های بریده
         return [(x, y, z) for x, z in [(-w + c, h), (w - c, h), (w, h - c), (w, -h + c), (w - c, -h), (-w + c, -h), (-w, -h + c), (-w, h - c)]]
     rings = [ring(0.5, 0.66, 0.24, 0.0), ring(0.42, 0.58, 0.2, -0.12), ring(0.32, 0.47, 0.15, -0.21), ring(0.22, 0.36, 0.1, -0.25)]
+    before = set(bpy.context.scene.collection.objects)
     shades = [(0.0, 0.2, 0.07), (0.0, 0.42, 0.13), (0.01, 0.62, 0.2), (0.0, 0.34, 0.11), (0.0, 0.5, 0.16), (0.0, 0.16, 0.06), (0.0, 0.3, 0.1), (0.02, 0.75, 0.3)]
     for j in range(3):  # هر وجه رنگ خودش را دارد تا در اندازه‌ی کوچک هم تراش پیدا باشد
         for i in range(8):
@@ -459,6 +464,8 @@ def emerald():
     o, q = ring(0.56, 0.72, 0.27, 0.02), ring(0.49, 0.65, 0.235, -0.04)
     v = o + q + [(x, y + 0.12, z) for x, y, z in o]
     mesh("rim", v, [(i, (i + 1) % 8, 8 + (i + 1) % 8, 8 + i) for i in range(8)] + [(16 + i, 16 + (i + 1) % 8, (i + 1) % 8, i) for i in range(8)], gold(0.25), smooth=False)
+    for o in set(bpy.context.scene.collection.objects) - before:
+        put(o, loc, rot, size)
 
 
 for name in NAMES:
@@ -474,7 +481,7 @@ for name in NAMES:
         s = reset(0.78, 2.42, 16)
         leather = name.startswith("pouch_s")
         cloth = mat((0.2, 0.07, 0.02), 0.5, bump=0.4, bump_scale=26) if leather else mat((0.3, 0.004, 0.022), 0.62, sheen=0.12, bump=0.15, bump_scale=70)
-        pouch(cloth, gold(0.3), name.endswith("open"), 3 if leather else 6)
+        pouch(cloth, gold(0.3), name.endswith(("open", "gems")), 0 if name.endswith("gems") else 3 if leather else 6, gems=(1 if leather else 2) if name.endswith("gems") else 0)
     elif kind == "home":
         s = reset(1.12, 2.65, 12)
         home()

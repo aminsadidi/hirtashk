@@ -113,7 +113,10 @@ func refresh() -> void:
 	else:
 		_button.text = tr("SKIP_ALL_FMT") % Fa.digits(price)
 		_note.text = tr("SKIP_HAVE_FMT") % Fa.digits(profile.gems)
-	_note.text += "\n" + tr("SKIP_DOUBLES")
+	if GemSkip.used_today(profile, t) > 0:
+		_note.text += "\n" + tr("SKIP_RESET_FMT") % _clock_text(DayClock.seconds_left(t))
+	else:
+		_note.text += "\n" + tr("SKIP_DOUBLES")
 
 
 func _on_button() -> void:

@@ -57,7 +57,7 @@ func test_refused_without_changes() -> void:
 	assert_str(p.chests.status(0, NOW)).is_equal("unlocking")
 
 
-func test_saved_and_old_saves_get_the_welcome_gift() -> void:
+func test_survives_save_and_old_saves_start_with_zero() -> void:
 	var p: Profile = _p(500)
 	_start(p, NOW)
 	GemSkip.apply(p, 0, NOW)
@@ -68,22 +68,49 @@ func test_saved_and_old_saves_get_the_welcome_gift() -> void:
 	for key: String in ["gems", "skip_day", "skip_count"]:
 		old.erase(key)
 	var loaded: Profile = Profile.from_dict(old, PlayerData.content())
-	assert_int(loaded.gems).is_equal(Profile.WELCOME_GEMS)
+	assert_int(loaded.gems).is_equal(0)
 	assert_int(GemSkip.multiplier(loaded, NOW)).is_equal(1)
 
 
-func test_story_pays_gems_only_for_the_first_clear() -> void:
+func test_story_pays_gems_only_for_the_first_boss_win() -> void:
 	var save: SaveData = SaveData.new()
 	save.player = _p(0)
 	assert_int(StoryRun.apply_result(save, 1, false)).is_equal(0)
-	assert_int(StoryRun.apply_result(save, 1, true)).is_equal(StoryRun.KHAN_GEMS)
 	assert_int(StoryRun.apply_result(save, 1, true)).is_equal(0)
 	assert_int(StoryRun.apply_result(save, 2, true, 0, true)).is_equal(StoryRun.BOSS_GEMS)
-	assert_int(save.player.gems).is_equal(StoryRun.KHAN_GEMS + StoryRun.BOSS_GEMS)
+	assert_int(StoryRun.apply_result(save, 2, true, 0, true)).is_equal(0)
+	assert_int(save.player.gems).is_equal(StoryRun.BOSS_GEMS)
 
 
-func test_daily_login_pays_gems() -> void:
-	var data: SaveData = SaveData.new()
-	data.player = _p(0)
-	assert_int(DailyLogin.claim(data, NOW)["gems"]).is_equal(DailyLogin.GEMS[0])
-	assert_int(data.player.gems).is_equal(DailyLogin.GEMS[0])
+## جم در کیسه کمیاب است و جای سکه می‌آید، نه کنارش.
+func test_pouches_rarely_hold_gems_instead_of_coins() -> void:
+	for type: String in ChestRoll.POUCHES:
+		var p: Profile = _p(0)
+		var hits: int = 0
+		for i: int in 4000:
+			var got: Dictionary = ChestRoll.open(p, type, p.rng)
+			if got["gems"] > 0:
+				hits += 1
+				assert_int(got["coins"]).is_equal(0)
+		var odds: float = ChestRoll.POUCHES[type]["gem_odds"] / 1000.0
+		assert_float(hits / 4000.0).is_equal_approx(odds, 0.015)
+		assert_int(p.gems).is_equal(hits * int(ChestRoll.POUCHES[type]["gems"]))
+
+
+func test_wrong_future_clock_does_not_keep_the_price_high() -> void:
+	var p: Profile = _p()
+	_start(p, NOW + 400 * DAY)
+	GemSkip.apply(p, 0, NOW + 400 * DAY)
+	assert_bool(GemSkip.sync_day(p, NOW)).is_true()
+	assert_int(GemSkip.multiplier(p, NOW)).is_equal(2) # همان روز هنوز دو برابر
+	assert_int(GemSkip.multiplier(p, NOW + DAY)).is_equal(1)
+	assert_bool(GemSkip.sync_day(p, NOW)).is_false()
+
+
+func test_price_resets_exactly_at_tehran_midnight() -> void:
+	var p: Profile = _p()
+	_start(p, NOW)
+	GemSkip.apply(p, 0, NOW)
+	var midnight: int = NOW + DayClock.seconds_left(NOW)
+	assert_int(GemSkip.multiplier(p, midnight - 1)).is_equal(2)
+	assert_int(GemSkip.multiplier(p, midnight)).is_equal(1)

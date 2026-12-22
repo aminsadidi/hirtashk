@@ -43,7 +43,7 @@ func test_grand_prize_names_its_chest_and_glows() -> void:
 	var texts: Array[String] = []
 	for l: Node in prize.find_children("*", "Label", true, false):
 		texts.append((l as Label).text)
-	assert_array(texts).contains([RewardArt.title(DailyLogin.CHEST_TYPE) + "\n" + tr("GEMS_PLUS_FMT") % Fa.digits(DailyLogin.GEMS[6])])
+	assert_array(texts).contains([RewardArt.title(DailyLogin.CHEST_TYPE)])
 	var pack: RewardArt = prize.get_child(0).get_child(1)
 	assert_str(pack.type).is_equal(DailyLogin.CHEST_TYPE)
 	assert_str(pack.status).is_equal("ready")
@@ -66,7 +66,7 @@ func test_claim_adds_coins_shows_result_and_closes() -> void:
 	button.pressed.emit()
 	var result: Label = runner.find_child("Result")
 	assert_bool(result.visible).is_true()
-	assert_str(result.text).is_equal(tr("DAILY_GOT_COINS_FMT") % Fa.digits(10) + "\n" + tr("GEMS_PLUS_FMT") % Fa.digits(5))
+	assert_str(result.text).is_equal(tr("DAILY_GOT_COINS_FMT") % Fa.digits(10))
 	var saved: SaveData = PlayerData.load(PATH)
 	assert_int(saved.player.collection.coins).is_equal(coins_before + 10)
 	assert_int(saved.login_streak).is_equal(1)

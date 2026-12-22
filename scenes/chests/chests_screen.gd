@@ -202,6 +202,8 @@ func _on_slot(i: int) -> void:
 	var chests: ChestSlots = save.player.chests
 	match chests.status(i, t):
 		"unlocking":
+			if GemSkip.sync_day(save.player, t):
+				PlayerData.save(save, save_path)
 			_skip.open(save.player, i)
 			return
 		"locked":
@@ -233,6 +235,8 @@ func _show_rewards() -> void:
 	var items: Array[Control] = []
 	if int(last_rewards["coins"]) > 0: # کیسه فقط سکه دارد و بسته فقط کارت
 		items.append(WalletPill.wrap(_line(tr("CHESTS_COINS_FMT") % Fa.digits(last_rewards["coins"]), Color(1, 0.85, 0.35))))
+	if int(last_rewards["gems"]) > 0:
+		items.append(WalletPill.wrap(_line(tr("CHESTS_GEMS_FMT") % Fa.digits(last_rewards["gems"]), RewardTile.GEM_COLOR), RewardTile.gem()))
 	_overlay.show()
 	UiMotion.play_intro([_panel])
 	UiMotion.play_intro(items)
@@ -254,7 +258,7 @@ func _play_chest_open() -> void:
 		_reward_cards.layout_direction = Control.LAYOUT_DIRECTION_LTR
 		_lines.get_parent().add_child(_reward_cards)
 		_lines.get_parent().move_child(_reward_cards, 2)
-	_big_chest.show_reward(_opened_type, "ready")
+	_big_chest.show_reward(_opened_type, "ready", int(last_rewards["gems"]) > 0)
 	_big_chest.opening = 0.0
 	_big_chest.charge = 0.0
 	var tween: Tween = _hold(create_tween())

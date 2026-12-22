@@ -69,11 +69,12 @@ static func color_of(reward: String) -> Color:
 
 
 ## وضعیت مثل ChestSlots.status: empty / locked / unlocking / ready.
-func show_reward(reward: String, new_status: String) -> void:
+func show_reward(reward: String, new_status: String, gems: bool = false) -> void:
 	if reward != type:
 		type = reward
 		_closed = load(DIR + reward + ".webp") if is_known(reward) else null
-		_opened = load(DIR + reward + "_open.webp") if reward.begins_with("pouch") else null
+	if reward.begins_with("pouch"): # کیسه‌ی جم‌دار با زمرد باز می‌شود، نه سکه
+		_opened = load(DIR + reward + ("_gems.webp" if gems else "_open.webp"))
 	status = new_status
 	set_process(status == "ready" and not SettingsStore.light())
 	queue_redraw()

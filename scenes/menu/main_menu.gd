@@ -1267,6 +1267,8 @@ func _on_chest(i: int) -> void:
 				PlayerData.save(save, save_path)
 				Juice.toast(self, tr("HOME_CHEST_STARTED"), GREEN, 0.62)
 		"unlocking":
+			if GemSkip.sync_day(save.player, t):
+				PlayerData.save(save, save_path)
 			_skip.open(save.player, i)
 		_:
 			_open_chest(i, t)
@@ -1307,6 +1309,12 @@ static func reveal_order(cards: Array, db: ContentDb) -> Array:
 	return out
 
 
+func _reward_amount() -> String:
+	if int(last_rewards["gems"]) > 0:
+		return tr("CHESTS_GEMS_FMT") % Fa.digits(last_rewards["gems"])
+	return tr("CHESTS_COINS_FMT") % Fa.digits(last_rewards["coins"])
+
+
 func _show_chest_popup() -> void:
 	for child: Node in _chest_cards.get_children():
 		_chest_cards.remove_child(child)
@@ -1316,11 +1324,13 @@ func _show_chest_popup() -> void:
 	_chest_hint.visible = true
 	_chest_popup.show()
 	_chest_busy = true
-	_chest_big.show_reward(_opened_type, "ready")
+	_chest_big.show_reward(_opened_type, "ready", int(last_rewards["gems"]) > 0)
 	_chest_big.opening = 0.0
 	_chest_big.charge = 0.0
+	var gems: bool = int(last_rewards["gems"]) > 0
 	_chest_cards.visible = not (last_rewards["cards"] as Array).is_empty()
-	_chest_coins.visible = int(last_rewards["coins"]) > 0
+	_chest_coins.visible = int(last_rewards["coins"]) > 0 or gems
+	_chest_coins.add_theme_color_override("font_color", RewardTile.GEM_COLOR if gems else Color(1, 0.85, 0.35))
 	var db: ContentDb = PlayerData.content()
 	var holders: Array[Control] = []
 	for c: Dictionary in reveal_order(last_rewards["cards"], db):
@@ -1343,6 +1353,14 @@ func _show_chest_popup() -> void:
 	if int(last_rewards["coins"]) > 0: # سکه‌ها می‌شمرند تا بالا
 		_chest_tween.tween_method(func(v: float) -> void:
 			_chest_coins.text = tr("CHESTS_COINS_FMT") % Fa.digits(roundi(v)), 0.0, float(last_rewards["coins"]), COUNT_SECONDS).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	if gems: # خبر کمیاب: زمرد با نور سبز رو می‌شود
+		_chest_tween.tween_callback(func() -> void:
+			_chest_coins.text = _reward_amount()
+			Juice.flash_screen(self, RewardTile.GEM_COLOR, 0.25)
+			Juice.burst(self, _chest_big, RewardTile.GEM_COLOR)
+			Sfx.play("power_up")
+			Haptics.buzz(45))
+		_chest_tween.tween_interval(COUNT_SECONDS)
 	for holder: Control in holders:
 		_chest_tween.tween_interval(REVEAL_STEP)
 		_chest_tween.tween_callback(_reveal_holder.bind(holder, true))
@@ -1419,7 +1437,7 @@ func _finish_reveal() -> void:
 	_chest_busy = false
 	_chest_big.charge = 1.0
 	_chest_big.opening = 1.0
-	_chest_coins.text = tr("CHESTS_COINS_FMT") % Fa.digits(last_rewards["coins"])
+	_chest_coins.text = _reward_amount()
 	for holder: Node in _chest_cards.get_children():
 		_reveal_holder(holder as Control, false)
 	_chest_close.visible = true
@@ -1592,7 +1610,6 @@ func _add_grand_prize(today: int) -> void:
 func _day_cell(day: int, today: int) -> Control:
 	var last: bool = day == DailyLogin.CYCLE
 	var amount: String = RewardArt.title(DailyLogin.CHEST_TYPE) if last else tr("DAILY_COINS_FMT") % Fa.digits(DailyLogin.COINS[day - 1])
-	amount += "\n" + tr("GEMS_PLUS_FMT") % Fa.digits(DailyLogin.GEMS[day - 1])
 	var state: String = "claimed" if day < today else ("today" if day == today else "later")
 	return RewardTile.make(tr("DAILY_DAY_FMT") % Fa.digits(day), amount, DailyLogin.CHEST_TYPE if last else "", state)
 
@@ -1609,7 +1626,7 @@ func _on_daily_button() -> void:
 	_claimed = true
 	_daily_days.hide()
 	_grand_prize.hide()
-	_daily_result.text = _result_text(result) + "\n" + tr("GEMS_PLUS_FMT") % Fa.digits(result["gems"])
+	_daily_result.text = _result_text(result)
 	_refresh_wallet(true)
 	_refresh_chests()
 	_invalidate_pages()

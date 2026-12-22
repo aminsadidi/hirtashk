@@ -4,7 +4,7 @@ import sys
 from PIL import Image
 
 REPO, SRC = sys.argv[1], sys.argv[2]
-for folder, height, names in [("rewards", 600, ["pack_s", "pack_m", "pack_l", "pouch_s", "pouch_m", "pouch_s_open", "pouch_m_open"]), ("nav", 208, ["home", "shop", "cards", "missions", "gem"])]:
+for folder, height, names in [("rewards", 600, ["pack_s", "pack_m", "pack_l", "pouch_s", "pouch_m", "pouch_s_open", "pouch_m_open", "pouch_s_gems", "pouch_m_gems"]), ("nav", 208, ["home", "shop", "cards", "missions", "gem"])]:
     os.makedirs(f"{REPO}/assets/ui/{folder}", exist_ok=True)
     for name in names:
         path = f"{SRC}/{name}.png"

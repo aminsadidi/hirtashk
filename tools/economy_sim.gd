@@ -5,10 +5,10 @@ extends SceneTree
 ## whale = بدترین حالت ممکن: ۲۴ ساعت بیدار، هر روز ۱۰۰۰ جم می‌خرد، صف باز شدن هرگز خالی نمی‌ماند (ارتقا فقط روی یک کارت پیش‌رو).
 
 const PLAYERS: Dictionary = {
-	"casual": {"gems": 18, "wins": 3, "checks": 3, "buys": false, "days": 1500},
-	"active": {"gems": 24, "wins": 8, "checks": 6, "buys": false, "days": 1100},
-	"payer": {"gems": 24 + 100, "wins": 8, "checks": 8, "buys": true, "days": 900},
-	"whale": {"gems": 24 + 1000, "wins": 30, "checks": 96, "buys": true, "days": 500},
+	"casual": {"gems": 0, "wins": 3, "checks": 3, "buys": false, "days": 1500},
+	"active": {"gems": 0, "wins": 8, "checks": 6, "buys": false, "days": 1100},
+	"payer": {"gems": 100, "wins": 8, "checks": 8, "buys": true, "days": 900},
+	"whale": {"gems": 1000, "wins": 30, "checks": 96, "buys": true, "days": 500},
 }
 const DAY: int = 86400
 const FREE_COINS_PER_DAY: int = 90  # ورود روزانه و حدود دو مأموریت
