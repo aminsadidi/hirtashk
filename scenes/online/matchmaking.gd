@@ -16,6 +16,11 @@ const ERROR_KEYS: Dictionary = {
 }
 ## قطع ناگهانی وسط جست‌وجو (قفل شدن گوشی، تعویض Wi-Fi/داده) این‌قدر بی‌صدا دوباره صف می‌بندد؛ بعدش خطا نشان می‌دهد.
 const MAX_AUTO_RETRIES: int = 2
+## کندی اتصال یا دیر آمدن حریف (سرور تا ۲۰ ثانیه حریف می‌رساند) از این‌جا به بعد «نبرد با ربات» را هم پیشنهاد می‌دهد.
+const SLOW_CONNECT_SECONDS: float = 5.0
+const SLOW_SEARCH_SECONDS: float = 26.0
+## حریف تا این موقع نیامد: پاسخ سرور گم شده است؛ دوباره صف می‌بندد.
+const SEARCH_LIMIT: float = 32.0
 const ROOM_ERROR_KEYS: Dictionary = {
 	"room_not_found": "MM_ERR_ROOM_NOT_FOUND", "room_full": "MM_ERR_ROOM_FULL", "room_expired": "MM_ERR_ROOM_EXPIRED",
 	"bad_deck": "MM_ERR_DECK", "bad_message": "MM_ERR_BAD_MESSAGE", "rate_limited": "MM_ERR_LIMIT",
@@ -41,7 +46,9 @@ var state: State = State.CONNECTING
 var searched: float = 0.0
 var _seeker: ColorRect
 var _error_back: Button
+var _offline_button: Button
 var _auto_retries: int = 0
+var _connecting: float = 0.0
 
 
 func _ready() -> void:
@@ -55,7 +62,9 @@ func _ready() -> void:
 	for button: Button in [_main_button, _friend_button, _create_button, _join_choice_button, _copy_button, _join_button]:
 		UiMotion.add_press_bounce(button)
 	_add_seeker()
-	_add_error_back()
+	_offline_button = _add_button("OfflineButton", "HOME_BATTLE_OFFLINE", _play_offline)
+	_main_button.get_parent().move_child(_offline_button, _main_button.get_index()) # بالای «انصراف»، تا زیر انگشت جابه‌جا نشود
+	_error_back = _add_button("ErrorBackButton", "COMMON_BACK", go_back)
 	if client == null:
 		client = OnlineClient.new()
 		add_child(client)
@@ -69,15 +78,24 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if state == State.CONNECTING:
+		_connecting += delta
+		if _connecting >= SLOW_CONNECT_SECONDS:
+			_offline_button.visible = true
 	if state != State.SEARCHING:
 		return
 	searched += delta
 	_timer_label.text = tr("MM_WAITED_FMT") % Fa.digits(int(searched))
+	if searched >= SLOW_SEARCH_SECONDS:
+		_offline_button.visible = true
+	if searched >= SEARCH_LIMIT:
+		_on_lost()
 
 
 func _connect() -> void:
 	_show(State.CONNECTING, "MM_CONNECTING", "MM_CANCEL")
 	searched = 0.0
+	_connecting = 0.0
 	client.connect_to_server()
 
 
@@ -207,6 +225,7 @@ func _fail(key: String) -> void:
 
 func _show(new_state: State, status_key: String, button_key: String) -> void:
 	state = new_state
+	client.waiting = new_state in [State.SEARCHING, State.CREATING, State.ROOM]
 	_status.text = tr(status_key)
 	_main_button.visible = not button_key.is_empty()
 	_main_button.text = tr(button_key) if not button_key.is_empty() else ""
@@ -228,19 +247,28 @@ func _show(new_state: State, status_key: String, button_key: String) -> void:
 		_status.remove_theme_color_override("font_color")
 	_main_button.theme_type_variation = &"PrimaryButton" if failed else &""
 	_error_back.visible = failed
+	_offline_button.visible = failed or (_auto_retries > 0 and new_state in [State.CONNECTING, State.SEARCHING])
 	_style_seeker()
 
 
-## در حالت خطا «تلاش دوباره» دکمه‌ی اصلی است؛ این دکمه‌ی دوم راه برگشت را نشان می‌دهد تا صفحه بن‌بست نباشد.
-func _add_error_back() -> void:
-	_error_back = Button.new()
-	_error_back.name = "ErrorBackButton"
-	_error_back.text = "COMMON_BACK"
-	_error_back.custom_minimum_size = Vector2(0, ERROR_BACK_HEIGHT)
-	_error_back.visible = false
-	_error_back.pressed.connect(go_back)
-	UiMotion.add_press_bounce(_error_back)
-	_main_button.get_parent().add_child(_error_back)
+## دکمه‌های پایین صفحه که فقط هنگام خطا یا کندی دیده می‌شوند، تا صفحه هیچ‌وقت بن‌بست نباشد.
+func _add_button(node_name: String, key: String, on_press: Callable) -> Button:
+	var button: Button = Button.new()
+	button.name = node_name
+	button.text = key
+	button.custom_minimum_size = Vector2(0, ERROR_BACK_HEIGHT)
+	button.visible = false
+	button.pressed.connect(on_press)
+	UiMotion.add_press_bounce(button)
+	_main_button.get_parent().add_child(button)
+	return button
+
+
+## آنلاین جواب نداد: همان نبرد آفلاین صفحه‌ی اصلی.
+func _play_offline() -> void:
+	_leave_queue()
+	StoryRun.reset()
+	ScreenTransition.go(get_tree(), BOARD_SCENE)
 
 
 ## نشان رادار بالای پیام وضعیت؛ هنگام اتصال و جست‌وجو می‌چرخد.
