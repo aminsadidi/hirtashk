@@ -1,4 +1,4 @@
-"""Khan pictures of chapter 4 («دزدِ فرّ»), composed from the game's own paintings. usage: make_chapter4.py <repo>"""
+"""Khan pictures of chapter 4 («دزدِ نام‌ها»), composed from the game's own paintings. usage: make_chapter4.py <repo>"""
 import sys
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter

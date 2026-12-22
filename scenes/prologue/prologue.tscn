@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/prologue/prologue.gd" id="script"]
 [ext_resource type="Theme" path="res://assets/theme/game_theme.tres" id="theme"]
 [ext_resource type="FontFile" path="res://assets/fonts/lalezar/Lalezar-Regular.ttf" id="lalezar"]
+[ext_resource type="Texture2D" path="res://assets/brand/logo.webp" id="logo"]
 
 [node name="Prologue" type="Control"]
 layout_mode = 3
@@ -26,47 +27,67 @@ offset_right = -24.0
 offset_bottom = 46.0
 mouse_filter = 2
 
-[node name="GameTitle" type="Label" parent="."]
+[node name="GameTitle" type="TextureRect" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+anchor_left = 0.08
 anchor_top = 0.05
-anchor_right = 1.0
-anchor_bottom = 0.05
-offset_bottom = 230.0
+anchor_right = 0.92
+anchor_bottom = 0.27
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
-theme_override_colors/font_outline_color = Color(0.07, 0.05, 0.2, 1)
-theme_override_colors/font_shadow_color = Color(0.45, 0.2, 0.03, 1)
-theme_override_constants/outline_size = 34
-theme_override_constants/shadow_offset_y = 8
-theme_override_constants/shadow_outline_size = 34
-theme_override_fonts/font = ExtResource("lalezar")
-theme_override_font_sizes/font_size = 190
-text = "MENU_TITLE"
-horizontal_alignment = 1
-vertical_alignment = 1
+texture = ExtResource("logo")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Caption" type="Label" parent="."]
+[node name="Panel" type="PanelContainer" parent="."]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 236)
 layout_mode = 1
-anchor_top = 0.795
+anchor_top = 0.965
 anchor_right = 1.0
-anchor_bottom = 0.795
-offset_left = 36.0
-offset_right = -36.0
-offset_bottom = 150.0
+anchor_bottom = 0.965
+offset_left = 28.0
+offset_right = -28.0
+grow_vertical = 0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
-theme_override_colors/font_outline_color = Color(0.03, 0.02, 0.08, 1)
-theme_override_constants/outline_size = 12
-theme_override_constants/line_spacing = 2
+
+[node name="Column" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="SpeakerName" type="Label" parent="Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
 theme_override_fonts/font = ExtResource("lalezar")
 theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+text_direction = 2
+
+[node name="Caption" type="Label" parent="Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.02, 0.08, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("lalezar")
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 text_direction = 2
+
+[node name="Hint" type="Label" parent="Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.85, 0.95, 1)
+theme_override_fonts/font = ExtResource("lalezar")
+theme_override_font_sizes/font_size = 26
+text = "DIALOGUE_TAP"
+horizontal_alignment = 1
 
 [node name="StartButton" type="Button" parent="."]
 unique_name_in_owner = true

@@ -50,12 +50,13 @@ static func shot_at(time: float) -> int:
 	return 0
 
 
-## نمای لحظه‌ی time (ثانیه از آغاز مقدمه).
-func show_at(time: float) -> void:
-	var next: int = shot_at(time)
+## نمای لحظه‌ی story (ثانیه از آغاز مقدمه). ambient ساعت جنبش‌های محیطی است و وقتی داستان منتظر لمس است هم جلو می‌رود.
+func show_at(story: float, ambient: float = -1.0) -> void:
+	var time: float = ambient if ambient >= 0.0 else story
+	var next: int = shot_at(story)
 	if next != shot:
 		_build(next)
-	var t: float = time - STARTS[shot]
+	var t: float = story - STARTS[shot]
 	_air_mat.set_shader_parameter("clock", time)
 	_rays_mat.set_shader_parameter("clock", time)
 	_air_mat.set_shader_parameter("flash", Color(0, 0, 0, 0))
@@ -396,6 +397,9 @@ func _show_name(text: String, since: float, side: float) -> void:
 
 
 func _camera(at: Vector2, zoom: float, time: float) -> void:
+	if not light: # نفس کشیدن دوربین، تا صحنه‌ی منتظرِ لمس یخ نزند
+		at += Vector2(sin(time * 0.37), cos(time * 0.29) * 0.6) * 0.008
+		zoom *= 1.006 + 0.006 * sin(time * 0.5)
 	for l: CinemaLayer in _order:
 		if l.visible:
 			l.frame(size, at, zoom, time)
