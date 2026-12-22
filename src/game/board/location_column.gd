@@ -5,6 +5,9 @@ extends PanelContainer
 ## شناسه‌ی سنگر در data/locations؛ نامش را Board از ContentDb می‌گذارد.
 @export var location_id: String = ""
 
+## کاشی سنگر رو‌شده لمس شد (برای نمای بزرگ قانون).
+signal tile_tapped(shown_id: String, name_fa: String)
+
 @onready var opponent_side: LocationSide = %OpponentSide
 @onready var player_side: LocationSide = %PlayerSide
 @onready var opponent_power: Label = %OpponentPower
@@ -35,6 +38,9 @@ const NAME_TOP_HIDDEN: Vector2 = Vector2(58.0, 104.0)
 const NAME_TOP_RULE: Vector2 = Vector2(26.0, 60.0)
 const RULE_BOX: Rect2 = Rect2(10.0, 58.0, 188.0, 56.0)
 const RULE_FONT: int = 15
+## روی صفحه‌ی بلند کاشی تا این اندازه بلندتر می‌شود و خط قانون درشت‌تر.
+const TILE_EXTRA_MAX: float = 60.0
+const RULE_FONT_TALL: int = 22
 const RULE_LINE_SPACING: int = -6
 const RULE_COLOR: Color = Color(1.0, 0.97, 0.9)
 
@@ -44,10 +50,14 @@ var _drop_hint: bool = false
 var _hint_tween: Tween
 var _backdrop: ColorRect
 var _rule_label: Label
+var _tile_extra: float = 0.0
 
 
 func _ready() -> void:
 	_tile_art.material = LocationLook.tile_material("")
+	var tile: Control = _tile_art.get_parent() as Control
+	tile.mouse_filter = Control.MOUSE_FILTER_STOP
+	tile.gui_input.connect(_on_tile_input)
 	_add_backdrop()
 	opponent_side.power_changed.connect(_show_power.bind(opponent_power, -1, false))
 	player_side.power_changed.connect(_show_power.bind(player_power, -1, false))
@@ -62,7 +72,7 @@ func set_location_name(name_fa: String, shown_id: String = "") -> void:
 		_name_label.text = name_fa
 		return
 	_tile_art.set_meta("shown_id", shown_id)
-	var revealed: ShaderMaterial = LocationLook.tile_material(shown_id)
+	var revealed: ShaderMaterial = LocationLook.tile_material(shown_id, _tile_size())
 	if shown_id.is_empty():
 		_name_label.text = name_fa
 		_set_tile_material(revealed)
@@ -91,14 +101,51 @@ func _show_rule(text: String) -> void:
 		_rule_label.add_theme_color_override("font_outline_color", Color(0.04, 0.02, 0.08))
 		_rule_label.add_theme_constant_override("outline_size", 6)
 		_rule_label.add_theme_constant_override("line_spacing", RULE_LINE_SPACING)
-		_rule_label.position = RULE_BOX.position
-		_rule_label.size = RULE_BOX.size
 		_name_label.add_sibling(_rule_label)
+		_fit_rule()
 	_rule_label.text = text
 	_rule_label.visible = not text.is_empty()
 	var span: Vector2 = NAME_TOP_HIDDEN if text.is_empty() else NAME_TOP_RULE
 	_name_label.offset_top = span.x
 	_name_label.offset_bottom = span.y
+
+
+func _tile_size() -> Vector2:
+	return LocationLook.TILE_SIZE + Vector2(0.0, _tile_extra)
+
+
+func _fit_rule() -> void:
+	if _rule_label == null:
+		return
+	_rule_label.add_theme_font_size_override("font_size", roundi(lerpf(RULE_FONT, RULE_FONT_TALL, _tile_extra / TILE_EXTRA_MAX)))
+	# هر چهار لبه با هم؛ position پیش از اندازه در چیدمان راست‌به‌چپ متن را از لبه‌ی کاشی بیرون می‌برد.
+	_rule_label.offset_left = RULE_BOX.position.x
+	_rule_label.offset_top = RULE_BOX.position.y
+	_rule_label.offset_right = RULE_BOX.end.x
+	_rule_label.offset_bottom = RULE_BOX.end.y + _tile_extra
+
+
+## جای خالی صفحه‌ی بلند به کاشی می‌رسد: extra پیکسل بلندتر، لوزی پایین و قانون هم با آن.
+func set_tile_extra(extra: float) -> void:
+	extra = clampf(extra, 0.0, TILE_EXTRA_MAX)
+	if is_equal_approx(extra, _tile_extra):
+		return
+	var delta: float = extra - _tile_extra
+	_tile_extra = extra
+	(_tile_art.get_parent() as Control).custom_minimum_size.y += delta
+	_tile_art.offset_bottom += delta
+	player_power.offset_top += delta
+	player_power.offset_bottom += delta
+	_fit_rule()
+	var fresh: ShaderMaterial = LocationLook.tile_material(_tile_art.get_meta("shown_id", ""), _tile_size())
+	_set_tile_material(fresh)
+
+
+func _on_tile_input(event: InputEvent) -> void:
+	var button: InputEventMouseButton = event as InputEventMouseButton
+	var shown_id: String = _tile_art.get_meta("shown_id", "")
+	if button != null and button.button_index == MOUSE_BUTTON_LEFT and not button.pressed and not shown_id.is_empty() and _name_label.visible:
+		tile_tapped.emit(shown_id, _name_label.text)
 
 
 func _add_backdrop() -> void:

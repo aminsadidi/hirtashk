@@ -10,6 +10,7 @@ signal match_finished(winner: int)
 const MAX_TURNS: int = 6
 const TURN_SECONDS: float = 30.0
 ## سهم فاصله‌ی بالای سنگرها از فضای اضافه‌ی صفحه‌های بلند.
+const TALL_TILE_SHARE: float = 0.3 # سهم کاشی سنگرها از جای خالی، برای خط درشت‌تر قانون
 const TALL_TOP_SHARE: float = 1.0 / 3.0
 const MATCHMAKING_SCENE: String = "res://scenes/online/matchmaking.tscn"
 const MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
@@ -56,6 +57,7 @@ var timed: bool = true
 var _shown_turn: int = 0
 var _turn_pips: TurnPips
 var _opp_medallion: CommanderMedallion
+var _tile_extra: float = 0.0
 ## نمایش دوباره‌ی عقب‌افتاده تا کشیدن کارت تمام شود.
 var _render_after_drag: bool = false
 
@@ -85,6 +87,8 @@ func _ready() -> void:
 	_turn_pips = TurnPips.new(MAX_TURNS)
 	_turn_label.add_sibling(_turn_pips)
 	_fit_tall_screen()
+	for column: Node in locations:
+		(column as LocationColumn).tile_tapped.connect(_on_tile_tapped)
 	set_turn(1)
 	set_farr(0, 0)
 	await get_tree().process_frame # صبر برای چیدمان کامل ظرف‌ها
@@ -236,8 +240,16 @@ func _tick_last_seconds() -> void:
 	Sfx.play("timer_tick")
 
 
+## لمس کاشی سنگر رو‌شده قانونش را درشت نشان می‌دهد؛ وسط کشیدن کارت یا انتخاب هدف فرمان نه.
+func _on_tile_tapped(shown_id: String, name_fa: String) -> void:
+	if _left or _renderer.is_dragging() or (_farman.targeting != null and _farman.targeting.is_targeting()):
+		return
+	LocationZoom.open(self, shown_id, name_fa)
+
+
 ## گوشی‌های بلند (۲۰:۹، نمای ۷۲۰×۱۶۰۰): یک‌سوم فضای اضافه بالای سنگرها می‌رود و بقیه زیرشان،
 ## و دست به پایین ناحیه‌اش می‌چسبد، نه اینکه وسط صفحه معلق بماند و زیرش خالی شود. در ۱۲۸۰ فضای اضافه‌ای نیست.
+## بخشی از همین فضا به کاشی سنگرها می‌رسد تا قانون درشت‌تر خوانده شود.
 func _fit_tall_screen() -> void:
 	var hand_area: Control = hand.get_parent() as Control
 	var spacer: Control = Control.new()
@@ -249,7 +261,11 @@ func _fit_tall_screen() -> void:
 	var hand_min: float = hand_area.custom_minimum_size.y
 	var gap_below: float = hand_min - hand.position.y
 	hand_area.resized.connect(func() -> void:
-		var extra: float = hand_area.size.y - hand_min + (spacer.custom_minimum_size.y if spacer.visible else 0.0)
+		var extra: float = hand_area.size.y - hand_min + (spacer.custom_minimum_size.y if spacer.visible else 0.0) + _tile_extra
+		_tile_extra = floorf(clampf(extra * TALL_TILE_SHARE, 0.0, LocationColumn.TILE_EXTRA_MAX))
+		for column: Node in locations:
+			(column as LocationColumn).set_tile_extra(_tile_extra)
+		extra -= _tile_extra
 		var top: float = floorf(maxf(extra, 0.0) * TALL_TOP_SHARE)
 		spacer.custom_minimum_size.y = top
 		spacer.visible = top > 0.0
@@ -591,7 +607,7 @@ func _play_again() -> void:
 ## وسط بازی پنجره‌ی عقب‌نشینی باز/بسته می‌شود؛ بعد از پایان بازی خروج.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if CardZoom.close_open(get_tree()):
+		if CardZoom.close_open(get_tree()) or LocationZoom.close_open(get_tree()):
 			return
 		if _renderer.is_dragging():
 			_renderer.cancel_drags()

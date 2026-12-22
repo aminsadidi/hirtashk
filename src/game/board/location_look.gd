@@ -40,9 +40,10 @@ static func rule_text(location_id: String) -> String:
 
 
 ## ماده‌ی تازه‌ی کاشی؛ location_id خالی یعنی سنگر هنوز پنهان است.
-static func tile_material(location_id: String) -> ShaderMaterial:
+static func tile_material(location_id: String, tile: Vector2 = TILE_SIZE) -> ShaderMaterial:
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = TILE_SHADER
+	mat.set_shader_parameter("tile_size", tile)
 	mat.set_shader_parameter("calm", SettingsStore.light())
 	if location_id.is_empty():
 		mat.set_shader_parameter("scenery", HIDDEN)
@@ -56,7 +57,7 @@ static func tile_material(location_id: String) -> ShaderMaterial:
 	mat.set_shader_parameter("has_art", art != null)
 	if art != null:
 		mat.set_shader_parameter("art_texture", art)
-		mat.set_shader_parameter("art_rect", CardLook.cover_rect(art.get_size(), TILE_SIZE))
+		mat.set_shader_parameter("art_rect", CardLook.cover_rect(art.get_size(), tile))
 		var near: Texture2D = art_for(location_id, "_near")
 		mat.set_shader_parameter("has_near", near != null)
 		if near != null:
