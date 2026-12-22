@@ -14,7 +14,7 @@ jobs:
   release:
     name: APK امضاشده
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     container:
       image: barichello/godot-ci:4.8
     env:
@@ -65,15 +65,9 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/release.keystore
           GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.ANDROID_KEY_ALIAS }}
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          mkdir -p build
-          for attempt in 1 2; do
-            godot --headless --install-android-build-template --export-release "Android" build/hirtashk.apk && break
-            echo "export failed (attempt $attempt), retrying"; sleep 20
-          done
-          test -s build/hirtashk.apk
+        run: sh tools/export_apks.sh build/hirtashk arm64 armv7 all
       - name: Check APK has no AD_ID permission
-        run: bash tools/check_no_ad_id.sh build/hirtashk.apk
+        run: for f in build/*.apk; do bash tools/check_no_ad_id.sh "$f"; done
       - name: Remove keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"
@@ -81,5 +75,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: hirtashk-release-apk
-          path: build/hirtashk.apk
+          path: build/*.apk
           if-no-files-found: error

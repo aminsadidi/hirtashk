@@ -24,3 +24,8 @@ for f in $(grep -rl --include='*.import' '^importer="texture"' ./assets/art 2>/d
 done
 echo "compress_textures: $m art textures got mipmaps"
 echo "compress_textures: $n textures switched to lossy WebP (quality $QUALITY)"
+# Smallest WebP files at the same quality setting (default effort is 2 of 6): slower import, same picture.
+if ! grep -q '^textures/webp_compression/compression_method=' project.godot; then
+	sed -i 's/^\[rendering\]$/[rendering]\n\ntextures\/webp_compression\/compression_method=6/' project.godot
+fi
+grep '^textures/webp_compression/compression_method=6' project.godot

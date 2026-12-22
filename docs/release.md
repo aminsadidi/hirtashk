@@ -2,7 +2,16 @@
 
 The workflow `.github/workflows/release.yml` builds a signed APK. It runs when a tag like
 `v0.2.0` is pushed, or by hand from the Actions tab ("Release" → "Run workflow").
-The APK is attached to the run as the artifact `hirtashk-release-apk`.
+The artifact `hirtashk-release-apk` holds three signed files (`tools/export_apks.sh`):
+
+| File | Phones | Version code |
+|------|--------|--------------|
+| `hirtashk-arm64.apk` | 64-bit (almost all phones today), smallest download | base + 2 |
+| `hirtashk-armv7.apk` | old 32-bit phones | base + 1 |
+| `hirtashk.apk` | every phone, about 25 MB bigger | base |
+
+If the Myket panel takes several APKs for one version, upload the first two; if it takes only one, upload `hirtashk.apk`.
+Never upload only the arm64 file: 32-bit phones could not install it. (Whether the panel takes several was not confirmed.)
 
 Nothing secret is in the repo. The workflow reads these from GitHub
 (Settings → Secrets and variables → Actions):
@@ -37,7 +46,7 @@ signed with the same key; if it is lost, the app cannot be updated.
 
 - `version/name` comes from the tag (`v0.2.0` → `0.2.0`); the same goes into `application/config/version`
   (shown in anonymous error reports).
-- `version/code` is `100 + run number`, so it always grows.
+- `version/code` is `(100 + run number) * 10` plus 0-2 for the CPU type, so it always grows.
 - `tools/prepare_release.sh` writes these and the two values above (Myket key, server URL) into the CI checkout only.
   It is POSIX `sh` + `awk`, because the `godot-ci` image has no Python.
 

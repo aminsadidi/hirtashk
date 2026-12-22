@@ -78,17 +78,18 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_USER: test
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: testpass
         run: |
-          mkdir -p build
-          # یک بار تکرار در صورت خطای شبکه‌ی گذرا هنگام دانلود وابستگی‌های Gradle
-          for attempt in 1 2; do
-            godot --headless --install-android-build-template --export-release "Android" build/hirtashk-test.apk && break
-            echo "export failed (attempt $attempt), retrying"; sleep 20
-          done
+          sh tools/export_apks.sh build/hirtashk-test arm64 all
           ls -la build
-          test -s build/hirtashk-test.apk
       - name: Check APK has no AD_ID permission
-        run: bash tools/check_no_ad_id.sh build/hirtashk-test.apk
+        run: for f in build/*.apk; do bash tools/check_no_ad_id.sh "$f"; done
       - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: hirtashk-test-apk-arm64
+          path: build/hirtashk-test-arm64.apk
+          if-no-files-found: error
+      # همه‌ی گوشی‌ها (۳۲ و ۶۴ بیتی)، حدود ۲۵ مگابایت بزرگ‌تر
+      - name: Upload APK for every phone
         uses: actions/upload-artifact@v4
         with:
           name: hirtashk-test-apk
