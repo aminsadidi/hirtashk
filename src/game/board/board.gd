@@ -56,6 +56,8 @@ var _last_tick: int = 0
 var timed: bool = true
 var _shown_turn: int = 0
 var _turn_pips: TurnPips
+## اگر پر باشد (آموزش)، دکمه‌ی بزرگ نتیجه به این صحنه می‌رود، نه به بازی دوباره.
+var continue_to: String = ""
 var _opp_medallion: CommanderMedallion
 var _tile_extra: float = 0.0
 ## نمایش دوباره‌ی عقب‌افتاده تا کشیدن کارت تمام شود.
@@ -566,7 +568,9 @@ func _show_result(verdicts: bool = true) -> void:
 		screen.set_menu_label(tr("BOARD_MAP"))
 		if session.state.winner == 0:
 			screen.offer_story_next()
-	screen.menu_pressed.connect(_leave)
+	elif not continue_to.is_empty():
+		screen.offer_story_next("RESULT_STORY_START")
+	screen.menu_pressed.connect(_leave.bind(continue_to))
 	screen.chest_pressed.connect(_leave.bind(CHESTS_SCENE))
 	match_finished.emit(session.state.winner)
 

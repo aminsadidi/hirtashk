@@ -34,9 +34,11 @@ func _ready() -> void:
 	board = BOARD_SCENE.instantiate() as Board
 	board.session = session  # تا تخته جلسه‌ی خودش را نسازد
 	board.timed = false
+	board.continue_to = StoryRun.MAP_SCENE # بازیکن تازه بعد از آموزش یک‌راست وارد داستان می‌شود
 	add_child(board)
 	move_child(board, 0)
 	board.match_finished.connect(func(_w: int) -> void:
+		_finish(false) # نبرد زودتر از گام‌ها تمام شد (مثلاً عقب‌نشینی): آموزش باز هم دیده شده
 		_coach.hide()
 		pointer.stop())
 	_next.pressed.connect(_on_next)

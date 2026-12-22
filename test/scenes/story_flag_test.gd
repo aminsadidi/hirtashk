@@ -60,6 +60,20 @@ func test_tutorial_win_with_stale_current_khan_records_nothing() -> void:
 		assert_str(menu_button.text).is_not_equal(tr("BOARD_MAP"))
 
 
+func test_tutorial_end_leads_into_the_story_and_marks_it_done() -> void:
+	SaveStore.save(SaveData.new(), SAVE) # آموزش هنوز دیده نشده
+	var tutorial: Control = auto_free(load(TUTORIAL).instantiate())
+	tutorial.set("save_path", SAVE)
+	var runner: GdUnitSceneRunner = scene_runner(tutorial)
+	await await_millis(300)
+	var board: Board = tutorial.get("board")
+	assert_str(board.continue_to).is_equal(StoryRun.MAP_SCENE)
+	_win(board)
+	await await_millis(5000) # حکم سنگرها پیش از صفحه‌ی نتیجه
+	assert_str((runner.find_child("AgainButton", true, false) as Button).text).is_equal("شروع داستان")
+	assert_bool(SaveStore.load_from(SAVE).tutorial_done).is_true()
+
+
 func test_stale_current_khan_does_not_make_a_plain_board_story() -> void:
 	StoryRun.current_khan = 2
 	var board: Board = scene_runner(BOARD).scene() as Board
