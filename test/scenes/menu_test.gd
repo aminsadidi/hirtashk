@@ -39,21 +39,31 @@ func test_main_menu_links_point_to_real_scenes() -> void:
 	assert_bool(ResourceLoader.exists(SubScreen.MAIN_MENU_SCENE)).is_true()
 
 
-func test_main_menu_top_bar_has_icons() -> void:
-	var runner: GdUnitSceneRunner = scene_runner(MAIN_MENU)
-	for button_name: String in ["SettingsButton", "ContactButton", "AccountButton", "QuitButton"]:
-		assert_object((runner.find_child(button_name) as Button).icon).is_not_null()
-	var settings: Button = runner.find_child("SettingsButton")
-	assert_str(settings.text).is_empty() # فقط آیکن
-	assert_str(settings.tooltip_text).is_equal("MENU_SETTINGS") # کلید؛ راهنما خودکار ترجمه می‌شود
+func _menu() -> Control:
+	var menu: Control = auto_free(load(MAIN_MENU).instantiate())
+	var settings: SettingsStore = SettingsStore.new()
+	settings.tutorial_offered = true
+	settings.save_to(SETTINGS_PATH)
+	menu.set("settings_path", SETTINGS_PATH)
+	return menu
+
+
+func test_main_menu_top_bar_has_menu_button_and_currency() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(_menu())
+	var menu_button: Button = runner.find_child("MenuButton")
+	assert_object(menu_button).is_not_null()
+	assert_int(menu_button.pressed.get_connections().size()).is_equal(1)
+	assert_object(runner.find_child("WalletLabel")).is_not_null()
+	# منوی همبرگری در بالا-راست (شروع راست‌به‌چپ): اولین فرزند نوار بالا
+	assert_str(runner.find_child("TopBar").get_child(0).name).is_equal("MenuButton")
 
 
 func test_main_menu_buttons() -> void:
-	var runner: GdUnitSceneRunner = scene_runner(MAIN_MENU)
-	for button_name: String in ["StoryButton", "PlayButton", "CollectionButton", "ChestsButton", "ShopButton", "MissionsButton", "TutorialButton", "SettingsButton", "ContactButton", "QuitButton"]:
+	var runner: GdUnitSceneRunner = scene_runner(_menu())
+	for button_name: String in ["BattleButton", "MissionsButton", "ModeStory", "ModeOffline", "ModeOnline", "CardsTab", "HomeTab", "ShopTab", "MenuButton", "Chest0", "Chest3"]:
 		var button: Button = runner.find_child(button_name)
 		assert_bool(button.disabled).is_false()
-		assert_int(button.pressed.get_connections().size()).is_equal(1)
+		assert_int(button.pressed.get_connections().size()).is_greater_equal(1)
 
 
 func test_contact_screen_shows_pending_without_network() -> void:
