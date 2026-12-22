@@ -16,7 +16,8 @@ const GOLD: Color = Color(1.0, 0.86, 0.5)
 const INK: Color = Color(0.03, 0.02, 0.08)
 const LETTERS_PER_SECOND: float = 38.0
 const SIDE_X: Dictionary = {1: 0.7, -1: 0.3} # هیرتاشک راست، دیگران چپ
-const PANEL_TOP: float = 0.7
+## لبه‌ی پایین کادر؛ متن بلندتر کادر را رو به بالا بزرگ می‌کند و از صفحه‌ی گوشی کوتاه بیرون نمی‌زند.
+const PANEL_BOTTOM: float = 0.906
 const PANEL_HEIGHT: float = 330.0
 
 var index: int = -1
@@ -123,8 +124,9 @@ func _build_panel() -> void:
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.anchor_left = 0.0
 	_panel.anchor_right = 1.0
-	_panel.anchor_top = PANEL_TOP
-	_panel.anchor_bottom = PANEL_TOP
+	_panel.anchor_top = PANEL_BOTTOM
+	_panel.anchor_bottom = PANEL_BOTTOM
+	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_panel.offset_left = 28.0
 	_panel.offset_right = -28.0
 	_panel.custom_minimum_size.y = PANEL_HEIGHT

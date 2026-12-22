@@ -29,9 +29,14 @@ func test_every_line_has_a_known_speaker_text_and_art() -> void:
 			assert_bool(moment in [StoryDialogue.BEFORE, StoryDialogue.AFTER]).is_true()
 			for line: Array in table["khans"][khan][moment]:
 				assert_bool((table["characters"] as Dictionary).has(line[0])).is_true()
-				assert_int(str(line[1]).length()).is_between(4, 110) # در کادر جا شود
+				assert_int(str(line[1]).length()).is_between(2, 110) # «نه.» هم جواب است؛ سقف برای جا شدن در کادر
 	for id: String in table["characters"]:
 		assert_bool(ResourceLoader.exists(StoryDialogue.ART_DIR + str(table["characters"][id]["art"]))).is_true()
+
+
+func test_every_khan_has_a_talk_before_it() -> void:
+	for khan: int in range(1, SaveData.MAX_KHAN + 1):
+		assert_array(StoryDialogue.lines_for(khan, StoryDialogue.BEFORE)).is_not_empty()
 
 
 func test_every_boss_talks_before_and_after() -> void:
@@ -70,7 +75,7 @@ func test_every_dialogue_fits_its_panel_on_a_short_phone() -> void:
 
 
 func test_khan_without_dialogue_opens_nothing() -> void:
-	assert_object(StoryDialogue.open(_host(), 2, StoryDialogue.BEFORE)).is_null()
+	assert_object(StoryDialogue.open(_host(), SaveData.MAX_KHAN + 1, StoryDialogue.BEFORE)).is_null()
 
 
 func test_map_plays_the_ending_after_a_first_win_only() -> void:

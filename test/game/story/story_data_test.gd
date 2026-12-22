@@ -221,7 +221,7 @@ func test_last_chapter_is_valid_and_ends_with_the_farr_thief() -> void:
 	var story: StoryData = StoryData.load_index(3)
 	assert_array(story.errors).is_empty()
 	assert_bool(story.is_boss(7)).is_true()
-	assert_str(story.khans[6]["title_fa"]).is_equal("دزدِ فرّ")
+	assert_str(story.khans[6]["title_fa"]).is_equal("دزدِ نام‌ها")
 	var last: int = 0
 	for n: int in range(1, 8):
 		assert_int(story.base_level(n)).is_greater_equal(last)

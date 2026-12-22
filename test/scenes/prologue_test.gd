@@ -21,7 +21,7 @@ func _open() -> Prologue:
 	return p
 
 
-func test_every_shot_builds_and_has_a_caption() -> void:
+func test_every_shot_builds() -> void:
 	var p: Prologue = _open()
 	for i: int in PrologueStage.STARTS.size():
 		var from: float = PrologueStage.STARTS[i]
@@ -29,13 +29,39 @@ func test_every_shot_builds_and_has_a_caption() -> void:
 		for k: int in 8:
 			p._show(from + (to - from) * k / 8.0)
 			assert_int(p.stage.shot).is_equal(i)
-		assert_str((p.get_node("%Caption") as Label).text).is_not_empty()
-		assert_str((p.get_node("%Caption") as Label).text).is_not_equal("PROLOGUE_%d" % (i + 1))
 
 
-func test_tap_goes_to_the_next_shot_and_stops_at_the_title() -> void:
+func test_every_line_has_text_and_a_known_speaker_and_waits_inside_its_shot() -> void:
 	var p: Prologue = _open()
-	for i: int in 12:
+	for i: int in Prologue.LINES.size():
+		p._go_to(i)
+		assert_str((p.get_node("%Caption") as Label).text).is_not_equal("PROLOGUE_%d" % (i + 1))
+		assert_int(p.stage.shot).is_equal(Prologue.LINES[i][0])
+		assert_bool((p.get_node("%SpeakerName") as Label).visible).is_equal(Prologue.LINES[i][1] != "")
+		if i + 1 < Prologue.LINES.size():
+			assert_int(PrologueStage.shot_at(p.hold_time())).is_equal(Prologue.LINES[i][0])
+
+
+func test_nothing_moves_on_until_the_player_taps() -> void:
+	var p: Prologue = _open()
+	for i: int in 200:
+		p._process(0.1)
+	assert_int(p.line).is_equal(0)
+	assert_float(p.time).is_equal_approx(p.hold_time(), 0.001)
+
+
+func test_first_tap_completes_the_text_and_the_next_one_moves_on() -> void:
+	var p: Prologue = _open()
+	p.advance()
+	assert_int(p.line).is_equal(0)
+	assert_float((p.get_node("%Caption") as Label).visible_ratio).is_equal(1.0)
+	p.advance()
+	assert_int(p.line).is_equal(1)
+
+
+func test_taps_reach_the_title_and_stop_there() -> void:
+	var p: Prologue = _open()
+	for i: int in Prologue.LINES.size() * 2 + 4:
 		p.advance()
 	assert_int(p.stage.shot).is_equal(PrologueStage.Shot.TITLE)
 	assert_bool((p.get_node("%SkipButton") as Button).visible).is_false()
