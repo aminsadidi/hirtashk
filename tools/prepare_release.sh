@@ -18,7 +18,7 @@ set_key() {
 set_key project.godot myket_public_key "${MYKET_PUBLIC_KEY:-}"
 set_key project.godot server_url "${SERVER_URL:-}"
 
-code=$((100 + ${GITHUB_RUN_NUMBER:?GITHUB_RUN_NUMBER missing}))
+code=$(((100 + ${GITHUB_RUN_NUMBER:?GITHUB_RUN_NUMBER missing}) * 10)) # gap for the per-CPU APKs (export_apks.sh)
 sed -i "s/^version\/code=.*/version\/code=$code/" export_presets.cfg
 name=""
 case "${GITHUB_REF_NAME:-}" in
