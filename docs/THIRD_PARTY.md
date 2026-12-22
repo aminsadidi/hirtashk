@@ -49,7 +49,6 @@
 | Santur Phrase I by nsmusic — https://freesound.org/people/nsmusic/sounds/258090/ | CC0 1.0 | ضربه‌ی سنتور در موسیقی و افکت‌ها |
 | Basic Fire Whoosh 2 by LookIMadeAThing — https://freesound.org/people/LookIMadeAThing/sounds/260555/ | CC0 1.0 | افکت |
 | Swing.mp3 by XxChr0nosxX — https://freesound.org/people/XxChr0nosxX/sounds/268227/ | CC0 1.0 | افکت |
-| raven call.ogg by adharca — https://freesound.org/people/adharca/sounds/275466/ | CC0 1.0 | افکت |
 | Unsheathed blade by deleted_user_2906614 — https://freesound.org/people/deleted_user_2906614/sounds/320521/ | CC0 1.0 | افکت |
 | arrow hitting target.wav by dleigh — https://freesound.org/people/dleigh/sounds/321129/ | CC0 1.0 | افکت |
 | tinfoil 05.wav by Anthousai — https://freesound.org/people/Anthousai/sounds/337524/ | CC0 1.0 | افکت |
@@ -58,7 +57,6 @@
 | Sword Hit by qubodup — https://freesound.org/people/qubodup/sounds/442769/ | CC0 1.0 | افکت |
 | cannon.mp3 by Kneeling — https://freesound.org/people/Kneeling/sounds/448002/ | CC0 1.0 | افکت |
 | big stone door suddenly slamming shut by PaceHeart — https://freesound.org/people/PaceHeart/sounds/465807/ | CC0 1.0 | افکت |
-| volley of arrows01.wav by mcaseydesign — https://freesound.org/people/mcaseydesign/sounds/474121/ | CC0 1.0 | افکت |
 | Bass Impact - Ki_01.mp3 by Kievinay — https://freesound.org/people/Kievinay/sounds/512389/ | CC0 1.0 | افکت |
 | purse_coin by cupido-1 — https://freesound.org/people/cupido-1/sounds/519645/ | CC0 1.0 | افکت |
 | Foley_Impact_Smash_Tiles_Stereo.wav by Nox_Sound — https://freesound.org/people/Nox_Sound/sounds/554367/ | CC0 1.0 | افکت |

@@ -100,10 +100,16 @@ def hero_dariush(T,v): # مهر سلطنتی و کوبه‌ی سنگی
     T.raw(465807,.0,0,.4,-5,rate=.9); hero(T,1); T.raw(465807,H_,0,.85,0,rate=.65,fo=.3); T.hit("fx","anvil",H_,.7,0,-13); T.hit("fx","gong",H_,.8,0,-5)
     for m in(38,45,50,54): T.note("fx","tbn",m,H_+.02,1.2,.9,0,-5,rel=.8,att=.02)
 def hero_nader_shah(T,v): T.raw(197212,-.05,.25,1.1,-5,rate=1.25); T.raw(448002,H_,.15,3.0,3,fo=1.2,rate=.85); hero(T,1); T.raw(320521,H_+.12,0,1.5,-9,fo=.6)
-def hero_amir_kabir(T,v): # مهر حکم، سنتور باوقار
-    T.raw(638697,0,.1,.6,-6,rate=.9); T.raw(465807,H_,0,.4,-1,rate=1.1); hero(T,-3); T.hit("fx","gongs",H_,.7,0,-7); T.gliss([1,5,8],H_+.08,.16,.65,-1,root=62,ring=1.8)
-    for m in(50,57,62): T.note("fx","vc",m,H_,1.2,.7,0,-5,rel=.8,att=.08)
-def hero_mirza_kuchak_khan(T,v): T.raw(275466,0,1.0,1.7,-7,fi=.05,lo=300,fo=.2); T.air(0,.45,300,1600,-5); hero(T,-2); T.raw(474121,H_-.05,.7,2.0,-4,fo=.6); T.note("fx","ney",62,H_+.05,1.2,.8,0,0,rel=.6,att=.03); T.note("fx","ney",69,H_+.05,1.2,.8,.1,-4,rel=.6,att=.03)
+def hero_amir_kabir(T,v): # کوبیدن مهر فرمان، شکوه زهی و هورن، هارپ رو به بالا
+    T.note("fx","troll",38,0,.42,.6,0,-13,att=.3,rel=.04); hero(T,-1); T.hit("fx","anvil",H_,.6,0,-16); T.hit("fx","gongs",H_,.6,0,-13)
+    for m in(50,57,62,65): T.note("fx","horn",m,H_,1.2,.85,-.1,-5,rel=.8,att=.012)
+    for m in(38,45): T.note("fx","tbn",m,H_,1.0,.85,.2,-6,rel=.7,att=.012)
+    for i,m in enumerate((62,65,69,74,77,81,86)): T.note("fx","harp",m,H_+.1+i*.06,1.4,.7,.3,-5,rel=.6)
+    T.santur(74,H_,.7,db=-3,ring=1.6); T.santur(81,H_+.02,.55,db=-6,ring=1.6)
+def hero_mirza_kuchak_khan(T,v): # باد جنگل، ندای نی و طبل
+    T.air(0,.45,300,1600,-5); hero(T,-1); T.hit("fx","dum",H_+.32,.7,-.2,-1); T.hit("fx","dum",H_+.48,.8,.2,0); T.hit("fx","bd",H_+.64,.8,0,-1)
+    for m,t,d in((74,0,.28),(77,.3,.16),(76,.47,.16),(74,.64,1.0)): T.note("fx","ney",m,H_+.04+t,d,.85,.05,-1,rel=.12 if d<.5 else .7,att=.025)
+    for m in(50,57,62): T.note("fx","horn",m,H_,1.5,.6,0,-9,rel=.7,att=.05)
 # شناسه: (طول، تعداد حالت، بلندی لحظه‌ای بیشینه LUFS، سهم ریورب)
 L={"button":(.4,2,-27,0),"tab":(.35,1,-27,0),"select":(.9,1,-23,.05),"toggle":(.35,1,-27,0),"back":(.45,1,-26,0),"zoom":(.8,1,-23,.06),"invalid":(.55,1,-22,.02),"error":(.8,1,-21,.05),"timer_tick":(.3,1,-24,.02),
 "card_place":(.6,3,-17,.03),"card_move":(.55,1,-22,.02),"card_return":(.55,1,-23,.02),"card_hide":(.9,1,-21,.05),"card_reveal":(1.2,3,-18,.08),"card_slam":(1.1,3,-15,.06),"power_up":(1.2,3,-18.5,.09),"power_down":(1.1,1,-18.5,.08),"destroy":(1.5,2,-15,.08),
