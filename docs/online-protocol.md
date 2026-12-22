@@ -47,6 +47,7 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `submit` | `turn: int`, `actions: [PlayAction dicts]` (`card_uid`, `location`, optional `farman: true`) | lock in this turn |
 | `rajaz` | `turn: int` | call rajaz (before submitting) |
 | `retreat` | – | give up the match |
+| `emote` | `id: int` (0-5) | send a ready-made phrase to the opponent; the texts live in the client. At most one every 2.5 s; anything else is dropped silently |
 | `resume` | `token: string` | after reconnecting |
 | `get_recovery` | – | ask for this profile's recovery code |
 | `recover` | `code: string` (with or without dashes, any case) | take over a profile on a new device |
@@ -75,6 +76,7 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `match_start` | `match_id`, `token` (for `resume`), `view`, `events`, `deadline_ms`, `opponent: {name, rating}` | match begins, turn 1 is open. The message is the same for a human and a server bot (the client is not told which; older servers also sent `vs_bot`, which the client ignores). `opponent` is the opponent's display name and current rating (for a bot: a generated name and a rating within 50 of yours); repeated on `resume`, not sent with `turn` |
 | `opponent_locked` | `turn` | the opponent has submitted (no content) |
 | `opponent_status` | `connected: bool`, `grace_ms` (with `false`) | the opponent's socket dropped (30 s to `resume`) or returned; `match_start` on `resume` also carries `opponent_connected`. Additive: old clients ignore it |
+| `emote` | `id: int` | the opponent sent a ready-made phrase. Server bots never send one. Additive: old clients ignore it |
 | `rajaz` | `view`, `events` | someone called rajaz (events say who) |
 | `turn` | `view`, `events`, `deadline_ms` | turn resolved; the next turn is open |
 | `match_end` | `view`, `events`, `winner` (0 = you, 1 = opponent, 2 = draw, -1 = no result), `reason` | match over |

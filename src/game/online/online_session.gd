@@ -8,6 +8,9 @@ signal opponent_presence_changed
 ## امتیاز تازه‌ی پس از نبرد امتیازی رسید (rating_before و rating_after پر شده‌اند).
 signal rating_changed
 
+## جمله‌ی آماده‌ی حریف رسید.
+signal emote_received(id: int)
+
 const ZERO_HEX: String = "0000000000000000"
 ## تأخیر شبکه: شمارنده‌ی تخته کمی زودتر از مهلت سرور تمام می‌شود تا ارسال خودکار دیر نرسد.
 const SERVER_MARGIN_SECONDS: float = 1.0
@@ -54,6 +57,7 @@ static func from_start(online_client: OnlineClient, msg: Dictionary) -> OnlineSe
 	online_client.opponent_status.connect(s._on_opponent_status)
 	online_client.gave_up.connect(s._on_gave_up)
 	online_client.rated.connect(s._on_rated)
+	online_client.emote_received.connect(s._on_emote)
 	s.rating_before = int(online_client.account.profile.get("rating", -1))
 	return s
 
@@ -139,6 +143,15 @@ func rajaz() -> bool:
 		return false
 	client.send({"t": "rajaz", "turn": state.turn})
 	return true
+
+
+func send_emote(id: int) -> bool:
+	return state.phase != MatchState.PHASE_ENDED and can_submit() and client.send({"t": "emote", "id": id})
+
+
+func _on_emote(id: int) -> void:
+	if not _closed and id >= 0 and id < EmoteBar.COUNT:
+		emote_received.emit(id)
 
 
 func retreat() -> void:

@@ -23,6 +23,7 @@ const RESULT_SCENE: PackedScene = preload("res://scenes/match/result_screen.tscn
 const HIDDEN_NAME_FMT: String = "BOARD_REVEALS_FMT" # سنگر پنهان می‌گوید کدام نوبت رو می‌شود
 const MATCH_END_BUZZ_MS: int = 80
 const HOT_STAKE: int = 4
+const MY_BUBBLE_LIFT: float = 110.0
 const OPP_MEDALLION: float = 58.0
 const OFFLINE_RETRY_SECONDS: float = 2.0
 const TICK_FROM_SECONDS: int = 5
@@ -47,6 +48,8 @@ var _farman: FarmanUi
 var _taunts: TauntTracker
 var _deck_pile: DeckPile
 var _opp_hand: OpponentHandBadge
+var _emotes: EmoteBar
+var _my_bubble: TauntBubble
 var _busy: bool = false
 var _left: bool = false
 ## برچسب حریف الان پیام «حریف قطع شد» را نشان می‌دهد.
@@ -126,6 +129,7 @@ func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 		session.opponent_ready.connect(_say.bind(tr("BOARD_OPPONENT_READY")))
 		if session is OnlineSession:
 			(session as OnlineSession).opponent_presence_changed.connect(_on_opponent_presence)
+			_add_emotes(session as OnlineSession)
 	_opponent_label.text = _opponent_text()
 	_add_opponent_medallion()
 	_time_left = session.turn_seconds()
@@ -192,6 +196,27 @@ func _on_opponent_presence() -> void:
 		_say(tr("BOARD_OPPONENT_BACK"))
 	else:
 		Sfx.play("opponent_away")
+
+
+## دکمه‌ی جمله‌های آماده بالای گوی فرّ، روبه‌روی دسته‌ی کارت؛ جمله‌ی خودم بالای دست من می‌آید.
+func _add_emotes(online: OnlineSession) -> void:
+	if _emotes != null:
+		return
+	_emotes = EmoteBar.new()
+	_emotes.name = "EmoteBar"
+	_farr_orb.add_child(_emotes)
+	_emotes.position = Vector2(_farr_orb.size.x - EmoteBar.BUTTON.x, -EmoteBar.BUTTON.y - 2.0)
+	_my_bubble = _bubble.duplicate() as TauntBubble
+	_my_bubble.name = "MyBubble"
+	add_child(_my_bubble)
+	_emotes.picked.connect(func(id: int) -> void:
+		if online.send_emote(id):
+			Sfx.play("select")
+			_my_bubble.say_at(EmoteBar.text_of(id), hand.global_position.y - MY_BUBBLE_LIFT))
+	online.emote_received.connect(func(id: int) -> void:
+		if not _emotes.muted:
+			Sfx.play("tab")
+			_say(EmoteBar.text_of(id)))
 
 
 func _say(line: String) -> void:
@@ -556,7 +581,8 @@ func _show_deck_left() -> void:
 		_deck_pile.name = "DeckPile"
 		_end_turn_button.add_child(_deck_pile)
 		_deck_pile.position = Vector2(0.0, -_deck_pile.size.y - 6.0)
-	_deck_pile.set_count(session.state.players[0].deck.size())
+	var remote: OnlineSession = session as OnlineSession # سرور فهرست دسته را نمی‌فرستد، فقط شمارش را
+	_deck_pile.set_count(remote.deck_counts[0] if remote != null else session.state.players[0].deck.size())
 	if _opp_hand != null:
 		var online: OnlineSession = session as OnlineSession
 		_opp_hand.set_count(online.opponent_hand_count if online != null else session.state.players[1].hand.size()) # آنلاین دست حریف پنهان است، فقط شمارش می‌آید
