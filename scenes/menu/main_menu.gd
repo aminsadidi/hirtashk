@@ -665,6 +665,9 @@ func go_to_page(target: Page, animate: bool = true) -> void:
 		_set_pos(float(target))
 	if target == Page.HOME:
 		_reload_save()
+	elif target == Page.CARDS:
+		_mark_cards_seen()
+		_tab_dots[Page.CARDS].visible = false
 	_refresh_tabs()
 
 
@@ -782,11 +785,27 @@ func _embed(path: String, parent: Control) -> Control:
 		screen.set("now", now)
 	parent.add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for hidden: String in ["Background", "BackButton"]:
-		var node: Node = screen.find_child(hidden, true, false)
-		if node != null:
-			(node as CanvasItem).hide()
+	for hidden: String in ["Background", "BackButton", "Title", "Ornament", "Age"]:
+		_keep_hidden(screen.find_child(hidden, true, false))
+	for coin_label: String in ["Coins", "CoinsLabel"]: # سکه را نوار بالا نشان می‌دهد؛ قرص دور برچسب پنهان می‌شود
+		var label: Node = screen.find_child(coin_label, true, false)
+		if label != null:
+			var pill: Node = label
+			while pill.get_parent() != null and not pill is PanelContainer and pill.get_parent() is not VBoxContainer:
+				pill = pill.get_parent()
+			_keep_hidden(pill)
 	return screen
+
+
+## گره را پنهان نگه می‌دارد، حتی اگر خود صفحه بعداً نمایانش کند (مثل سطر «سن هیرتاشک»).
+func _keep_hidden(node: Node) -> void:
+	if node == null:
+		return
+	var item: CanvasItem = node as CanvasItem
+	item.hide()
+	item.visibility_changed.connect(func() -> void:
+		if item.visible:
+			item.hide())
 
 
 ## محتوای صفحه‌ی فروشگاه یا کارت‌ها (در صورت نبودن ساخته می‌شود).
@@ -820,6 +839,7 @@ func _refresh_all() -> void:
 	_refresh_info()
 	_refresh_chests()
 	_refresh_tabs()
+	_tab_dots[Page.CARDS].visible = _has_new_cards() and page != Page.CARDS
 
 
 func _tick() -> void:
@@ -874,6 +894,28 @@ func _refresh_info() -> void:
 	_event_label.text = event_text()
 	_event_panel.modulate = Color.WHITE if _event_available else Color(0.65, 0.65, 0.7, 0.8)
 	_tab_dots[Page.HOME].visible = counts["claimable"] > 0 or _any_chest_ready()
+
+
+## کارتی در کلکسیون هست که هنوز در صفحه‌ی کارت‌ها دیده نشده؟ بار اول فقط مبنا ثبت می‌شود (کارت‌های شروع «جدید» نیستند).
+func _has_new_cards() -> bool:
+	var owned: Array = save.player.collection.cards.keys()
+	var seen: SettingsStore = SettingsStore.load_from(settings_path)
+	if not seen.cards_seen_init:
+		_mark_cards_seen()
+		return false
+	for id: String in owned:
+		if not seen.cards_seen.has(id):
+			return true
+	return false
+
+
+func _mark_cards_seen() -> void:
+	var store: SettingsStore = SettingsStore.load_from(settings_path)
+	store.cards_seen.clear()
+	for id: String in save.player.collection.cards.keys():
+		store.cards_seen.append(id)
+	store.cards_seen_init = true
+	store.save_to(settings_path)
 
 
 func _any_chest_ready() -> bool:
@@ -1265,10 +1307,6 @@ func _show_missions() -> void:
 		_missions_holder.remove_child(child)
 		child.queue_free()
 	var screen: Control = _embed(MISSIONS_SCENE, _missions_holder)
-	for extra: String in ["Title", "Ornament"]: # عنوان را خود پنجره دارد
-		var node: Node = screen.find_child(extra, true, false)
-		if node != null:
-			(node as CanvasItem).hide()
 	_adopt(screen)
 	_missions_popup.show()
 

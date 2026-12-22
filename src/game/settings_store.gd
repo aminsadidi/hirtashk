@@ -27,6 +27,9 @@ var tutorial_offered: bool = false
 
 ## ترتیب کارت‌های صفحه‌ی مجموعه (یکی از COLLECTION_SORTS).
 var collection_sort: String = "level_desc"
+## کارت‌هایی که بازیکن در صفحه‌ی کارت‌ها دیده است (برای نقطه‌ی قرمز «کارت جدید»)؛ cards_seen_init=false یعنی هنوز مبنا ثبت نشده.
+var cards_seen: Array[String] = []
+var cards_seen_init: bool = false
 
 ## «جلوه‌های سبک» در حافظه، تا کارت‌ها و جلوه‌ها هر بار فایل تنظیمات را نخوانند (۱- = هنوز خوانده نشده).
 static var _light_cache: int = -1
@@ -49,6 +52,12 @@ static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
 		store.play_mode = mode if typeof(mode) == TYPE_STRING and mode in MODES else "story"
 		var offered: Variant = file.get_value(_GAME, "tutorial_offered", false)
 		store.tutorial_offered = offered if typeof(offered) == TYPE_BOOL else false
+		var seen: Variant = file.get_value(_GAME, "cards_seen") if file.has_section_key(_GAME, "cards_seen") else null
+		store.cards_seen_init = seen is Array
+		if seen is Array:
+			for id: Variant in seen:
+				if id is String:
+					store.cards_seen.append(id)
 		var sort_key: Variant = file.get_value(_GAME, "collection_sort", "level_desc")
 		store.collection_sort = sort_key if typeof(sort_key) == TYPE_STRING and COLLECTION_SORTS.has(sort_key) else "level_desc"
 	return store
@@ -73,6 +82,8 @@ func save_to(path: String = DEFAULT_PATH) -> Error:
 	file.set_value(_GAME, "play_mode", play_mode)
 	file.set_value(_GAME, "tutorial_offered", tutorial_offered)
 	file.set_value(_GAME, "collection_sort", collection_sort)
+	if cards_seen_init:
+		file.set_value(_GAME, "cards_seen", cards_seen)
 	return file.save(path)
 
 

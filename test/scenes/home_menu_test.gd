@@ -285,3 +285,76 @@ func test_rating_pill_only_with_account_profile() -> void:
 	var other_runner: GdUnitSceneRunner = scene_runner(other)
 	assert_bool((other_runner.find_child("RatingPill") as Control).visible).is_true()
 	assert_str((other_runner.find_child("RatingLabel") as Label).text).contains("۱۲۰۰")
+
+
+func test_embedded_pages_hide_titles_and_coin_labels_but_standalone_keeps_them() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	var cards: Control = menu.page_content(HomeMenu.Page.CARDS)
+	var shop: Control = menu.page_content(HomeMenu.Page.SHOP)
+	for screen: Control in [cards, shop]:
+		assert_bool((screen.find_child("Title", true, false) as Control).is_visible_in_tree()).is_false()
+	assert_bool((cards.find_child("Coins", true, false) as Control).is_visible_in_tree()).is_false()
+	assert_bool((cards.find_child("Age", true, false) as Control).is_visible_in_tree()).is_false()
+	assert_bool((shop.find_child("CoinsLabel", true, false) as Control).is_visible_in_tree()).is_false()
+	var alone: Control = auto_free(load(HomeMenu.COLLECTION_SCENE).instantiate())
+	alone.set("save_path", SAVE)
+	var alone_runner: GdUnitSceneRunner = scene_runner(alone)
+	assert_bool((alone_runner.find_child("Title") as Control).is_visible_in_tree()).is_true()
+	assert_object(runner).is_not_null()
+
+
+func test_vertical_drag_scrolls_the_grid_and_horizontal_drag_switches_pages() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	await runner.simulate_frames(3)
+	menu.go_to_page(HomeMenu.Page.CARDS, false)
+	await runner.simulate_frames(3)
+	var host: Control = runner.find_child("PageHost")
+	var scroll: ScrollContainer = menu.page_content(HomeMenu.Page.CARDS).find_child("Scroll", true, false)
+	var start: Vector2 = scroll.get_global_rect().get_center()
+	# عمودی: صفحه عوض نمی‌شود
+	runner.set_mouse_position(start)
+	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
+	for i: int in 6:
+		runner.set_mouse_position(start + Vector2(4, -40.0 * (i + 1)))
+		await runner.simulate_frames(1)
+	runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)
+	await runner.simulate_frames(2)
+	assert_int(menu.page).is_equal(HomeMenu.Page.CARDS)
+	assert_float(menu.get("_pos")).is_equal(float(HomeMenu.Page.CARDS))
+	assert_bool(menu.get("_swiping")).is_false()
+	# افقی به چپ از صفحه‌ی کارت‌ها: صفحه‌ی خانه می‌آید (کشیدن به چپ = صفحه‌ی راست‌تر)
+	runner.set_mouse_position(start)
+	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
+	for i: int in 8:
+		runner.set_mouse_position(start + Vector2(-60.0 * (i + 1), 6))
+		await runner.simulate_frames(1)
+	runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)
+	await runner.simulate_frames(2)
+	assert_int(menu.page).is_equal(HomeMenu.Page.HOME)
+	assert_object(host).is_not_null()
+
+
+func test_new_card_dot_on_cards_tab() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	var dot: Control = runner.find_child("CardsTab").get_node("Dot")
+	assert_bool(dot.visible).is_false() # بار اول فقط مبنا ثبت می‌شود
+	assert_bool(SettingsStore.load_from(SETTINGS).cards_seen_init).is_true()
+	# کارتی که دیده نشده
+	var d: SaveData = PlayerData.load(SAVE)
+	d.player.collection.add_card("kaveh")
+	d.player.collection.add_card("arash")
+	var store: SettingsStore = SettingsStore.load_from(SETTINGS)
+	store.cards_seen.erase("kaveh")
+	store.cards_seen.erase("arash")
+	store.save_to(SETTINGS)
+	PlayerData.save(d, SAVE)
+	var fresh: HomeMenu = _home(true, false)
+	var fresh_runner: GdUnitSceneRunner = scene_runner(fresh)
+	var fresh_dot: Control = fresh_runner.find_child("CardsTab").get_node("Dot")
+	assert_bool(fresh_dot.visible).is_true()
+	fresh.go_to_page(HomeMenu.Page.CARDS, false)
+	assert_bool(fresh_dot.visible).is_false()
+	assert_bool(SettingsStore.load_from(SETTINGS).cards_seen.has("kaveh")).is_true()
