@@ -918,7 +918,10 @@ func _preload_pages() -> void:
 	if not is_inside_tree():
 		return
 	_ensure_page(Page.SHOP)
-	_ensure_page(Page.CARDS)
+	var warmup: ArtWarmup = ArtWarmup.new() # نقاشی‌ها در پس‌زمینه؛ خود صفحه بعد از آن بی‌مکث ساخته می‌شود
+	warmup.finished.connect(_ensure_page.bind(Page.CARDS))
+	add_child(warmup)
+	warmup.start(ArtWarmup.paths_for(save.player.collection))
 
 
 func _ensure_page(which: Page) -> void:

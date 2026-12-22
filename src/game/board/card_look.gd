@@ -89,13 +89,19 @@ static func face_material(rarity: String, era: String, card_id: String, back: bo
 ## تصویر کارت از assets/art/cards/: <id>.png تک‌لایه، <id>_bg.png پس‌زمینه، <id>_fg.png پهلوان روی پرده‌ی سبز.
 ## اگر نباشد null (منظره و پهلوان ساده‌ی شیدر).
 static func art_for(card_id: String, layer: String = "") -> Texture2D:
+	var path: String = art_path(card_id, layer)
+	return load(path) as Texture2D if path != "" else null
+
+
+## مسیر همان تصویر، یا "" اگر نباشد.
+static func art_path(card_id: String, layer: String = "") -> String:
 	if card_id.is_empty():
-		return null
+		return ""
 	for ext: String in ART_EXTENSIONS:
 		var path: String = ART_DIR + card_id + layer + ext
 		if ResourceLoader.exists(path):
-			return load(path) as Texture2D
-	return null
+			return path
+	return ""
 
 
 ## رده‌ی تصویر با سطح کارت: ۱-۳ رده‌ی ۱، ۴-۶ رده‌ی ۲، ۷-۹ رده‌ی ۳، سطح ۱۰ رده‌ی ۴ (پهلوانی که از قاب بیرون می‌زند).
@@ -107,17 +113,22 @@ static func art_tier(level: int) -> int:
 ## تصویر یک لایه («bg» یا «fg») برای این رده؛ اگر رده‌ی بالا هنوز تصویر ندارد، رده‌ی پایین‌تر.
 ## نام‌ها: رده‌ی ۱ <id>_bg.png و <id>_fg.png، رده‌های بالاتر <id>_t<n>_bg.png و <id>_t<n>_fg.png.
 static func tier_art(card_id: String, tier: int, layer: String) -> Texture2D:
+	var path: String = tier_art_path(card_id, tier, layer)
+	return load(path) as Texture2D if path != "" else null
+
+
+static func tier_art_path(card_id: String, tier: int, layer: String) -> String:
 	for t: int in range(clampi(tier, 1, MAX_TIER), 0, -1):
-		var art: Texture2D = art_for(card_id, ("_" if t == 1 else "_t%d_" % t) + layer)
-		if art != null:
-			return art
-	return null
+		var path: String = art_path(card_id, ("_" if t == 1 else "_t%d_" % t) + layer)
+		if path != "":
+			return path
+	return ""
 
 
 ## بالاترین رده (تا tier) که تصویر پهلوان دارد؛ ۰ یعنی هیچ.
 static func figure_tier(card_id: String, tier: int) -> int:
 	for t: int in range(clampi(tier, 1, MAX_TIER), 0, -1):
-		if art_for(card_id, ("_" if t == 1 else "_t%d_" % t) + "fg") != null:
+		if art_path(card_id, ("_" if t == 1 else "_t%d_" % t) + "fg") != "":
 			return t
 	return 0
 
