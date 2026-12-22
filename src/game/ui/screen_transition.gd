@@ -16,23 +16,23 @@ var _tween: Tween
 var _progress: float = 0.0
 
 
+## گذاری که هنوز به درخت نرسیده یا دارد اجرا می‌شود.
+static var _live: ScreenTransition = null
+
+
 ## صحنه‌ی path را با گذار باز می‌کند.
+## دکمه‌ی بازگشت گوشی با propagate_notification می‌رسد و ریشه در آن لحظه فرزند نمی‌پذیرد؛ پس اضافه شدن همیشه به آخر فریم می‌افتد.
 static func go(tree: SceneTree, path: String) -> void:
-	for child: Node in tree.root.get_children():
-		if child is ScreenTransition and not child.is_queued_for_deletion():
-			(child as ScreenTransition)._retarget(path)
-			return
+	if is_instance_valid(_live) and not _live.is_queued_for_deletion():
+		_live._retarget(path)
+		return
 	if SettingsStore.light():
 		tree.change_scene_to_file(path)
 		return
-	var fx: ScreenTransition = ScreenTransition.new()
-	fx.target = path
-	tree.root.add_child(fx)
-	if not fx.is_inside_tree(): # درخواست از _ready صفحه‌ای که هنوز دارد اضافه می‌شود: ریشه مشغول است
-		fx.queue_free()
-		tree.change_scene_to_file.call_deferred(path)
-		return
-	fx._run()
+	_live = ScreenTransition.new()
+	_live.target = path
+	_live.ready.connect(_live._run, CONNECT_ONE_SHOT)
+	tree.root.add_child.call_deferred(_live)
 
 
 ## پیش از عوض شدن صحنه فقط مقصد عوض می‌شود؛ بعد از آن از همان‌جا دوباره می‌پوشاند،

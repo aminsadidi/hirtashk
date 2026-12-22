@@ -76,8 +76,9 @@ static func play(id: String, step: int = -1) -> void:
 	if id in VARIED:
 		player.pitch_scale = 1.0 + randf_range(-PITCH_SPREAD, PITCH_SPREAD)
 	player.finished.connect(player.queue_free)
-	tree.root.add_child(player)
-	player.play()
+	# به آخر فریم: دکمه‌ی بازگشت گوشی وقتی می‌رسد که ریشه فرزند تازه نمی‌پذیرد و صدا گم می‌شد
+	player.autoplay = true
+	tree.root.add_child.call_deferred(player)
 	if id == TAP_ID:
 		_tap = weakref(player)
 	if id in STINGS:
