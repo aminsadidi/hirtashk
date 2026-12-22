@@ -76,6 +76,28 @@ func test_start_unlock_when_nothing_is_busy() -> void:
 	button.pressed.emit()
 	assert_str((_row(runner, 1)["state"] as Label).text).is_equal("در حال باز شدن ۰۳:۰۰:۰۰")
 	assert_bool(FileAccess.file_exists(PATH)).is_true()
+	# پیام کوتاهی نشان می‌دهد که شمارش معکوس شروع شد (بدون آن بازیکن فکر می‌کرد دکمه کار نکرده)
+	var toast: Label = null
+	for pill: Node in runner.scene().get_children():
+		if pill is PanelContainer and pill.get_child(0) is Label:
+			toast = pill.get_child(0) as Label
+	assert_object(toast).is_not_null()
+	assert_str(toast.text).is_equal("در حال باز شدن ۰۳:۰۰:۰۰")
+
+
+## چرخه‌ی کامل: قفل → در حال باز شدن → آماده (با گذشت زمان) → باز شدن و نمایش جایزه.
+func test_full_lifecycle_locked_to_rewards() -> void:
+	var runner: GdUnitSceneRunner = _screen(false)
+	var button: Button = _row(runner, 0)["button"]
+	button.pressed.emit()
+	assert_str((_row(runner, 0)["state"] as Label).text).is_equal("در حال باز شدن ۰۰:۱۵:۰۰") # چوبی ۱۵ دقیقه
+	runner.scene().set("now", NOW + 900)
+	runner.scene().call("_refresh")
+	assert_str((_row(runner, 0)["state"] as Label).text).is_equal("آماده")
+	(_row(runner, 0)["button"] as Button).pressed.emit()
+	assert_bool((runner.find_child("Overlay") as Control).visible).is_true()
+	assert_int(((runner.scene().get("last_rewards") as Dictionary)["cards"] as Array).size()).is_greater(0)
+	assert_int((runner.scene().get("_reward_cards") as Control).get_child_count()).is_greater(0)
 
 
 func test_opening_ready_chest_shows_rewards() -> void:
