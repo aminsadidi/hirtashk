@@ -41,7 +41,7 @@ func _rich_save() -> String:
 	_clean()
 	for i: int in 8:
 		PlayerData.on_match_end(true, PATH)
-		PlayerData.record_missions({"won": true, "rajaz_used": true, "kings_in_one_location": 3, "max_location_power_won": 12,
+		PlayerData.record_missions({"won": true, "rajaz_used": true, "kings_in_one_location": 3, "max_location_power_won": 12, "cards": ["rostam", "arash"],
 			"cards_played_by_era": {"myth": 5, "kings": 4, "modern": 5}}, PATH, NOW - i * 3600)
 	var d: SaveData = PlayerData.load(PATH)
 	d.story_khan = 9
@@ -107,6 +107,8 @@ func _use(id: int, text: String) -> void:
 	for step: int in MonthPath.REWARDS.size():
 		MonthPath.claim(walk, step, d.player)
 	MonthCard.claim(d.player, NOW)
+	for hero: String in BookScreen.heroes():
+		HeroBook.claim(HeroBook.state(d.missions), hero, d.player)
 	for sky: String in Skies.ALL:
 		Skies.pick(d.player, d.story_khan, sky)
 	SkyLook.apply(ShaderMaterial.new(), Skies.current(d.player, d.story_khan))

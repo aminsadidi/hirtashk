@@ -112,6 +112,8 @@ The player side of quick play (`MatchSession.start_default`) and of story fights
 
 **Monthly path («راه هفت‌خوان»)** (`src/core/progress/month_path.gd`, `scenes/path/path_screen`): every Jalali month has seven khans with three free rewards each. A win gives 3 points, a loss 1, a finished daily mission 5; each step costs 25 points (about 3.5 weeks for 3 wins a day). A pack needs a free slot and waits until there is one. When the month changes, reached but unclaimed rewards are paid automatically (packs without a slot become coins). State lives in `missions["path"]`.
 
+**Book of Memory («دفتر یاد»)** (`src/core/progress/hero_book.gd`, `scenes/book/book_screen`): the story's book, made real. Each of the 25 heroes has a page that starts grey; `NEED` = 3 wins with that hero on the board at the end bring the name back and colour the page. A living page gives 15 coins once, and the 5th, 10th, 15th and 20th give 2, 3, 5 and 7 gems. It also shows battles, wins and the best win streak. State lives in `missions["book"]`.
+
 **The secret thread:** the thief is Mahyar, who guarded Rostam's back and was left out of the tale. Clues: khan 6 (Rostam remembers someone saved him), 7 (one name still missing), 23 (a frame that was empty before the thief came), 24 (the White Div: "there were two of you"), 27 and 28 (the reveal). Keep them when editing dialogues.
 
 **Chapter 4 «دزدِ نام‌ها»** (`chapter_4.json`) is the finale: the grey city, the hall of faded paintings, the returned White Div and Zahhak, Rostam's shadow, the gate of the book, and the thief, who was once a forgotten hero. Its pictures are composed from the game's paintings by `tools/story/make_chapter4.py`.

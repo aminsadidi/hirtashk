@@ -121,5 +121,6 @@ static func record_missions(summary: Dictionary, path: String = "", now: int = -
 	var done: int = Tales.done_count(data.missions)
 	Missions.record(data.missions, summary, t)
 	MonthPath.earn(MonthPath.state(data.missions, data.player, t), bool(summary.get("won", false)), Tales.done_count(data.missions) - done)
+	HeroBook.record(HeroBook.state(data.missions), bool(summary.get("won", false)), summary.get("cards", []))
 	Tales.earn(data.missions, TaleBook.total())
 	save(data, path)

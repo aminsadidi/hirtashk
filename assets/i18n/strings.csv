@@ -493,3 +493,11 @@ SKY_CHOSEN,انتخاب شده
 SKY_PICK,انتخاب
 SKY_KHAN_FMT,پس از خوان %s
 SKY_NO_GEMS,جم کافی نداری
+BOOK_TITLE,دفتر یاد
+BOOK_RULES_FMT,با هر پهلوان %s بار ببر تا نامش زنده شود
+BOOK_ALIVE_FMT,%s از %s نام زنده شده
+BOOK_STATS_FMT,"%s نبرد، %s برد، بهترین رشته‌ی برد: %s"
+BOOK_WINS_FMT,%s از %s برد
+BOOK_LIVES,نامش زنده است
+BOOK_TAKE_FMT,بگیر: %s سکه
+BOOK_GEMS_FMT,دفتر یاد پاداش داد: %s جم
