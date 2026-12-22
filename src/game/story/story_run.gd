@@ -16,6 +16,8 @@ static var current_level: int = 0
 static var current_boss: bool = false
 ## نام حریف خوان جاری (عنوان خوان، مثل «دیو سپید») برای نوار بالای تخته و نمایش «در برابر».
 static var opponent_title: String = ""
+## خوانی که تازه برای اولین بار برده شده و گفت‌وگوی پایانش هنوز روی نقشه نشان داده نشده (۰ = هیچ).
+static var just_won: int = 0
 
 
 static func active() -> bool:
@@ -67,6 +69,7 @@ static func apply_result(save: SaveData, khan: int, won: bool, played_level: int
 		save.wins += 1
 		if khan == save.story_khan + 1:
 			save.story_khan = mini(khan, SaveData.MAX_KHAN)
+			just_won = khan
 			gems = BOSS_GEMS if boss else 0
 			_add_gems(save, gems)
 	else:

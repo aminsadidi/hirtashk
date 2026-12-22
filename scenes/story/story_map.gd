@@ -33,6 +33,7 @@ var _trail: TrailLine
 var _intro_badge: KhanBadge
 var _intro_art: Control
 var _starting: bool = false
+static var _heard: Dictionary = {}
 var _replay: Button
 
 @onready var _title: Label = %Title
@@ -76,6 +77,10 @@ func _ready() -> void:
 	items.append_array(khan_buttons)
 	items.append(_back)
 	UiMotion.play_intro(items)
+	var won: int = StoryRun.just_won
+	StoryRun.just_won = 0
+	if won > 0 and won == save.story_khan:
+		_talk.call_deferred(won, StoryDialogue.AFTER)
 
 
 ## «تماشای داستان»: مقدمه را دوباره پخش می‌کند؛ کنار سن هیرتاشک، فقط در فصل اول.
@@ -378,13 +383,32 @@ func _start_khan() -> void:
 	if _starting or _selected < 1 or not StoryData.is_unlocked(_global(_selected), save):
 		return
 	_starting = true # دابل‌کلیک «نبرد» دو بار صحنه را عوض نکند
-	StoryRun.current_khan = _global(_selected)
-	ScreenTransition.go(get_tree(), BOARD_SCENE)
+	var g: int = _global(_selected)
+	StoryRun.current_khan = g
+	var fight: Callable = func() -> void: ScreenTransition.go(get_tree(), BOARD_SCENE)
+	# گفت‌وگو فقط پیش از نخستین برد، و در هر اجرای بازی یک بار (تلاش دوباره مستقیم به نبرد می‌رود)
+	if g > save.story_khan and not _heard.has(g) and _talk(g, StoryDialogue.BEFORE, fight):
+		_heard[g] = true
+	else:
+		fight.call()
 
 
-## وقتی معرفی باز است، برگشت فقط آن را می‌بندد.
+## گفت‌وگوی خوان g را روی نقشه باز می‌کند؛ false یعنی این خوان گفت‌وگو ندارد.
+func _talk(g: int, moment: String, then: Callable = Callable()) -> bool:
+	var talk: StoryDialogue = StoryDialogue.open(self, g, moment)
+	if talk == null:
+		return false
+	if then.is_valid():
+		talk.finished.connect(then)
+	return true
+
+
+## وقتی گفت‌وگو یا معرفی باز است، برگشت فقط آن را می‌بندد.
 func go_back() -> void:
-	if _overlay.visible:
+	var talk: StoryDialogue = StoryDialogue.current(self)
+	if talk != null:
+		talk.finish()
+	elif _overlay.visible:
 		_overlay.hide()
 	else:
 		super()

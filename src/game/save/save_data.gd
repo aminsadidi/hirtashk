@@ -5,7 +5,7 @@ extends RefCounted
 const VERSION: int = 3
 const DECK_SIZE: int = 12
 ## کل خوان‌های همه‌ی فصل‌ها (سه فصل × ۷)؛ با افزودن فصل باید بالا برود (تست با chapters.json هماهنگ نگه می‌دارد).
-const MAX_KHAN: int = 21
+const MAX_KHAN: int = 28
 const MAX_GRANTED_TOKENS: int = 32
 ## سقف‌های پاک‌سازی مقادیر ذخیره‌شده‌ی سختی تطبیقی.
 const MAX_STREAK: int = 100
