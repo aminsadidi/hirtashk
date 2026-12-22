@@ -581,6 +581,7 @@ func _build_popups() -> void:
 	var items: Array = [
 		["MenuSettings", "MENU_SETTINGS", "settings", _open.bind(SETTINGS_SCENE)],
 		["MenuAccount", "MENU_ACCOUNT", "account", _open.bind(ACCOUNT_SCENE)],
+		["MenuTales", "TALES_TITLE", "missions", _open.bind(TalesScreen.PATH)],
 		["MenuLeaderboard", "HOME_MENU_LEADERBOARD", "missions", _open.bind(LEADERBOARD_SCENE)],
 		["MenuChests", "MENU_CHESTS", "chests", _open.bind(CHESTS_SCENE)],
 		["MenuRestore", "HOME_MENU_RESTORE", "shop", _restore_purchases],
@@ -634,7 +635,7 @@ func _build_popups() -> void:
 	mbox.add_child(mheading)
 	_missions_holder = Control.new()
 	_missions_holder.name = "MissionsHolder"
-	_missions_holder.custom_minimum_size = Vector2(0, 850)
+	_missions_holder.custom_minimum_size = Vector2(0, 1010)
 	mbox.add_child(_missions_holder)
 	var mclose: Button = Button.new()
 	mclose.name = "MissionsClose"
@@ -1082,7 +1083,7 @@ func mission_counts() -> Dictionary:
 func _refresh_info() -> void:
 	var counts: Dictionary = mission_counts()
 	_missions_badge.text = "%s/%s" % [Fa.digits(counts["done"]), Fa.digits(Missions.COUNT)]
-	_missions_dot.visible = counts["claimable"] > 0
+	_missions_dot.visible = counts["claimable"] > 0 or Tales.has_unread(save.missions, TaleBook.total())
 	_event_available = event_info(_now(), PlayerData.content()) != ""
 	var place: String = event_info(_now(), PlayerData.content())
 	_event_title.text = tr("HOME_EVENT_TITLE")
