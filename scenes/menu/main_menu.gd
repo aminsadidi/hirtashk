@@ -185,6 +185,14 @@ func _ready() -> void:
 		_open.call_deferred(PROLOGUE_SCENE)
 		return
 	ClockSync.synced.connect(_on_clock_synced)
+	if LightOffer.wanted(settings):
+		var offer: LightOffer = LightOffer.new()
+		offer.settings_path = settings_path
+		offer.tree_exited.connect(func() -> void:
+			if is_inside_tree():
+				_maybe_show_daily())
+		add_child(offer)
+		return
 	_maybe_show_daily()
 
 
