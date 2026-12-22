@@ -17,6 +17,16 @@ const STACK_STEP: Vector2 = Vector2(14, 12)
 const COINS_PER_STACK_STEP: int = 250
 const GEMS_PER_STACK_STEP: int = 225
 
+const GREEN: Color = Color(0.6, 1.0, 0.8)
+const SHADE: Color = Color(0.04, 0.03, 0.12)
+const BANNER_HEIGHT: float = 250.0
+## نقاشی هر بنر؛ at جای شخصیت است به کسر قاب.
+const BANNERS: Dictionary = {
+	Store.STARTER_PACK: {"back": "cards/rostam_bg.jpg", "figure": "cards/rostam_fg.webp", "at": Rect2(-0.02, -0.3, 0.54, 2.3)},
+	Store.MONTH_CARD: {"back": "cards/simorgh_bg.jpg", "figure": "cards/simorgh_fg.webp", "at": Rect2(0.0, -0.52, 0.54, 2.1)},
+	Store.GOLD_CHEST: {"back": "locations/takht_jamshid.jpg"},
+}
+
 ## درگاه و مسیر ذخیره؛ تست‌ها پیش از ورود به درخت می‌گذارند. store خالی = انتخاب خودکار.
 var store: Store
 var save_path: String = ""
@@ -52,51 +62,143 @@ func _ready() -> void:
 	UiMotion.play_intro([%Title, _products, _restore, _back])
 
 
+## پیشنهادهای ویژه بنر پهن با نقاشی‌اند؛ بسته‌های جم و سکه کاشی‌های دوتایی.
 func _build_cards() -> void:
+	var pair: HBoxContainer = null
 	for sku: String in store.skus():
-		var product: Dictionary = Store.PRODUCTS[sku]
-		var panel: PanelContainer = PanelContainer.new()
-		var line: HBoxContainer = HBoxContainer.new()
-		line.add_theme_constant_override("separation", 16)
-		var info: VBoxContainer = VBoxContainer.new()
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var name_label: Label = Label.new()
-		name_label.text = tr(product["name"])
-		name_label.add_theme_font_size_override("font_size", 40)
-		name_label.add_theme_color_override("font_color", Color(1, 0.85, 0.35))
-		var contents: Label = Label.new()
-		contents.text = _contents_text(product)
-		contents.add_theme_font_size_override("font_size", 26)
-		contents.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		info.add_child(name_label)
-		if contents.text != name_label.text:
-			info.add_child(contents)
-		else:
-			contents.free()
-		if not product["consumable"]:
-			var once: Label = Label.new()
-			once.text = tr("SHOP_ONCE")
-			once.add_theme_font_size_override("font_size", 24)
-			once.add_theme_color_override("font_color", Color(0.6, 1.0, 0.8))
-			info.add_child(once)
-		var button: Button = Button.new()
-		button.custom_minimum_size = BUY_SIZE
-		button.add_theme_font_size_override("font_size", 34)
-		button.theme_type_variation = &"PrimaryButton"
-		button.pressed.connect(store.buy.bind(sku))
-		UiMotion.add_press_bounce(button)
-		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		line.add_child(_product_icon(product))
-		line.add_child(info)
-		line.add_child(button)
-		panel.add_child(line)
-		_products.add_child(panel)
-		if sku == Store.STARTER_PACK:
-			# بعد از ورود به درخت، تا قاب پایه از تم بازی بیاید (با حاشیه‌ی درونی‌اش)، نه تم پیش‌فرض.
+		if BANNERS.has(sku):
+			_products.add_child(_banner(sku))
+			continue
+		if pair == null or pair.get_child_count() == 2:
+			pair = HBoxContainer.new()
+			pair.add_theme_constant_override("separation", 14)
+			_products.add_child(pair)
+		pair.add_child(_tile(sku))
+
+
+func _banner(sku: String) -> Control:
+	var product: Dictionary = Store.PRODUCTS[sku]
+	var look: Dictionary = BANNERS[sku]
+	var panel: PanelContainer = PanelContainer.new()
+	panel.custom_minimum_size = Vector2(0, BANNER_HEIGHT)
+	var canvas: Control = Control.new() # برش نقاشی داخل قاب
+	canvas.clip_contents = true
+	canvas.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(canvas)
+	canvas.add_child(_art(look["back"], Rect2(0, 0, 1, 1), Color(0.62, 0.6, 0.78)))
+	if look.has("figure"):
+		canvas.add_child(_art(look["figure"], look["at"], Color.WHITE))
+	var shade: TextureRect = TextureRect.new() # تیرگی سمت نوشته
+	var g: GradientTexture2D = GradientTexture2D.new()
+	g.width = 128
+	g.height = 4
+	g.gradient = Gradient.new()
+	g.gradient.offsets = PackedFloat32Array([0.0, 0.3, 0.62, 1.0])
+	g.gradient.colors = PackedColorArray([Color(SHADE, 0.0), Color(SHADE, 0.12), Color(SHADE, 0.82), Color(SHADE, 0.95)])
+	shade.texture = g
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var line: HBoxContainer = HBoxContainer.new()
+	line.add_theme_constant_override("separation", 6)
+	var info: VBoxContainer = VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.add_child(_text(tr(product["name"]), 40, OFFER_GOLD))
+	info.add_child(_text(_contents_text(product), 26, Color.WHITE))
+	var note: Label = _note()
+	info.add_child(note)
+	if not product["consumable"]:
+		info.add_child(_text(tr("SHOP_ONCE"), 24, GREEN))
+	var button: Button = _buy_button(sku)
+	button.size_flags_vertical = Control.SIZE_SHRINK_END
+	line.add_child(info)
+	if product["chest"] != "" and not look.has("figure"):
+		var icon: Control = _product_icon(product)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(icon)
+	line.add_child(button)
+	var margin: MarginContainer = MarginContainer.new()
+	for side: String in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 12)
+	margin.add_child(line)
+	panel.add_child(margin)
+	if sku == Store.STARTER_PACK:
+		panel.ready.connect(func() -> void: # قاب پایه از تم بازی می‌آید، پس بعد از ورود به درخت
 			var offer: StyleBox = _offer_style(panel.get_theme_stylebox("panel"))
 			panel.add_theme_stylebox_override("panel", offer)
-			_pulse_offer(offer)
-		rows[sku] = {"button": button}
+			_pulse_offer(offer), CONNECT_ONE_SHOT)
+	rows[sku] = {"button": button, "note": note}
+	return panel
+
+
+func _tile(sku: String) -> Control:
+	var product: Dictionary = Store.PRODUCTS[sku]
+	var panel: PanelContainer = PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	var icon: Control = _product_icon(product)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(icon)
+	var title: Label = _text(tr(product["name"]), 38, OFFER_GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var note: Label = _note()
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(note)
+	var gap: Control = Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(gap)
+	var button: Button = _buy_button(sku)
+	column.add_child(button)
+	panel.add_child(column)
+	rows[sku] = {"button": button, "note": note}
+	return panel
+
+
+## نقاشی در قاب نسبی box (کسر قاب بنر)، پوشاننده و بدون کشیدگی.
+func _art(path: String, box: Rect2, tint: Color) -> TextureRect:
+	var t: TextureRect = TextureRect.new()
+	t.texture = load(TaleReader.ART_DIR + path) as Texture2D
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	t.modulate = tint
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.anchor_left = box.position.x
+	t.anchor_top = box.position.y
+	t.anchor_right = box.end.x
+	t.anchor_bottom = box.end.y
+	return t
+
+
+func _text(content: String, font_size: int, color: Color) -> Label:
+	var l: Label = Label.new()
+	l.text = content
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+## روزهای مانده‌ی کارت ماه یا تخفیف واقعی بسته‌ی بزرگ.
+func _note() -> Label:
+	var l: Label = _text("", 24, GREEN)
+	l.name = "Note"
+	l.visible = false
+	return l
+
+
+func _buy_button(sku: String) -> Button:
+	var button: Button = Button.new()
+	button.custom_minimum_size = BUY_SIZE
+	button.add_theme_font_size_override("font_size", 32)
+	button.theme_type_variation = &"PrimaryButton"
+	button.pressed.connect(_on_pressed.bind(sku))
+	UiMotion.add_press_bounce(button)
+	return button
 
 
 ## نماد محصول: صندوق (اگر صندوق دارد) یا سکه‌ی طلایی.
@@ -160,7 +262,8 @@ func _contents_text(product: Dictionary) -> String:
 	if int(product["coins"]) > 0:
 		parts.append(tr("SHOP_CONTENT_COINS_FMT") % Fa.digits(product["coins"]))
 	if int(product["gems"]) > 0:
-		parts.append(tr("SHOP_CONTENT_GEMS"))
+		parts.append(tr("SHOP_CONTENT_GEMS") if not product.get("month", false) else tr("SHOP_CONTENT_MONTH_FMT") % [
+			Fa.digits(product["gems"]), Fa.digits(MonthCard.DAILY_GEMS), Fa.digits(MonthCard.DAYS)])
 	if product["chest"] != "":
 		# بسته‌ی تنها: نامش بالاتر آمده، پس محتوایش نوشته می‌شود تا خریدار بداند چه می‌گیرد
 		parts.append(RewardArt.contents(product["chest"]) if parts.is_empty() else tr("SHOP_CONTENT_CHEST_FMT") % RewardArt.title(product["chest"]))
@@ -178,7 +281,39 @@ func _refresh() -> void:
 		var is_owned: bool = sku == Store.STARTER_PACK and owned
 		button.text = tr("SHOP_OWNED") if is_owned else (Fa.digits(price) if price != "" else tr("SHOP_NO_PRICE"))
 		button.disabled = is_owned or not store.is_available()
+		var note: Label = rows[sku]["note"]
+		var saving: int = store.saving_percent(sku)
+		if saving > 0:
+			note.text = tr("SHOP_SAVING_FMT") % Fa.digits(saving)
+		note.visible = saving > 0
+		if sku == Store.MONTH_CARD:
+			_refresh_card(player, button, note)
 	_restore.disabled = not store.is_available()
+
+
+## کارت ماه: اگر جمی مانده باشد، دکمه همان را می‌دهد؛ وگرنه خرید یا تمدید است.
+func _refresh_card(player: Profile, button: Button, note: Label) -> void:
+	var now: int = GameClock.now()
+	var gems: int = MonthCard.due(player, now)
+	var left: int = MonthCard.days_left(player, now)
+	note.visible = left > 0
+	note.text = tr("SHOP_CARD_LEFT_FMT") % Fa.digits(left)
+	if gems > 0:
+		button.text = tr("SHOP_CARD_CLAIM_FMT") % Fa.digits(gems)
+		button.disabled = false
+	UiMotion.nudge(button, gems > 0)
+
+
+func _on_pressed(sku: String) -> void:
+	if sku == Store.MONTH_CARD:
+		var data: SaveData = PlayerData.load(save_path)
+		if MonthCard.claim(data.player, GameClock.now()) > 0:
+			if PlayerData.save(data, save_path) == OK:
+				Sfx.play("gem")
+				Juice.burst(self, rows[sku]["button"], OFFER_GOLD)
+			_refresh()
+			return
+	store.buy(sku)
 
 
 func _on_status(code: String) -> void:

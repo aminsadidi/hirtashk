@@ -55,6 +55,8 @@ func _build() -> void:
 				if first + i > opened:
 					break # فقط یک شبِ بسته پیداست؛ بقیه‌ی نام‌ها قصه را لو می‌دهند
 				_list.add_child(_row(first + i, nights[i], first + i < opened, first + i < read))
+				if first + i == opened and read >= opened:
+					_list.add_child(_gem_button())
 		first += nights.size()
 
 
@@ -99,6 +101,32 @@ func _row(night: int, info: Dictionary, unlocked: bool, was_read: bool) -> Butto
 	UiMotion.add_press_bounce(b)
 	UiMotion.nudge(b, not was_read)
 	return b
+
+
+## «همین حالا بخوان»: فقط وقتی همه‌ی شب‌های باز خوانده شده باشد.
+func _gem_button() -> Button:
+	var b: Button = Button.new()
+	b.name = "BuyNight"
+	b.custom_minimum_size = Vector2(0, 76)
+	b.add_theme_font_override("font", StoryDialogue.FONT)
+	b.add_theme_font_size_override("font_size", 30)
+	b.text = tr("TALES_BUY_FMT") % Fa.digits(Tales.NIGHT_GEMS)
+	b.pressed.connect(_buy_night)
+	UiMotion.add_press_bounce(b)
+	return b
+
+
+func _buy_night() -> void:
+	var fail: String = Tales.buy_next(save.missions, save.player, TaleBook.total())
+	if fail == "no_gems":
+		Sfx.play("error")
+		_status.text = tr("TALES_NO_GEMS_FMT") % [Fa.digits(Tales.NIGHT_GEMS), Fa.digits(save.player.gems)]
+		return
+	if fail != "" or PlayerData.save(save, save_path) != OK:
+		return
+	Sfx.play("gem")
+	_build()
+	read_night(int(Tales.state(save.missions)["open"]) - 1)
 
 
 func read_night(night: int) -> void:

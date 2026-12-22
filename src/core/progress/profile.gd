@@ -17,6 +17,9 @@ var gems: int = 0
 ## باز کردن با جم (GemSkip): آخرین روز استفاده و تعداد آن روز.
 var skip_day: int = -1
 var skip_count: int = 0
+## کارت ماه (MonthCard)؛ ۱- یعنی هیچ‌وقت نداشته.
+var card_until: int = -1
+var card_claimed: int = -1
 
 
 static func new_profile(seed_value: int, content: ContentDb) -> Profile:
@@ -50,7 +53,7 @@ static func open_ready(p: Profile, slot: int, now: int) -> Dictionary:
 func to_dict() -> Dictionary:
 	return {"collection": collection.to_dict(), "chests": chests.to_dict(), "cycle_pos": cycle_pos,
 		"pity": pity, "rng": rng.to_dict(),
-		"gems": gems, "skip_day": skip_day, "skip_count": skip_count}
+		"gems": gems, "skip_day": skip_day, "skip_count": skip_count, "card_until": card_until, "card_claimed": card_claimed}
 
 
 static func from_dict(d: Dictionary, content: ContentDb) -> Profile:
@@ -68,4 +71,6 @@ static func from_dict(d: Dictionary, content: ContentDb) -> Profile:
 	p.gems = maxi(Lenient.int_or(d.get("gems"), 0), 0)
 	p.skip_day = maxi(Lenient.int_or(d.get("skip_day"), -1), -1)
 	p.skip_count = clampi(Lenient.int_or(d.get("skip_count"), 0), 0, GemSkip.MAX_DOUBLINGS)
+	p.card_until = maxi(Lenient.int_or(d.get("card_until"), -1), -1)
+	p.card_claimed = clampi(Lenient.int_or(d.get("card_claimed"), p.card_until), -1, p.card_until)
 	return p

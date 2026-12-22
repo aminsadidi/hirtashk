@@ -5,6 +5,8 @@ extends RefCounted
 
 const KEY: String = "tales"
 const NEED: int = 2
+## هزینه‌ی خواندنِ شب بعد بدون صبر.
+const NIGHT_GEMS: int = 20
 
 
 ## حالت سالم؛ شب اول همیشه باز است. missions را درجا کامل می‌کند.
@@ -44,6 +46,18 @@ static func earn(missions: Dictionary, total: int) -> bool:
 static func has_unread(missions: Dictionary, total: int) -> bool:
 	var s: Dictionary = state(missions)
 	return int(s["read"]) < mini(int(s["open"]), total)
+
+
+## شب بعد را همین حالا با جم باز می‌کند. "" یا: no_more، no_gems (بدون تغییر).
+static func buy_next(missions: Dictionary, p: Profile, total: int) -> String:
+	var s: Dictionary = state(missions)
+	if int(s["open"]) >= total:
+		return "no_more"
+	if p.gems < NIGHT_GEMS:
+		return "no_gems"
+	p.gems -= NIGHT_GEMS
+	s["open"] = int(s["open"]) + 1
+	return ""
 
 
 ## شب شماره‌ی night (از صفر) خوانده شد.

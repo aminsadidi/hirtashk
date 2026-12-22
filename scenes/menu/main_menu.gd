@@ -1082,6 +1082,7 @@ func mission_counts() -> Dictionary:
 
 func _refresh_info() -> void:
 	var counts: Dictionary = mission_counts()
+	_tab_dots[Page.SHOP].visible = MonthCard.due(save.player, _now()) > 0
 	_missions_badge.text = "%s/%s" % [Fa.digits(counts["done"]), Fa.digits(Missions.COUNT)]
 	_missions_dot.visible = counts["claimable"] > 0 or Tales.has_unread(save.missions, TaleBook.total())
 	_event_available = event_info(_now(), PlayerData.content()) != ""

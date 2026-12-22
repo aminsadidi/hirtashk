@@ -59,3 +59,17 @@ func test_new_day_keeps_the_tale() -> void:
 	Tales.earn(m, 21)
 	Missions.ensure(m, 101 * 86400 + 5 * 3600)
 	assert_int(Tales.state(m)["open"]).is_equal(2)
+
+
+func test_gems_open_the_next_night_at_once() -> void:
+	var p: Profile = Profile.new_profile(1, null)
+	var m: Dictionary = {}
+	assert_str(Tales.buy_next(m, p, 21)).is_equal("no_gems")
+	p.gems = Tales.NIGHT_GEMS + 3
+	assert_str(Tales.buy_next(m, p, 21)).is_equal("")
+	assert_int(p.gems).is_equal(3)
+	assert_int(Tales.state(m)["open"]).is_equal(2)
+	m[Tales.KEY]["open"] = 21
+	p.gems = 100
+	assert_str(Tales.buy_next(m, p, 21)).is_equal("no_more")
+	assert_int(p.gems).is_equal(100)

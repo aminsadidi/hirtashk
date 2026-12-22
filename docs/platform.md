@@ -18,6 +18,7 @@ Screen: `scenes/shop/shop_screen.tscn` (menu button «فروشگاه»).
 |---|---|---|
 | `coins_small` | consumable | 100 coins |
 | `coins_large` | consumable | 600 coins |
+| `month_card` | consumable | 50 gems now + 10 gems a day for 30 days (missed days add up; buying again extends) |
 | `gems_small` | consumable | 100 gems |
 | `gems_large` | consumable | 550 gems |
 | `gold_chest` | consumable | one gold chest (purchase refused before paying if all 4 slots are full) |

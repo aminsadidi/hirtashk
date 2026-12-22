@@ -142,6 +142,13 @@ SHOP_NAME_COINS_LARGE,۶۰۰ سکه
 SHOP_NAME_COINS_SMALL,۱۰۰ سکه
 SHOP_NAME_GOLD_CHEST,بسته‌ی یاقوت
 SHOP_NAME_STARTER_PACK,بسته‌ی شروع
+SHOP_NAME_MONTH_CARD,هدیه‌ی سیمرغ
+SHOP_CONTENT_MONTH_FMT,"%s جم همین حالا
++ روزی %s جم تا %s روز
+روزِ نیامده نمی‌سوزد"
+SHOP_CARD_LEFT_FMT,%s روز مانده
+SHOP_CARD_CLAIM_FMT,بگیر: %s جم
+SHOP_SAVING_FMT,٪%s ارزان‌تر
 SHOP_NO_PRICE,—
 SHOP_ONCE,فقط یک‌بار
 SHOP_OWNED,خریداری شد
@@ -416,6 +423,8 @@ TALES_READY,شبِ تازه‌ای باز شده. بخوانش!
 TALES_TOMORROW,شبِ بعد با مأموریت‌های فردا باز می‌شود
 TALES_LEFT_FMT,%s مأموریت دیگر تا شبِ بعد
 TALES_LOCKED_TALE,بعد از قصه‌ی قبل باز می‌شود
+TALES_BUY_FMT,همین حالا بخوان: %s جم
+TALES_NO_GEMS_FMT,%s جم می‌خواهد و تو %s جم داری
 TALES_READ_NEXT,شبِ بعد را بخوان
 TALES_CLOSE_BOOK,بستنِ کتاب
 DIALOGUE_TAP,برای ادامه لمس کن
