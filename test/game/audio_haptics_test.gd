@@ -12,8 +12,9 @@ const ALL_IDS: Array[String] = [
 
 func test_missing_sfx_files_are_skipped_silently() -> void:
 	assert_str(Sfx.path_for("no_such_id")).is_equal("")
+	var before: int = get_tree().root.get_children().filter(func(n: Node) -> bool: return n is AudioStreamPlayer).size() # شاید صدای تست قبلی هنوز می‌زند
 	Sfx.play("no_such_id")
-	assert_int(get_tree().root.get_children().filter(func(n: Node) -> bool: return n is AudioStreamPlayer).size()).is_equal(0)
+	assert_int(get_tree().root.get_children().filter(func(n: Node) -> bool: return n is AudioStreamPlayer).size()).is_equal(before)
 
 
 func test_every_used_sfx_file_exists() -> void:
