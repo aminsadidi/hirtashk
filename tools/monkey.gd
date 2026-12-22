@@ -1,7 +1,7 @@
 extends SceneTree
 ## «میمون»: لمس، کشیدن و دکمه‌ی بازگشت تصادفی روی کل بازی. خطاهای اسکریپت در خروجی گودو دیده می‌شوند.
 ## هر چند ده حرکت، با بازگشت باید به خانه رسید؛ وگرنه STUCK چاپ می‌شود. نبرد آنلاین و شبکه خاموش است.
-## XDG_DATA_HOME=/tmp/m godot --headless --path . --resolution 720x1600 -s res://tools/monkey.gd -- SEED SECONDS
+## XDG_DATA_HOME=/tmp/m godot --headless --path . -s res://tools/monkey.gd -- SEED SECONDS [HEIGHT]
 
 const HOME: String = "res://scenes/menu/main_menu.tscn"
 const START: Array[String] = [HOME, "res://scenes/board/board.tscn", "res://scenes/story/story_map.tscn",
@@ -22,6 +22,8 @@ func _run() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	_rng.seed = int(args[0])
 	ProjectSettings.set_setting("hirtashk/server_url", "")
+	await process_frame
+	root.size = Vector2i(720, int(args[2]) if args.size() > 2 else 1600) # headless به --resolution گوش نمی‌دهد
 	await process_frame
 	_prepare_save()
 	Engine.time_scale = SPEED

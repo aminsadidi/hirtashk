@@ -114,5 +114,7 @@ func toggle_retreat_dialog() -> bool:
 func _ask_retreat() -> void:
 	_dim.modulate.a = 0.0
 	_dialog.popup_centered()
-	_dialog.get_cancel_button().grab_focus.call_deferred() # پیش‌فرض امن: «نه»
+	(func() -> void: # پیش‌فرض امن: «نه»؛ شاید همان فریم بسته شده باشد
+		if is_instance_valid(_dialog) and _dialog.visible and _dialog.is_inside_tree():
+			_dialog.get_cancel_button().grab_focus()).call_deferred()
 	_dim.create_tween().tween_property(_dim, "modulate:a", 1.0, 0.2)
