@@ -36,6 +36,22 @@ static func load(path: String = "") -> SaveData:
 	return data
 
 
+## پس از رسیدن ساعت اینترنت: روزهایی که با ساعتِ جلو در آینده ثبت شده‌اند به امروز می‌آیند. true = چیزی عوض و ذخیره شد.
+static func fix_future_days(now: int, path: String = "") -> bool:
+	if not FileAccess.file_exists(_path(path)):
+		return false
+	var data: SaveData = PlayerData.load(path)
+	var today: int = DayClock.day_of(now)
+	var changed: bool = GemSkip.sync_day(data.player, now)
+	if data.login_day > today:
+		data.login_day = today
+		changed = true
+	if Lenient.int_or(data.missions.get("day"), -1) > today:
+		data.missions["day"] = today
+		changed = true
+	return changed and save(data, path) == OK
+
+
 ## فایل ناخوانا را (یک‌بار، بدون بازنویسی نسخه‌ی قبلی) کنارش نگه می‌دارد.
 static func _keep_corrupt(path: String) -> void:
 	var keep: String = path + ".corrupt"
@@ -92,7 +108,7 @@ static func on_match_end(won: bool, path: String = "") -> String:
 ## نتیجه‌ی مسابقه را روی مأموریت‌های روزانه اعمال و ذخیره می‌کند (summary از Missions.summarize).
 static func record_missions(summary: Dictionary, path: String = "", now: int = -1) -> void:
 	var data: SaveData = PlayerData.load(path)
-	var t: int = now if now >= 0 else int(Time.get_unix_time_from_system())
+	var t: int = now if now >= 0 else GameClock.now()
 	Missions.ensure(data.missions, t, int(data.player.rng.state))
 	Missions.record(data.missions, summary, t)
 	save(data, path)

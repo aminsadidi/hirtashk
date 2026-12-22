@@ -175,7 +175,17 @@ func _ready() -> void:
 		settings.save_to(settings_path)
 		_open.call_deferred(TUTORIAL_SCENE)
 		return
+	ClockSync.synced.connect(_on_clock_synced)
 	_maybe_show_daily()
+
+
+## ساعت واقعی رسید: شمارش‌ها درست می‌شوند و اگر روز تازه است جایزه‌ی روزانه پیشنهاد می‌شود.
+func _on_clock_synced() -> void:
+	if _popup_open():
+		return # پنجره‌ی باز به‌هم نمی‌خورد؛ با بستنش ذخیره دوباره خوانده می‌شود
+	_reload_save()
+	if _daily_days.get_child_count() == 0:
+		_maybe_show_daily()
 
 
 ## بار اولِ اجرا (آموزش هنوز دیده یا رد نشده و پیشنهاد نشده): یک‌بار مستقیم به آموزش می‌رود.
@@ -188,7 +198,7 @@ static func first_start(settings: SettingsStore, tutorial_done: bool) -> bool:
 
 
 func _now() -> int:
-	return now if now >= 0 else int(Time.get_unix_time_from_system())
+	return now if now >= 0 else GameClock.now()
 
 
 ## گره‌های بی‌مالک را به منو نسبت می‌دهد تا find_child آن‌ها را بیابد.

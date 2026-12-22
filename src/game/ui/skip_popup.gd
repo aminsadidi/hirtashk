@@ -117,6 +117,8 @@ func refresh() -> void:
 		_note.text += "\n" + tr("SKIP_RESET_FMT") % _clock_text(DayClock.seconds_left(t))
 	else:
 		_note.text += "\n" + tr("SKIP_DOUBLES")
+	if not GameClock.confirmed and OS.has_feature("android"): # گوشی خاموش و روشن شده و هنوز ساعت اینترنت نرسیده
+		_note.text += "\n" + tr("CLOCK_NEEDS_NET")
 
 
 func _on_button() -> void:

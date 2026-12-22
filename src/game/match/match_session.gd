@@ -49,7 +49,7 @@ static func start(seed_value: int, deck: Array[String], bot_deck: Array[String],
 ## بازی پیش‌فرض: دسته‌ی ذخیره‌شده‌ی بازیکن (یا دسته‌ی شروع) در برابر GreedyBot با بذر تصادفی.
 static func start_default() -> MatchSession:
 	var seed_value: int = int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec()
-	var pool: Array[String] = WeeklyEvent.event_pool(int(Time.get_unix_time_from_system()), PlayerData.content())
+	var pool: Array[String] = WeeklyEvent.event_pool(GameClock.now(), PlayerData.content())
 	var save: SaveData = SaveStore.load_from(StoryRun.save_path)
 	var session: MatchSession = start(seed_value, PlayerData.player_deck(), BotSim.DECK, [Unlocks.effective_commander(save), "hirtashk"], null, pool, [Unlocks.effective_letter(save), ""])
 	if session == null:  # ذخیره‌ای با فرمانده/نامه/سنگر ناشناخته: بازی پیش‌فرض

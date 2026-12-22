@@ -92,7 +92,7 @@ func _warm_card_shader() -> void:
 
 
 func _now() -> int:
-	return now if now >= 0 else int(Time.get_unix_time_from_system())
+	return now if now >= 0 else GameClock.now()
 
 
 func _build_rows() -> void:
