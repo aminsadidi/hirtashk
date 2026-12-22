@@ -59,7 +59,7 @@ static func go(tree: SceneTree, path: String) -> void:
 	_live = ScreenTransition.new()
 	_live.target = path
 	_live.ready.connect(_live._run, CONNECT_ONE_SHOT)
-	tree.root.add_child.call_deferred(_live)
+	Sfx.join_later(tree, _live)
 
 
 ## گذار درست میان دو صفحه؛ trail همان‌جا به‌روز می‌شود.
