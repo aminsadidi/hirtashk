@@ -94,6 +94,7 @@ func test_full_lifecycle_locked_to_rewards() -> void:
 	runner.scene().call("_refresh")
 	assert_str((_row(runner, 0)["state"] as Label).text).is_equal("آماده")
 	(_row(runner, 0)["button"] as Button).pressed.emit()
+	(runner.find_child("PackOpening") as PackOpening).skip()
 	assert_bool((runner.find_child("Overlay") as Control).visible).is_true()
 	assert_int(((runner.scene().get("last_rewards") as Dictionary)["cards"] as Array).size()).is_greater(0)
 	assert_int((runner.scene().get("_reward_cards") as Control).get_child_count()).is_greater(0)
@@ -104,6 +105,8 @@ func test_opening_ready_chest_shows_rewards() -> void:
 	var overlay: Control = runner.find_child("Overlay")
 	assert_bool(overlay.visible).is_false()
 	(_row(runner, 2)["button"] as Button).pressed.emit()
+	assert_bool((runner.find_child("PackOpening") as Control).visible).is_true()
+	runner.scene().call("go_back") # برگشت وسط پاره کردن بسته، جایزه‌ها را یک‌جا نشان می‌دهد
 	assert_bool(overlay.visible).is_true()
 	var rewards: Dictionary = runner.scene().get("last_rewards")
 	assert_int(rewards["coins"]).is_equal(0)
@@ -135,7 +138,8 @@ func test_reveal_order_saves_the_rarest_for_last() -> void:
 func test_reward_cards_end_face_up_at_rest() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	(_row(runner, 2)["button"] as Button).pressed.emit()
-	await await_millis(8000)
+	(runner.find_child("PackOpening") as PackOpening).skip()
+	await await_millis(1200)
 	for holder: Node in (runner.scene().get("_reward_cards") as Control).get_children():
 		var card: BoardCard = holder.get_child(0) as BoardCard
 		assert_bool(card.show_front).is_true()
@@ -151,19 +155,20 @@ func test_chest_slots_sit_centred_on_tall_screens() -> void:
 	assert_bool(slots.size_flags_vertical & Control.SIZE_EXPAND != 0).is_true()
 
 
-## باز کردن صندوق آماده: انیمیشن لرزش و باز شدن واقعاً اجرا می‌شود و جایزه (سکه، کارت‌ها، نشان «جدید» و ×تعداد) دیده و بسته‌شدنی است.
+## باز کردن صندوق آماده: بعد از بیرون آمدن همه‌ی کارت‌ها جایزه (سکه، کارت‌ها، نشان «جدید» و ×تعداد) دیده و بسته‌شدنی است.
 func test_opening_plays_animation_and_shows_reward_view() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	var overlay: Control = runner.find_child("Overlay")
 	(_row(runner, 2)["button"] as Button).pressed.emit()
 	var rewards: Dictionary = runner.scene().get("last_rewards")
 	var cards: Array = rewards["cards"]
-	assert_bool(overlay.visible).is_true()
-	# پیش از رها شدن انیمیشن‌ها (دو فریم) همه چیز ساخته و متوقف است، نه وسط راه
+	assert_bool(overlay.visible).is_false()
+	var opening: PackOpening = runner.find_child("PackOpening")
+	for i: int in PackOpening.TEARS + cards.size() + 1:
+		opening._tween.custom_step(20.0)
+		opening.tap()
 	var chest: RewardArt = runner.scene().get("_big_chest")
-	assert_object(chest).is_not_null()
-	assert_float(chest.opening).is_equal(0.0)
-	await await_millis(8000)
+	await await_millis(1200)
 	assert_bool(overlay.visible).is_true()
 	assert_float(chest.charge).is_equal_approx(1.0, 0.01)
 	assert_float(chest.opening).is_equal_approx(1.0, 0.01)
@@ -212,6 +217,7 @@ func test_opening_a_pouch_shows_only_coins() -> void:
 func test_five_cards_of_the_big_pack_fit_the_panel() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	(_row(runner, 2)["button"] as Button).pressed.emit()
+	(runner.find_child("PackOpening") as PackOpening).skip()
 	await await_idle_frame()
 	await await_idle_frame()
 	var panel: Rect2 = (runner.find_child("Panel") as Control).get_global_rect()

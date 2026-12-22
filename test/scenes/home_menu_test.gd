@@ -392,3 +392,49 @@ func test_not_enough_gems_leads_to_the_shop() -> void:
 	(popup.find_child("SkipButton", true, false) as Button).pressed.emit()
 	assert_int(menu.page).is_equal(HomeMenu.Page.SHOP)
 	assert_int(PlayerData.load(SAVE).player.gems).is_equal(5)
+
+
+func _finish_move(opening: PackOpening) -> void:
+	opening._tween.custom_step(20.0)
+
+
+## سه لمس بسته را پاره می‌کند و بعد هر لمس فقط یک کارت بیرون می‌آورد.
+func test_pack_tears_in_three_taps_then_gives_one_card_per_tap() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	(runner.find_child("Chest0") as Button).pressed.emit()
+	var opening: PackOpening = runner.find_child("PackOpening")
+	var close: Button = runner.find_child("RewardClose")
+	var count: int = (menu.last_rewards["cards"] as Array).size()
+	assert_bool(opening.visible).is_true()
+	_finish_move(opening)
+	for i: int in PackOpening.TEARS:
+		assert_int(opening.stage).is_equal(PackOpening.Stage.TEAR)
+		opening.tap()
+		assert_int(opening.tears).is_equal(i + 1)
+		_finish_move(opening)
+	assert_int(opening.stage).is_equal(PackOpening.Stage.CARDS)
+	assert_int(opening.shown).is_equal(0)
+	for i: int in count:
+		opening.tap()
+		opening.tap() # لمس وسط حرکت کارتی را جا نمی‌اندازد
+		assert_int(opening.shown).is_equal(i + 1)
+		_finish_move(opening)
+		assert_bool((opening._current.get_node("RewardCard") as BoardCard).show_front).is_true()
+	assert_bool(close.is_visible_in_tree()).is_false()
+	opening.tap()
+	assert_bool(opening.visible).is_false()
+	assert_bool(close.is_visible_in_tree()).is_true()
+	assert_int((runner.find_child("RewardCards") as Control).get_child_count()).is_equal(count)
+
+
+func test_pack_can_be_skipped_at_any_moment() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	(runner.find_child("Chest0") as Button).pressed.emit()
+	var opening: PackOpening = runner.find_child("PackOpening")
+	_finish_move(opening)
+	opening.tap()
+	(runner.find_child("PackSkip") as Button).pressed.emit()
+	assert_bool(opening.visible).is_false()
+	assert_bool((runner.find_child("RewardClose") as Button).is_visible_in_tree()).is_true()

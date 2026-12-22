@@ -6,7 +6,7 @@ const ALL_IDS: Array[String] = [
 	"card_place", "card_move", "card_return", "card_hide", "card_reveal", "card_slam", "power_up", "power_down", "destroy", "rajaz",
 	"farman", "farman_fizzled", "retreat", "end_turn", "turn_start", "climax", "timer_tick", "invalid", "zoom", "match_found", "opponent_away",
 	"opponent_back", "verdict_win", "verdict_lose", "win", "lose", "reward", "mission", "coins", "gem", "purchase", "tier_up", "legendary",
-	"select", "tab", "toggle", "back", "error", "button", "chest_shake", "chest_open",
+	"select", "tab", "toggle", "back", "error", "button", "chest_shake", "pack_tear", "chest_open",
 ]
 
 

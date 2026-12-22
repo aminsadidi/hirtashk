@@ -141,6 +141,7 @@ var _chest_hint: Label
 var _chest_close: Button
 var _chest_tween: Tween
 var _chest_busy: bool = false
+var _pack_opening: PackOpening
 var _opened_type: String = ""
 
 @onready var _daily_overlay: Control = %DailyOverlay
@@ -665,6 +666,9 @@ func _build_chest_popup() -> void:
 	_chest_close.pressed.connect(_close_chest)
 	UiMotion.add_press_bounce(_chest_close)
 	box.add_child(_chest_close)
+	_pack_opening = PackOpening.new()
+	_chest_popup.add_child(_pack_opening)
+	_pack_opening.finished.connect(_on_pack_opened)
 
 
 # ───────────────────────── ابزارهای ساخت ─────────────────────────
@@ -1348,6 +1352,10 @@ func _show_chest_popup() -> void:
 		holders.append(_reward_holder(c, db))
 	if _chest_tween != null and _chest_tween.is_valid():
 		_chest_tween.kill()
+	(_chest_popup.get_node("Center") as Control).visible = not _opened_type.begins_with("pack")
+	if _opened_type.begins_with("pack"): # بسته را خود بازیکن باز می‌کند
+		_pack_opening.open(_opened_type, reveal_order(last_rewards["cards"], db), db)
+		return
 	if SettingsStore.light():
 		_finish_reveal()
 		return
@@ -1460,9 +1468,27 @@ func _finish_reveal() -> void:
 func skip_reveal() -> void:
 	if not _chest_busy:
 		return
+	if _pack_opening.visible:
+		_pack_opening.skip()
+		return
 	if _chest_tween != null and _chest_tween.is_valid():
 		_chest_tween.kill()
 	_finish_reveal()
+
+
+## همه‌ی کارت‌ها دیده شدند: ردیف کامل و دکمه‌ی «عالی!» با پرش پشت سر هم.
+func _on_pack_opened() -> void:
+	(_chest_popup.get_node("Center") as Control).visible = true
+	_finish_reveal()
+	if SettingsStore.light():
+		return
+	var delay: float = 0.0
+	for holder: Node in _chest_cards.get_children():
+		var card: Control = holder.get_node("RewardCard")
+		card.scale = Vector2.ZERO
+		card.create_tween().tween_property(card, "scale", Vector2.ONE * REWARD_SCALE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(delay)
+		delay += 0.05
+	Sfx.play("reward")
 
 
 func _on_chest_dim() -> void:
