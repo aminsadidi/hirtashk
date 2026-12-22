@@ -73,7 +73,7 @@ func test_chest_notice() -> void:
 	assert_bool(label.visible).is_false()
 	screen.show_chest("pack_s")
 	assert_bool(label.visible).is_true()
-	assert_str(label.text).is_equal("بسته‌ی پهلوان گرفتی!\nبرای دیدنش بزن")
+	assert_str(label.text).is_equal("بسته‌ی فیروزه گرفتی!\nبرای دیدنش بزن")
 	screen.show_chest("")
 	assert_bool(label.visible).is_false()
 

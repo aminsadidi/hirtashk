@@ -177,7 +177,7 @@ func _refresh_row(i: int, chests: ChestSlots, t: int, busy: bool) -> void:
 	type_label.add_theme_color_override("font_color", RewardArt.color_of(type))
 	match status:
 		"locked":
-			state_label.text = tr("CHESTS_WAITING") if busy else tr("CHESTS_LOCKED")
+			state_label.text = tr("CHESTS_WAITING") if busy else RewardArt.contents(type)
 			button.text = tr("CHESTS_START_OPEN")
 			button.disabled = busy
 		"unlocking":
