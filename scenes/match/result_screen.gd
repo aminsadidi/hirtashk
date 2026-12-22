@@ -148,8 +148,8 @@ func set_menu_label(text: String) -> void:
 
 
 ## بردِ داستان: دکمه‌ی بزرگ به ادامه‌ی داستان می‌رود و «دوباره» دوم می‌شود.
-func offer_story_next() -> void:
-	_again.text = tr("RESULT_STORY_NEXT")
+func offer_story_next(label_key: String = "RESULT_STORY_NEXT") -> void:
+	_again.text = tr(label_key)
 	_menu.text = tr("RESULT_AGAIN")
 	_again.pressed.disconnect(again_pressed.emit)
 	_menu.pressed.disconnect(menu_pressed.emit)
