@@ -112,6 +112,7 @@ var _gems_pill: Control
 var _skip: SkipPopup
 var _rating_pill: PanelContainer
 var _rating_label: Label
+var _medal: TextureRect
 var _menu_button: Button
 var _missions_button: Button
 var _missions_badge: Label
@@ -283,7 +284,18 @@ func _build_top_bar() -> Control:
 	_rating_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_rating_label = _label("", 26, TEAL)
 	_rating_label.name = "RatingLabel"
-	_rating_pill.add_child(_rating_label)
+	var league: HBoxContainer = HBoxContainer.new()
+	league.add_theme_constant_override("separation", 6)
+	_medal = TextureRect.new()
+	_medal.custom_minimum_size = Vector2(44, 44)
+	_medal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_medal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	league.add_child(_medal)
+	league.add_child(_rating_label)
+	_rating_pill.add_child(league)
+	_rating_pill.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and not (event as InputEventMouseButton).pressed:
+			_open(LEADERBOARD_SCENE))
 	bar.add_child(_rating_pill)
 	return bar
 
@@ -1068,7 +1080,8 @@ func _refresh_rating() -> void:
 	var profile: Dictionary = AccountStore.load_from(account_path).profile
 	_rating_pill.visible = not profile.is_empty()
 	if _rating_pill.visible:
-		_rating_label.text = tr("HOME_RATING_FMT") % Fa.digits(int(profile["rating"]))
+		_rating_label.text = Fa.digits(int(profile["rating"]))
+		_medal.texture = LeagueCard.medal_art(League.RANKS[League.index_of(int(profile["rating"]))]["id"])
 
 
 func _refresh_mode() -> void:

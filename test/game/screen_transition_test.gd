@@ -74,3 +74,16 @@ func test_phone_back_button_starts_a_transition() -> void:
 	await get_tree().process_frame
 	assert_int(_transitions().size()).is_equal(1)
 	assert_object(ScreenTransition._live._tween).is_not_null()
+
+
+## لغزیدن، بعد تغییر مقصد به نبرد (بی‌لایه‌ی زیرین)، بعد پایان: هیچ اشاره‌ای به لایه‌ی آزادشده نمی‌ماند.
+func test_layers_of_an_interrupted_slide_are_forgotten() -> void:
+	ScreenTransition.go(get_tree(), "res://a.tscn")
+	await get_tree().process_frame
+	var running: ScreenTransition = ScreenTransition._live
+	running.swapped = true
+	ScreenTransition.go(get_tree(), "res://scenes/board/board.tscn")
+	assert_object(running._under).is_null()
+	assert_object(running._over).is_not_null()
+	running._clear()
+	assert_object(running._over).is_null()

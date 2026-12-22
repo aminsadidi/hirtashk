@@ -284,6 +284,7 @@ func _on_confirm_yes() -> void:
 
 func _open_leaderboard() -> void:
 	_leave()
+	LeaderboardScreen.back_scene = "res://scenes/menu/account_screen.tscn"
 	ScreenTransition.go(get_tree(), LEADERBOARD_SCENE)
 
 

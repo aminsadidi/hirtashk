@@ -578,6 +578,8 @@ func _show_result(verdicts: bool = true) -> void:
 	add_child(screen)
 	screen.show_result(session.state)
 	screen.show_chest(chest)
+	if session is OnlineSession:
+		_show_rating(screen, session as OnlineSession)
 	if gems > 0:
 		Juice.toast(screen, tr("STORY_GEMS_FMT") % Fa.digits(gems), Color(0.45, 1.0, 0.65), 0.1)
 	if Music.instance() != null:
@@ -596,6 +598,14 @@ func _show_result(verdicts: bool = true) -> void:
 	screen.menu_pressed.connect(_leave.bind(continue_to))
 	screen.chest_pressed.connect(_leave.bind(CHESTS_SCENE))
 	match_finished.emit(session.state.winner)
+
+
+## امتیاز تازه شاید پیش از صفحه‌ی نتیجه رسیده باشد یا کمی بعد برسد.
+func _show_rating(screen: ResultScreen, online: OnlineSession) -> void:
+	if online.rating_after >= 0:
+		screen.show_rating(online.rating_before, online.rating_after)
+	else:
+		online.rating_changed.connect(func() -> void: screen.show_rating(online.rating_before, online.rating_after), CONNECT_ONE_SHOT)
 
 
 func _show_puzzle_result(screen: ResultScreen, puzzle: Dictionary) -> void:

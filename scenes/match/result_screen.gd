@@ -206,6 +206,31 @@ func _show_hero(state: MatchState) -> void:
 	_reason.add_sibling(line)
 
 
+## امتیاز لیگ پس از نبرد آنلاین، با مدال رده؛ رده‌ی تازه جشن گرفته می‌شود.
+func show_rating(before: int, after: int) -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = "RatingRow"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	var rank: Dictionary = League.RANKS[League.index_of(after)]
+	var medal: TextureRect = TextureRect.new()
+	medal.texture = LeagueCard.medal_art(rank["id"])
+	medal.custom_minimum_size = Vector2(72, 72)
+	medal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	medal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(medal)
+	var line: Label = Label.new()
+	line.add_theme_font_size_override("font_size", 34)
+	line.add_theme_color_override("font_color", WIN_ROW if after >= before else LOSS_ROW)
+	line.text = tr("RESULT_RATING_FMT") % [Fa.digits(after), "+" if after >= before else "-", Fa.digits(absi(after - before))]
+	row.add_child(line)
+	_rows.add_sibling(row)
+	UiMotion.play_intro([row])
+	if League.index_of(after) > League.index_of(before):
+		Juice.toast(self, tr("RESULT_LEAGUE_UP_FMT") % tr("LEAGUE_%s" % String(rank["id"]).to_upper()), WIN_ROW, 0.4)
+		Juice.burst(self, medal, WIN_ROW)
+
+
 ## عنوان، دلیل (برای عقب‌نشینی هم‌جهت با برنده) و خلاصه‌ی سنگرها را از وضعیت پایانی می‌چیند.
 func show_result(state: MatchState) -> void:
 	var kind: String = outcome(state)

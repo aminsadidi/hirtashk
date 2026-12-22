@@ -5,6 +5,8 @@ extends MatchSession
 signal _resolved(events: Array[GameEvent])
 ## وضعیت اتصال حریف عوض شد (برای تخته؛ جدا از updated چون وسط انتظار نوبت هم باید دیده شود).
 signal opponent_presence_changed
+## امتیاز تازه‌ی پس از نبرد امتیازی رسید (rating_before و rating_after پر شده‌اند).
+signal rating_changed
 
 const ZERO_HEX: String = "0000000000000000"
 ## تأخیر شبکه: شمارنده‌ی تخته کمی زودتر از مهلت سرور تمام می‌شود تا ارسال خودکار دیر نرسد.
@@ -23,6 +25,9 @@ var opponent_name: String = ""
 var opponent_rating: int = -1
 ## حریف الان وصل است (false = قطع شده و تا ۳۰ ثانیه فرصت دارد برگردد).
 var opponent_connected: bool = true
+## امتیاز بازیکن پیش و پس از نبرد؛ rating_after = -۱ یعنی هنوز نرسیده یا نبرد امتیازی نبود.
+var rating_before: int = -1
+var rating_after: int = -1
 var _deadline_at_msec: int = 0
 ## پایان مهلت بازگشت حریف (ساعت محلی)؛ فقط وقتی حریف قطع است معنا دارد.
 var _grace_until_msec: int = 0
@@ -48,6 +53,8 @@ static func from_start(online_client: OnlineClient, msg: Dictionary) -> OnlineSe
 	online_client.error_received.connect(s._on_error)
 	online_client.opponent_status.connect(s._on_opponent_status)
 	online_client.gave_up.connect(s._on_gave_up)
+	online_client.rated.connect(s._on_rated)
+	s.rating_before = int(online_client.account.profile.get("rating", -1))
 	return s
 
 
@@ -188,6 +195,13 @@ func _on_end(msg: Dictionary) -> void:
 func _on_rajaz(msg: Dictionary) -> void:
 	if not _closed and load_view(msg):
 		updated.emit()
+
+
+func _on_rated(profile: Dictionary) -> void:
+	if _closed or rating_before < 0 or profile.is_empty():
+		return
+	rating_after = int(profile["rating"])
+	rating_changed.emit()
 
 
 func _on_locked(_turn: int) -> void:

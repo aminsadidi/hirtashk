@@ -54,6 +54,14 @@ static func clean_profile(raw: Variant) -> Dictionary:
 			out[key] = String(value).substr(0, 40)
 		else:
 			out[key] = int(value) if value is float or value is int else 0
+	# لیگ فصلی (سرور قدیمی نمی‌فرستد)
+	out["season_games"] = Lenient.int_or(src.get("season_games"), 0)
+	out["peak"] = Lenient.int_or(src.get("peak"), out["rating"])
+	if src.get("season") is String:
+		out["season"] = String(src["season"]).substr(0, 10)
+	var last: Variant = src.get("last_season")
+	if last is Dictionary and (last as Dictionary).get("season") is String and (last as Dictionary).get("league") is String:
+		out["last_season"] = {"season": String(last["season"]).substr(0, 10), "league": String(last["league"]).substr(0, 20)}
 	return out
 
 

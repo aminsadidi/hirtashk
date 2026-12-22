@@ -107,6 +107,7 @@ func _use(id: int, text: String) -> void:
 	for step: int in MonthPath.REWARDS.size():
 		MonthPath.claim(walk, step, d.player)
 	MonthCard.claim(d.player, NOW)
+	League.pay({"last_season": {"season": "1405-09", "league": "gold"}}, d.missions, d.player)
 	for hero: String in BookScreen.heroes():
 		HeroBook.claim(HeroBook.state(d.missions), hero, d.player)
 	for sky: String in Skies.ALL:

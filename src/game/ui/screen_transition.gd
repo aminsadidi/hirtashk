@@ -113,9 +113,12 @@ func _clear() -> void:
 		_tween.kill()
 	if is_inside_tree():
 		get_tree().root.canvas_transform = Transform2D.IDENTITY
-	for l: CanvasLayer in [_over, _under]:
-		if is_instance_valid(l):
-			l.queue_free()
+	if is_instance_valid(_over):
+		_over.queue_free()
+	if is_instance_valid(_under):
+		_under.queue_free()
+	_over = null # گذار بعدی همین گره شاید لایه‌ی زیرین نسازد
+	_under = null
 
 
 func _exit_tree() -> void:

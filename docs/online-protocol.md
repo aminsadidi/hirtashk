@@ -62,7 +62,8 @@ read the player's own hand, the board and farr, so they keep working on a view.
 
 | t | fields | meaning |
 |---|--------|---------|
-| `welcome` | `v: 1`, `profile: {pid, name, rating, wins, losses, draws}`, `secret` (only when the profile was just created) | hello accepted |
+| `welcome` | `v: 1`, `profile: {pid, name, rating, wins, losses, draws, season, peak, season_games, last_season}`, `secret` (only when the profile was just created) | hello accepted |
+| `profile` | `profile` (as in `welcome`) | sent right after `match_end` of a rated match. Additive: old clients ignore it |
 | `recovery` | `code` (`XXXX-XXXX-XXXX`) | answer to `get_recovery` |
 | `recovered` | `pid`, `secret` (new), `profile` (as in `welcome`) | answer to `recover`; this connection now is that profile |
 | `backup_ok` | `at` (unix seconds) | the save is stored |
@@ -138,6 +139,11 @@ by the next `begin_turn` events. `match_start`/`turn` repeat for every turn; `ra
   Anti-cheat: a queue match is rated only if both players have finished at least 3 matches (bot, friend or PvP), they are
   not on the same IP (IPv6: same /64), and it did not end by retreat/forfeit before turn 3. Other PvP matches change no
   rating, wins or losses. A turn is forfeited after two missed turns **in a row**.
+- **League seasons.** A season is one Jalali month in Tehran time (`season: "1405-10"`). `peak` is the best rating and
+  `season_games` the number of rated matches in it. When a profile is first used in a new month, a rating above 1000 moves
+  halfway back to 1000 and the win/loss streak is cleared; if it had at least 5 rated matches, `last_season` becomes
+  `{season, league}` with the league of its peak (`clay` 0, `copper` 1000, `silver` 1100, `gold` 1250, `lapis` 1400,
+  `simorgh` 1600), otherwise it keeps its old value (`null` if none). The phone pays each `last_season` once.
 - **Recovery.** `get_recovery` → `recovery{code}`: 12 chars from `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, shown as
   `XXXX-XXXX-XXXX`; created on the first call and the same afterwards. `recover{code}` (dashes/case ignored) →
   `recovered{pid, secret, profile}` with a **new** secret: the old secret (and so the old device) no longer logs in, and
