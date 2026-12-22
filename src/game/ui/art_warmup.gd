@@ -14,6 +14,14 @@ var _loading: Array[String] = []
 var _kept: Array[Resource] = []
 
 
+static func _collect_later(tree: SceneTree, paths: Array[String]) -> void:
+	for path: String in paths:
+		await tree.process_frame
+		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await tree.process_frame
+		ResourceLoader.load_threaded_get(path)
+
+
 ## مسیر نقاشی‌هایی که صفحه‌ی کارت‌ها با این سطح‌ها نشان می‌دهد.
 static func paths_for(col: Collection) -> Array[String]:
 	var out: Array[String] = []
@@ -50,10 +58,11 @@ func _process(_delta: float) -> void:
 		finished.emit()
 
 
-## صفحه وسط خواندن بسته شد: خواندن‌های نیمه‌کاره (حداکثر AT_ONCE) تحویل گرفته می‌شوند تا در موتور نمانند.
+## صفحه وسط خواندن بسته شد: خواندن‌های نیمه‌کاره (حداکثر AT_ONCE) بعداً تحویل گرفته می‌شوند تا در موتور نمانند.
+## همین‌جا نه: load_threaded_get صبر می‌کند و صف پیام موتور را وسط عوض شدن صحنه خالی می‌کند.
 func _exit_tree() -> void:
-	for path: String in _loading:
-		ResourceLoader.load_threaded_get(path)
+	if not _loading.is_empty():
+		_collect_later(get_tree(), _loading.duplicate())
 	_loading.clear()
 	_waiting.clear()
 	set_process(false)

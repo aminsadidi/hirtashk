@@ -37,7 +37,7 @@ func test_style_follows_the_direction_of_travel() -> void:
 	var menu: String = ScreenTransition.MENU
 	var trail: Array[String] = []
 	var contact: String = "res://scenes/menu/contact.tscn"
-	var about: String = "res://scenes/menu/about.tscn"
+	var about: String = "res://scenes/menu/about_screen.tscn"
 	assert_int(ScreenTransition.style_for(menu, contact, trail)).is_equal(ScreenTransition.Style.PUSH)
 	assert_int(ScreenTransition.style_for(contact, about, trail)).is_equal(ScreenTransition.Style.PUSH)
 	assert_int(ScreenTransition.style_for(about, contact, trail)).is_equal(ScreenTransition.Style.POP)
@@ -87,3 +87,32 @@ func test_layers_of_an_interrupted_slide_are_forgotten() -> void:
 	assert_object(running._over).is_not_null()
 	running._clear()
 	assert_object(running._over).is_null()
+
+
+## «جلوه‌های سبک»: بازگشت گوشی بی‌گذار هم صحنه را عوض می‌کند و صفحه‌ی قبل آزاد می‌شود.
+func test_phone_back_button_works_with_light_effects() -> void:
+	var before: int = SettingsStore._light_cache
+	SettingsStore._light_cache = 1
+	var old: Node = get_tree().current_scene
+	var page: Node = Node.new()
+	get_tree().root.add_child(page)
+	get_tree().current_scene = page
+	var listener: LightBackListener = LightBackListener.new()
+	page.add_child(listener)
+	get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	SettingsStore._light_cache = before
+	var now: Node = get_tree().current_scene
+	assert_str(now.scene_file_path if now != null else "").is_equal(LightBackListener.TARGET)
+	assert_bool(is_instance_valid(page)).is_false()
+	if now != null and now != old:
+		now.free()
+	get_tree().current_scene = old
+
+
+class LightBackListener extends Node:
+	const TARGET: String = "res://scenes/menu/about_screen.tscn"
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+			ScreenTransition.go(get_tree(), TARGET)
