@@ -44,15 +44,19 @@ func _fill_chests() -> void:
 
 func test_grant_per_sku() -> void:
 	var p: Profile = Profile.new_profile(1, PlayerData.content())
-	assert_dict(Store.grant(Store.COINS_SMALL, p)).is_equal({"coins": 100, "chest": ""})
-	assert_dict(Store.grant(Store.COINS_LARGE, p)).is_equal({"coins": 600, "chest": ""})
+	assert_dict(Store.grant(Store.COINS_SMALL, p)).is_equal({"coins": 100, "gems": 0, "chest": ""})
+	assert_dict(Store.grant(Store.COINS_LARGE, p)).is_equal({"coins": 600, "gems": 0, "chest": ""})
 	assert_int(p.collection.coins).is_equal(700)
-	assert_dict(Store.grant(Store.GOLD_CHEST, p)).is_equal({"coins": 0, "chest": "pack_l"})
+	assert_dict(Store.grant(Store.GOLD_CHEST, p)).is_equal({"coins": 0, "gems": 0, "chest": "pack_l"})
 	assert_str(p.chests.slots[0]["type"]).is_equal("pack_l")
-	assert_dict(Store.grant(Store.STARTER_PACK, p)).is_equal({"coins": 300, "chest": "pack_m"})
+	assert_dict(Store.grant(Store.STARTER_PACK, p)).is_equal({"coins": 300, "gems": 0, "chest": "pack_m"})
 	assert_int(p.collection.coins).is_equal(1000)
 	assert_str(p.chests.slots[1]["type"]).is_equal("pack_m")
 	assert_dict(Store.grant("nope", p)).is_empty()
+	var before: int = p.gems
+	assert_dict(Store.grant(Store.GEMS_SMALL, p)).is_equal({"coins": 0, "gems": 100, "chest": ""})
+	assert_dict(Store.grant(Store.GEMS_LARGE, p)).is_equal({"coins": 0, "gems": 550, "chest": ""})
+	assert_int(p.gems).is_equal(before + 650)
 
 
 func test_grant_refuses_chest_when_full_without_changes() -> void:
@@ -62,7 +66,7 @@ func test_grant_refuses_chest_when_full_without_changes() -> void:
 	assert_dict(Store.grant(Store.GOLD_CHEST, p)).is_empty()
 	assert_dict(Store.grant(Store.STARTER_PACK, p)).is_empty()
 	assert_int(p.collection.coins).is_equal(0)
-	assert_dict(Store.grant(Store.COINS_SMALL, p)).is_equal({"coins": 100, "chest": ""})
+	assert_dict(Store.grant(Store.COINS_SMALL, p)).is_equal({"coins": 100, "gems": 0, "chest": ""})
 
 
 func test_buy_grants_and_consumes() -> void:

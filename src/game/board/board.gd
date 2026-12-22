@@ -473,8 +473,9 @@ func _show_result(verdicts: bool = true) -> void:
 	_set_busy(true)
 	# جایزه و ثبت داستان پیش از انیمیشن، تا بستن بازی در میانه چیزی را گم نکند.
 	var chest: String = MatchRewards.apply(session, session.story)
+	var gems: int = 0
 	if session.story:
-		StoryRun.record(session.state.winner)
+		gems = StoryRun.record(session.state.winner)
 	if verdicts:
 		await _play_verdicts()
 		if not _alive():
@@ -483,6 +484,8 @@ func _show_result(verdicts: bool = true) -> void:
 	add_child(screen)
 	screen.show_result(session.state)
 	screen.show_chest(chest)
+	if gems > 0:
+		Juice.toast(screen, tr("STORY_GEMS_FMT") % Fa.digits(gems), Color(0.45, 1.0, 0.65), 0.1)
 	Sfx.play("win" if session.state.winner == 0 else "lose")
 	Haptics.buzz(MATCH_END_BUZZ_MS)
 	screen.again_pressed.connect(_play_again)

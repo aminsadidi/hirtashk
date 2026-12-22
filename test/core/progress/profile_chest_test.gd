@@ -54,7 +54,7 @@ func test_packs_give_only_different_cards() -> void:
 			assert_int(ids.size()).is_equal(cfg["picks"])
 
 
-func test_pouches_give_only_coins_and_leave_pity_alone() -> void:
+func test_pouches_give_no_cards_and_leave_pity_alone() -> void:
 	var p: Profile = _p()
 	p.pity = 12
 	for type: String in ChestRoll.POUCHES:
@@ -63,7 +63,8 @@ func test_pouches_give_only_coins_and_leave_pity_alone() -> void:
 			var before: int = p.collection.coins
 			var r: Dictionary = _open(p, type)
 			assert_array(r["cards"]).is_empty()
-			assert_int(r["coins"]).is_between(cfg["min"], cfg["max"])
+			if r["gems"] == 0: # کیسه‌ی جم‌دار سکه ندارد
+				assert_int(r["coins"]).is_between(cfg["min"], cfg["max"])
 			assert_int(p.collection.coins).is_equal(before + r["coins"])
 	assert_int(p.pity).is_equal(12)
 

@@ -1,6 +1,6 @@
 class_name ChestRoll
 extends RefCounted
-## باز کردن جایزه: بسته‌ی کارت (کارت و pity، تضمین افسانه‌ای) یا کیسه‌ی زر (سکه).
+## باز کردن جایزه: بسته‌ی کارت (کارت و pity، تضمین افسانه‌ای) یا کیسه‌ی زر (سکه و به‌ندرت جم).
 
 ## copies = نسخه‌ی هر کارت بر پایه‌ی کمیابی‌اش (کمیاب‌تر = کمتر)؛ floor = آخرین کارت بسته دست‌کم از این رده است.
 const PACKS: Dictionary = {
@@ -9,9 +9,10 @@ const PACKS: Dictionary = {
 	"pack_l": {"picks": 5, "copies": {"common": 5, "rare": 3, "epic": 2, "legendary": 1}, "floor": "epic"},
 }
 const RARITIES: Array[String] = ["common", "rare", "epic", "legendary"]
+## gem_odds در هزار: کیسه به‌جای سکه چند جم دارد. جم کمیاب می‌ماند (بازیکن فعال: هر چند روز یکی دو تا).
 const POUCHES: Dictionary = {
-	"pouch_s": {"min": 40, "max": 60},
-	"pouch_m": {"min": 100, "max": 150},
+	"pouch_s": {"min": 40, "max": 60, "gem_odds": 30, "gems": 1},
+	"pouch_m": {"min": 100, "max": 150, "gem_odds": 80, "gems": 2},
 }
 ## صندوق‌های قدیم؛ فقط برای کلکسیون بات‌ها (BotCollection) که باید با سرور یکی بماند.
 const CHESTS: Dictionary = {
@@ -45,16 +46,20 @@ static func open(profile: Profile, type: String, rng: Pcg32) -> Dictionary:
 	if PACKS.has(type):
 		return _open_pack(profile, PACKS[type], rng)
 	if POUCHES.has(type):
-		var zar: int = rng.range_int(POUCHES[type]["min"], POUCHES[type]["max"])
+		var pouch: Dictionary = POUCHES[type]
+		if rng.range_int(0, 999) < int(pouch["gem_odds"]):
+			profile.gems += int(pouch["gems"])
+			return {"coins": 0, "gems": int(pouch["gems"]), "cards": []}
+		var zar: int = rng.range_int(pouch["min"], pouch["max"])
 		profile.collection.coins += zar
-		return {"coins": zar, "cards": []}
+		return {"coins": zar, "gems": 0, "cards": []}
 	var cfg: Dictionary = CHESTS[type]
 	var coins: int = rng.range_int(cfg["min"], cfg["max"])
 	var picks: int = cfg["picks"]
 	var total: int = cfg["copies"]
 	@warning_ignore("integer_division")
 	var share: int = total / picks
-	var rewards: Dictionary = {"coins": coins, "cards": []}
+	var rewards: Dictionary = {"coins": coins, "gems": 0, "cards": []}
 	var got_legendary: bool = false
 	for i: int in picks:
 		var rarity: String = _roll_rarity(rng)
@@ -95,4 +100,4 @@ static func _open_pack(profile: Profile, cfg: Dictionary, rng: Pcg32) -> Diction
 		profile.collection.add_card(id, copies)
 		cards.append({"id": id, "copies": copies, "new": is_new})
 	profile.pity = 0 if got_legendary else profile.pity + 1
-	return {"coins": 0, "cards": cards}
+	return {"coins": 0, "gems": 0, "cards": cards}

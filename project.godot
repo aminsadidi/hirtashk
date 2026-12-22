@@ -17,6 +17,7 @@ boot_splash/bg_color=Color(0.06, 0.05, 0.04, 1)
 [autoload]
 
 ErrorReporter="*res://src/game/diag/error_reporter.gd"
+ClockSync="*res://src/game/clock/clock_sync.gd"
 
 [display]
 

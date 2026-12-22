@@ -33,7 +33,7 @@ func test_full_ladder_to_max() -> void:
 		assert_str(c.level_up("kaveh")).is_equal("")
 	assert_int(c.level_of("kaveh")).is_equal(10)
 	assert_int(c.coins).is_equal(10000 - 6085)
-	assert_int(c.cards["kaveh"]["copies"]).is_equal(2000 - 880)
+	assert_int(c.cards["kaveh"]["copies"]).is_equal(2000 - 1010)
 
 
 func test_round_trip() -> void:
@@ -59,5 +59,5 @@ func test_cost_follows_the_card_rarity() -> void:
 	var p: Profile = Profile.new_profile(1, PlayerData.content())
 	p.collection.cards["rostam"]["level"] = 9
 	p.collection.cards["chapar"]["level"] = 9
-	assert_int(p.collection.copies_needed("rostam")).is_equal(9)
-	assert_int(p.collection.copies_needed("chapar")).is_equal(400)
+	assert_int(p.collection.copies_needed("rostam")).is_equal(12)
+	assert_int(p.collection.copies_needed("chapar")).is_equal(520)

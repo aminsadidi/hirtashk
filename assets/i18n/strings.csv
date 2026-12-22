@@ -366,4 +366,18 @@ REWARD_POUCH_S,کیسه‌ی سکه
 REWARD_POUCH_M,کیسه‌ی زر
 REWARD_CARDS_FMT,%s کارت
 REWARD_FLOOR_FMT,"، دست‌کم یکی %s"
-REWARD_COINS_FMT,%s تا %s سکه
+REWARD_COINS_FMT,"%s تا %s سکه، به‌ندرت جم"
+SHOP_NAME_GEMS_SMALL,۱۰۰ جم
+SHOP_NAME_GEMS_LARGE,۵۵۰ جم
+SHOP_CONTENT_GEMS,برای باز کردن فوری جایزه‌ها
+SKIP_SHORT,زودتر
+SKIP_WAIT,صبر می‌کنم
+SKIP_ALL_FMT,همین حالا باز کن: %s
+SKIP_BUY_GEMS,خرید جم
+SKIP_HAVE_FMT,%s جم داری
+SKIP_NEED_FMT,%s جم لازم است و %s جم داری
+SKIP_DOUBLES,هر بار استفاده، قیمت بار بعدِ امروز را دو برابر می‌کند
+STORY_GEMS_FMT,باس شکست خورد: %s جم گرفتی!
+SKIP_RESET_FMT,%s دیگر قیمت به حالت عادی برمی‌گردد
+CHESTS_GEMS_FMT,%s جم!
+CLOCK_NEEDS_NET,برای درست شدن شمارش یک بار به اینترنت وصل شو

@@ -13,6 +13,10 @@ var chests: ChestSlots = ChestSlots.new()
 var cycle_pos: int = 0
 var pity: int = 0
 var rng: Pcg32 = Pcg32.new()
+var gems: int = 0
+## باز کردن با جم (GemSkip): آخرین روز استفاده و تعداد آن روز.
+var skip_day: int = -1
+var skip_count: int = 0
 
 
 static func new_profile(seed_value: int, content: ContentDb) -> Profile:
@@ -45,7 +49,8 @@ static func open_ready(p: Profile, slot: int, now: int) -> Dictionary:
 
 func to_dict() -> Dictionary:
 	return {"collection": collection.to_dict(), "chests": chests.to_dict(), "cycle_pos": cycle_pos,
-		"pity": pity, "rng": rng.to_dict()}
+		"pity": pity, "rng": rng.to_dict(),
+		"gems": gems, "skip_day": skip_day, "skip_count": skip_count}
 
 
 static func from_dict(d: Dictionary, content: ContentDb) -> Profile:
@@ -60,4 +65,7 @@ static func from_dict(d: Dictionary, content: ContentDb) -> Profile:
 	p.cycle_pos = posmod(Lenient.int_or(d["cycle_pos"], 0), CYCLE.size())
 	p.pity = maxi(Lenient.int_or(d["pity"], 0), 0)
 	p.rng = Pcg32.from_dict(d["rng"])
+	p.gems = maxi(Lenient.int_or(d.get("gems"), 0), 0)
+	p.skip_day = maxi(Lenient.int_or(d.get("skip_day"), -1), -1)
+	p.skip_count = clampi(Lenient.int_or(d.get("skip_count"), 0), 0, GemSkip.MAX_DOUBLINGS)
 	return p

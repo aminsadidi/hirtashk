@@ -33,6 +33,7 @@ var now: int = -1
 var rows: Array[Dictionary] = []  # هر جایگاه: {"type": Label, "state": Label, "button": Button, "art": ColorRect, "bar": ProgressBar, "panel": PanelContainer}
 var last_rewards: Dictionary = {}
 var _db: ContentDb
+var _skip: SkipPopup
 var _big_chest: RewardArt
 var _opened_type: String = ""
 var _card_scale: float = REWARD_CARD_SCALE
@@ -59,6 +60,10 @@ func _ready() -> void:
 	_close.pressed.connect(_overlay.hide)
 	for b: Button in [_back, _close]:
 		UiMotion.add_press_bounce(b)
+	_skip = SkipPopup.new()
+	_skip.clock = _now
+	add_child(_skip)
+	_skip.accepted.connect(_on_skip)
 	var timer: Timer = Timer.new()
 	timer.wait_time = 1.0
 	timer.autostart = true
@@ -87,7 +92,7 @@ func _warm_card_shader() -> void:
 
 
 func _now() -> int:
-	return now if now >= 0 else int(Time.get_unix_time_from_system())
+	return now if now >= 0 else GameClock.now()
 
 
 func _build_rows() -> void:
@@ -182,8 +187,8 @@ func _refresh_row(i: int, chests: ChestSlots, t: int, busy: bool) -> void:
 			button.disabled = busy
 		"unlocking":
 			state_label.text = tr("CHESTS_OPENING_FMT") % format_time(chests.seconds_left(i, t))
-			button.text = tr("CHESTS_OPEN")
-			button.disabled = true
+			button.text = tr("SKIP_SHORT")
+			button.disabled = false
 		_:
 			state_label.text = tr("CHESTS_READY")
 			button.text = tr("CHESTS_OPEN")
@@ -196,6 +201,11 @@ func _on_slot(i: int) -> void:
 	var t: int = _now()
 	var chests: ChestSlots = save.player.chests
 	match chests.status(i, t):
+		"unlocking":
+			if GemSkip.sync_day(save.player, t):
+				PlayerData.save(save, save_path)
+			_skip.open(save.player, i)
+			return
 		"locked":
 			chests.start_unlock(i, t)
 			# «بازگشایی» فقط شمارش معکوس را شروع می‌کند؛ بدون این پیام فقط صدای دکمه شنیده می‌شد و بازیکن فکر می‌کرد صندوق خراب است
@@ -211,6 +221,13 @@ func _on_slot(i: int) -> void:
 	_refresh()
 
 
+## جم داده شد: همان‌جا باز می‌شود.
+func _on_skip(i: int) -> void:
+	if GemSkip.apply(save.player, i, _now()) != "":
+		return
+	_on_slot(i)
+
+
 func _show_rewards() -> void:
 	_play_chest_open()
 	for child: Node in _lines.get_children():
@@ -218,6 +235,8 @@ func _show_rewards() -> void:
 	var items: Array[Control] = []
 	if int(last_rewards["coins"]) > 0: # کیسه فقط سکه دارد و بسته فقط کارت
 		items.append(WalletPill.wrap(_line(tr("CHESTS_COINS_FMT") % Fa.digits(last_rewards["coins"]), Color(1, 0.85, 0.35))))
+	if int(last_rewards["gems"]) > 0:
+		items.append(WalletPill.wrap(_line(tr("CHESTS_GEMS_FMT") % Fa.digits(last_rewards["gems"]), RewardTile.GEM_COLOR), RewardTile.gem()))
 	_overlay.show()
 	UiMotion.play_intro([_panel])
 	UiMotion.play_intro(items)
@@ -239,7 +258,7 @@ func _play_chest_open() -> void:
 		_reward_cards.layout_direction = Control.LAYOUT_DIRECTION_LTR
 		_lines.get_parent().add_child(_reward_cards)
 		_lines.get_parent().move_child(_reward_cards, 2)
-	_big_chest.show_reward(_opened_type, "ready")
+	_big_chest.show_reward(_opened_type, "ready", int(last_rewards["gems"]) > 0)
 	_big_chest.opening = 0.0
 	_big_chest.charge = 0.0
 	var tween: Tween = _hold(create_tween())
@@ -407,7 +426,9 @@ func _line(text: String, color: Color) -> Label:
 
 ## وقتی جایزه‌ها باز است، برگشت فقط آن را می‌بندد.
 func go_back() -> void:
-	if _overlay.visible:
+	if _skip.visible:
+		_skip.hide()
+	elif _overlay.visible:
 		_overlay.hide()
 	else:
 		super()

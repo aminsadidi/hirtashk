@@ -18,6 +18,8 @@ Screen: `scenes/shop/shop_screen.tscn` (menu button «فروشگاه»).
 |---|---|---|
 | `coins_small` | consumable | 100 coins |
 | `coins_large` | consumable | 600 coins |
+| `gems_small` | consumable | 100 gems |
+| `gems_large` | consumable | 550 gems |
 | `gold_chest` | consumable | one gold chest (purchase refused before paying if all 4 slots are full) |
 | `starter_pack` | non-consumable (one-time) | 300 coins + 1 silver chest (also needs a free slot) |
 
@@ -75,3 +77,9 @@ To use it:
    else is added. The server address is the project setting `hirtashk/server_url` (empty = online button disabled).
 4. Test on a phone with Myket installed, signed with the same key/package as registered in the Myket panel, using the
    Myket test/sandbox flow.
+
+## Game clock (anti-cheat)
+- `GameClock.now()` replaces the device clock for rewards, daily resets, the weekly event and gem prices. Time = last internet time + Android `SystemClock.elapsedRealtime()`, so changing the phone's date does nothing, online or offline.
+- `ClockSync` reads the `Date` header of `/cdn-cgi/trace` on our domain (answered by the Cloudflare edge, never reaches the Worker, no quota), then Google as a fallback. About one request per app start.
+- After a reboot without internet the clock continues from the last saved time (never ahead) until the next connection.
+- Not covered: rooted devices that edit the save files. Levels are cosmetic, so this is accepted.

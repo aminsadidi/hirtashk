@@ -4,6 +4,8 @@ extends RefCounted
 ## state: «claimed» گرفته‌شده (فیروزه‌ای و تیک)، «today» امروز (قاب طلایی تپنده و درخشان)، «later» بعداً (کم‌رنگ).
 
 const COIN_SHADER: Shader = preload("res://assets/shaders/farr_orb.gdshader")
+const GEM: Texture2D = preload("res://assets/ui/nav/gem.webp")
+const GEM_COLOR: Color = Color(0.45, 1.0, 0.65)
 const ICON_SIZE: Vector2 = Vector2(64, 64)
 const GOLD: Color = Color(1.0, 0.8, 0.36)
 const TEAL: Color = Color(0.4, 0.9, 0.8)
@@ -85,6 +87,17 @@ static func coin() -> Control:
 	mat.shader = COIN_SHADER
 	coin.material = mat
 	return coin
+
+
+static func gem() -> Control:
+	var art: TextureRect = TextureRect.new()
+	art.custom_minimum_size = ICON_SIZE
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	art.texture = GEM
+	return art
 
 
 static func _label(text: String, font_size: int, color: Color) -> Label:

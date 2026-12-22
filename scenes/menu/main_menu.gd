@@ -100,6 +100,9 @@ var _tab_buttons: Array[Button] = []
 var _tab_dots: Array[Control] = []
 var _wallet_label: Label
 var _wallet_pill: Control
+var _gems_label: Label
+var _gems_pill: Control
+var _skip: SkipPopup
 var _rating_pill: PanelContainer
 var _rating_label: Label
 var _menu_button: Button
@@ -172,7 +175,17 @@ func _ready() -> void:
 		settings.save_to(settings_path)
 		_open.call_deferred(TUTORIAL_SCENE)
 		return
+	ClockSync.synced.connect(_on_clock_synced)
 	_maybe_show_daily()
+
+
+## ساعت واقعی رسید: شمارش‌ها درست می‌شوند و اگر روز تازه است جایزه‌ی روزانه پیشنهاد می‌شود.
+func _on_clock_synced() -> void:
+	if _popup_open():
+		return # پنجره‌ی باز به‌هم نمی‌خورد؛ با بستنش ذخیره دوباره خوانده می‌شود
+	_reload_save()
+	if _daily_days.get_child_count() == 0:
+		_maybe_show_daily()
 
 
 ## بار اولِ اجرا (آموزش هنوز دیده یا رد نشده و پیشنهاد نشده): یک‌بار مستقیم به آموزش می‌رود.
@@ -185,7 +198,7 @@ static func first_start(settings: SettingsStore, tutorial_done: bool) -> bool:
 
 
 func _now() -> int:
-	return now if now >= 0 else int(Time.get_unix_time_from_system())
+	return now if now >= 0 else GameClock.now()
 
 
 ## گره‌های بی‌مالک را به منو نسبت می‌دهد تا find_child آن‌ها را بیابد.
@@ -251,6 +264,11 @@ func _build_top_bar() -> Control:
 	_wallet_pill = WalletPill.wrap(_wallet_label)
 	_wallet_pill.name = "WalletPill"
 	bar.add_child(_wallet_pill)
+	_gems_label = Label.new()
+	_gems_label.name = "GemsLabel"
+	_gems_pill = WalletPill.wrap(_gems_label, RewardTile.gem())
+	_gems_pill.name = "GemsPill"
+	bar.add_child(_gems_pill)
 	_rating_pill = PanelContainer.new()
 	_rating_pill.name = "RatingPill"
 	_rating_pill.add_theme_stylebox_override("panel", _box(CALM, CALM_EDGE, 30, 2))
@@ -576,6 +594,12 @@ func _build_popups() -> void:
 	UiMotion.add_press_bounce(mclose)
 	mbox.add_child(mclose)
 	_build_chest_popup()
+	_skip = SkipPopup.new()
+	_skip.clock = _now
+	_skip.can_shop = true
+	add_child(_skip)
+	_skip.accepted.connect(_on_skip)
+	_skip.shop_wanted.connect(func() -> void: go_to_page(Page.SHOP))
 	move_child(_daily_overlay, get_child_count() - 1)
 
 
@@ -891,7 +915,7 @@ func _embed(path: String, parent: Control) -> Control:
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for hidden: String in ["Background", "BackButton", "Title", "Ornament", "Age"]:
 		_keep_hidden(screen.find_child(hidden, true, false))
-	for coin_label: String in ["Coins", "CoinsLabel"]: # سکه را نوار بالا نشان می‌دهد؛ قرص دور برچسب پنهان می‌شود
+	for coin_label: String in ["Coins", "CoinsLabel", "GemsLabel"]: # سکه را نوار بالا نشان می‌دهد؛ قرص دور برچسب پنهان می‌شود
 		var label: Node = screen.find_child(coin_label, true, false)
 		if label != null:
 			var pill: Node = label
@@ -953,6 +977,7 @@ func _tick() -> void:
 
 func _refresh_wallet(bump: bool) -> void:
 	_wallet_label.text = Fa.digits(save.player.collection.coins)
+	_gems_label.text = Fa.digits(save.player.gems)
 	if bump:
 		WalletPill.bump(_wallet_pill)
 
@@ -1252,9 +1277,24 @@ func _on_chest(i: int) -> void:
 				PlayerData.save(save, save_path)
 				Juice.toast(self, tr("HOME_CHEST_STARTED"), GREEN, 0.62)
 		"unlocking":
-			Juice.toast(self, tr("HOME_CHEST_LEFT_FMT") % format_time(chests.seconds_left(i, t)), TEAL, 0.62)
+			if GemSkip.sync_day(save.player, t):
+				PlayerData.save(save, save_path)
+			_skip.open(save.player, i)
 		_:
 			_open_chest(i, t)
+	_refresh_chests()
+	_refresh_info()
+
+
+## جم داده شد: همان‌جا باز می‌شود.
+func _on_skip(i: int) -> void:
+	save = PlayerData.load(save_path)
+	if GemSkip.apply(save.player, i, _now()) != "":
+		return
+	PlayerData.save(save, save_path)
+	WalletPill.bump(_gems_pill)
+	_refresh_wallet(false)
+	_open_chest(i, _now())
 	_refresh_chests()
 	_refresh_info()
 
@@ -1279,6 +1319,12 @@ static func reveal_order(cards: Array, db: ContentDb) -> Array:
 	return out
 
 
+func _reward_amount() -> String:
+	if int(last_rewards["gems"]) > 0:
+		return tr("CHESTS_GEMS_FMT") % Fa.digits(last_rewards["gems"])
+	return tr("CHESTS_COINS_FMT") % Fa.digits(last_rewards["coins"])
+
+
 func _show_chest_popup() -> void:
 	for child: Node in _chest_cards.get_children():
 		_chest_cards.remove_child(child)
@@ -1288,11 +1334,13 @@ func _show_chest_popup() -> void:
 	_chest_hint.visible = true
 	_chest_popup.show()
 	_chest_busy = true
-	_chest_big.show_reward(_opened_type, "ready")
+	_chest_big.show_reward(_opened_type, "ready", int(last_rewards["gems"]) > 0)
 	_chest_big.opening = 0.0
 	_chest_big.charge = 0.0
+	var gems: bool = int(last_rewards["gems"]) > 0
 	_chest_cards.visible = not (last_rewards["cards"] as Array).is_empty()
-	_chest_coins.visible = int(last_rewards["coins"]) > 0
+	_chest_coins.visible = int(last_rewards["coins"]) > 0 or gems
+	_chest_coins.add_theme_color_override("font_color", RewardTile.GEM_COLOR if gems else Color(1, 0.85, 0.35))
 	var db: ContentDb = PlayerData.content()
 	var holders: Array[Control] = []
 	for c: Dictionary in reveal_order(last_rewards["cards"], db):
@@ -1315,6 +1363,14 @@ func _show_chest_popup() -> void:
 	if int(last_rewards["coins"]) > 0: # سکه‌ها می‌شمرند تا بالا
 		_chest_tween.tween_method(func(v: float) -> void:
 			_chest_coins.text = tr("CHESTS_COINS_FMT") % Fa.digits(roundi(v)), 0.0, float(last_rewards["coins"]), COUNT_SECONDS).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	if gems: # خبر کمیاب: زمرد با نور سبز رو می‌شود
+		_chest_tween.tween_callback(func() -> void:
+			_chest_coins.text = _reward_amount()
+			Juice.flash_screen(self, RewardTile.GEM_COLOR, 0.25)
+			Juice.burst(self, _chest_big, RewardTile.GEM_COLOR)
+			Sfx.play("power_up")
+			Haptics.buzz(45))
+		_chest_tween.tween_interval(COUNT_SECONDS)
 	for holder: Control in holders:
 		_chest_tween.tween_interval(REVEAL_STEP)
 		_chest_tween.tween_callback(_reveal_holder.bind(holder, true))
@@ -1391,7 +1447,7 @@ func _finish_reveal() -> void:
 	_chest_busy = false
 	_chest_big.charge = 1.0
 	_chest_big.opening = 1.0
-	_chest_coins.text = tr("CHESTS_COINS_FMT") % Fa.digits(last_rewards["coins"])
+	_chest_coins.text = _reward_amount()
 	for holder: Node in _chest_cards.get_children():
 		_reveal_holder(holder as Control, false)
 	_chest_close.visible = true
@@ -1426,6 +1482,9 @@ func _show_missions() -> void:
 		_missions_holder.remove_child(child)
 		child.queue_free()
 	var screen: Control = _embed(MISSIONS_SCENE, _missions_holder)
+	var column: Control = screen.get_node("Column")
+	column.offset_left = 4.0 # پنجره خودش حاشیه دارد؛ پهنا برای نوار پیشرفت
+	column.offset_right = -4.0
 	_adopt(screen)
 	_missions_popup.show()
 
@@ -1479,7 +1538,7 @@ func _open(scene_path: String) -> void:
 
 
 func _popup_open() -> bool:
-	return _menu_popup.visible or _quit_popup.visible or _missions_popup.visible or _chest_popup.visible or _daily_overlay.visible
+	return _menu_popup.visible or _quit_popup.visible or _missions_popup.visible or _chest_popup.visible or _skip.visible or _daily_overlay.visible
 
 
 ## برگشت اندروید: پنجره‌ی باز را می‌بندد، وگرنه به خانه برمی‌گردد، وگرنه تأیید خروج.
@@ -1488,6 +1547,8 @@ func handle_back() -> void:
 		_close_quit()
 	elif _chest_popup.visible:
 		_on_chest_dim()
+	elif _skip.visible:
+		_skip.hide()
 	elif _missions_popup.visible:
 		_close_missions()
 	elif _menu_popup.visible:
