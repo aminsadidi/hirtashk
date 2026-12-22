@@ -145,3 +145,29 @@ func test_tapping_the_won_chest_asks_for_the_chests_screen() -> void:
 	tap.pressed = false
 	(screen.find_child("ChestLabel") as Label).gui_input.emit(tap)
 	assert_int(hits[0]).is_equal(1)
+
+
+func test_battle_hero_is_my_strongest_visible_card() -> void:
+	var s: MatchState = _state(0, "locations")
+	assert_object(ResultScreen.battle_hero(s)).is_null()
+	for i: int in 3:
+		var c: CardInstance = CardInstance.new()
+		c.def_id = ["kaveh", "rostam", "sohrab"][i]
+		c.power_base = [2, 9, 12][i]
+		c.hidden_until = [0, 0, 99][i]
+		s.locations[i].cards[0].append(c)
+	assert_str(ResultScreen.battle_hero(s).def_id).is_equal("rostam")
+
+
+func test_story_win_puts_the_story_on_the_big_button() -> void:
+	var screen: ResultScreen = _show(0, "locations")
+	screen.offer_story_next()
+	var counts: Array[int] = [0, 0]
+	screen.again_pressed.connect(func() -> void: counts[0] += 1)
+	screen.menu_pressed.connect(func() -> void: counts[1] += 1)
+	var big: Button = screen.find_child("AgainButton") as Button
+	assert_str(big.text).is_equal("ادامه‌ی داستان")
+	big.pressed.emit()
+	assert_array(counts).is_equal([0, 1])
+	(screen.find_child("MenuButton") as Button).pressed.emit()
+	assert_array(counts).is_equal([1, 1])

@@ -103,3 +103,12 @@ func test_story_board_names_the_khan_opponent_and_plain_board_does_not() -> void
 	assert_str((board.find_child("OpponentLabel", true, false) as Label).text).is_equal(tr("BOARD_OPPONENT"))
 	StoryRun.reset()
 	assert_str(StoryRun.opponent_title).is_empty()
+
+
+func test_every_khan_has_its_own_opponent_face() -> void:
+	StoryRun.reset()
+	assert_object(StoryRun.opponent_face()).is_null()
+	for khan: int in range(1, SaveData.MAX_KHAN + 1):
+		StoryRun.current_khan = khan
+		assert_object(StoryRun.opponent_face()).is_not_null()
+	StoryRun.reset()

@@ -92,7 +92,7 @@ func _ready() -> void:
 		var story_session: MatchSession = StoryRun.make_session()
 		attach(story_session if story_session != null else MatchSession.start_default(), StoryRun.taunts if story_session != null else {})
 		if story_session != null and not StoryRun.opponent_title.is_empty():
-			VersusSplash.play(self, tr("RESULT_YOU"), StoryRun.opponent_title) # خوان هم مثل آنلاین با «در برابر» شروع می‌شود
+			VersusSplash.play(self, tr("RESULT_YOU"), StoryRun.opponent_title, _medallion_for(0), _medallion_for(1)) # خوان هم مثل آنلاین با «در برابر» شروع می‌شود
 
 
 ## جلسه را وصل و وضعیتش را کامل نمایش می‌دهد؛ taunts (اختیاری) تیکه‌های حریف در بازی داستانی.
@@ -441,6 +441,17 @@ func _on_retreat() -> void:
 	_show_result(false)
 
 
+## مدال فرمانده‌ی بازیکن player؛ در داستان، حریف چهره‌ی خودش را دارد نه فرمانده‌ی دسته‌اش را.
+func _medallion_for(player: int) -> CommanderMedallion:
+	var medal: CommanderMedallion = CommanderMedallion.make(VersusSplash.MEDAL)
+	var face: Texture2D = StoryRun.opponent_face() if player == 1 and session.story else null
+	if face != null:
+		medal.set_portrait(face)
+	else:
+		medal.set_commander(session.state.players[player].commander_id)
+	return medal
+
+
 ## مدال کوچک فرمانده‌ی حریف کنار نامش (یک بار)، تا بازیکن بداند با چه فرمانی روبه‌روست.
 func _add_opponent_medallion() -> void:
 	if _opp_medallion != null:
@@ -468,7 +479,11 @@ func _render() -> void:
 	_stake_bar.refresh(session, _busy)
 	_farman.refresh(session, _busy)
 	var opponent: PlayerState = session.state.players[1]
-	_opp_medallion.set_commander(opponent.commander_id)
+	var face: Texture2D = StoryRun.opponent_face() if session.story else null
+	if face != null:
+		_opp_medallion.set_portrait(face)
+	else:
+		_opp_medallion.set_commander(opponent.commander_id)
 	_opp_medallion.set_state(false, opponent.farman_used) # فرمانش را که داد خاکستری می‌شود
 	_settle()
 
@@ -533,6 +548,8 @@ func _show_result(verdicts: bool = true) -> void:
 	screen.again_pressed.connect(_play_again)
 	if session.story:
 		screen.set_menu_label(tr("BOARD_MAP"))
+		if session.state.winner == 0:
+			screen.offer_story_next()
 	screen.menu_pressed.connect(_leave)
 	screen.chest_pressed.connect(_leave.bind(CHESTS_SCENE))
 	match_finished.emit(session.state.winner)

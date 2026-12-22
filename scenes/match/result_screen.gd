@@ -46,11 +46,17 @@ const TIP_KEYS: Array[String] = ["RESULT_TIP_ERA", "RESULT_TIP_RETREAT", "RESULT
 const TALL_SCREEN: float = 1400.0
 const TALL_TOP_RATIO: float = 0.6
 const TIP_BG: Color = Color(0.07, 0.09, 0.2, 0.85)
+const HERO_TOP_RATIO: float = 30.0
+const HERO_CENTER: float = 0.2
+const HERO_WIDTH: float = 1.1
+const HERO_GRADE: Color = Color(0.72, 0.7, 0.8) # کمی تیره، تا نوشته‌ها خوانا بمانند
 const TIP_EDGE: Color = Color(0.36, 0.8, 0.76, 0.7)
 
 var _stake_pill: Control
 var _tip: PanelContainer
 var _tip_text: Label
+var _hero: CinemaLayer
+var _tall_spacer: Control
 
 @onready var _title: Label = %TitleLabel
 @onready var _reason: Label = %ReasonLabel
@@ -80,6 +86,7 @@ func _ready() -> void:
 func _add_tall_spacer() -> void:
 	var spacer: Control = Control.new()
 	spacer.name = "TallSpacer"
+	_tall_spacer = spacer
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	spacer.size_flags_stretch_ratio = TALL_TOP_RATIO
@@ -140,6 +147,57 @@ func set_menu_label(text: String) -> void:
 	_menu.text = text
 
 
+## بردِ داستان: دکمه‌ی بزرگ به ادامه‌ی داستان می‌رود و «دوباره» دوم می‌شود.
+func offer_story_next() -> void:
+	_again.text = tr("RESULT_STORY_NEXT")
+	_menu.text = tr("RESULT_AGAIN")
+	_again.pressed.disconnect(again_pressed.emit)
+	_menu.pressed.disconnect(menu_pressed.emit)
+	_again.pressed.connect(menu_pressed.emit)
+	_menu.pressed.connect(again_pressed.emit)
+
+
+## قوی‌ترین کارت روی زمین بازیکن player؛ null اگر کارتی نباشد.
+static func battle_hero(state: MatchState, player: int = 0) -> CardInstance:
+	var best: CardInstance = null
+	for loc: LocationState in state.locations:
+		for c: CardInstance in loc.cards[player]:
+			if not c.is_hidden(state.turn) and (best == null or c.power() > best.power()):
+				best = c
+	return best
+
+
+## پشت نتیجه‌ی پیروزی، نقاشی بزرگ «پهلوان نبرد» با نامش آرام جلو می‌آید.
+func _show_hero(state: MatchState) -> void:
+	var hero: CardInstance = battle_hero(state)
+	if hero == null or size.y < TALL_SCREEN: # روی صفحه‌ی کوتاه جا برای چهره نیست و عنوان رویش می‌افتد
+		return
+	var art: Texture2D = CardLook.art_for(hero.def_id, "_fg")
+	if art == null:
+		return
+	_hero = CinemaLayer.make(self, art, 1.0, Vector2(0.5, HERO_CENTER), HERO_WIDTH)
+	_hero.name = "Hero"
+	_hero.fx("fade_bottom", 1.0)
+	_hero.fx("grade", HERO_GRADE)
+	move_child(_hero, _burst.get_index() + 1)
+	var place: Callable = func(zoom: float) -> void: _hero.frame(size, Vector2.ZERO, zoom, 0.0)
+	resized.connect(place.bind(1.0))
+	place.call(1.0)
+	_hero.modulate.a = 0.0
+	var t: Tween = _hero.create_tween().set_parallel()
+	t.tween_property(_hero, "modulate:a", 1.0, 0.6).set_delay(SLAM_SECONDS)
+	if not SettingsStore.light():
+		t.tween_method(place, 1.12, 1.0, 1.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tall_spacer.size_flags_stretch_ratio = HERO_TOP_RATIO # همه‌ی جای خالی بالا می‌رود: چهره بالای عنوان
+	var line: Label = Label.new()
+	line.name = "HeroLine"
+	line.theme_type_variation = &"AccentLabel"
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	line.add_theme_font_size_override("font_size", 38)
+	line.text = tr("RESULT_HERO_FMT") % [(state.db.cards[hero.def_id] as CardDef).name_fa, Fa.digits(hero.power())]
+	_reason.add_sibling(line)
+
+
 ## عنوان، دلیل (برای عقب‌نشینی هم‌جهت با برنده) و خلاصه‌ی سنگرها را از وضعیت پایانی می‌چیند.
 func show_result(state: MatchState) -> void:
 	var kind: String = outcome(state)
@@ -164,6 +222,8 @@ func show_result(state: MatchState) -> void:
 	_show_tip(kind != "win" and not _chest.visible)
 	var items: Array[Control] = [_reason, _stake_pill, _rows, _tip, _again, _menu]
 	UiMotion.play_intro(items)
+	if kind == "win":
+		_show_hero(state)
 	_play_mood(kind)
 	_stamp_rows()
 

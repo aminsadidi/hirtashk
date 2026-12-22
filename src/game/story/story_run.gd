@@ -20,6 +20,14 @@ static var opponent_title: String = ""
 static var just_won: int = 0
 
 
+## چهره‌ی حریف خوان جاری (assets/art/faces/c<فصل>_<خوان>.webp)؛ null بیرون از داستان.
+static func opponent_face() -> Texture2D:
+	if not active():
+		return null
+	var path: String = "res://assets/art/faces/c%d_%d.webp" % [StoryData.chapter_of(current_khan) + 1, StoryData.local_khan(current_khan)]
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
 static func active() -> bool:
 	return current_khan > 0
 
