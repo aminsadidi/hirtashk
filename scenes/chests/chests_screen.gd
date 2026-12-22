@@ -4,11 +4,10 @@ extends SubScreen
 ## نوار پیشرفت باز شدن صندوق.
 const BAR_TRACK: Color = Color(1, 1, 1, 0.1)
 const BAR_FILL: Color = Color(0.25, 0.8, 0.7)
-const TYPE_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER", "gold": "CHEST_GOLD"}
-const TYPE_COLORS: Dictionary = {"wood": Color(0.85, 0.6, 0.35), "silver": Color(0.8, 0.86, 0.95), "gold": Color(1, 0.8, 0.3)}
 const BOARD_CARD: PackedScene = preload("res://scenes/board/board_card.tscn")
 const CARD_THEME: Theme = preload("res://assets/theme/board_theme.tres")
 const REWARD_CARD_SCALE: float = 1.3
+const REWARD_ROW: float = 590.0
 const OPEN_SECONDS: float = 0.6
 ## صندوق هر ردیف (نسبت همان ۱٫۲ شیدر).
 const ROW_CHEST: Vector2 = Vector2(124, 104)
@@ -34,8 +33,9 @@ var now: int = -1
 var rows: Array[Dictionary] = []  # هر جایگاه: {"type": Label, "state": Label, "button": Button, "art": ColorRect, "bar": ProgressBar, "panel": PanelContainer}
 var last_rewards: Dictionary = {}
 var _db: ContentDb
-var _big_chest: ColorRect
+var _big_chest: RewardArt
 var _opened_type: String = ""
+var _card_scale: float = REWARD_CARD_SCALE
 var _reward_cards: HBoxContainer
 ## انیمیشن‌های جایزه که ساخته شده‌اند ولی تا پایان قفلیِ ساخت کارت‌ها و شیدرها (چند فریم) متوقف‌اند.
 var _held_tweens: Array[Tween] = []
@@ -115,7 +115,7 @@ func _build_rows() -> void:
 		button.add_theme_font_override("font", get_theme_default_font())
 		button.pressed.connect(_on_slot.bind(i))
 		UiMotion.add_press_bounce(button)
-		var art: ColorRect = ChestLook.make(ROW_CHEST)
+		var art: RewardArt = RewardArt.make(ROW_CHEST)
 		info.add_child(type_label)
 		info.add_child(state_label)
 		info.add_child(bar)
@@ -166,15 +166,15 @@ func _refresh_row(i: int, chests: ChestSlots, t: int, busy: bool) -> void:
 		bar.value = clampf(1.0 - float(chests.seconds_left(i, t)) / float(total), 0.04, 1.0)
 	UiMotion.nudge(button, status == "ready")
 	ReadyFrame.apply(row["panel"], status == "ready")
-	ChestLook.style(row["art"], chests.slots[i].get("type", "") if status != "empty" else "", status)
+	(row["art"] as RewardArt).show_reward(chests.slots[i].get("type", "") if status != "empty" else "", status)
 	if status == "empty":
 		type_label.text = tr("CHESTS_EMPTY")
 		type_label.remove_theme_color_override("font_color")
 		state_label.text = tr("CHESTS_EMPTY_HINT")
 		return
 	var type: String = chests.slots[i]["type"]
-	type_label.text = tr("CHESTS_NAME_FMT") % tr(TYPE_NAMES[type])
-	type_label.add_theme_color_override("font_color", TYPE_COLORS[type])
+	type_label.text = tr("CHESTS_NAME_FMT") % RewardArt.title(type)
+	type_label.add_theme_color_override("font_color", RewardArt.color_of(type))
 	match status:
 		"locked":
 			state_label.text = tr("CHESTS_WAITING") if busy else tr("CHESTS_LOCKED")
@@ -199,7 +199,7 @@ func _on_slot(i: int) -> void:
 		"locked":
 			chests.start_unlock(i, t)
 			# «بازگشایی» فقط شمارش معکوس را شروع می‌کند؛ بدون این پیام فقط صدای دکمه شنیده می‌شد و بازیکن فکر می‌کرد صندوق خراب است
-			Juice.toast(self, tr("CHESTS_OPENING_FMT") % format_time(chests.seconds_left(i, t)), TYPE_COLORS[chests.slots[i]["type"]])
+			Juice.toast(self, tr("CHESTS_OPENING_FMT") % format_time(chests.seconds_left(i, t)), RewardArt.color_of(chests.slots[i]["type"]))
 		"ready":
 			_opened_type = chests.slots[i]["type"]
 			last_rewards = Profile.open_ready(save.player, i, t)
@@ -215,8 +215,9 @@ func _show_rewards() -> void:
 	_play_chest_open()
 	for child: Node in _lines.get_children():
 		child.free()
-	var coins: Label = _line(tr("CHESTS_COINS_FMT") % Fa.digits(last_rewards["coins"]), Color(1, 0.85, 0.35))
-	var items: Array[Control] = [WalletPill.wrap(coins)]
+	var items: Array[Control] = []
+	if int(last_rewards["coins"]) > 0: # کیسه فقط سکه دارد و بسته فقط کارت
+		items.append(WalletPill.wrap(_line(tr("CHESTS_COINS_FMT") % Fa.digits(last_rewards["coins"]), Color(1, 0.85, 0.35))))
 	_overlay.show()
 	UiMotion.play_intro([_panel])
 	UiMotion.play_intro(items)
@@ -227,7 +228,7 @@ func _show_rewards() -> void:
 ## بالای پنجره‌ی جایزه صندوق بزرگ اول می‌لرزد و نور از درزهایش بیرون می‌زند، بعد درش با انفجار نور باز می‌شود.
 func _play_chest_open() -> void:
 	if _big_chest == null:
-		_big_chest = ChestLook.make(Vector2(300, 230))
+		_big_chest = RewardArt.make(Vector2(300, 260))
 		_big_chest.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_lines.get_parent().add_child(_big_chest)
 		_lines.get_parent().move_child(_big_chest, 1)
@@ -238,20 +239,19 @@ func _play_chest_open() -> void:
 		_reward_cards.layout_direction = Control.LAYOUT_DIRECTION_LTR
 		_lines.get_parent().add_child(_reward_cards)
 		_lines.get_parent().move_child(_reward_cards, 2)
-	ChestLook.style(_big_chest, _opened_type, "ready")
-	var mat: ShaderMaterial = _big_chest.material as ShaderMaterial
-	mat.set_shader_parameter("opening", 0.0)
-	mat.set_shader_parameter("charge", 0.0)
+	_big_chest.show_reward(_opened_type, "ready")
+	_big_chest.opening = 0.0
+	_big_chest.charge = 0.0
 	var tween: Tween = _hold(create_tween())
-	tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("charge", v), 0.0, 1.0, CHARGE_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_method(func(v: float) -> void: _big_chest.charge = v, 0.0, 1.0, CHARGE_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	# تپش‌های لرزش که هر بار قوی‌تر می‌شوند
 	for i: int in CHARGE_BEATS:
 		var at: float = CHARGE_SECONDS * float(i + 1) / float(CHARGE_BEATS + 1)
 		tween.parallel().tween_callback(_charge_beat.bind(i)).set_delay(at)
-	tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("opening", v), 0.0, 1.0, OPEN_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_method(func(v: float) -> void: _big_chest.opening = v, 0.0, 1.0, OPEN_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_callback(func() -> void:
 		Sfx.play("chest_open")
-		Juice.burst(self, _big_chest, TYPE_COLORS.get(_opened_type, Juice.GOLD_COLOR))
+		Juice.burst(self, _big_chest, RewardArt.color_of(_opened_type))
 		Juice.flash_screen(self, Juice.FLASH_COLOR, 0.22)
 		Juice.shake(_panel)
 		Haptics.buzz(45)).set_delay(OPEN_SECONDS * 0.25)
@@ -297,12 +297,15 @@ static func reveal_order(cards: Array, db: ContentDb) -> Array:
 func _show_reward_cards() -> void:
 	for child: Node in _reward_cards.get_children():
 		child.queue_free()
+	var cards: Array = last_rewards["cards"]
+	_reward_cards.visible = not cards.is_empty()
+	_card_scale = minf(REWARD_CARD_SCALE, (REWARD_ROW - 14.0 * (cards.size() - 1)) / (100.0 * maxi(cards.size(), 1)))
 	var delay: float = CHARGE_SECONDS + OPEN_SECONDS * 0.4
 	for c: Dictionary in reveal_order(last_rewards["cards"], _db):
 		var def: CardDef = _db.cards[c["id"]]
 		var rank: int = maxi(RARITY_ORDER.find(def.rarity), 0)
 		var holder: Control = Control.new()
-		holder.custom_minimum_size = Vector2(100, 140) * REWARD_CARD_SCALE
+		holder.custom_minimum_size = Vector2(100, 140) * _card_scale
 		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_reward_cards.add_child(holder)
 		var card: BoardCard = BOARD_CARD.instantiate()
@@ -314,14 +317,14 @@ func _show_reward_cards() -> void:
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.size = Vector2(100, 140)
 		card.pivot_offset = card.size / 2.0
-		card.scale = Vector2.ONE * REWARD_CARD_SCALE * 0.4
+		card.scale = Vector2.ONE * _card_scale * 0.4
 		card.position = Vector2(0, -REWARD_RISE)
 		card.modulate.a = 0.0
 		card.show_front = false
 		var t: Tween = _hold(card.create_tween())
 		t.tween_interval(delay)
 		t.tween_property(card, "modulate:a", 1.0, 0.1)
-		t.parallel().tween_property(card, "scale", Vector2.ONE * REWARD_CARD_SCALE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_property(card, "scale", Vector2.ONE * _card_scale, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		t.parallel().tween_property(card, "position", Vector2.ZERO, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		var hang: float = REVEAL_HANG[rank]
 		if rank >= 2: # حماسی و افسانه‌ای پیش از رو شدن می‌لرزند
@@ -333,7 +336,7 @@ func _show_reward_cards() -> void:
 			t.tween_interval(hang)
 		t.tween_property(card, "scale:x", 0.0, 0.12)
 		t.tween_callback(func() -> void: card.show_front = true)
-		t.tween_property(card, "scale:x", REWARD_CARD_SCALE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_property(card, "scale:x", _card_scale, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		t.tween_callback(_rarity_hit.bind(holder, card, rank))
 		t.tween_callback(_add_card_tags.bind(holder, int(c["copies"]), bool(c["new"])))
 		delay += 0.28 + hang + 0.3 + REVEAL_GAP
@@ -385,7 +388,7 @@ func _tag(text: String, color: Color, holder: Control, edge: float) -> Control:
 	holder.add_child(pill)
 	pill.size = pill.get_combined_minimum_size()
 	# کارت از مرکزش بزرگ شده: مرکز (۵۰، ۷۰)، نیم‌قد ۷۰×مقیاس.
-	var half: float = 70.0 * REWARD_CARD_SCALE
+	var half: float = 70.0 * _card_scale
 	# پایین: روی لبه‌ی کارت؛ بالا: بالای کارت تا روی ستاره‌ی هزینه نیفتد.
 	var y: float = 70.0 + half - pill.size.y / 2.0 if edge > 0.5 else 70.0 - half - pill.size.y
 	pill.position = Vector2(50.0 - pill.size.x / 2.0, y)

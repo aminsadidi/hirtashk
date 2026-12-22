@@ -71,9 +71,9 @@ func test_chest_notice() -> void:
 	var screen: ResultScreen = _show(0, "locations")
 	var label: Label = screen.find_child("ChestLabel")
 	assert_bool(label.visible).is_false()
-	screen.show_chest("wood")
+	screen.show_chest("pack_s")
 	assert_bool(label.visible).is_true()
-	assert_str(label.text).is_equal("صندوق چوبی گرفتی!\nبرای دیدنش بزن")
+	assert_str(label.text).is_equal("بسته‌ی پهلوان گرفتی!\nبرای دیدنش بزن")
 	screen.show_chest("")
 	assert_bool(label.visible).is_false()
 
@@ -91,7 +91,7 @@ func test_rows_stamp_in_and_settle() -> void:
 func test_win_with_chest_fits_the_portrait_screen() -> void:
 	var screen: ResultScreen = _show(0, "locations")
 	screen.size = Vector2(720, 1280)
-	screen.show_chest("gold")
+	screen.show_chest("pack_l")
 	await await_idle_frame()
 	await await_idle_frame()
 	var menu: Control = screen.find_child("MenuButton")
@@ -103,7 +103,7 @@ func test_loss_shows_a_tip_and_a_chest_replaces_it() -> void:
 	var tip: Control = screen.find_child("TipPanel", true, false)
 	assert_bool(tip.visible).is_true()
 	assert_bool(ResultScreen.TIP_KEYS.has(_tip_key(screen))).is_true()
-	screen.show_chest("wood")
+	screen.show_chest("pack_s")
 	assert_bool(tip.visible).is_false()
 
 
@@ -137,7 +137,7 @@ func test_tall_screen_opens_space_above_the_title_and_moves_the_burst() -> void:
 
 func test_tapping_the_won_chest_asks_for_the_chests_screen() -> void:
 	var screen: ResultScreen = _show(0, "locations")
-	screen.show_chest("gold")
+	screen.show_chest("pack_l")
 	var hits: Array[int] = [0]
 	screen.chest_pressed.connect(func() -> void: hits[0] += 1)
 	var tap: InputEventMouseButton = InputEventMouseButton.new()

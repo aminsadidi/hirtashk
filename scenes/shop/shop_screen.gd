@@ -7,7 +7,6 @@ const STATUS_KEYS: Dictionary = {
 	"restored": "SHOP_STATUS_RESTORED", "nothing_to_restore": "SHOP_STATUS_NOTHING_TO_RESTORE",
 	"rejected": "SHOP_STATUS_REJECTED",
 }
-const CHEST_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER", "gold": "CHEST_GOLD"}
 const ICON_SIZE: Vector2 = Vector2(110, 92)
 const CHEST_ICON_SIZE: Vector2 = Vector2(110, 124)
 const OFFER_GOLD: Color = Color(1.0, 0.8, 0.36)
@@ -105,8 +104,8 @@ static func _product_icon(product: Dictionary) -> Control:
 		holder.custom_minimum_size = ICON_SIZE
 		holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var chest: ColorRect = ChestLook.make(CHEST_ICON_SIZE)
-		ChestLook.style(chest, product["chest"], "ready")
+		var chest: RewardArt = RewardArt.make(CHEST_ICON_SIZE)
+		chest.show_reward(product["chest"], "ready")
 		chest.position = Vector2(0, ICON_SIZE.y - CHEST_ICON_SIZE.y)
 		holder.add_child(chest)
 		return holder
@@ -163,7 +162,7 @@ func _contents_text(product: Dictionary) -> String:
 	if int(product["coins"]) > 0:
 		parts.append(tr("SHOP_CONTENT_COINS_FMT") % Fa.digits(product["coins"]))
 	if product["chest"] != "":
-		parts.append(tr("SHOP_CONTENT_CHEST_FMT") % tr(CHEST_NAMES[product["chest"]]))
+		parts.append(tr("SHOP_CONTENT_CHEST_FMT") % RewardArt.title(product["chest"]))
 	return "\n+ ".join(parts) # هر قلم در سطری جدا، تا متن وسط نام نشکند
 
 

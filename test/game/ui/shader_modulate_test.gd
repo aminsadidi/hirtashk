@@ -1,10 +1,10 @@
 extends GdUnitTestSuite
-## شیدرهای ویجت (صندوق، مدال، گوی فر، کاشی سنگر و...) باید modulate گره را نگه دارند،
+## شیدرهای ویجت (لوح، مدال، گوی فر، کاشی سنگر و...) باید modulate گره را نگه دارند،
 ## وگرنه محو شدن ورود صفحه و کم‌رنگیِ حالت قفل روی آن‌ها بی‌اثر می‌ماند.
 
 const SHADERS: Array[String] = [
-	"card_face", "chest", "commander_medallion", "farman_plaque", "farr_orb",
-	"khan_art", "location_tile", "seeker", "slot_inlay",
+	"card_face", "commander_medallion", "farman_plaque", "farr_orb",
+	"khan_art", "location_tile", "plaque", "seeker", "slot_inlay",
 ]
 
 

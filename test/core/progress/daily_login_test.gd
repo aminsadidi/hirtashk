@@ -80,7 +80,7 @@ func test_day_seven_gives_chest_and_cycle_restarts() -> void:
 
 func test_full_chest_slots_give_coins_instead() -> void:
 	var d: SaveData = _data()
-	while d.player.chests.add("wood"):
+	while d.player.chests.add("pack_s"):
 		pass
 	d.login_day = DAY0
 	d.login_streak = 6

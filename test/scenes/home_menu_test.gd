@@ -23,8 +23,8 @@ func _save_with_chests(ready: bool = true) -> void:
 	d.tutorial_done = true
 	d.login_day = Missions.day_of(NOW) # جایزه‌ی روزانه گرفته شده
 	d.login_streak = 1
-	d.player.chests.slots[0] = {"type": "silver", "state": "unlocking", "ready_at": NOW - 5 if ready else NOW + 600}
-	d.player.chests.slots[1] = {"type": "wood", "state": "locked", "ready_at": 0}
+	d.player.chests.slots[0] = {"type": "pack_m", "state": "unlocking", "ready_at": NOW - 5 if ready else NOW + 600}
+	d.player.chests.slots[1] = {"type": "pouch_s", "state": "locked", "ready_at": 0}
 	PlayerData.save(d, SAVE)
 
 
@@ -76,7 +76,7 @@ func test_shop_is_on_the_right_and_cards_on_the_left() -> void:
 	var home: float = (runner.find_child("HomePage") as Control).position.x
 	var shop: float = (runner.find_child("ShopPage") as Control).position.x
 	assert_bool(cards < home and home < shop).is_true()
-	var tabs: Node = runner.find_child("TabBar")
+	var tabs: Node = runner.find_child("Tabs")
 	assert_str(tabs.get_child(0).name).is_equal("CardsTab")
 	assert_str(tabs.get_child(2).name).is_equal("ShopTab")
 

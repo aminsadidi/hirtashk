@@ -37,7 +37,7 @@ func _profile() -> Profile:
 
 func _fill_chests() -> void:
 	var data: SaveData = PlayerData.load(SAVE)
-	while data.player.chests.add("wood"):
+	while data.player.chests.add("pack_s"):
 		pass
 	PlayerData.save(data, SAVE)
 
@@ -47,17 +47,17 @@ func test_grant_per_sku() -> void:
 	assert_dict(Store.grant(Store.COINS_SMALL, p)).is_equal({"coins": 100, "chest": ""})
 	assert_dict(Store.grant(Store.COINS_LARGE, p)).is_equal({"coins": 600, "chest": ""})
 	assert_int(p.collection.coins).is_equal(700)
-	assert_dict(Store.grant(Store.GOLD_CHEST, p)).is_equal({"coins": 0, "chest": "gold"})
-	assert_str(p.chests.slots[0]["type"]).is_equal("gold")
-	assert_dict(Store.grant(Store.STARTER_PACK, p)).is_equal({"coins": 300, "chest": "silver"})
+	assert_dict(Store.grant(Store.GOLD_CHEST, p)).is_equal({"coins": 0, "chest": "pack_l"})
+	assert_str(p.chests.slots[0]["type"]).is_equal("pack_l")
+	assert_dict(Store.grant(Store.STARTER_PACK, p)).is_equal({"coins": 300, "chest": "pack_m"})
 	assert_int(p.collection.coins).is_equal(1000)
-	assert_str(p.chests.slots[1]["type"]).is_equal("silver")
+	assert_str(p.chests.slots[1]["type"]).is_equal("pack_m")
 	assert_dict(Store.grant("nope", p)).is_empty()
 
 
 func test_grant_refuses_chest_when_full_without_changes() -> void:
 	var p: Profile = Profile.new_profile(1, PlayerData.content())
-	while p.chests.add("wood"):
+	while p.chests.add("pack_s"):
 		pass
 	assert_dict(Store.grant(Store.GOLD_CHEST, p)).is_empty()
 	assert_dict(Store.grant(Store.STARTER_PACK, p)).is_empty()
@@ -92,7 +92,7 @@ func test_gold_chest_refused_when_full_and_not_charged() -> void:
 
 func test_gold_chest_goes_into_free_slot() -> void:
 	store.buy(Store.GOLD_CHEST)
-	assert_str(_profile().chests.slots[0]["type"]).is_equal("gold")
+	assert_str(_profile().chests.slots[0]["type"]).is_equal("pack_l")
 
 
 func test_cancel_and_failure_grant_nothing() -> void:
@@ -108,7 +108,7 @@ func test_cancel_and_failure_grant_nothing() -> void:
 func test_starter_pack_only_once() -> void:
 	store.buy(Store.STARTER_PACK)
 	assert_int(_profile().collection.coins).is_equal(300)
-	assert_str(_profile().chests.slots[0]["type"]).is_equal("silver")
+	assert_str(_profile().chests.slots[0]["type"]).is_equal("pack_m")
 	assert_bool(PurchaseLedger.load_from(LEDGER).starter_pack).is_true()
 	assert_int(fake.consumed.size()).is_equal(0) # دائمی است، مصرف نمی‌شود
 	store.buy(Store.STARTER_PACK)
@@ -148,7 +148,7 @@ func test_lost_callback_starter_pack_is_granted_on_recovery() -> void:
 	var again: Store = Store.new(fake, SAVE, LEDGER)
 	again.start()
 	assert_int(_profile().collection.coins).is_equal(300)
-	assert_str(_profile().chests.slots[0]["type"]).is_equal("silver")
+	assert_str(_profile().chests.slots[0]["type"]).is_equal("pack_m")
 	var ledger: PurchaseLedger = PurchaseLedger.load_from(LEDGER)
 	assert_bool(ledger.starter_pack).is_true()
 	assert_bool(ledger.is_pending(Store.STARTER_PACK)).is_false()

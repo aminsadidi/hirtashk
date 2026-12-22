@@ -33,6 +33,7 @@ const HERO_MAX_FIT: float = 3.8
 const FLOAT_PIXELS: float = 10.0
 const FLOAT_SECONDS: float = 2.4
 const NAV_ICON_DIR: String = "res://assets/ui/icons/"
+const RENDER_ICON_DIR: String = "res://assets/ui/nav/"
 const GRAND_EDGE: Color = Color(1.0, 0.78, 0.35, 0.85)
 const GRAND_CHEST: Vector2 = Vector2(208, 160)
 ## رنگ‌ها: طلایی = کنش اصلی و جایزه، سبز = کنش دوم (انتخاب)، قرمز = فقط هشدار و نشان.
@@ -45,27 +46,31 @@ const GREY: Color = Color(0.6, 0.62, 0.7)
 const TEAL: Color = Color(0.45, 0.88, 0.86)
 const MARGIN: int = 24
 const TOP_HEIGHT: float = 76.0
-const TAB_HEIGHT: float = 112.0
-const BATTLE_HEIGHT: float = 128.0
-const MODE_HEIGHT: float = 70.0
-const CHEST_TILE: Vector2 = Vector2(0, 180)
-const CHEST_ART: Vector2 = Vector2(104, 86)
+const TAB_HEIGHT: float = 124.0
+const BATTLE_HEIGHT: float = 148.0
+const BATTLE_WIDTH: float = 590.0
+const MODE_HEIGHT: float = 76.0
+const MODE_SLIDE: float = 0.22
+const CHEST_TILE: Vector2 = Vector2(0, 196)
+const CHEST_ART: Vector2 = Vector2(126, 116)
+const TITLE_FONT: FontFile = preload("res://assets/fonts/lalezar/Lalezar-Regular.ttf")
+const CREAM: Color = Color(1.0, 0.97, 0.88)
 const INFO_HEIGHT: float = 104.0
 const SWIPE_START: float = 22.0
 const SWIPE_FRACTION: float = 0.18
 const SNAP_SECONDS: float = 0.26
 const PRELOAD_SECONDS: float = 0.7
 const STATES: Array[String] = ["normal", "hover", "pressed", "hover_pressed", "focus"]
-const CHEST_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER", "gold": "CHEST_GOLD"}
-const CHEST_COLORS: Dictionary = {"wood": Color(0.85, 0.6, 0.35), "silver": Color(0.8, 0.86, 0.95), "gold": Color(1, 0.8, 0.3)}
 const RARITY_ORDER: Array[String] = ["common", "rare", "epic", "legendary"]
 const RARITY_FX: Array[Color] = [Color(0.95, 0.72, 0.55), Color(0.55, 0.82, 1.0), Color(0.78, 0.52, 1.0), Color(1.0, 0.72, 0.25)]
 const MODE_KEYS: Dictionary = {"story": "HOME_MODE_STORY", "offline": "HOME_MODE_OFFLINE", "online": "HOME_MODE_ONLINE"}
 const BATTLE_KEYS: Dictionary = {"story": "HOME_BATTLE_STORY", "offline": "HOME_BATTLE_OFFLINE", "online": "HOME_BATTLE_ONLINE"}
 const REWARD_CARD: Vector2 = Vector2(100, 140)
+const REWARD_SCALE: float = 1.7
 const CHARGE_SECONDS: float = 0.7
 const OPEN_SECONDS: float = 0.4
 const REVEAL_STEP: float = 0.4
+const COUNT_SECONDS: float = 0.8
 
 ## مسیرها و زمان (ثانیه‌ی یونیکس؛ منفی = ساعت سیستم)؛ تست‌ها عوض می‌کنند.
 var save_path: String = StoryRun.save_path
@@ -101,12 +106,21 @@ var _menu_button: Button
 var _missions_button: Button
 var _missions_badge: Label
 var _missions_dot: Control
-var _event_panel: PanelContainer
+var _event_panel: Control
 var _event_label: Label
 var _event_available: bool = true
 var _showcase: Control
 var _hero: BoardCard
 var _battle_button: Button
+var _battle_sub: Label
+var _mode_tray: Control
+var _mode_mark: Plaque
+var _mode_slide: Tween
+var _dock: Control
+var _tab_mark: Plaque
+var _tab_icons: Array[Control] = []
+var _event_title: Label
+var _event_sub: Label
 var _mode_buttons: Dictionary = {}
 var _timer: Timer
 var _claimed: bool = false
@@ -116,9 +130,9 @@ var _quit_popup: Control
 var _missions_popup: Control
 var _missions_holder: Control
 var _chest_popup: Control
-var _chest_big: ColorRect
+var _chest_big: RewardArt
 var _chest_coins: Label
-var _chest_cards: HBoxContainer
+var _chest_cards: HFlowContainer
 var _chest_hint: Label
 var _chest_close: Button
 var _chest_tween: Tween
@@ -190,15 +204,16 @@ func _build_layout() -> void:
 	add_child(_layout)
 	move_child(_layout, 1)
 	_layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_layout.offset_left = MARGIN
-	_layout.offset_right = -MARGIN
 	_layout.offset_top = 14
-	_layout.offset_bottom = -10
 	_layout.add_theme_constant_override("separation", 8)
-	_layout.add_child(_build_top_bar())
+	var top: MarginContainer = MarginContainer.new()
+	top.add_theme_constant_override("margin_left", MARGIN)
+	top.add_theme_constant_override("margin_right", MARGIN)
+	top.add_child(_build_top_bar())
+	_layout.add_child(top)
 	_host = Control.new()
 	_host.name = "PageHost"
-	_host.clip_contents = true
+	# بدون بریدن: سایه و پرش دکمه‌ها تا لبه‌ی گوشی جا دارند (صفحه‌های کناری بیرون از گوشی‌اند)
 	_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_host.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	_host.resized.connect(_layout_pages)
@@ -224,10 +239,10 @@ func _build_top_bar() -> Control:
 	bar.add_theme_constant_override("separation", 10)
 	_menu_button = Button.new()
 	_menu_button.name = "MenuButton"
-	_menu_button.theme_type_variation = &"SmallButton"
 	_menu_button.custom_minimum_size = Vector2(TOP_HEIGHT, TOP_HEIGHT)
 	_menu_button.tooltip_text = "HOME_MENU_TITLE"
 	_menu_button.pressed.connect(_show_menu)
+	Plaque.attach(_menu_button, Plaque.Kind.LAPIS, {"motif": 0.0, "scoop": 11.0, "depth": 6.0})
 	_button_content(_menu_button, [_menu_glyph()])
 	UiMotion.add_press_bounce(_menu_button)
 	bar.add_child(_menu_button)
@@ -269,9 +284,21 @@ func _build_home_page(root: Control) -> void:
 	_show_hero()
 	_battle_button = Button.new()
 	_battle_button.name = "BattleButton"
-	_battle_button.theme_type_variation = &"PrimaryButton"
-	_battle_button.custom_minimum_size = Vector2(0, BATTLE_HEIGHT)
-	_battle_button.add_theme_font_size_override("font_size", 58)
+	_battle_button.custom_minimum_size = Vector2(BATTLE_WIDTH, BATTLE_HEIGHT)
+	_battle_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	Plaque.attach(_battle_button, Plaque.Kind.GOLD, {"scoop": 20.0, "tip": 24.0, "depth": 12.0, "rim": 6.0, "motif_size": 46.0, "shine": 1.0})
+	_carve(_battle_button, 62, 12)
+	for state: String in STATES:
+		var room: StyleBoxEmpty = StyleBoxEmpty.new()
+		room.content_margin_bottom = 46.0 # جای زیرنویس و ضخامت لوح
+		_battle_button.add_theme_stylebox_override(state, room)
+	_battle_sub = _label("", 26, Color(0.33, 0.13, 0.02))
+	_battle_sub.name = "BattleSub"
+	_battle_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_battle_button.add_child(_battle_sub)
+	_battle_sub.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_battle_sub.offset_top = -62.0
+	_battle_sub.offset_bottom = -24.0
 	_battle_button.pressed.connect(_on_battle)
 	UiMotion.add_press_bounce(_battle_button)
 	column.add_child(_battle_button)
@@ -291,41 +318,61 @@ func _build_info_row() -> Control:
 	UiMotion.add_press_bounce(_missions_button)
 	var inner: HBoxContainer = HBoxContainer.new()
 	inner.add_theme_constant_override("separation", 8)
-	inner.add_child(_icon("missions", 52))
+	inner.add_child(_render_icon("missions", 74))
 	var text: VBoxContainer = VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
-	var title: Label = _label(tr("HOME_MISSIONS_TITLE"), 22, Color.WHITE)
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_missions_badge = _label("", 28, TEAL)
+	text.add_theme_constant_override("separation", -4)
+	var title: Label = _label(tr("HOME_MISSIONS_SHORT"), 30, CREAM)
+	title.add_theme_font_override("font", TITLE_FONT)
+	_missions_badge = _label("", 26, TEAL)
 	_missions_badge.name = "MissionsBadge"
 	text.add_child(title)
 	text.add_child(_missions_badge)
 	inner.add_child(text)
+	Plaque.attach(_missions_button, Plaque.Kind.LAPIS)
 	_button_content(_missions_button, [inner])
+	inner.offset_left = 18
+	inner.offset_right = -18
+	inner.offset_bottom = -10
 	_missions_dot = _dot(_missions_button)
 	row.add_child(_missions_button)
-	_event_panel = PanelContainer.new()
+	_event_panel = Control.new()
 	_event_panel.name = "EventPanel"
 	_event_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_event_panel.add_theme_stylebox_override("panel", _box(CALM, CALM_EDGE, 20, 2))
+	Plaque.attach(_event_panel, Plaque.Kind.TRAY)
 	_event_panel.gui_input.connect(_on_event_input)
-	_event_label = Label.new()
+	var event_text_box: VBoxContainer = VBoxContainer.new()
+	event_text_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	event_text_box.add_theme_constant_override("separation", -9)
+	event_text_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_event_title = _label("", 19, TEAL)
+	_event_label = _label("", 30, GOLD)
 	_event_label.name = "EventLabel"
-	_event_label.add_theme_font_size_override("font_size", 22)
-	_event_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_event_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_event_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_event_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_event_panel.add_child(_event_label)
+	_event_label.add_theme_font_override("font", TITLE_FONT)
+	_event_sub = _label("", 19, Color(0.86, 0.86, 0.94))
+	for l: Label in [_event_title, _event_label, _event_sub]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		event_text_box.add_child(l)
+	_event_panel.add_child(event_text_box)
+	event_text_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	row.add_child(_event_panel)
 	return row
 
 
+## انتخاب حالت: سه خانه در یک سینی فرورفته؛ لوح فیروزه‌ای روی انتخاب می‌لغزد.
 func _build_mode_selector() -> Control:
+	_mode_tray = Control.new()
+	_mode_tray.name = "ModeTray"
+	_mode_tray.custom_minimum_size = Vector2(0, MODE_HEIGHT)
+	Plaque.attach(_mode_tray, Plaque.Kind.TRAY, {"scoop": 12.0})
+	_mode_mark = Plaque.make(Plaque.Kind.TURQUOISE, {"scoop": 9.0, "depth": 5.0, "rim": 3.0, "inner_line": 0.0, "motif_size": 30.0})
+	_mode_tray.add_child(_mode_mark)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.name = "Modes"
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", 0)
+	_mode_tray.add_child(row)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var group: ButtonGroup = ButtonGroup.new()
 	for key: String in SettingsStore.MODES:
 		var button: Button = Button.new()
@@ -335,12 +382,31 @@ func _build_mode_selector() -> Control:
 		button.text = MODE_KEYS[key]
 		button.custom_minimum_size = Vector2(0, MODE_HEIGHT)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", 30)
+		for state: String in STATES:
+			button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		_carve(button, 32, 8)
 		button.pressed.connect(_on_mode_pressed.bind(key))
 		UiMotion.add_press_bounce(button)
 		row.add_child(button)
 		_mode_buttons[key] = button
-	return row
+	row.sort_children.connect(_place_mode_mark.bind(false), CONNECT_DEFERRED)
+	return _mode_tray
+
+
+func _place_mode_mark(animate: bool) -> void:
+	var button: Button = _mode_buttons.get(mode)
+	if button == null or button.size.x <= 0.0:
+		return
+	var grow: float = Plaque.PAD - 7.0
+	var at: Vector2 = Vector2(button.position.x - grow, -grow)
+	_mode_mark.size = button.size + Vector2(grow, grow) * 2.0
+	if _mode_slide != null and _mode_slide.is_valid():
+		_mode_slide.kill()
+	if animate and not SettingsStore.light():
+		_mode_slide = _mode_mark.create_tween()
+		_mode_slide.tween_property(_mode_mark, "position", at, MODE_SLIDE).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		_mode_mark.position = at
 
 
 func _build_chest_strip() -> Control:
@@ -354,35 +420,52 @@ func _build_chest_strip() -> Control:
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tile.pressed.connect(_on_chest.bind(i))
 		UiMotion.add_press_bounce(tile)
-		var art: ColorRect = ChestLook.make(CHEST_ART)
+		var plaque: Plaque = Plaque.attach(tile, Plaque.Kind.LAPIS, {"niche": 1.0, "motif_size": 32.0, "inner_line": 0.0})
+		var art: RewardArt = RewardArt.make(CHEST_ART)
 		art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		var caption: Label = _label("", 22, Color.WHITE)
+		var caption: Label = _label("", 25, Color.WHITE)
+		caption.add_theme_font_override("font", TITLE_FONT)
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var state: Label = _label("", 22, Color.WHITE)
 		state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var inner: VBoxContainer = VBoxContainer.new()
 		inner.alignment = BoxContainer.ALIGNMENT_CENTER
-		inner.add_theme_constant_override("separation", 2)
+		inner.add_theme_constant_override("separation", -6)
 		inner.add_child(art)
 		inner.add_child(caption)
 		inner.add_child(state)
 		_button_content(tile, [inner])
+		inner.offset_bottom = -16
 		var dot: Control = _dot(tile)
 		strip.add_child(tile)
-		chest_tiles.append({"button": tile, "art": art, "caption": caption, "state": state, "dot": dot})
+		chest_tiles.append({"button": tile, "art": art, "caption": caption, "state": state, "dot": dot, "plaque": plaque})
 	return strip
 
 
 func _build_tab_bar() -> Control:
+	_dock = Control.new()
+	_dock.name = "TabBar"
+	_dock.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	_dock.custom_minimum_size = Vector2(0, TAB_HEIGHT)
+	# کف یکپارچه تا لبه‌ی گوشی؛ گوشه‌هایش بیرون از صفحه‌اند و فقط خط طلایی بالا دیده می‌شود
+	var ground: Plaque = Plaque.attach(_dock, Plaque.Kind.TRAY, {"scoop": 0.0, "rim": 3.0, "motif": 0.1})
+	ground.offset_left = -40.0
+	ground.offset_right = 40.0
+	ground.offset_bottom = 60.0
+	_tab_mark = Plaque.make(Plaque.Kind.LAPIS, {"scoop": 15.0, "motif_size": 34.0})
+	_dock.add_child(_tab_mark)
 	var bar: HBoxContainer = HBoxContainer.new()
-	bar.name = "TabBar"
-	bar.layout_direction = Control.LAYOUT_DIRECTION_LTR
-	bar.add_theme_constant_override("separation", 6)
-	var defs: Array = [[Page.CARDS, "HOME_TAB_CARDS", "collection", "CardsTab"], [Page.HOME, "HOME_TAB_HOME", "", "HomeTab"], [Page.SHOP, "HOME_TAB_SHOP", "shop", "ShopTab"]]
+	bar.name = "Tabs"
+	bar.add_theme_constant_override("separation", 0)
+	_dock.add_child(bar)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dock.resized.connect(_place_tab_indicator)
+	var defs: Array = [[Page.CARDS, "HOME_TAB_CARDS", "cards", "CardsTab"], [Page.HOME, "HOME_TAB_HOME", "home", "HomeTab"], [Page.SHOP, "HOME_TAB_SHOP", "shop", "ShopTab"]]
 	for d: Array in defs:
 		var button: Button = Button.new()
 		button.name = d[3]
-		button.theme_type_variation = &"NavButton"
+		for state: String in STATES:
+			button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 		button.custom_minimum_size = Vector2(0, TAB_HEIGHT)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(go_to_page.bind(d[0]))
@@ -390,17 +473,33 @@ func _build_tab_bar() -> Control:
 		var inner: VBoxContainer = VBoxContainer.new()
 		inner.alignment = BoxContainer.ALIGNMENT_CENTER
 		inner.add_theme_constant_override("separation", 0)
-		var icon: Control = _icon(d[2], 52) if d[2] != "" else _home_glyph()
+		var icon: Control = _render_icon(d[2], 74)
 		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		inner.add_child(icon)
-		var text: Label = _label(tr(d[1]), 26, Color.WHITE)
+		icon.pivot_offset = Vector2(37, 60)
+		_tab_icons.append(icon)
+		inner.add_theme_constant_override("separation", -8)
+		var text: Label = _label(tr(d[1]), 28, CREAM)
+		text.add_theme_font_override("font", TITLE_FONT)
 		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		inner.add_child(text)
 		_button_content(button, [inner])
 		_tab_dots.append(_dot(button))
 		bar.add_child(button)
 		_tab_buttons.append(button)
-	return bar
+	return _dock
+
+
+## لوح زبانه با انگشت بین صفحه‌ها می‌لغزد و نماد صفحه‌ی باز بزرگ می‌شود.
+func _place_tab_indicator() -> void:
+	if _tab_mark == null or _dock.size.x <= 0.0:
+		return
+	var cell: float = _dock.size.x / 3.0
+	_tab_mark.size = Vector2(cell + 8.0, TAB_HEIGHT + 22.0)
+	_tab_mark.position = Vector2(_pos * cell - 4.0, -16.0)
+	for i: int in _tab_icons.size():
+		var near: float = clampf(1.0 - absf(_pos - float(i)), 0.0, 1.0)
+		_tab_icons[i].scale = Vector2.ONE * lerpf(0.86, 1.16, near)
 
 
 func _build_popups() -> void:
@@ -509,22 +608,26 @@ func _popup(popup_name: String, on_dim: Callable, width: float = 600.0) -> Contr
 
 func _build_chest_popup() -> void:
 	_chest_popup = _popup("ChestPopup", _on_chest_dim, 640.0)
+	# باز کردن جایزه تمام‌صفحه است: بدون کادر، روی شبی تیره تا فقط نور بسته و کارت‌ها دیده شوند
+	(_chest_popup.get_node("Dim") as ColorRect).color = Color(0.015, 0.015, 0.06, 0.93)
+	(_chest_popup.get_node("Center/Panel") as PanelContainer).add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	_chest_popup.get_node("Center/Panel").add_child(box)
-	_chest_big = ChestLook.make(Vector2(260, 210))
+	_chest_big = RewardArt.make(Vector2(320, 300))
 	_chest_big.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(_chest_big)
 	_chest_coins = _label(" ", 44, Color(1, 0.85, 0.35))
 	_chest_coins.name = "RewardCoins"
 	_chest_coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_chest_coins)
-	_chest_cards = HBoxContainer.new()
+	_chest_cards = HFlowContainer.new()
 	_chest_cards.name = "RewardCards"
-	_chest_cards.alignment = BoxContainer.ALIGNMENT_CENTER
+	_chest_cards.alignment = FlowContainer.ALIGNMENT_CENTER
+	_chest_cards.last_wrap_alignment = FlowContainer.LAST_WRAP_ALIGNMENT_CENTER
 	_chest_cards.layout_direction = Control.LAYOUT_DIRECTION_LTR
-	_chest_cards.add_theme_constant_override("separation", 12)
-	_chest_cards.custom_minimum_size = Vector2(0, REWARD_CARD.y + 40)
+	_chest_cards.add_theme_constant_override("h_separation", 26)
+	_chest_cards.add_theme_constant_override("v_separation", 14)
 	box.add_child(_chest_cards)
 	_chest_hint = _label(tr("HOME_REWARD_SKIP"), 24, GREY)
 	_chest_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -614,23 +717,28 @@ func _menu_glyph() -> Control:
 	var glyph: Control = Control.new()
 	glyph.draw.connect(func() -> void:
 		var c: Vector2 = glyph.size / 2.0
-		for y: float in [-12.0, 0.0, 12.0]:
-			glyph.draw_rect(Rect2(c + Vector2(-17, y - 3), Vector2(34, 6)), Color(1, 0.96, 0.86)))
+		for y: float in [-14.0, -3.0, 8.0]:
+			glyph.draw_line(c + Vector2(-14, y + 2), c + Vector2(14, y + 2), Color(0.02, 0.03, 0.12, 0.7), 6.0)
+			glyph.draw_line(c + Vector2(-14, y), c + Vector2(14, y), CREAM, 5.0))
 	glyph.resized.connect(glyph.queue_redraw)
 	return glyph
 
 
-func _home_glyph() -> Control:
-	var glyph: Control = Control.new()
-	glyph.custom_minimum_size = Vector2(52, 52)
-	glyph.draw.connect(func() -> void:
-		var c: Vector2 = glyph.size / 2.0
-		var col: Color = Color(1, 0.96, 0.86)
-		glyph.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -24), c + Vector2(-26, 0), c + Vector2(26, 0)]), col)
-		glyph.draw_rect(Rect2(c + Vector2(-17, 0), Vector2(34, 22)), col)
-		glyph.draw_rect(Rect2(c + Vector2(-5, 8), Vector2(10, 14)), Color(0.07, 0.09, 0.24)))
-	glyph.resized.connect(glyph.queue_redraw)
-	return glyph
+## نماد رندرشده‌ی سه‌بعدی (tools/icons3d).
+func _render_icon(icon_name: String, side: int) -> TextureRect:
+	var t: TextureRect = _icon("missions", side)
+	t.texture = load(RENDER_ICON_DIR + icon_name + ".webp")
+	return t
+
+
+## نوشته‌ی دکمه‌ی لوحی: کرم با دورخط تیره و سایه، در همه‌ی حالت‌ها یک رنگ.
+static func _carve(button: Button, font_size: int, outline: int) -> void:
+	button.add_theme_font_override("font", TITLE_FONT)
+	button.add_theme_font_size_override("font_size", font_size)
+	for key: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		button.add_theme_color_override(key, CREAM)
+	button.add_theme_color_override("font_outline_color", Color(0.22, 0.08, 0.02) if font_size > 40 else Color(0.02, 0.04, 0.14))
+	button.add_theme_constant_override("outline_size", outline)
 
 
 # ───────────────────────── صفحه‌ها و کشیدن ─────────────────────────
@@ -641,7 +749,7 @@ func _layout_pages() -> void:
 	var w: float = _host.size.x
 	_pages_root.size = Vector2(w * 3.0, _host.size.y)
 	for i: int in _page_roots.size():
-		_page_roots[i].size = Vector2(w, _host.size.y)
+		_page_roots[i].size = Vector2(w - MARGIN * 2.0, _host.size.y)
 	_apply_pos()
 
 
@@ -649,8 +757,9 @@ func _apply_pos() -> void:
 	var w: float = _host.size.x
 	_pages_root.position.x = -_pos * w
 	for i: int in _page_roots.size():
-		_page_roots[i].position = Vector2(i * w, 0)
+		_page_roots[i].position = Vector2(i * w + MARGIN, 0)
 		_page_roots[i].visible = absf(_pos - float(i)) < 1.0 or i == int(page)
+	_place_tab_indicator()
 
 
 func go_to_page(target: Page, animate: bool = true) -> void:
@@ -678,12 +787,7 @@ func _set_pos(value: float) -> void:
 
 func _refresh_tabs() -> void:
 	for i: int in _tab_buttons.size():
-		var active: bool = i == int(page)
-		var button: Button = _tab_buttons[i]
-		var style: StyleBoxFlat = _box(Color(0.16, 0.22, 0.5, 0.96) if active else CALM, GOLD if active else CALM_EDGE, 18, 3 if active else 2)
-		for state: String in STATES:
-			button.add_theme_stylebox_override(state, style)
-		button.modulate = Color.WHITE if active else Color(0.82, 0.84, 0.92)
+		_tab_buttons[i].modulate = Color.WHITE if i == int(page) else Color(0.7, 0.73, 0.86)
 
 
 func _input(event: InputEvent) -> void:
@@ -866,12 +970,22 @@ func _refresh_mode() -> void:
 		var selected: bool = key == mode
 		button.set_pressed_no_signal(selected)
 		var unavailable: bool = key == "online" and OnlineClient.server_url().is_empty()
-		var style: StyleBoxFlat = _box(GREEN.darkened(0.3) if selected else CALM, GREEN if selected else CALM_EDGE, 20, 3 if selected else 2)
-		for state: String in STATES:
-			button.add_theme_stylebox_override(state, style)
-		button.modulate = Color(1, 1, 1, 0.5) if unavailable else Color.WHITE
+		button.modulate = Color(1, 1, 1, 0.45) if unavailable else (Color.WHITE if selected else Color(0.74, 0.77, 0.9))
+	_place_mode_mark(true)
+	_battle_sub.text = _battle_hint()
 	_battle_button.text = BATTLE_KEYS[mode]
 	UiMotion.nudge(_battle_button, true)
+
+
+## زیرنویس دکمه‌ی نبرد: زدنش به کجا می‌رسد.
+func _battle_hint() -> String:
+	if mode != "story":
+		return tr("HOME_BATTLE_SUB_" + mode.to_upper())
+	var khan: int = save.story_khan + 1
+	var chapters: int = StoryData.chapter_paths().size()
+	if khan > chapters * StoryData.KHAN_COUNT:
+		return tr("HOME_BATTLE_SUB_DONE")
+	return tr("HOME_BATTLE_SUB_FMT") % [Fa.digits(StoryData.chapter_of(khan) + 1), Fa.digits(StoryData.local_khan(khan))]
 
 
 ## {done: مأموریت‌های تمام‌شده، claimable: تمام‌شده و هنوز نگرفته}.
@@ -891,7 +1005,12 @@ func _refresh_info() -> void:
 	_missions_badge.text = "%s/%s" % [Fa.digits(counts["done"]), Fa.digits(Missions.COUNT)]
 	_missions_dot.visible = counts["claimable"] > 0
 	_event_available = event_info(_now(), PlayerData.content()) != ""
-	_event_label.text = event_text()
+	var place: String = event_info(_now(), PlayerData.content())
+	_event_title.text = tr("HOME_EVENT_TITLE")
+	_event_label.text = place if _event_available else tr("HOME_EVENT_NONE")
+	_event_sub.text = tr("HOME_EVENT_BONUS_FMT") % Fa.digits(WeeklyEvent.BONUS_COINS)
+	_event_title.visible = _event_available
+	_event_sub.visible = _event_available
 	_event_panel.modulate = Color.WHITE if _event_available else Color(0.65, 0.65, 0.7, 0.8)
 	_tab_dots[Page.HOME].visible = counts["claimable"] > 0 or _any_chest_ready()
 
@@ -938,7 +1057,7 @@ func _refresh_chests() -> void:
 		var tile: Dictionary = chest_tiles[i]
 		var status: String = chests.status(i, t)
 		var type: String = chests.slots[i]["type"] if status != "empty" else ""
-		ChestLook.style(tile["art"], type, status)
+		(tile["art"] as RewardArt).show_reward(type, status)
 		var caption: Label = tile["caption"]
 		var state: Label = tile["state"]
 		var button: Button = tile["button"]
@@ -949,27 +1068,22 @@ func _refresh_chests() -> void:
 				state.text = " "
 				caption.add_theme_color_override("font_color", GREY)
 			"locked":
-				caption.text = tr(CHEST_NAMES[type])
+				caption.text = RewardArt.title(type)
 				state.text = tr("HOME_CHEST_LOCKED")
-				caption.add_theme_color_override("font_color", CHEST_COLORS[type])
+				caption.add_theme_color_override("font_color", RewardArt.color_of(type))
 				state.add_theme_color_override("font_color", Color.WHITE)
 			"unlocking":
-				caption.text = tr(CHEST_NAMES[type])
+				caption.text = RewardArt.title(type)
 				state.text = format_time(chests.seconds_left(i, t))
-				caption.add_theme_color_override("font_color", CHEST_COLORS[type])
+				caption.add_theme_color_override("font_color", RewardArt.color_of(type))
 				state.add_theme_color_override("font_color", TEAL)
 			_:
-				caption.text = tr(CHEST_NAMES[type])
+				caption.text = RewardArt.title(type)
 				state.text = tr("HOME_CHEST_READY")
-				caption.add_theme_color_override("font_color", CHEST_COLORS[type])
+				caption.add_theme_color_override("font_color", RewardArt.color_of(type))
 				state.add_theme_color_override("font_color", GOLD)
 		var ready: bool = status == "ready"
-		var style: StyleBoxFlat = _box(Color(0.2, 0.17, 0.08, 0.96) if ready else CALM, GOLD if ready else CALM_EDGE, 18, 4 if ready else 2)
-		if ready:
-			style.shadow_color = Color(GOLD, 0.5)
-			style.shadow_size = 12
-		for s: String in STATES:
-			button.add_theme_stylebox_override(s, style)
+		(tile["plaque"] as Plaque).set_kind(Plaque.Kind.READY if ready else (Plaque.Kind.TRAY if status == "empty" else Plaque.Kind.LAPIS))
 		UiMotion.nudge(button, ready)
 
 
@@ -1174,10 +1288,11 @@ func _show_chest_popup() -> void:
 	_chest_hint.visible = true
 	_chest_popup.show()
 	_chest_busy = true
-	ChestLook.style(_chest_big, _opened_type, "ready")
-	var mat: ShaderMaterial = _chest_big.material as ShaderMaterial
-	mat.set_shader_parameter("opening", 0.0)
-	mat.set_shader_parameter("charge", 0.0)
+	_chest_big.show_reward(_opened_type, "ready")
+	_chest_big.opening = 0.0
+	_chest_big.charge = 0.0
+	_chest_cards.visible = not (last_rewards["cards"] as Array).is_empty()
+	_chest_coins.visible = int(last_rewards["coins"]) > 0
 	var db: ContentDb = PlayerData.content()
 	var holders: Array[Control] = []
 	for c: Dictionary in reveal_order(last_rewards["cards"], db):
@@ -1188,15 +1303,18 @@ func _show_chest_popup() -> void:
 		_finish_reveal()
 		return
 	_chest_tween = create_tween()
-	_chest_tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("charge", v), 0.0, 1.0, CHARGE_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_chest_tween.tween_method(func(v: float) -> void: _chest_big.charge = v, 0.0, 1.0, CHARGE_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_chest_tween.parallel().tween_callback(func() -> void:
 		Sfx.play("chest_shake")
 		Haptics.buzz(12)).set_delay(CHARGE_SECONDS * 0.4)
-	_chest_tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("opening", v), 0.0, 1.0, OPEN_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_chest_tween.tween_method(func(v: float) -> void: _chest_big.opening = v, 0.0, 1.0, OPEN_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_chest_tween.parallel().tween_callback(func() -> void:
 		Sfx.play("chest_open")
 		Haptics.buzz(40)
-		_chest_coins.text = tr("CHESTS_COINS_FMT") % Fa.digits(last_rewards["coins"])).set_delay(OPEN_SECONDS * 0.3)
+		Juice.burst(self, _chest_big, RewardArt.color_of(_opened_type))).set_delay(OPEN_SECONDS * 0.3)
+	if int(last_rewards["coins"]) > 0: # سکه‌ها می‌شمرند تا بالا
+		_chest_tween.tween_method(func(v: float) -> void:
+			_chest_coins.text = tr("CHESTS_COINS_FMT") % Fa.digits(roundi(v)), 0.0, float(last_rewards["coins"]), COUNT_SECONDS).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	for holder: Control in holders:
 		_chest_tween.tween_interval(REVEAL_STEP)
 		_chest_tween.tween_callback(_reveal_holder.bind(holder, true))
@@ -1207,7 +1325,7 @@ func _show_chest_popup() -> void:
 func _reward_holder(c: Dictionary, db: ContentDb) -> Control:
 	var def: CardDef = db.cards[c["id"]]
 	var holder: Control = Control.new()
-	holder.custom_minimum_size = REWARD_CARD + Vector2(0, 36)
+	holder.custom_minimum_size = REWARD_CARD * REWARD_SCALE + Vector2(0, 40)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_chest_cards.add_child(holder)
 	var card: BoardCard = BOARD_CARD.instantiate()
@@ -1219,8 +1337,9 @@ func _reward_holder(c: Dictionary, db: ContentDb) -> Control:
 	card.can_be_interacted_with = false
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.size = REWARD_CARD
-	card.position = Vector2.ZERO
+	card.position = REWARD_CARD * (REWARD_SCALE - 1.0) / 2.0
 	card.pivot_offset = card.size / 2.0
+	card.scale = Vector2.ONE * REWARD_SCALE
 	card.show_front = false
 	card.modulate.a = 0.0
 	var tags: HBoxContainer = HBoxContainer.new()
@@ -1228,8 +1347,8 @@ func _reward_holder(c: Dictionary, db: ContentDb) -> Control:
 	tags.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	tags.alignment = BoxContainer.ALIGNMENT_CENTER
 	tags.add_theme_constant_override("separation", 4)
-	tags.position = Vector2(0, REWARD_CARD.y + 4)
-	tags.size = Vector2(REWARD_CARD.x, 30)
+	tags.position = Vector2(0, REWARD_CARD.y * REWARD_SCALE + 6)
+	tags.size = Vector2(REWARD_CARD.x * REWARD_SCALE, 30)
 	tags.visible = false
 	tags.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tags.add_child(_tag("×" + Fa.digits(int(c["copies"])), GOLD))
@@ -1260,8 +1379,8 @@ func _reveal_holder(holder: Control, animate: bool) -> void:
 	card.modulate.a = 1.0
 	(holder.get_node("Tags") as Control).visible = true
 	if animate:
-		card.scale = Vector2(0.6, 0.6)
-		card.create_tween().tween_property(card, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		card.scale = Vector2.ONE * REWARD_SCALE * 0.6
+		card.create_tween().tween_property(card, "scale", Vector2.ONE * REWARD_SCALE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		Sfx.play("card_reveal" if rank < 2 else "power_up")
 		Haptics.buzz(10 + 10 * rank)
 		Juice.burst(self, card, RARITY_FX[rank])
@@ -1270,9 +1389,8 @@ func _reveal_holder(holder: Control, animate: bool) -> void:
 ## پایان نمایش: همه‌ی کارت‌ها رو، سکه نشان داده و دکمه‌ی «عالی» پیدا می‌شود.
 func _finish_reveal() -> void:
 	_chest_busy = false
-	var mat: ShaderMaterial = _chest_big.material as ShaderMaterial
-	mat.set_shader_parameter("charge", 1.0)
-	mat.set_shader_parameter("opening", 1.0)
+	_chest_big.charge = 1.0
+	_chest_big.opening = 1.0
 	_chest_coins.text = tr("CHESTS_COINS_FMT") % Fa.digits(last_rewards["coins"])
 	for holder: Node in _chest_cards.get_children():
 		_reveal_holder(holder as Control, false)
@@ -1431,7 +1549,7 @@ func _add_grand_prize(today: int) -> void:
 		style.set_border_width_all(3)
 	var chest: Control = _grand_prize.get_child(0).get_child(1) as Control
 	chest.custom_minimum_size = GRAND_CHEST
-	ChestLook.style(chest as ColorRect, DailyLogin.CHEST_TYPE, "ready")
+	(chest as RewardArt).show_reward(DailyLogin.CHEST_TYPE, "ready")
 	var parent: Node = _daily_days.get_parent()
 	parent.add_child(_grand_prize)
 	parent.move_child(_grand_prize, _daily_days.get_index() + 1)
@@ -1440,7 +1558,7 @@ func _add_grand_prize(today: int) -> void:
 
 func _day_cell(day: int, today: int) -> Control:
 	var last: bool = day == DailyLogin.CYCLE
-	var amount: String = tr("DAILY_CHEST_FMT") % tr("CHEST_" + DailyLogin.CHEST_TYPE.to_upper()) if last else tr("DAILY_COINS_FMT") % Fa.digits(DailyLogin.COINS[day - 1])
+	var amount: String = RewardArt.title(DailyLogin.CHEST_TYPE) if last else tr("DAILY_COINS_FMT") % Fa.digits(DailyLogin.COINS[day - 1])
 	var state: String = "claimed" if day < today else ("today" if day == today else "later")
 	return RewardTile.make(tr("DAILY_DAY_FMT") % Fa.digits(day), amount, DailyLogin.CHEST_TYPE if last else "", state)
 
@@ -1467,7 +1585,7 @@ func _on_daily_button() -> void:
 
 func _result_text(result: Dictionary) -> String:
 	if result["chest"] != "":
-		return tr("DAILY_GOT_CHEST_FMT") % tr("CHEST_" + String(result["chest"]).to_upper())
+		return tr("DAILY_GOT_CHEST_FMT") % RewardArt.title(result["chest"])
 	if result["chest_full"]:
 		return tr("DAILY_CHEST_FULL_FMT") % Fa.digits(result["coins"])
 	return tr("DAILY_GOT_COINS_FMT") % Fa.digits(result["coins"])
