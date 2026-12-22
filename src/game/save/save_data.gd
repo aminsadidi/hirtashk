@@ -4,6 +4,7 @@ extends RefCounted
 
 const VERSION: int = 3
 const DECK_SIZE: int = 12
+const DECK_SLOTS: int = 3
 ## کل خوان‌های همه‌ی فصل‌ها (سه فصل × ۷)؛ با افزودن فصل باید بالا برود (تست با chapters.json هماهنگ نگه می‌دارد).
 const MAX_KHAN: int = 28
 const MAX_GRANTED_TOKENS: int = 32
@@ -19,6 +20,9 @@ var losses: int = 0
 var profile: Dictionary = {}
 ## دسته‌ی ذخیره‌شده‌ی بازیکن (۱۲ شناسه).
 var deck: Array[String] = Profile.STARTER.duplicate()
+## سه جای دسته؛ [] = هنوز ساخته نشده. جای فعال همیشه همان deck است و موقع نوشتن یکی می‌شود.
+var deck_slots: Array = [[], [], []]
+var deck_slot: int = 0
 ## آموزش (خوان ۰) دیده یا رد شده است.
 var tutorial_done: bool = false
 ## مأموریت‌های روزانه (Missions)؛ خالی = هنوز ساخته نشده.
@@ -42,9 +46,27 @@ var boss_losses: Dictionary = {}
 var player: Profile
 
 
+## جای دیگری را فعال می‌کند؛ جای خالی با رونوشت دسته‌ی فعلی شروع می‌شود.
+func select_deck(slot: int) -> void:
+	if slot < 0 or slot >= DECK_SLOTS or slot == deck_slot:
+		return
+	deck_slots[deck_slot] = deck.duplicate()
+	deck_slot = slot
+	if not (deck_slots[slot] as Array).is_empty():
+		deck.assign(deck_slots[slot])
+	deck_slots[slot] = deck.duplicate()
+
+
+func _slots_dict() -> Array:
+	var out: Array = deck_slots.duplicate(true)
+	out[deck_slot] = deck.duplicate()
+	return out
+
+
 func to_dict() -> Dictionary:
 	return {"version": VERSION, "story_khan": story_khan, "wins": wins, "losses": losses,
 		"profile": profile.duplicate(true), "deck": deck.duplicate(),
+		"deck_slots": _slots_dict(), "deck_slot": deck_slot,
 		"tutorial_done": tutorial_done, "missions": missions.duplicate(true),
 		"commander": commander, "letter": letter, "granted_tokens": granted_tokens.duplicate(),
 		"login_day": login_day, "login_streak": login_streak,
@@ -61,6 +83,11 @@ static func from_dict(d: Dictionary) -> SaveData:
 	if d.get("profile") is Dictionary:
 		s.profile = (d["profile"] as Dictionary).duplicate(true)
 	s.deck = _deck_or_default(d.get("deck"))
+	s.deck_slot = clampi(_int_or(d.get("deck_slot"), 0), 0, DECK_SLOTS - 1)
+	if d.get("deck_slots") is Array:
+		for i: int in mini((d["deck_slots"] as Array).size(), DECK_SLOTS):
+			s.deck_slots[i] = _deck_or_empty(d["deck_slots"][i])
+	s.deck_slots[s.deck_slot] = s.deck.duplicate()
 	s.tutorial_done = d.get("tutorial_done") is bool and d["tutorial_done"]
 	if d.get("missions") is Dictionary:
 		s.missions = (d["missions"] as Dictionary).duplicate(true)
@@ -94,14 +121,18 @@ func add_granted(token: String) -> void:
 
 ## دسته‌ی نامعتبر (نه آرایه‌ی ۱۲ رشته‌ای) به دسته‌ی شروع برمی‌گردد.
 static func _deck_or_default(value: Variant) -> Array[String]:
+	var out: Array[String] = _deck_or_empty(value)
+	return out if not out.is_empty() else Profile.STARTER.duplicate()
+
+
+static func _deck_or_empty(value: Variant) -> Array[String]:
 	var out: Array[String] = []
 	if value is Array and (value as Array).size() == DECK_SIZE:
 		for id: Variant in value:
 			if not id is String:
-				return Profile.STARTER.duplicate()
+				return []
 			out.append(id)
-		return out
-	return Profile.STARTER.duplicate()
+	return out
 
 
 ## JSON numbers parse as float, so accept an int or a whole-number float.

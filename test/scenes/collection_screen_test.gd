@@ -403,3 +403,44 @@ func test_locked_detail_panel_fits_the_portrait_screen() -> void:
 	await await_idle_frame()
 	var panel: Control = runner.scene().get_node("Overlay/Panel")
 	assert_float(panel.get_combined_minimum_size().y).is_less_equal(1280.0 - 40.0)
+
+
+func test_three_deck_slots_keep_their_own_cards() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	var screen: Node = runner.scene()
+	_owned_extra(runner, ["arash"])
+	screen.call("_set_mode", true)
+	(screen.get("slot_buttons")[1] as Button).pressed.emit() # جای خالی: رونوشت دسته‌ی فعلی
+	assert_array(screen.get("deck")).has_size(12)
+	(screen.get("deck_cells")[0] as Button).pressed.emit()
+	(screen.get("cells")["arash"] as Button).pressed.emit()
+	(screen.get("slot_buttons")[0] as Button).pressed.emit() # تغییر کامل بی‌ذخیره هم گم نمی‌شود
+	assert_bool((screen.get("deck") as Array).has("arash")).is_false()
+	var stored: SaveData = PlayerData.load(PATH)
+	assert_int(stored.deck_slot).is_equal(0)
+	assert_bool((stored.deck_slots[1] as Array).has("arash")).is_true()
+	stored.select_deck(1)
+	assert_bool(stored.deck.has("arash")).is_true()
+
+
+func test_leaving_a_half_built_deck_restores_the_saved_one() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	var screen: Node = runner.scene()
+	screen.call("_set_mode", true)
+	(screen.get("deck_cells")[0] as Button).pressed.emit()
+	(screen.get("slot_buttons")[2] as Button).pressed.emit()
+	assert_array(screen.get("deck")).has_size(12)
+	(screen.get("slot_buttons")[0] as Button).pressed.emit()
+	assert_array(screen.get("deck")).contains_exactly_in_any_order(Profile.STARTER)
+
+
+func test_suggest_fills_a_valid_deck_from_owned_cards() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	var screen: Node = runner.scene()
+	_owned_extra(runner, ["shapur", "takhti"])
+	screen.call("_set_mode", true)
+	(screen.get("suggest_button") as Button).pressed.emit()
+	var deck: Array[String] = screen.get("deck")
+	assert_bool(PlayerData.deck_valid(deck, (screen.get("save") as SaveData).player.collection)).is_true()
+	assert_bool(deck.has("shapur")).is_true()
+	assert_bool((runner.find_child("SaveButton") as Button).disabled).is_false()
