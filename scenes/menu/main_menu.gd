@@ -1,12 +1,11 @@
 class_name HomeMenu
 extends Control
-## منوی اصلی بازی.
+## منوی اصلی: نوار بالا (سکه، امتیاز، منو)، سه صفحه‌ی کشیدنی (کارت‌ها | خانه | فروشگاه)، دکمه‌ی بزرگ نبرد با انتخاب حالت،
+## نوار صندوق‌ها و نوار تب پایین. پنجره‌ها (منو، جایزه‌ی صندوق، مأموریت‌ها) روی همین صفحه باز می‌شوند، نه صفحه‌ی جدا.
 
 const STORY_SCENE: String = "res://scenes/story/story_map.tscn"
 const COLLECTION_SCENE: String = "res://scenes/collection/collection_screen.tscn"
 const CHESTS_SCENE: String = "res://scenes/chests/chests_screen.tscn"
-const GRAND_EDGE: Color = Color(1.0, 0.78, 0.35, 0.85)
-const GRAND_CHEST: Vector2 = Vector2(208, 160)
 const SHOP_SCENE: String = "res://scenes/shop/shop_screen.tscn"
 const BOARD_SCENE: String = "res://scenes/board/board.tscn"
 const MISSIONS_SCENE: String = "res://scenes/missions/missions_screen.tscn"
@@ -15,92 +14,921 @@ const SETTINGS_SCENE: String = "res://scenes/menu/settings_menu.tscn"
 const MATCHMAKING_SCENE: String = "res://scenes/online/matchmaking.tscn"
 const CONTACT_SCENE: String = "res://scenes/menu/contact_screen.tscn"
 const ACCOUNT_SCENE: String = "res://scenes/menu/account_screen.tscn"
-## کارت ویترین وسط منو؛ بزرگ، شناور و آرام چرخان (مثل نمایش قهرمان در بازی‌های کارتی).
+const LEADERBOARD_SCENE: String = "res://scenes/menu/leaderboard_screen.tscn"
+const ABOUT_SCENE: String = "res://scenes/menu/about_screen.tscn"
+const BOARD_CARD: PackedScene = preload("res://scenes/board/board_card.tscn")
+const CARD_THEME: Theme = preload("res://assets/theme/board_theme.tres")
+
+## ترتیب صفحه‌ها از چپ به راست روی صفحه: کارت‌ها، خانه، فروشگاه (فروشگاه سمت راست = شروع در راست‌به‌چپ).
+enum Page { CARDS, HOME, SHOP }
+
+## کارت ویترین وسط خانه؛ بزرگ، شناور و آرام چرخان.
 const HERO_ID: String = "rostam"
 const HERO_SCALE: float = 2.5
 const HERO_SCALE_MAX: float = 3.2
-## فضای آزاد بالا و پایین کارت قهرمان در ویترین (برای بالا و پایین رفتنش و نشان سطح).
+## فضای آزاد بالا و پایین کارت قهرمان در ویترین.
 const HERO_ROOM: float = 90.0
-const FLOAT_PIXELS: float = 12.0
+const HERO_MIN_FIT: float = 1.6
+const HERO_MAX_FIT: float = 3.8
+const FLOAT_PIXELS: float = 10.0
 const FLOAT_SECONDS: float = 2.4
 const NAV_ICON_DIR: String = "res://assets/ui/icons/"
-const NAV_HEIGHT: float = 118.0
-const TOP_ICON: int = 30
-const TOP_ICON_ONLY: int = 38
-const TOP_ICON_BUTTON: float = 72.0
-## اندازه‌ی منظره‌ی سنگر در بنر رویداد هفته.
-const EVENT_SCENERY: Vector2 = Vector2(150, 84)
-const EVENT_FONT: int = 23
-## برچسب «به‌زودی» روی دکمه‌ی آنلاین (رنگ‌های مات).
-const SOON_BG: Color = Color(0.55, 0.12, 0.1)
-const SOON_EDGE: Color = Color(0.96, 0.74, 0.32)
-const SOON_TEXT: Color = Color(1.0, 0.92, 0.78)
-const SOON_TILT: float = 8.0
+const GRAND_EDGE: Color = Color(1.0, 0.78, 0.35, 0.85)
+const GRAND_CHEST: Vector2 = Vector2(208, 160)
+## رنگ‌ها: طلایی = کنش اصلی و جایزه، سبز = کنش دوم (انتخاب)، قرمز = فقط هشدار و نشان.
+const GOLD: Color = Color(1.0, 0.78, 0.3)
+const GREEN: Color = Color(0.3, 0.78, 0.5)
+const RED: Color = Color(0.92, 0.22, 0.2)
+const CALM: Color = Color(0.07, 0.09, 0.24, 0.92)
+const CALM_EDGE: Color = Color(0.45, 0.88, 0.86, 0.45)
+const GREY: Color = Color(0.6, 0.62, 0.7)
+const TEAL: Color = Color(0.45, 0.88, 0.86)
+const MARGIN: int = 24
+const TOP_HEIGHT: float = 76.0
+const TAB_HEIGHT: float = 112.0
+const BATTLE_HEIGHT: float = 128.0
+const MODE_HEIGHT: float = 70.0
+const CHEST_TILE: Vector2 = Vector2(0, 180)
+const CHEST_ART: Vector2 = Vector2(104, 86)
+const INFO_HEIGHT: float = 104.0
+const SWIPE_START: float = 22.0
+const SWIPE_FRACTION: float = 0.18
+const SNAP_SECONDS: float = 0.26
+const PRELOAD_SECONDS: float = 0.7
+const STATES: Array[String] = ["normal", "hover", "pressed", "hover_pressed", "focus"]
+const CHEST_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER", "gold": "CHEST_GOLD"}
+const CHEST_COLORS: Dictionary = {"wood": Color(0.85, 0.6, 0.35), "silver": Color(0.8, 0.86, 0.95), "gold": Color(1, 0.8, 0.3)}
+const RARITY_ORDER: Array[String] = ["common", "rare", "epic", "legendary"]
+const RARITY_FX: Array[Color] = [Color(0.95, 0.72, 0.55), Color(0.55, 0.82, 1.0), Color(0.78, 0.52, 1.0), Color(1.0, 0.72, 0.25)]
+const MODE_KEYS: Dictionary = {"story": "HOME_MODE_STORY", "offline": "HOME_MODE_OFFLINE", "online": "HOME_MODE_ONLINE"}
+const BATTLE_KEYS: Dictionary = {"story": "HOME_BATTLE_STORY", "offline": "HOME_BATTLE_OFFLINE", "online": "HOME_BATTLE_ONLINE"}
+const REWARD_CARD: Vector2 = Vector2(100, 140)
+const CHARGE_SECONDS: float = 0.7
+const OPEN_SECONDS: float = 0.4
+const REVEAL_STEP: float = 0.4
 
-@onready var _title: Label = %Title
-@onready var _subtitle: Label = %Subtitle
-@onready var _story_button: Button = %StoryButton
-@onready var _play_button: Button = %PlayButton
-@onready var _online_button: Button = %OnlineButton
-@onready var _collection_button: Button = %CollectionButton
-@onready var _chests_button: Button = %ChestsButton
-@onready var _shop_button: Button = %ShopButton
-@onready var _missions_button: Button = %MissionsButton
-@onready var _tutorial_button: Button = %TutorialButton
-@onready var _event_label: Label = %EventLabel
-@onready var _settings_button: Button = %SettingsButton
-@onready var _contact_button: Button = %ContactButton
-@onready var _account_button: Button = %AccountButton
-@onready var _quit_button: Button = %QuitButton
+## مسیرها و زمان (ثانیه‌ی یونیکس؛ منفی = ساعت سیستم)؛ تست‌ها عوض می‌کنند.
+var save_path: String = StoryRun.save_path
+var settings_path: String = SettingsStore.DEFAULT_PATH
+var account_path: String = AccountStore.DEFAULT_PATH
+var now: int = -1
+## پیشرفت بازیکن؛ فقط با رویدادها دوباره از فایل خوانده می‌شود (نه هر ثانیه).
+var save: SaveData
+var mode: String = "story"
+var page: Page = Page.HOME
+var last_rewards: Dictionary = {}
+var chest_tiles: Array[Dictionary] = []
+## تست‌ها به‌جای رفتن به صحنه‌ی دیگر مسیر را اینجا می‌گیرند.
+var on_open: Callable = Callable()
+
+var _layout: VBoxContainer
+var _host: Control
+var _pages_root: Control
+var _page_roots: Array[Control] = []
+var _page_dirty: Array[bool] = [false, false, false]
+var _pos: float = 1.0
+var _snap: Tween
+var _press: Vector2 = Vector2.ZERO
+var _pressing: bool = false
+var _swiping: bool = false
+var _tab_buttons: Array[Button] = []
+var _tab_dots: Array[Control] = []
+var _wallet_label: Label
+var _wallet_pill: Control
+var _rating_pill: PanelContainer
+var _rating_label: Label
+var _menu_button: Button
+var _missions_button: Button
+var _missions_badge: Label
+var _missions_dot: Control
+var _event_panel: PanelContainer
+var _event_label: Label
+var _event_available: bool = true
+var _showcase: Control
+var _hero: BoardCard
+var _battle_button: Button
+var _mode_buttons: Dictionary = {}
+var _timer: Timer
+var _claimed: bool = false
+var _grand_prize: Control
+var _menu_popup: Control
+var _quit_popup: Control
+var _missions_popup: Control
+var _missions_holder: Control
+var _chest_popup: Control
+var _chest_big: ColorRect
+var _chest_coins: Label
+var _chest_cards: HBoxContainer
+var _chest_hint: Label
+var _chest_close: Button
+var _chest_tween: Tween
+var _chest_busy: bool = false
+var _opened_type: String = ""
+
 @onready var _daily_overlay: Control = %DailyOverlay
 @onready var _daily_panel: PanelContainer = %Panel
 @onready var _daily_days: GridContainer = %Days
 @onready var _daily_result: Label = %Result
 @onready var _daily_button: Button = %ClaimButton
-@onready var _showcase: Control = %Showcase
-@onready var _hero: BoardCard = %HeroCard
-
-
-## مسیر ذخیره و زمان (ثانیه‌ی یونیکس، منفی = ساعت سیستم)؛ تست‌ها عوض می‌کنند.
-var save_path: String = StoryRun.save_path
-var now: int = -1
-## پیشرفت بازیکن برای جایزه‌ی روزانه؛ فقط وقتی پنجره باز است ساخته می‌شود.
-var save: SaveData
-var _wallet_label: Label
-var _claimed: bool = false
-var _grand_prize: Control
 
 
 func _ready() -> void:
-	SettingsStore.load_from().apply()
-	_story_button.pressed.connect(_open_story)
-	_play_button.pressed.connect(_quick_match)
-	_online_button.pressed.connect(_open.bind(MATCHMAKING_SCENE))
-	_online_button.disabled = OnlineClient.server_url().is_empty()
-	if _online_button.disabled:
-		_add_soon_tag.call_deferred()
-	_collection_button.pressed.connect(_open.bind(COLLECTION_SCENE))
-	_chests_button.pressed.connect(_open.bind(CHESTS_SCENE))
-	_shop_button.pressed.connect(_open.bind(SHOP_SCENE))
-	_missions_button.pressed.connect(_open.bind(MISSIONS_SCENE))
-	_tutorial_button.pressed.connect(_open.bind(TUTORIAL_SCENE))
-	_settings_button.pressed.connect(_open.bind(SETTINGS_SCENE))
-	_contact_button.pressed.connect(_open.bind(CONTACT_SCENE))
-	_account_button.pressed.connect(_open.bind(ACCOUNT_SCENE))
-	_quit_button.pressed.connect(_quit)
-	for button: Button in [_story_button, _play_button, _online_button, _collection_button, _chests_button, _shop_button, _missions_button, _tutorial_button, _settings_button, _contact_button, _account_button, _quit_button]:
-		UiMotion.add_press_bounce(button)
-	_event_label.text = event_text()
-	_add_event_scenery()
-	UiMotion.play_intro([_title, _subtitle, _story_button, _play_button, _online_button, _collection_button, _chests_button, _shop_button, _missions_button, _tutorial_button, _settings_button, _contact_button, _account_button, _quit_button])
-	UiMotion.breathe.call_deferred(_title)
-	_show_hero()
-	_build_wallet()
-	_add_nav_icons()
-	_add_top_icons()
+	var settings: SettingsStore = SettingsStore.load_from(settings_path)
+	settings.apply()
+	mode = settings.play_mode
+	if mode == "online" and OnlineClient.server_url().is_empty():
+		mode = "offline"
+	save = PlayerData.load(save_path)
+	Missions.ensure(save.missions, _now(), int(save.player.rng.state))
+	_build_layout()
+	_build_popups()
+	_refresh_all()
+	_layout_pages()
 	_daily_button.pressed.connect(_on_daily_button)
 	UiMotion.add_press_bounce(_daily_button)
+	_adopt(self)
+	_timer = Timer.new()
+	_timer.wait_time = 1.0
+	_timer.autostart = true
+	_timer.timeout.connect(_tick)
+	add_child(_timer)
+	get_tree().create_timer(PRELOAD_SECONDS).timeout.connect(_preload_pages)
+	if _first_start(settings):
+		settings.tutorial_offered = true
+		settings.save_to(settings_path)
+		_open.call_deferred(TUTORIAL_SCENE)
+		return
 	_maybe_show_daily()
+
+
+## بار اولِ اجرا (آموزش هنوز دیده یا رد نشده و پیشنهاد نشده): یک‌بار مستقیم به آموزش می‌رود.
+func _first_start(settings: SettingsStore) -> bool:
+	return first_start(settings, SaveStore.load_from(save_path).tutorial_done)
+
+
+static func first_start(settings: SettingsStore, tutorial_done: bool) -> bool:
+	return not settings.tutorial_offered and not tutorial_done
+
+
+func _now() -> int:
+	return now if now >= 0 else int(Time.get_unix_time_from_system())
+
+
+## گره‌های بی‌مالک را به منو نسبت می‌دهد تا find_child آن‌ها را بیابد.
+func _adopt(node: Node) -> void:
+	for child: Node in node.get_children():
+		if child.owner == null:
+			child.owner = self
+		_adopt(child)
+
+
+# ───────────────────────── ساخت صفحه ─────────────────────────
+
+func _build_layout() -> void:
+	_layout = VBoxContainer.new()
+	_layout.name = "Layout"
+	add_child(_layout)
+	move_child(_layout, 1)
+	_layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_layout.offset_left = MARGIN
+	_layout.offset_right = -MARGIN
+	_layout.offset_top = 14
+	_layout.offset_bottom = -10
+	_layout.add_theme_constant_override("separation", 8)
+	_layout.add_child(_build_top_bar())
+	_host = Control.new()
+	_host.name = "PageHost"
+	_host.clip_contents = true
+	_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_host.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	_host.resized.connect(_layout_pages)
+	_layout.add_child(_host)
+	_pages_root = Control.new()
+	_pages_root.name = "Pages"
+	_pages_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_host.add_child(_pages_root)
+	for i: int in 3:
+		var root: Control = Control.new()
+		root.name = ["CardsPage", "HomePage", "ShopPage"][i]
+		root.mouse_filter = Control.MOUSE_FILTER_PASS
+		_pages_root.add_child(root)
+		_page_roots.append(root)
+	_build_home_page(_page_roots[Page.HOME])
+	_layout.add_child(_build_tab_bar())
+
+
+func _build_top_bar() -> Control:
+	var bar: HBoxContainer = HBoxContainer.new()
+	bar.name = "TopBar"
+	bar.custom_minimum_size = Vector2(0, TOP_HEIGHT)
+	bar.add_theme_constant_override("separation", 10)
+	_menu_button = Button.new()
+	_menu_button.name = "MenuButton"
+	_menu_button.theme_type_variation = &"SmallButton"
+	_menu_button.custom_minimum_size = Vector2(TOP_HEIGHT, TOP_HEIGHT)
+	_menu_button.tooltip_text = "HOME_MENU_TITLE"
+	_menu_button.pressed.connect(_show_menu)
+	_button_content(_menu_button, [_menu_glyph()])
+	UiMotion.add_press_bounce(_menu_button)
+	bar.add_child(_menu_button)
+	_wallet_label = Label.new()
+	_wallet_label.name = "WalletLabel"
+	_wallet_pill = WalletPill.wrap(_wallet_label)
+	_wallet_pill.name = "WalletPill"
+	bar.add_child(_wallet_pill)
+	_rating_pill = PanelContainer.new()
+	_rating_pill.name = "RatingPill"
+	_rating_pill.add_theme_stylebox_override("panel", _box(CALM, CALM_EDGE, 30, 2))
+	_rating_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_rating_label = _label("", 26, TEAL)
+	_rating_label.name = "RatingLabel"
+	_rating_pill.add_child(_rating_label)
+	bar.add_child(_rating_pill)
+	return bar
+
+
+func _build_home_page(root: Control) -> void:
+	var column: VBoxContainer = VBoxContainer.new()
+	column.name = "HomeColumn"
+	root.add_child(column)
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	column.add_theme_constant_override("separation", 10)
+	column.add_child(_build_info_row())
+	_showcase = Control.new()
+	_showcase.name = "Showcase"
+	_showcase.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_showcase.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_showcase)
+	_hero = BOARD_CARD.instantiate()
+	_hero.name = "HeroCard"
+	_hero.theme = CARD_THEME
+	_hero.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	_hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_showcase.add_child(_hero)
+	_show_hero()
+	_battle_button = Button.new()
+	_battle_button.name = "BattleButton"
+	_battle_button.theme_type_variation = &"PrimaryButton"
+	_battle_button.custom_minimum_size = Vector2(0, BATTLE_HEIGHT)
+	_battle_button.add_theme_font_size_override("font_size", 58)
+	_battle_button.pressed.connect(_on_battle)
+	UiMotion.add_press_bounce(_battle_button)
+	column.add_child(_battle_button)
+	column.add_child(_build_mode_selector())
+	column.add_child(_build_chest_strip())
+
+
+func _build_info_row() -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = "InfoRow"
+	row.custom_minimum_size = Vector2(0, INFO_HEIGHT)
+	row.add_theme_constant_override("separation", 10)
+	_missions_button = Button.new()
+	_missions_button.name = "MissionsButton"
+	_missions_button.custom_minimum_size = Vector2(250, INFO_HEIGHT)
+	_missions_button.pressed.connect(_show_missions)
+	UiMotion.add_press_bounce(_missions_button)
+	var inner: HBoxContainer = HBoxContainer.new()
+	inner.add_theme_constant_override("separation", 8)
+	inner.add_child(_icon("missions", 52))
+	var text: VBoxContainer = VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	var title: Label = _label(tr("HOME_MISSIONS_TITLE"), 22, Color.WHITE)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_missions_badge = _label("", 28, TEAL)
+	_missions_badge.name = "MissionsBadge"
+	text.add_child(title)
+	text.add_child(_missions_badge)
+	inner.add_child(text)
+	_button_content(_missions_button, [inner])
+	_missions_dot = _dot(_missions_button)
+	row.add_child(_missions_button)
+	_event_panel = PanelContainer.new()
+	_event_panel.name = "EventPanel"
+	_event_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_event_panel.add_theme_stylebox_override("panel", _box(CALM, CALM_EDGE, 20, 2))
+	_event_panel.gui_input.connect(_on_event_input)
+	_event_label = Label.new()
+	_event_label.name = "EventLabel"
+	_event_label.add_theme_font_size_override("font_size", 22)
+	_event_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_event_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_event_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_event_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_event_panel.add_child(_event_label)
+	row.add_child(_event_panel)
+	return row
+
+
+func _build_mode_selector() -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = "Modes"
+	row.add_theme_constant_override("separation", 8)
+	var group: ButtonGroup = ButtonGroup.new()
+	for key: String in SettingsStore.MODES:
+		var button: Button = Button.new()
+		button.name = "Mode" + key.capitalize()
+		button.toggle_mode = true
+		button.button_group = group
+		button.text = MODE_KEYS[key]
+		button.custom_minimum_size = Vector2(0, MODE_HEIGHT)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 30)
+		button.pressed.connect(_on_mode_pressed.bind(key))
+		UiMotion.add_press_bounce(button)
+		row.add_child(button)
+		_mode_buttons[key] = button
+	return row
+
+
+func _build_chest_strip() -> Control:
+	var strip: HBoxContainer = HBoxContainer.new()
+	strip.name = "ChestStrip"
+	strip.add_theme_constant_override("separation", 10)
+	for i: int in ChestSlots.SIZE:
+		var tile: Button = Button.new()
+		tile.name = "Chest%d" % i
+		tile.custom_minimum_size = CHEST_TILE
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.pressed.connect(_on_chest.bind(i))
+		UiMotion.add_press_bounce(tile)
+		var art: ColorRect = ChestLook.make(CHEST_ART)
+		art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var caption: Label = _label("", 22, Color.WHITE)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var state: Label = _label("", 22, Color.WHITE)
+		state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var inner: VBoxContainer = VBoxContainer.new()
+		inner.alignment = BoxContainer.ALIGNMENT_CENTER
+		inner.add_theme_constant_override("separation", 2)
+		inner.add_child(art)
+		inner.add_child(caption)
+		inner.add_child(state)
+		_button_content(tile, [inner])
+		var dot: Control = _dot(tile)
+		strip.add_child(tile)
+		chest_tiles.append({"button": tile, "art": art, "caption": caption, "state": state, "dot": dot})
+	return strip
+
+
+func _build_tab_bar() -> Control:
+	var bar: HBoxContainer = HBoxContainer.new()
+	bar.name = "TabBar"
+	bar.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	bar.add_theme_constant_override("separation", 6)
+	var defs: Array = [[Page.CARDS, "HOME_TAB_CARDS", "collection", "CardsTab"], [Page.HOME, "HOME_TAB_HOME", "", "HomeTab"], [Page.SHOP, "HOME_TAB_SHOP", "shop", "ShopTab"]]
+	for d: Array in defs:
+		var button: Button = Button.new()
+		button.name = d[3]
+		button.theme_type_variation = &"NavButton"
+		button.custom_minimum_size = Vector2(0, TAB_HEIGHT)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(go_to_page.bind(d[0]))
+		UiMotion.add_press_bounce(button)
+		var inner: VBoxContainer = VBoxContainer.new()
+		inner.alignment = BoxContainer.ALIGNMENT_CENTER
+		inner.add_theme_constant_override("separation", 0)
+		var icon: Control = _icon(d[2], 52) if d[2] != "" else _home_glyph()
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		inner.add_child(icon)
+		var text: Label = _label(tr(d[1]), 26, Color.WHITE)
+		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		inner.add_child(text)
+		_button_content(button, [inner])
+		_tab_dots.append(_dot(button))
+		bar.add_child(button)
+		_tab_buttons.append(button)
+	return bar
+
+
+func _build_popups() -> void:
+	_menu_popup = _popup("MenuPopup", _close_menu)
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	_menu_popup.get_node("Center/Panel").add_child(box)
+	var heading: Label = _label(tr("HOME_MENU_TITLE"), 44, GOLD)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(heading)
+	var items: Array = [
+		["MenuSettings", "MENU_SETTINGS", "settings", _open.bind(SETTINGS_SCENE)],
+		["MenuAccount", "MENU_ACCOUNT", "account", _open.bind(ACCOUNT_SCENE)],
+		["MenuLeaderboard", "HOME_MENU_LEADERBOARD", "missions", _open.bind(LEADERBOARD_SCENE)],
+		["MenuChests", "MENU_CHESTS", "chests", _open.bind(CHESTS_SCENE)],
+		["MenuRestore", "HOME_MENU_RESTORE", "shop", _restore_purchases],
+		["MenuContact", "MENU_CONTACT", "mail", _open.bind(CONTACT_SCENE)],
+		["MenuAbout", "HOME_MENU_ABOUT", "tutorial", _open.bind(ABOUT_SCENE)],
+		["MenuQuit", "MENU_QUIT", "quit", _show_quit],
+	]
+	for item: Array in items:
+		var button: Button = Button.new()
+		button.name = item[0]
+		button.text = item[1]
+		button.icon = load(NAV_ICON_DIR + String(item[2]) + ".png")
+		button.add_theme_constant_override("icon_max_width", 38)
+		button.add_theme_constant_override("h_separation", 12)
+		button.custom_minimum_size = Vector2(0, 74)
+		button.add_theme_font_size_override("font_size", 30)
+		button.pressed.connect(item[3])
+		UiMotion.add_press_bounce(button)
+		box.add_child(button)
+	_quit_popup = _popup("QuitPopup", _close_quit)
+	var qbox: VBoxContainer = VBoxContainer.new()
+	qbox.add_theme_constant_override("separation", 18)
+	_quit_popup.get_node("Center/Panel").add_child(qbox)
+	var ask: Label = _label(tr("HOME_QUIT_CONFIRM"), 38, Color.WHITE)
+	ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ask.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	qbox.add_child(ask)
+	var qrow: HBoxContainer = HBoxContainer.new()
+	qrow.add_theme_constant_override("separation", 14)
+	var yes: Button = Button.new()
+	yes.name = "QuitYes"
+	yes.text = "COMMON_YES"
+	var no: Button = Button.new()
+	no.name = "QuitNo"
+	no.text = "COMMON_NO"
+	no.theme_type_variation = &"PrimaryButton"
+	for b: Button in [yes, no]:
+		b.custom_minimum_size = Vector2(0, 84)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		UiMotion.add_press_bounce(b)
+		qrow.add_child(b)
+	yes.pressed.connect(_quit)
+	no.pressed.connect(_close_quit)
+	qbox.add_child(qrow)
+	_missions_popup = _popup("MissionsPopup", _close_missions, 660.0)
+	var mbox: VBoxContainer = VBoxContainer.new()
+	mbox.add_theme_constant_override("separation", 8)
+	_missions_popup.get_node("Center/Panel").add_child(mbox)
+	var mheading: Label = _label(tr("HOME_MISSIONS_TITLE"), 44, GOLD)
+	mheading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mbox.add_child(mheading)
+	_missions_holder = Control.new()
+	_missions_holder.name = "MissionsHolder"
+	_missions_holder.custom_minimum_size = Vector2(0, 850)
+	mbox.add_child(_missions_holder)
+	var mclose: Button = Button.new()
+	mclose.name = "MissionsClose"
+	mclose.text = "COMMON_CLOSE"
+	mclose.custom_minimum_size = Vector2(0, 76)
+	mclose.pressed.connect(_close_missions)
+	UiMotion.add_press_bounce(mclose)
+	mbox.add_child(mclose)
+	_build_chest_popup()
+	move_child(_daily_overlay, get_child_count() - 1)
+
+
+## پنجره‌ی شناور: پس‌زمینه‌ی تیره‌ی نیمه‌شفاف (لمسش می‌بندد) و قاب وسط؛ هرگز تمام‌صفحه نیست.
+func _popup(popup_name: String, on_dim: Callable, width: float = 600.0) -> Control:
+	var root: Control = Control.new()
+	root.name = popup_name
+	root.visible = false
+	add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var dim: ColorRect = ColorRect.new()
+	dim.name = "Dim"
+	dim.color = Color(0.02, 0.03, 0.1, 0.72)
+	root.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed:
+			on_dim.call())
+	var center: CenterContainer = CenterContainer.new()
+	center.name = "Center"
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panel: PanelContainer = PanelContainer.new()
+	panel.name = "Panel"
+	panel.custom_minimum_size = Vector2(width, 0)
+	center.add_child(panel)
+	return root
+
+
+func _build_chest_popup() -> void:
+	_chest_popup = _popup("ChestPopup", _on_chest_dim, 640.0)
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	_chest_popup.get_node("Center/Panel").add_child(box)
+	_chest_big = ChestLook.make(Vector2(260, 210))
+	_chest_big.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(_chest_big)
+	_chest_coins = _label(" ", 44, Color(1, 0.85, 0.35))
+	_chest_coins.name = "RewardCoins"
+	_chest_coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_chest_coins)
+	_chest_cards = HBoxContainer.new()
+	_chest_cards.name = "RewardCards"
+	_chest_cards.alignment = BoxContainer.ALIGNMENT_CENTER
+	_chest_cards.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	_chest_cards.add_theme_constant_override("separation", 12)
+	_chest_cards.custom_minimum_size = Vector2(0, REWARD_CARD.y + 40)
+	box.add_child(_chest_cards)
+	_chest_hint = _label(tr("HOME_REWARD_SKIP"), 24, GREY)
+	_chest_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_chest_hint)
+	_chest_close = Button.new()
+	_chest_close.name = "RewardClose"
+	_chest_close.text = "CHESTS_GREAT"
+	_chest_close.theme_type_variation = &"PrimaryButton"
+	_chest_close.custom_minimum_size = Vector2(0, 92)
+	_chest_close.pressed.connect(_close_chest)
+	UiMotion.add_press_bounce(_chest_close)
+	box.add_child(_chest_close)
+
+
+# ───────────────────────── ابزارهای ساخت ─────────────────────────
+
+static func _box(bg: Color, edge: Color, radius: int, border: int = 2) -> StyleBoxFlat:
+	var s: StyleBoxFlat = StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = edge
+	s.set_border_width_all(border)
+	s.set_corner_radius_all(radius)
+	s.content_margin_left = 16
+	s.content_margin_right = 16
+	s.content_margin_top = 4
+	s.content_margin_bottom = 4
+	return s
+
+
+func _label(text: String, size: int, color: Color) -> Label:
+	var l: Label = Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+func _icon(icon_name: String, size: int) -> TextureRect:
+	var t: TextureRect = TextureRect.new()
+	t.texture = load(NAV_ICON_DIR + icon_name + ".png")
+	t.custom_minimum_size = Vector2(size, size)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+
+## محتوای ظاهری دکمه: گره‌هایی که روی کل دکمه کشیده می‌شوند و لمس را به دکمه می‌سپارند.
+func _button_content(button: Button, nodes: Array) -> void:
+	for n: Control in nodes:
+		button.add_child(n)
+		n.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		n.offset_left = 8
+		n.offset_right = -8
+		n.offset_top = 4
+		n.offset_bottom = -4
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ignore_mouse(n)
+
+
+func _ignore_mouse(node: Node) -> void:
+	for c: Node in node.get_children():
+		if c is Control:
+			(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ignore_mouse(c)
+
+
+## نقطه‌ی قرمز اعلان گوشه‌ی بالای دکمه (فقط برای نشان و هشدار).
+func _dot(parent: Control) -> Control:
+	var dot: Panel = Panel.new()
+	dot.name = "Dot"
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dot.add_theme_stylebox_override("panel", _box(RED, Color(1, 1, 1, 0.9), 12, 3))
+	parent.add_child(dot)
+	dot.anchor_left = 1.0
+	dot.anchor_right = 1.0
+	dot.offset_left = -32
+	dot.offset_right = -8
+	dot.offset_top = 8
+	dot.offset_bottom = 32
+	dot.visible = false
+	return dot
+
+
+func _menu_glyph() -> Control:
+	var glyph: Control = Control.new()
+	glyph.draw.connect(func() -> void:
+		var c: Vector2 = glyph.size / 2.0
+		for y: float in [-12.0, 0.0, 12.0]:
+			glyph.draw_rect(Rect2(c + Vector2(-17, y - 3), Vector2(34, 6)), Color(1, 0.96, 0.86)))
+	glyph.resized.connect(glyph.queue_redraw)
+	return glyph
+
+
+func _home_glyph() -> Control:
+	var glyph: Control = Control.new()
+	glyph.custom_minimum_size = Vector2(52, 52)
+	glyph.draw.connect(func() -> void:
+		var c: Vector2 = glyph.size / 2.0
+		var col: Color = Color(1, 0.96, 0.86)
+		glyph.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -24), c + Vector2(-26, 0), c + Vector2(26, 0)]), col)
+		glyph.draw_rect(Rect2(c + Vector2(-17, 0), Vector2(34, 22)), col)
+		glyph.draw_rect(Rect2(c + Vector2(-5, 8), Vector2(10, 14)), Color(0.07, 0.09, 0.24)))
+	glyph.resized.connect(glyph.queue_redraw)
+	return glyph
+
+
+# ───────────────────────── صفحه‌ها و کشیدن ─────────────────────────
+
+func _layout_pages() -> void:
+	if _host == null:
+		return
+	var w: float = _host.size.x
+	_pages_root.size = Vector2(w * 3.0, _host.size.y)
+	for i: int in _page_roots.size():
+		_page_roots[i].size = Vector2(w, _host.size.y)
+	_apply_pos()
+
+
+func _apply_pos() -> void:
+	var w: float = _host.size.x
+	_pages_root.position.x = -_pos * w
+	for i: int in _page_roots.size():
+		_page_roots[i].position = Vector2(i * w, 0)
+		_page_roots[i].visible = absf(_pos - float(i)) < 1.0 or i == int(page)
+
+
+func go_to_page(target: Page, animate: bool = true) -> void:
+	page = target
+	_ensure_page(target)
+	if _snap != null and _snap.is_valid():
+		_snap.kill()
+	if animate and is_inside_tree() and not SettingsStore.light():
+		_snap = create_tween()
+		_snap.tween_method(_set_pos, _pos, float(target), SNAP_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	else:
+		_set_pos(float(target))
+	if target == Page.HOME:
+		_reload_save()
+	_refresh_tabs()
+
+
+func _set_pos(value: float) -> void:
+	_pos = value
+	_apply_pos()
+
+
+func _refresh_tabs() -> void:
+	for i: int in _tab_buttons.size():
+		var active: bool = i == int(page)
+		var button: Button = _tab_buttons[i]
+		var style: StyleBoxFlat = _box(Color(0.16, 0.22, 0.5, 0.96) if active else CALM, GOLD if active else CALM_EDGE, 18, 3 if active else 2)
+		for state: String in STATES:
+			button.add_theme_stylebox_override(state, style)
+		button.modulate = Color.WHITE if active else Color(0.82, 0.84, 0.92)
+
+
+func _input(event: InputEvent) -> void:
+	if _host == null or _popup_open():
+		return
+	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var at: Vector2 = (event as InputEventMouseButton).global_position
+		if (event as InputEventMouseButton).pressed:
+			_pressing = _host.get_global_rect().has_point(at)
+			_press = at
+			_swiping = false
+		else:
+			if _swiping:
+				_end_swipe(at.x - _press.x)
+				get_viewport().set_input_as_handled() # رها کردن انگشت پس از کشیدن، دکمه‌ی زیرش را نمی‌زند
+			_pressing = false
+	elif event is InputEventMouseMotion and _pressing:
+		var delta: Vector2 = (event as InputEventMouseMotion).global_position - _press
+		if not _swiping and absf(delta.x) > SWIPE_START and absf(delta.x) > absf(delta.y) * 1.5:
+			_begin_swipe()
+		if _swiping:
+			# کشیدن انگشت به چپ، صفحه‌ی سمت راست (فروشگاه) را می‌آورد
+			_pos = clampf(float(page) - delta.x / _host.size.x, 0.0, 2.0)
+			_apply_pos()
+			get_viewport().set_input_as_handled()
+
+
+func _begin_swipe() -> void:
+	_swiping = true
+	if _snap != null and _snap.is_valid():
+		_snap.kill()
+	for i: int in 3:
+		if absi(i - int(page)) == 1:
+			_ensure_page(i as Page)
+
+
+func _end_swipe(dx: float) -> void:
+	_swiping = false
+	var target: int = int(page)
+	if absf(dx) > _host.size.x * SWIPE_FRACTION:
+		target = clampi(int(page) + (1 if dx < 0.0 else -1), 0, 2)
+	go_to_page(target as Page)
+
+
+## صفحه‌ی فروشگاه و کارت‌ها کمی بعد از شروع، آرام ساخته می‌شوند تا کشیدن روان باشد.
+func _preload_pages() -> void:
+	if not is_inside_tree():
+		return
+	_ensure_page(Page.SHOP)
+	_ensure_page(Page.CARDS)
+
+
+func _ensure_page(which: Page) -> void:
+	if which == Page.HOME:
+		return
+	var root: Control = _page_roots[which]
+	if _page_dirty[which]:
+		for child: Node in root.get_children():
+			root.remove_child(child)
+			child.queue_free()
+		_page_dirty[which] = false
+	if root.get_child_count() > 0:
+		return
+	if which == Page.SHOP:
+		_embed(SHOP_SCENE, root)
+	else:
+		_build_cards_page(root)
+	_adopt(root)
+
+
+func _build_cards_page(root: Control) -> void:
+	var column: VBoxContainer = VBoxContainer.new()
+	column.name = "CardsColumn"
+	root.add_child(column)
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	column.add_theme_constant_override("separation", 6)
+	var replay: Button = Button.new()
+	replay.name = "TutorialButton"
+	replay.text = "HOME_REPLAY_TUTORIAL"
+	replay.theme_type_variation = &"SmallButton"
+	replay.custom_minimum_size = Vector2(0, 62)
+	replay.pressed.connect(_open.bind(TUTORIAL_SCENE))
+	UiMotion.add_press_bounce(replay)
+	column.add_child(replay)
+	var holder: Control = Control.new()
+	holder.name = "CollectionHolder"
+	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(holder)
+	_embed(COLLECTION_SCENE, holder)
+
+
+## صحنه‌ی صفحه‌ی فرعی را داخل میزبان می‌گذارد: دکمه‌ی برگشت و پس‌زمینه‌ی خودش پنهان است (پس‌زمینه‌ی منو دیده می‌شود).
+func _embed(path: String, parent: Control) -> Control:
+	var screen: Control = (load(path) as PackedScene).instantiate()
+	screen.set("embedded", true)
+	screen.set("save_path", save_path)
+	if "now" in screen:
+		screen.set("now", now)
+	parent.add_child(screen)
+	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for hidden: String in ["Background", "BackButton"]:
+		var node: Node = screen.find_child(hidden, true, false)
+		if node != null:
+			(node as CanvasItem).hide()
+	return screen
+
+
+## محتوای صفحه‌ی فروشگاه یا کارت‌ها (در صورت نبودن ساخته می‌شود).
+func page_content(which: Page) -> Control:
+	_ensure_page(which)
+	var root: Control = _page_roots[which]
+	return root.get_child(0) as Control if root.get_child_count() > 0 else null
+
+
+## صفحه‌ی فروشگاه/کارت‌ها وقتی پیشرفت از بیرون عوض شده (صندوق باز شد، مأموریت گرفته شد) با داده‌ی تازه دوباره ساخته می‌شود.
+func _invalidate_pages() -> void:
+	for which: Page in [Page.SHOP, Page.CARDS]:
+		if _page_roots[which].get_child_count() > 0:
+			_page_dirty[which] = true
+	if page != Page.HOME:
+		_ensure_page(page)
+
+
+# ───────────────────────── نمایش و تازه‌سازی ─────────────────────────
+
+func _reload_save() -> void:
+	save = PlayerData.load(save_path)
+	Missions.ensure(save.missions, _now(), int(save.player.rng.state))
+	_refresh_all()
+
+
+func _refresh_all() -> void:
+	_refresh_wallet(false)
+	_refresh_rating()
+	_refresh_mode()
+	_refresh_info()
+	_refresh_chests()
+	_refresh_tabs()
+
+
+func _tick() -> void:
+	_refresh_chests()
+	_refresh_info()
+
+
+func _refresh_wallet(bump: bool) -> void:
+	_wallet_label.text = Fa.digits(save.player.collection.coins)
+	if bump:
+		WalletPill.bump(_wallet_pill)
+
+
+func _refresh_rating() -> void:
+	var profile: Dictionary = AccountStore.load_from(account_path).profile
+	_rating_pill.visible = not profile.is_empty()
+	if _rating_pill.visible:
+		_rating_label.text = tr("HOME_RATING_FMT") % Fa.digits(int(profile["rating"]))
+
+
+func _refresh_mode() -> void:
+	for key: String in _mode_buttons:
+		var button: Button = _mode_buttons[key]
+		var selected: bool = key == mode
+		button.set_pressed_no_signal(selected)
+		var unavailable: bool = key == "online" and OnlineClient.server_url().is_empty()
+		var style: StyleBoxFlat = _box(GREEN.darkened(0.3) if selected else CALM, GREEN if selected else CALM_EDGE, 20, 3 if selected else 2)
+		for state: String in STATES:
+			button.add_theme_stylebox_override(state, style)
+		button.modulate = Color(1, 1, 1, 0.5) if unavailable else Color.WHITE
+	_battle_button.text = BATTLE_KEYS[mode]
+	UiMotion.nudge(_battle_button, true)
+
+
+## {done: مأموریت‌های تمام‌شده، claimable: تمام‌شده و هنوز نگرفته}.
+func mission_counts() -> Dictionary:
+	var done: int = 0
+	var claimable: int = 0
+	for m: Dictionary in save.missions.get("list", []):
+		if Missions.is_complete(m):
+			done += 1
+			if not m["claimed"]:
+				claimable += 1
+	return {"done": done, "claimable": claimable}
+
+
+func _refresh_info() -> void:
+	var counts: Dictionary = mission_counts()
+	_missions_badge.text = "%s/%s" % [Fa.digits(counts["done"]), Fa.digits(Missions.COUNT)]
+	_missions_dot.visible = counts["claimable"] > 0
+	_event_available = event_info(_now(), PlayerData.content()) != ""
+	_event_label.text = event_text()
+	_event_panel.modulate = Color.WHITE if _event_available else Color(0.65, 0.65, 0.7, 0.8)
+	_tab_dots[Page.HOME].visible = counts["claimable"] > 0 or _any_chest_ready()
+
+
+func _any_chest_ready() -> bool:
+	for i: int in ChestSlots.SIZE:
+		if save.player.chests.status(i, _now()) == "ready":
+			return true
+	return false
+
+
+## زمان مثل «۰۲:۳۴:۱۰».
+static func format_time(seconds: int) -> String:
+	@warning_ignore("integer_division")
+	return Fa.digits("%02d:%02d:%02d" % [seconds / 3600, seconds / 60 % 60, seconds % 60])
+
+
+func _refresh_chests() -> void:
+	var t: int = _now()
+	var chests: ChestSlots = save.player.chests
+	for i: int in ChestSlots.SIZE:
+		var tile: Dictionary = chest_tiles[i]
+		var status: String = chests.status(i, t)
+		var type: String = chests.slots[i]["type"] if status != "empty" else ""
+		ChestLook.style(tile["art"], type, status)
+		var caption: Label = tile["caption"]
+		var state: Label = tile["state"]
+		var button: Button = tile["button"]
+		(tile["dot"] as Control).visible = status == "ready"
+		match status:
+			"empty":
+				caption.text = tr("HOME_CHEST_EMPTY")
+				state.text = " "
+				caption.add_theme_color_override("font_color", GREY)
+			"locked":
+				caption.text = tr(CHEST_NAMES[type])
+				state.text = tr("HOME_CHEST_LOCKED")
+				caption.add_theme_color_override("font_color", CHEST_COLORS[type])
+				state.add_theme_color_override("font_color", Color.WHITE)
+			"unlocking":
+				caption.text = tr(CHEST_NAMES[type])
+				state.text = format_time(chests.seconds_left(i, t))
+				caption.add_theme_color_override("font_color", CHEST_COLORS[type])
+				state.add_theme_color_override("font_color", TEAL)
+			_:
+				caption.text = tr(CHEST_NAMES[type])
+				state.text = tr("HOME_CHEST_READY")
+				caption.add_theme_color_override("font_color", CHEST_COLORS[type])
+				state.add_theme_color_override("font_color", GOLD)
+		var ready: bool = status == "ready"
+		var style: StyleBoxFlat = _box(Color(0.2, 0.17, 0.08, 0.96) if ready else CALM, GOLD if ready else CALM_EDGE, 18, 4 if ready else 2)
+		if ready:
+			style.shadow_color = Color(GOLD, 0.5)
+			style.shadow_size = 12
+		for s: String in STATES:
+			button.add_theme_stylebox_override(s, style)
+		UiMotion.nudge(button, ready)
 
 
 ## پرسطح‌ترین کارت بازیکن (برابری: کارت پرقدرت‌تر، بعد شناسه)؛ بی‌کارت یا همه سطح ۱: رستم.
@@ -121,10 +949,10 @@ static func hero_card(collection: Collection, db: ContentDb) -> String:
 	return best
 
 
-## کارت قهرمان (پرسطح‌ترین کارت بازیکن، با تصویر رده‌اش) با هاله‌ی طلایی پشتش، که بالا و پایین می‌رود و آرام کج می‌شود.
+## کارت قهرمان با هاله‌ی طلایی پشتش، که بالا و پایین می‌رود و آرام کج می‌شود.
 func _show_hero() -> void:
 	var db: ContentDb = PlayerData.content()
-	var collection: Collection = (save if save != null else PlayerData.load(save_path)).player.collection
+	var collection: Collection = save.player.collection
 	var hero_id: String = hero_card(collection, db)
 	var def: CardDef = db.cards.get(hero_id) as CardDef
 	if def == null:
@@ -153,8 +981,9 @@ func _show_hero() -> void:
 
 
 func _place_hero(halo: Control) -> void:
-	# گوشی بلند (۲۰:۹): ویترین بلندتر است و کارت قهرمان بزرگ‌تر می‌شود تا جای خالی نماند؛ در ۱۲۸۰ همان ۲٫۵.
-	var hero_scale: float = hero_scale_for(_showcase.size.y, _hero.size.y)
+	# ویترین کوتاه‌تر شده؛ کارت به اندازه‌ای که جا شود کوچک می‌شود و در گوشی بلند تا ۳٫۲ بزرگ.
+	var fit: float = (_showcase.size.y - 40.0) / maxf(_hero.size.y, 1.0)
+	var hero_scale: float = clampf(fit, HERO_MIN_FIT, HERO_MAX_FIT)
 	_hero.scale = Vector2.ONE * hero_scale
 	halo.scale = Vector2.ONE * (hero_scale / HERO_SCALE)
 	var card_size: Vector2 = _hero.size * hero_scale
@@ -191,58 +1020,357 @@ static func _halo_texture() -> Texture2D:
 	return tex
 
 
-func _now() -> int:
-	return now if now >= 0 else int(Time.get_unix_time_from_system())
+# ───────────────────────── رویداد ─────────────────────────
+
+## نام سنگر رویداد این هفته؛ خالی وقتی هیچ رویدادی نیست.
+static func event_info(t: int, db: ContentDb) -> String:
+	if WeeklyEvent.candidates(db).is_empty():
+		return ""
+	return db.locations[WeeklyEvent.location_for(t, db)].name_fa
 
 
-## آیکن بالای متن هر دکمه‌ی نوار پایین.
-func _add_nav_icons() -> void:
-	var icons: Dictionary = {_shop_button: "shop", _chests_button: "chests", _collection_button: "collection", _missions_button: "missions", _tutorial_button: "tutorial"}
-	for button: Button in [_shop_button, _chests_button, _collection_button, _missions_button, _tutorial_button]:
-		button.icon = load(NAV_ICON_DIR + String(icons[button]) + ".png")
-		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.custom_minimum_size.y = NAV_HEIGHT
+## متن بنر: «رویداد هفته: دماوند — جایزه‌ی برد ۲۰ سکه»، یا «رویدادی فعال نیست».
+func event_text() -> String:
+	var place: String = event_info(_now(), PlayerData.content())
+	if place == "":
+		return tr("HOME_EVENT_NONE")
+	return tr("MENU_EVENT_FMT") % [place, Fa.digits(WeeklyEvent.BONUS_COINS)]
 
 
-## آیکن کوچک کنار متن دکمه‌های نوار بالا، هم‌سبک نوار پایین.
-func _add_top_icons() -> void:
-	var icons: Dictionary = {_settings_button: "settings", _contact_button: "mail", _account_button: "account", _quit_button: "quit"}
-	for button: Button in icons:
-		button.icon = load(NAV_ICON_DIR + String(icons[button]) + ".png")
-		button.add_theme_constant_override("icon_max_width", TOP_ICON)
-		button.add_theme_constant_override("h_separation", 6)
-	# تنظیمات و خروج نماد جهانی دارند: فقط آیکن، تا نوار بالا در ۷۲۰ پیکسل جا شود
-	for button: Button in [_settings_button, _quit_button]:
-		button.tooltip_text = button.text
-		button.text = ""
-		button.add_theme_constant_override("icon_max_width", TOP_ICON_ONLY)
-		button.custom_minimum_size.x = TOP_ICON_BUTTON
-		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+func _on_event_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		Sfx.play("button")
+		Juice.toast(self, event_text() if _event_available else tr("HOME_EVENT_NONE_HINT"), GOLD if _event_available else GREY)
 
 
-## کیف سکه بالای منو: سکه‌ی طلایی و موجودی (بعد از جایزه‌ی روزانه می‌تپد).
-func _build_wallet() -> void:
-	_wallet_label = Label.new()
-	var pill: PanelContainer = WalletPill.wrap(_wallet_label)
-	var gap: Control = $Column/TopRow.get_node("TopGap")
-	$Column/TopRow.add_child(pill)
-	$Column/TopRow.move_child(pill, gap.get_index() + 1)
-	_refresh_wallet(false)
+# ───────────────────────── نبرد و حالت ─────────────────────────
+
+func _on_mode_pressed(key: String) -> void:
+	if key == "online" and OnlineClient.server_url().is_empty():
+		_refresh_mode()
+		Juice.toast(self, tr("HOME_ONLINE_UNAVAILABLE"), RED)
+		return
+	set_mode(key)
 
 
-func _refresh_wallet(bump: bool) -> void:
-	var data: SaveData = save if save != null else PlayerData.load(save_path)
-	_wallet_label.text = Fa.digits(data.player.collection.coins)
-	if bump:
-		WalletPill.bump(_wallet_label.get_parent().get_parent() as Control)
+func set_mode(key: String) -> void:
+	mode = key
+	var store: SettingsStore = SettingsStore.load_from(settings_path)
+	store.play_mode = key
+	store.save_to(settings_path)
+	_refresh_mode()
 
+
+func _on_battle() -> void:
+	match mode:
+		"story":
+			_open(_story_target())
+		"offline":
+			StoryRun.reset()
+			_open(BOARD_SCENE)
+		_:
+			if OnlineClient.server_url().is_empty():
+				Juice.toast(self, tr("HOME_ONLINE_UNAVAILABLE"), RED)
+				return
+			_open(MATCHMAKING_SCENE)
+
+
+## بار اول (آموزش دیده نشده) داستان با آموزش شروع می‌شود.
+func _story_target() -> String:
+	return STORY_SCENE if SaveStore.load_from(save_path).tutorial_done else TUTORIAL_SCENE
+
+
+# ───────────────────────── صندوق‌ها ─────────────────────────
+
+func _on_chest(i: int) -> void:
+	save = PlayerData.load(save_path)
+	var t: int = _now()
+	var chests: ChestSlots = save.player.chests
+	match chests.status(i, t):
+		"empty":
+			Juice.toast(self, tr("HOME_CHEST_EMPTY_TOAST"), GREY, 0.62)
+		"locked":
+			if chests.start_unlock(i, t) == "busy":
+				Juice.toast(self, tr("HOME_CHEST_BUSY"), RED, 0.62)
+			else:
+				PlayerData.save(save, save_path)
+				Juice.toast(self, tr("HOME_CHEST_STARTED"), GREEN, 0.62)
+		"unlocking":
+			Juice.toast(self, tr("HOME_CHEST_LEFT_FMT") % format_time(chests.seconds_left(i, t)), TEAL, 0.62)
+		_:
+			_open_chest(i, t)
+	_refresh_chests()
+	_refresh_info()
+
+
+func _open_chest(i: int, t: int) -> void:
+	_opened_type = save.player.chests.slots[i]["type"]
+	last_rewards = Profile.open_ready(save.player, i, t)
+	PlayerData.save(save, save_path)
+	_invalidate_pages()
+	_refresh_wallet(true)
+	_show_chest_popup()
+
+
+## ترتیب رو شدن: از معمولی به افسانه‌ای، تا بهترین کارت آخر بیاید.
+static func reveal_order(cards: Array, db: ContentDb) -> Array:
+	var out: Array = []
+	for rank: int in RARITY_ORDER.size():
+		for c: Dictionary in cards:
+			var rarity: String = (db.cards[c["id"]] as CardDef).rarity
+			if RARITY_ORDER.find(rarity) == rank or (rank == 0 and RARITY_ORDER.find(rarity) < 0):
+				out.append(c)
+	return out
+
+
+func _show_chest_popup() -> void:
+	for child: Node in _chest_cards.get_children():
+		_chest_cards.remove_child(child)
+		child.queue_free()
+	_chest_coins.text = " "
+	_chest_close.visible = false
+	_chest_hint.visible = true
+	_chest_popup.show()
+	_chest_busy = true
+	ChestLook.style(_chest_big, _opened_type, "ready")
+	var mat: ShaderMaterial = _chest_big.material as ShaderMaterial
+	mat.set_shader_parameter("opening", 0.0)
+	mat.set_shader_parameter("charge", 0.0)
+	var db: ContentDb = PlayerData.content()
+	var holders: Array[Control] = []
+	for c: Dictionary in reveal_order(last_rewards["cards"], db):
+		holders.append(_reward_holder(c, db))
+	if _chest_tween != null and _chest_tween.is_valid():
+		_chest_tween.kill()
+	if SettingsStore.light():
+		_finish_reveal()
+		return
+	_chest_tween = create_tween()
+	_chest_tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("charge", v), 0.0, 1.0, CHARGE_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_chest_tween.parallel().tween_callback(func() -> void:
+		Sfx.play("chest_shake")
+		Haptics.buzz(12)).set_delay(CHARGE_SECONDS * 0.4)
+	_chest_tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("opening", v), 0.0, 1.0, OPEN_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_chest_tween.parallel().tween_callback(func() -> void:
+		Sfx.play("chest_open")
+		Haptics.buzz(40)
+		_chest_coins.text = tr("CHESTS_COINS_FMT") % Fa.digits(last_rewards["coins"])).set_delay(OPEN_SECONDS * 0.3)
+	for holder: Control in holders:
+		_chest_tween.tween_interval(REVEAL_STEP)
+		_chest_tween.tween_callback(_reveal_holder.bind(holder, true))
+	_chest_tween.tween_callback(_finish_reveal)
+
+
+## خانه‌ی کارت جایزه (پشت‌رو)، با برچسب‌های ×تعداد و «جدید!» که با رو شدن دیده می‌شوند.
+func _reward_holder(c: Dictionary, db: ContentDb) -> Control:
+	var def: CardDef = db.cards[c["id"]]
+	var holder: Control = Control.new()
+	holder.custom_minimum_size = REWARD_CARD + Vector2(0, 36)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chest_cards.add_child(holder)
+	var card: BoardCard = BOARD_CARD.instantiate()
+	card.name = "RewardCard"
+	card.theme = CARD_THEME
+	holder.add_child(card)
+	card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def}
+	card.show_info()
+	card.can_be_interacted_with = false
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.size = REWARD_CARD
+	card.position = Vector2.ZERO
+	card.pivot_offset = card.size / 2.0
+	card.show_front = false
+	card.modulate.a = 0.0
+	var tags: HBoxContainer = HBoxContainer.new()
+	tags.name = "Tags"
+	tags.alignment = BoxContainer.ALIGNMENT_CENTER
+	tags.add_theme_constant_override("separation", 4)
+	tags.position = Vector2(0, REWARD_CARD.y + 4)
+	tags.size = Vector2(REWARD_CARD.x, 30)
+	tags.visible = false
+	tags.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tags.add_child(_tag("×" + Fa.digits(int(c["copies"])), GOLD))
+	if bool(c["new"]):
+		tags.add_child(_tag(tr("CHESTS_NEW"), Color(0.4, 0.9, 0.8)))
+	holder.add_child(tags)
+	holder.set_meta("rank", maxi(RARITY_ORDER.find(def.rarity), 0))
+	return holder
+
+
+func _tag(text: String, color: Color) -> Control:
+	var pill: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = _box(color, Color(0.08, 0.06, 0.16), 12, 2)
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 0
+	style.content_margin_bottom = 2
+	pill.add_theme_stylebox_override("panel", style)
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pill.add_child(_label(text, 20, Color(0.08, 0.06, 0.16)))
+	return pill
+
+
+func _reveal_holder(holder: Control, animate: bool) -> void:
+	var card: BoardCard = holder.get_node("RewardCard")
+	var rank: int = int(holder.get_meta("rank"))
+	card.show_front = true
+	card.modulate.a = 1.0
+	(holder.get_node("Tags") as Control).visible = true
+	if animate:
+		card.scale = Vector2(0.6, 0.6)
+		card.create_tween().tween_property(card, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		Sfx.play("card_reveal" if rank < 2 else "power_up")
+		Haptics.buzz(10 + 10 * rank)
+		Juice.burst(self, card, RARITY_FX[rank])
+
+
+## پایان نمایش: همه‌ی کارت‌ها رو، سکه نشان داده و دکمه‌ی «عالی» پیدا می‌شود.
+func _finish_reveal() -> void:
+	_chest_busy = false
+	var mat: ShaderMaterial = _chest_big.material as ShaderMaterial
+	mat.set_shader_parameter("charge", 1.0)
+	mat.set_shader_parameter("opening", 1.0)
+	_chest_coins.text = tr("CHESTS_COINS_FMT") % Fa.digits(last_rewards["coins"])
+	for holder: Node in _chest_cards.get_children():
+		_reveal_holder(holder as Control, false)
+	_chest_close.visible = true
+	_chest_hint.visible = false
+
+
+## لمس هنگام نمایش، نمایش را کوتاه می‌کند (برای کسی که زیاد صندوق باز می‌کند)؛ بعد از آن بستن پنجره است.
+func skip_reveal() -> void:
+	if not _chest_busy:
+		return
+	if _chest_tween != null and _chest_tween.is_valid():
+		_chest_tween.kill()
+	_finish_reveal()
+
+
+func _on_chest_dim() -> void:
+	if _chest_busy:
+		skip_reveal()
+	else:
+		_close_chest()
+
+
+func _close_chest() -> void:
+	_chest_popup.hide()
+	_reload_save()
+
+
+# ───────────────────────── مأموریت‌ها ─────────────────────────
+
+func _show_missions() -> void:
+	for child: Node in _missions_holder.get_children():
+		_missions_holder.remove_child(child)
+		child.queue_free()
+	var screen: Control = _embed(MISSIONS_SCENE, _missions_holder)
+	for extra: String in ["Title", "Ornament"]: # عنوان را خود پنجره دارد
+		var node: Node = screen.find_child(extra, true, false)
+		if node != null:
+			(node as CanvasItem).hide()
+	_adopt(screen)
+	_missions_popup.show()
+
+
+func _close_missions() -> void:
+	_missions_popup.hide()
+	for child: Node in _missions_holder.get_children():
+		_missions_holder.remove_child(child)
+		child.queue_free()
+	_reload_save()
+	_invalidate_pages()
+
+
+# ───────────────────────── منو و خروج ─────────────────────────
+
+func _show_menu() -> void:
+	_menu_popup.show()
+
+
+func _close_menu() -> void:
+	_menu_popup.hide()
+
+
+## بازیابی خریدها: به صفحه‌ی فروشگاه می‌رود و همان بازیابی مایکت را اجرا می‌کند (پیام وضعیت آنجا دیده می‌شود).
+func _restore_purchases() -> void:
+	_close_menu()
+	go_to_page(Page.SHOP)
+	var shop: Control = page_content(Page.SHOP)
+	if shop != null and shop.get("store") != null:
+		shop.get("store").restore()
+
+
+func _show_quit() -> void:
+	_close_menu()
+	_quit_popup.show()
+
+
+func _close_quit() -> void:
+	_quit_popup.hide()
+
+
+func _quit() -> void:
+	get_tree().quit()
+
+
+func _open(scene_path: String) -> void:
+	if on_open.is_valid():
+		on_open.call(scene_path)
+		return
+	ScreenTransition.go(get_tree(), scene_path)
+
+
+func _popup_open() -> bool:
+	return _menu_popup.visible or _quit_popup.visible or _missions_popup.visible or _chest_popup.visible or _daily_overlay.visible
+
+
+## برگشت اندروید: پنجره‌ی باز را می‌بندد، وگرنه به خانه برمی‌گردد، وگرنه تأیید خروج.
+func handle_back() -> void:
+	if _quit_popup.visible:
+		_close_quit()
+	elif _chest_popup.visible:
+		_on_chest_dim()
+	elif _missions_popup.visible:
+		_close_missions()
+	elif _menu_popup.visible:
+		_close_menu()
+	elif _daily_overlay.visible:
+		_daily_overlay.hide()
+	elif _close_embedded_overlay():
+		return
+	elif page != Page.HOME:
+		go_to_page(Page.HOME)
+	else:
+		_quit_popup.show()
+
+
+## پنجره‌ی جزئیات کارت در صفحه‌ی کارت‌ها باز است؟ بسته می‌شود.
+func _close_embedded_overlay() -> bool:
+	var overlay: Node = _page_roots[Page.CARDS].find_child("Overlay", true, false)
+	if overlay != null and (overlay as CanvasItem).visible:
+		(overlay as CanvasItem).hide()
+		return true
+	return false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		handle_back()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		handle_back()
+
+
+# ───────────────────────── جایزه‌ی روزانه ─────────────────────────
 
 ## پنجره‌ی جایزه‌ی روزانه: فقط بعد از آموزش و وقتی امروز هنوز گرفته نشده.
 func _maybe_show_daily() -> void:
 	if not SaveStore.load_from(save_path).tutorial_done:
 		return
-	save = PlayerData.load(save_path)
 	if not DailyLogin.can_claim(save, _now()):
 		return
 	var today: int = DailyLogin.next_streak(save, _now())
@@ -254,7 +1382,7 @@ func _maybe_show_daily() -> void:
 	UiMotion.play_intro([_daily_panel])
 
 
-## روز آخر (صندوق) جایزه‌ی بزرگ است: ردیف پهن جدا زیر جدول، با قاب طلایی، نه یک خانه‌ی کنار جای خالی.
+## روز آخر (صندوق) جایزه‌ی بزرگ است: ردیف پهن جدا زیر جدول، با قاب طلایی.
 func _add_grand_prize(today: int) -> void:
 	_grand_prize = _day_cell(DailyLogin.CYCLE, today)
 	_grand_prize.name = "GrandPrize"
@@ -262,10 +1390,8 @@ func _add_grand_prize(today: int) -> void:
 	if today != DailyLogin.CYCLE:
 		style.border_color = GRAND_EDGE
 		style.set_border_width_all(3)
-	# صندوق درشت‌تر در ردیف پهن (همان نسبت ۱٫۳ نماد کاشی، پس aspect شیدر عوض نمی‌شود)
 	var chest: Control = _grand_prize.get_child(0).get_child(1) as Control
 	chest.custom_minimum_size = GRAND_CHEST
-	# پرتوهای صندوق از همین حالا: جایزه‌ی بزرگ باید وسوسه کند، نه خاموش بماند.
 	ChestLook.style(chest as ColorRect, DailyLogin.CHEST_TYPE, "ready")
 	var parent: Node = _daily_days.get_parent()
 	parent.add_child(_grand_prize)
@@ -294,6 +1420,8 @@ func _on_daily_button() -> void:
 	_grand_prize.hide()
 	_daily_result.text = _result_text(result)
 	_refresh_wallet(true)
+	_refresh_chests()
+	_invalidate_pages()
 	_daily_result.show()
 	_daily_button.text = tr("CHESTS_GREAT")
 
@@ -304,85 +1432,3 @@ func _result_text(result: Dictionary) -> String:
 	if result["chest_full"]:
 		return tr("DAILY_CHEST_FULL_FMT") % Fa.digits(result["coins"])
 	return tr("DAILY_GOT_COINS_FMT") % Fa.digits(result["coins"])
-
-
-## «رویداد هفته: دماوند — +۲۰ سکه برای برد»
-func event_text() -> String:
-	var t: int = _now()
-	var db: ContentDb = PlayerData.content()
-	var loc: LocationDef = db.locations[WeeklyEvent.location_for(t, db)]
-	return tr("MENU_EVENT_FMT") % [loc.name_fa, Fa.digits(WeeklyEvent.BONUS_COINS)]
-
-
-## روی دکمه‌ی آنلاینِ هنوز بسته نام حالت می‌ماند و برچسب کج «به‌زودی» گوشه‌اش می‌نشیند.
-func _add_soon_tag() -> void:
-	var tag: Label = Label.new()
-	tag.name = "SoonTag"
-	tag.text = tr("MENU_ONLINE_SOON")
-	tag.add_theme_font_size_override("font_size", 20)
-	tag.add_theme_color_override("font_color", SOON_TEXT)
-	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_online_button.add_child(tag)
-	var pill: PanelContainer = Pill.wrap(tag, SOON_BG, SOON_EDGE)
-	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tag.owner = self
-	pill.owner = self
-	pill.reset_size()
-	pill.pivot_offset = pill.size / 2.0
-	pill.rotation_degrees = SOON_TILT
-	pill.position = Vector2(_online_button.size.x - pill.size.x - 14.0, -pill.size.y * 0.45)
-
-
-## منظره‌ی کوچک سنگر رویداد کنار متن بنر، تا رویداد هفته دیدنی باشد نه فقط یک خط نوشته.
-func _add_event_scenery() -> void:
-	var db: ContentDb = PlayerData.content()
-	var scenery: ColorRect = ColorRect.new()
-	var mat: ShaderMaterial = LocationLook.tile_material(WeeklyEvent.location_for(_now(), db))
-	mat.set_shader_parameter("gems", false)
-	mat.set_shader_parameter("tile_size", EVENT_SCENERY)
-	mat.set_shader_parameter("margin", 4.0)
-	scenery.material = mat
-	scenery.custom_minimum_size = EVENT_SCENERY
-	scenery.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	scenery.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	var banner: Node = _event_label.get_parent()
-	banner.add_child(row)
-	row.add_child(scenery)
-	_event_label.reparent(row, false)
-	_event_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_event_label.add_theme_font_size_override("font_size", EVENT_FONT)
-	for node: Node in [row, scenery, _event_label]:
-		node.owner = self # find_child فقط گره‌های دارای owner را می‌یابد
-
-
-## بار اول (آموزش دیده نشده) داستان با آموزش شروع می‌شود.
-func _open_story() -> void:
-	_open(_story_target())
-
-
-func _story_target() -> String:
-	return STORY_SCENE if SaveStore.load_from(save_path).tutorial_done else TUTORIAL_SCENE
-
-
-## بازی سریع: حالت داستانی خاموش می‌شود.
-func _quick_match() -> void:
-	StoryRun.reset()
-	_open(BOARD_SCENE)
-
-
-func _open(scene_path: String) -> void:
-	ScreenTransition.go(get_tree(), scene_path)
-
-
-func _quit() -> void:
-	get_tree().quit()
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if _daily_overlay.visible:
-			_daily_overlay.hide()
-		else:
-			_quit()

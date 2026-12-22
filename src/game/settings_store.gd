@@ -4,6 +4,7 @@ extends RefCounted
 
 const DEFAULT_PATH: String = "user://settings.cfg"
 const MAX_VOLUME: int = 100
+const MODES: Array[String] = ["story", "offline", "online"]
 const _SECTION: String = "audio"
 const _GAME: String = "game"
 
@@ -17,6 +18,10 @@ var vibration: bool = true
 var light_effects: bool = false
 ## گزارش ناشناس خطا به سرور (متن خطا و نسخه‌ی بازی، بدون داده‌ی شخصی). پیش‌فرض خاموش: فقط با رضایت بازیکن.
 var error_reports: bool = false
+## حالت بازی انتخاب‌شده در منوی اصلی: "story" | "offline" | "online".
+var play_mode: String = "story"
+## آموزش بار اول یک‌بار به بازیکن پیشنهاد شده است (دیگر خودکار باز نمی‌شود).
+var tutorial_offered: bool = false
 
 ## «جلوه‌های سبک» در حافظه، تا کارت‌ها و جلوه‌ها هر بار فایل تنظیمات را نخوانند (۱- = هنوز خوانده نشده).
 static var _light_cache: int = -1
@@ -35,6 +40,10 @@ static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
 		store.light_effects = light if typeof(light) == TYPE_BOOL else false
 		var rep: Variant = file.get_value(_GAME, "error_reports", false)
 		store.error_reports = rep if typeof(rep) == TYPE_BOOL else false
+		var mode: Variant = file.get_value(_GAME, "play_mode", "story")
+		store.play_mode = mode if typeof(mode) == TYPE_STRING and mode in MODES else "story"
+		var offered: Variant = file.get_value(_GAME, "tutorial_offered", false)
+		store.tutorial_offered = offered if typeof(offered) == TYPE_BOOL else false
 	return store
 
 
@@ -54,6 +63,8 @@ func save_to(path: String = DEFAULT_PATH) -> Error:
 	file.set_value(_GAME, "vibration", vibration)
 	file.set_value(_GAME, "light_effects", light_effects)
 	file.set_value(_GAME, "error_reports", error_reports)
+	file.set_value(_GAME, "play_mode", play_mode)
+	file.set_value(_GAME, "tutorial_offered", tutorial_offered)
 	return file.save(path)
 
 

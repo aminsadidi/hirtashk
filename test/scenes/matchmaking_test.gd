@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 
 const MATCHMAKING: String = "res://scenes/online/matchmaking.tscn"
 const MAIN_MENU: String = "res://scenes/menu/main_menu.tscn"
+const HOME_SETTINGS: String = "user://matchmaking_home_settings.cfg"
 
 var _fake: FakeTransport
 var _client: OnlineClient
@@ -22,6 +23,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(HOME_SETTINGS))
 	OnlineHelper.set_account({})
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://online_test_device"))
 
@@ -202,25 +204,34 @@ func test_leaving_the_queue_cancels() -> void:
 	assert_int(_client.phase).is_equal(OnlineClient.Phase.IDLE)
 
 
-func test_online_button_is_disabled_without_server_url() -> void:
+func _home() -> Control:
 	var menu: Control = auto_free(load(MAIN_MENU).instantiate())
+	var settings: SettingsStore = SettingsStore.new()
+	settings.tutorial_offered = true
+	settings.save_to(HOME_SETTINGS)
+	menu.set("settings_path", HOME_SETTINGS)
+	return menu
+
+
+func test_online_mode_is_unavailable_without_server_url() -> void:
+	var menu: Control = _home()
 	var runner: GdUnitSceneRunner = scene_runner(menu)
-	var button: Button = runner.find_child("OnlineButton")
+	var button: Button = runner.find_child("ModeOnline")
 	assert_bool(OnlineClient.server_url().is_empty()).is_true()
-	assert_bool(button.disabled).is_true()
-	await runner.simulate_frames(2)
-	assert_str(button.text).is_equal("MENU_ONLINE")
-	assert_str((runner.find_child("SoonTag") as Label).text).is_equal(tr("MENU_ONLINE_SOON"))
+	button.pressed.emit() # با پیام و بدون انتخاب شدن؛ هرگز بی‌صدا نادیده نمی‌ماند
+	assert_str(menu.get("mode")).is_not_equal("online")
+	assert_str(button.text).is_equal("HOME_MODE_ONLINE")
 
 
-func test_online_button_is_enabled_with_server_url() -> void:
+func test_online_mode_is_selectable_with_server_url() -> void:
 	ProjectSettings.set_setting("hirtashk/server_url", "ws://example.test")
-	var menu: Control = auto_free(load(MAIN_MENU).instantiate())
+	var menu: Control = _home()
 	var runner: GdUnitSceneRunner = scene_runner(menu)
+	var button: Button = runner.find_child("ModeOnline")
+	button.pressed.emit()
 	ProjectSettings.set_setting("hirtashk/server_url", "")
-	var button: Button = runner.find_child("OnlineButton")
-	assert_bool(button.disabled).is_false()
-	assert_str(button.text).is_equal("MENU_ONLINE")
+	assert_str(menu.get("mode")).is_equal("online")
+	assert_str((runner.find_child("BattleButton") as Button).text).is_equal("HOME_BATTLE_ONLINE")
 
 
 func test_room_code_normalizer_accepts_persian_digits_and_spaces() -> void:

@@ -1,0 +1,287 @@
+extends GdUnitTestSuite
+## منوی اصلی بازطراحی‌شده: صفحه‌های کشیدنی، حالت بازی، صندوق در جا، آموزش بار اول و پنجره‌ی منو.
+
+const MENU: String = "res://scenes/menu/main_menu.tscn"
+const SAVE: String = "user://home_menu_test.json"
+const SETTINGS: String = "user://home_menu_test_settings.cfg"
+const ACCOUNT: String = "user://home_menu_test_account.json"
+const NOW: int = 20000 * 86400 + 5 * 3600
+
+var _opened: Array[String] = []
+
+
+func after_test() -> void:
+	for p: String in [SAVE, SAVE + ".bak", SAVE + ".tmp", SETTINGS, ACCOUNT]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	_opened.clear()
+
+
+func _save_with_chests(ready: bool = true) -> void:
+	var d: SaveData = SaveData.new()
+	d.player = Profile.new_profile(7, PlayerData.content())
+	d.tutorial_done = true
+	d.login_day = Missions.day_of(NOW) # جایزه‌ی روزانه گرفته شده
+	d.login_streak = 1
+	d.player.chests.slots[0] = {"type": "silver", "state": "unlocking", "ready_at": NOW - 5 if ready else NOW + 600}
+	d.player.chests.slots[1] = {"type": "wood", "state": "locked", "ready_at": 0}
+	PlayerData.save(d, SAVE)
+
+
+func _home(offered: bool = true, with_save: bool = true) -> HomeMenu:
+	if with_save:
+		_save_with_chests()
+	var settings: SettingsStore = SettingsStore.load_from(SETTINGS)
+	settings.tutorial_offered = offered
+	settings.save_to(SETTINGS)
+	var menu: HomeMenu = auto_free(load(MENU).instantiate())
+	menu.save_path = SAVE
+	menu.settings_path = SETTINGS
+	menu.account_path = ACCOUNT
+	menu.now = NOW
+	menu.on_open = func(path: String) -> void: _opened.append(path)
+	return menu
+
+
+func test_home_is_default_page_and_pages_switch() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	assert_int(menu.page).is_equal(HomeMenu.Page.HOME)
+	menu.go_to_page(HomeMenu.Page.SHOP, false)
+	assert_int(menu.page).is_equal(HomeMenu.Page.SHOP)
+	assert_object(runner.find_child("ShopScreen", true, false)).is_not_null()
+	menu.go_to_page(HomeMenu.Page.CARDS, false)
+	assert_object(menu.page_content(HomeMenu.Page.CARDS)).is_not_null()
+	assert_object(runner.find_child("CollectionScreen", true, false)).is_not_null()
+	menu.go_to_page(HomeMenu.Page.HOME, false)
+	assert_int(menu.page).is_equal(HomeMenu.Page.HOME)
+
+
+func test_tab_buttons_switch_pages() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	(runner.find_child("ShopTab") as Button).pressed.emit()
+	assert_int(menu.page).is_equal(HomeMenu.Page.SHOP)
+	(runner.find_child("CardsTab") as Button).pressed.emit()
+	assert_int(menu.page).is_equal(HomeMenu.Page.CARDS)
+	(runner.find_child("HomeTab") as Button).pressed.emit()
+	assert_int(menu.page).is_equal(HomeMenu.Page.HOME)
+
+
+func test_shop_is_on_the_right_and_cards_on_the_left() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	await runner.simulate_frames(3)
+	var cards: float = (runner.find_child("CardsPage") as Control).position.x
+	var home: float = (runner.find_child("HomePage") as Control).position.x
+	var shop: float = (runner.find_child("ShopPage") as Control).position.x
+	assert_bool(cards < home and home < shop).is_true()
+	var tabs: Node = runner.find_child("TabBar")
+	assert_str(tabs.get_child(0).name).is_equal("CardsTab")
+	assert_str(tabs.get_child(2).name).is_equal("ShopTab")
+
+
+func test_embedded_pages_hide_back_and_ignore_back_requests() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	var shop: Control = menu.page_content(HomeMenu.Page.SHOP)
+	assert_bool(shop.get("embedded")).is_true()
+	assert_bool((runner.find_child("BackButton", true, false) as Control).visible).is_false()
+	shop.call("go_back") # باید بی‌اثر باشد، نه بازگشت به منو
+	assert_array(_opened).is_empty()
+	assert_bool(shop.is_inside_tree()).is_true()
+
+
+func test_mode_selector_persists() -> void:
+	var menu: HomeMenu = _home()
+	scene_runner(menu)
+	assert_str(menu.mode).is_equal("story") # پیش‌فرض بازیکن تازه
+	menu.set_mode("offline")
+	assert_str(SettingsStore.load_from(SETTINGS).play_mode).is_equal("offline")
+	var again: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(again)
+	assert_str(again.mode).is_equal("offline")
+	assert_str((runner.find_child("BattleButton") as Button).text).is_equal("HOME_BATTLE_OFFLINE")
+	assert_bool((runner.find_child("ModeOffline") as Button).button_pressed).is_true()
+
+
+func test_battle_button_follows_mode() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	var battle: Button = runner.find_child("BattleButton")
+	battle.pressed.emit()
+	assert_str(_opened[-1]).is_equal(HomeMenu.STORY_SCENE)
+	menu.set_mode("offline")
+	battle.pressed.emit()
+	assert_str(_opened[-1]).is_equal(HomeMenu.BOARD_SCENE)
+	# بدون سرور: آنلاین انتخاب نمی‌شود و پیام می‌دهد
+	(runner.find_child("ModeOnline") as Button).pressed.emit()
+	assert_str(menu.mode).is_equal("offline")
+
+
+func test_unavailable_online_mode_in_save_falls_back() -> void:
+	var s: SettingsStore = SettingsStore.new()
+	s.play_mode = "online"
+	s.save_to(SETTINGS)
+	var menu: HomeMenu = _home()
+	scene_runner(menu)
+	assert_str(menu.mode).is_equal("offline")
+
+
+func test_ready_chest_opens_in_place_and_shows_rewards() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	var coins_before: int = PlayerData.load(SAVE).player.collection.coins
+	(runner.find_child("Chest0") as Button).pressed.emit()
+	var popup: Control = runner.find_child("ChestPopup")
+	assert_bool(popup.visible).is_true()
+	assert_array(_opened).is_empty() # صفحه عوض نشده
+	menu.skip_reveal() # لمس هنگام نمایش، به نتیجه می‌پرد
+	assert_str((runner.find_child("RewardCoins") as Label).text).contains(Fa.digits(menu.last_rewards["coins"]))
+	assert_int((runner.find_child("RewardCards") as Control).get_child_count()).is_equal((menu.last_rewards["cards"] as Array).size())
+	assert_bool((runner.find_child("RewardClose") as Button).visible).is_true()
+	var after: SaveData = PlayerData.load(SAVE)
+	assert_int(after.player.collection.coins).is_equal(coins_before + int(menu.last_rewards["coins"]))
+	assert_str(after.player.chests.status(0, NOW)).is_equal("empty")
+	(runner.find_child("RewardClose") as Button).pressed.emit()
+	assert_bool(popup.visible).is_false()
+
+
+func test_locked_chest_starts_unlocking_and_busy_is_explained() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	(runner.find_child("Chest1") as Button).pressed.emit()
+	# صندوق ۰ آماده است و در حال باز شدن نیست، پس شروع می‌شود
+	assert_str(PlayerData.load(SAVE).player.chests.status(1, NOW)).is_equal("unlocking")
+	assert_bool((runner.find_child("ChestPopup") as Control).visible).is_false()
+
+
+func test_empty_slot_tap_gives_feedback_without_popup() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	(runner.find_child("Chest3") as Button).pressed.emit()
+	assert_bool((runner.find_child("ChestPopup") as Control).visible).is_false()
+
+
+func test_ready_chest_has_red_dot_and_home_tab_badge() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	assert_bool((menu.chest_tiles[0]["dot"] as Control).visible).is_true()
+	assert_bool((menu.chest_tiles[1]["dot"] as Control).visible).is_false()
+	assert_bool((runner.find_child("HomeTab").get_node("Dot") as Control).visible).is_true()
+
+
+func test_first_start_flag() -> void:
+	var fresh: SettingsStore = SettingsStore.new()
+	assert_bool(HomeMenu.first_start(fresh, false)).is_true()
+	assert_bool(HomeMenu.first_start(fresh, true)).is_false() # آموزش دیده یا رد شده
+	fresh.tutorial_offered = true
+	assert_bool(HomeMenu.first_start(fresh, false)).is_false()
+	# پایدار می‌ماند
+	fresh.save_to(SETTINGS)
+	assert_bool(SettingsStore.load_from(SETTINGS).tutorial_offered).is_true()
+
+
+func test_first_start_opens_tutorial_once_and_skips_daily() -> void:
+	var d: SaveData = SaveData.new()
+	d.player = Profile.new_profile(3, PlayerData.content())
+	PlayerData.save(d, SAVE)
+	var menu: HomeMenu = _home(false, false)
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_array(_opened).is_equal([HomeMenu.TUTORIAL_SCENE])
+	assert_bool(SettingsStore.load_from(SETTINGS).tutorial_offered).is_true()
+	assert_bool((runner.find_child("DailyOverlay") as Control).visible).is_false()
+	# شروع دوباره‌ی برنامه (حتی اگر آموزش رد نشده باشد): دیگر خودکار باز نمی‌شود
+	_opened.clear()
+	var again: HomeMenu = _home(true, false)
+	scene_runner(again)
+	await await_idle_frame()
+	assert_array(_opened).is_empty()
+
+
+func test_replay_tutorial_button_lives_on_the_cards_page() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	menu.page_content(HomeMenu.Page.CARDS)
+	var replay: Button = runner.find_child("TutorialButton", true, false)
+	assert_object(replay).is_not_null()
+	replay.pressed.emit()
+	assert_str(_opened[-1]).is_equal(HomeMenu.TUTORIAL_SCENE)
+	assert_bool(menu.is_ancestor_of(replay)).is_true()
+
+
+func test_menu_panel_reaches_every_destination() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	(runner.find_child("MenuButton") as Button).pressed.emit()
+	assert_bool((runner.find_child("MenuPopup") as Control).visible).is_true()
+	var expected: Dictionary = {
+		"MenuSettings": HomeMenu.SETTINGS_SCENE, "MenuAccount": HomeMenu.ACCOUNT_SCENE,
+		"MenuLeaderboard": HomeMenu.LEADERBOARD_SCENE, "MenuChests": HomeMenu.CHESTS_SCENE,
+		"MenuContact": HomeMenu.CONTACT_SCENE, "MenuAbout": HomeMenu.ABOUT_SCENE}
+	for button_name: String in expected:
+		_opened.clear()
+		(runner.find_child(button_name) as Button).pressed.emit()
+		assert_array(_opened).is_equal([expected[button_name]])
+		assert_bool(ResourceLoader.exists(expected[button_name])).is_true()
+	# بازیابی خریدها: به فروشگاه می‌رود و منو بسته می‌شود
+	(runner.find_child("MenuButton") as Button).pressed.emit()
+	(runner.find_child("MenuRestore") as Button).pressed.emit()
+	assert_int(menu.page).is_equal(HomeMenu.Page.SHOP)
+	assert_bool((runner.find_child("MenuPopup") as Control).visible).is_false()
+	# خروج: تأیید می‌خواهد
+	(runner.find_child("MenuButton") as Button).pressed.emit()
+	(runner.find_child("MenuQuit") as Button).pressed.emit()
+	assert_bool((runner.find_child("QuitPopup") as Control).visible).is_true()
+	(runner.find_child("QuitNo") as Button).pressed.emit()
+	assert_bool((runner.find_child("QuitPopup") as Control).visible).is_false()
+
+
+func test_android_back_closes_overlay_then_home_then_asks_to_quit() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	(runner.find_child("MenuButton") as Button).pressed.emit()
+	menu.handle_back()
+	assert_bool((runner.find_child("MenuPopup") as Control).visible).is_false()
+	menu.go_to_page(HomeMenu.Page.SHOP, false)
+	menu.handle_back()
+	assert_int(menu.page).is_equal(HomeMenu.Page.HOME)
+	menu.handle_back()
+	assert_bool((runner.find_child("QuitPopup") as Control).visible).is_true()
+	menu.handle_back()
+	assert_bool((runner.find_child("QuitPopup") as Control).visible).is_false()
+
+
+func test_missions_entry_opens_popup_with_progress_badge() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	assert_str((runner.find_child("MissionsBadge") as Label).text).is_equal("۰/۳")
+	(runner.find_child("MissionsButton") as Button).pressed.emit()
+	assert_bool((runner.find_child("MissionsPopup") as Control).visible).is_true()
+	assert_object(runner.find_child("MissionsScreen", true, false)).is_not_null()
+	menu.handle_back()
+	assert_bool((runner.find_child("MissionsPopup") as Control).visible).is_false()
+
+
+func test_event_panel_is_disabled_without_an_event() -> void:
+	assert_str(HomeMenu.event_info(NOW, ContentDb.new())).is_empty()
+	var db: ContentDb = PlayerData.content()
+	assert_str(HomeMenu.event_info(NOW, db)).is_not_empty()
+
+
+func test_rating_pill_only_with_account_profile() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	assert_bool((runner.find_child("RatingPill") as Control).visible).is_false()
+	var account: AccountStore = AccountStore.new()
+	account.path = ACCOUNT
+	account.profile = {"name": "x", "rating": 1200, "wins": 1, "losses": 0, "draws": 0}
+	var file: FileAccess = FileAccess.open(ACCOUNT, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"profile": account.profile}))
+	file.close()
+	var other: HomeMenu = _home()
+	var other_runner: GdUnitSceneRunner = scene_runner(other)
+	assert_bool((other_runner.find_child("RatingPill") as Control).visible).is_true()
+	assert_str((other_runner.find_child("RatingLabel") as Label).text).contains("۱۲۰۰")
