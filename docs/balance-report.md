@@ -162,3 +162,11 @@ shapur cost 3→4. Same method (6000 HardBot matches, seeds 20261..20264).
 Every changed card moved toward 50% and none is flagged. Seat 0 wins 50.5%, draws 1.2%.
 Still open: commanders (hirtashk 58.7%, zal 44.2%) — partly the bots' weak farman use; revisit after
 the bots use farman better.
+
+## Check of December 2026 (2000 GreedyBot matches, seeds 10000..13000)
+
+No card is flagged: decks holding any single card win 46.2% to 54.0%. Commanders sit between 48.7% and 51.7%. No card, commander or location data was changed.
+
+Story fights were measured with the starter deck and `expert2`. Khans 2 and 3 of chapter 2 were a sudden step up (44% and 37%, 90 matches each), harder than the three after them. `persepolis_architect` and `tahmineh` replaced `sattar_khan` and `shapur` there. After it: 49% and 44% (180 matches each).
+
+Related tools: `tools/engine_fuzz.gd` (10,849 random matches, no broken rule) and `tools/save_fuzz.gd` (19,680 damaged save files, no script error and no negative money).
