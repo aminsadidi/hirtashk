@@ -36,6 +36,7 @@ const LOCKED: Color = Color(0.42, 0.42, 0.55, 0.9)
 const COUNT_BG: Color = Color(0.06, 0.06, 0.18)
 const COUNT_FULL: Color = Color(0.3, 0.8, 0.75)
 const COUNT_SHORT: Color = Color(0.95, 0.68, 0.3)
+const SUGGEST_FLASH: Color = Color(1.9, 1.7, 1.2)
 const COUNT_FONT: int = 32
 const LOCK_SIZE: float = 56.0
 const SORT_UP: String = "▲"
@@ -69,6 +70,8 @@ var sort_buttons: Dictionary = {}  # کلید -> Button
 var _sort_row: HBoxContainer
 var _taps: Array[TapScroll] = [] # نگه‌داشتن مرجع؛ وگرنه اتصال سیگنال با آزاد شدن شیء می‌میرد
 var _hint: Label
+var slot_buttons: Array[Button] = []
+var suggest_button: Button
 ## id -> BoardCard درون هر خانه
 var cell_cards: Dictionary = {}
 var cell_locks: Dictionary = {}  # id -> PadlockIcon روی کارت‌های به‌دست‌نیامده
@@ -131,6 +134,7 @@ func _ready() -> void:
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_deck_box.add_child(_hint)
 	_deck_box.move_child(_hint, 1)
+	_build_slots()
 	_build_eras()
 	_build_sort_row()
 	_build_cells()
@@ -148,6 +152,56 @@ func _ready() -> void:
 	_wallet = WalletPill.wrap(_coins)
 	_refresh()
 	UiMotion.play_intro([%Title, _wallet, _back])
+
+
+## سه جای دسته و دکمه‌ی پیشنهاد، بالای کارت‌های دسته.
+func _build_slots() -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	for i: int in SaveData.DECK_SLOTS:
+		var b: Button = _slot_button(tr("COLLECTION_DECK_SLOT_FMT") % Fa.digits(i + 1), row)
+		b.pressed.connect(_pick_slot.bind(i))
+		slot_buttons.append(b)
+	suggest_button = _slot_button(tr("COLLECTION_DECK_SUGGEST"), row)
+	suggest_button.size_flags_stretch_ratio = 1.5
+	suggest_button.pressed.connect(_suggest_deck)
+	_deck_box.add_child(row)
+	_deck_box.move_child(row, 0)
+
+
+func _slot_button(text: String, row: HBoxContainer) -> Button:
+	var b: Button = Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, 60)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_font_size_override("font_size", 28)
+	UiMotion.add_press_bounce(b)
+	row.add_child(b)
+	return b
+
+
+## دسته‌ی کامل ذخیره می‌شود؛ دسته‌ی نیمه‌کاره به آخرین نسخه‌ی ذخیره‌شده‌اش برمی‌گردد.
+func _pick_slot(slot: int) -> void:
+	if slot == save.deck_slot:
+		return
+	if PlayerData.deck_valid(deck, save.player.collection):
+		save.deck = deck.duplicate()
+	save.select_deck(slot)
+	deck = save.deck.filter(func(id: String) -> bool: return db.cards.has(id))
+	PlayerData.save(save, save_path)
+	Sfx.play("tab")
+	_refresh()
+
+
+## پیشنهاد فقط روی صفحه می‌آید؛ با «ذخیره» یا رفتن از صفحه ماندگار می‌شود.
+func _suggest_deck() -> void:
+	deck = DeckBuilder.build(save.player.collection.cards.keys(), db.cards, DeckBuilder.load_strength())
+	Sfx.play("card_place")
+	_refresh()
+	for i: int in deck_cards.size(): # برق کوتاه، یکی پس از دیگری
+		deck_cards[i].modulate = SUGGEST_FLASH
+		deck_cards[i].create_tween().tween_property(deck_cards[i], "modulate", Color.WHITE, 0.3).set_delay(i * 0.04)
+	_hint.text = tr("COLLECTION_DECK_SUGGESTED")
 
 
 func _build_eras() -> void:
@@ -260,7 +314,7 @@ func _build_sort_row() -> void:
 	_sort_row.add_theme_constant_override("separation", 8)
 	_sort_row.custom_minimum_size = Vector2(0, 56)
 	_era_row.get_parent().add_child(_sort_row)
-	_era_row.get_parent().move_child(_sort_row, _era_row.get_index() + 1)
+	_era_row.get_parent().move_child(_sort_row, _deck_box.get_index() + 1) # کنار کارت‌هایی که مرتب می‌کند
 	var caption: Label = Label.new()
 	caption.text = tr("COLLECTION_SORT_BY")
 	caption.add_theme_font_size_override("font_size", 28)
@@ -599,6 +653,8 @@ func _refresh() -> void:
 			if deck_cards[i].card_info.get("id", "") != def.id:
 				deck_cards[i].card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": save.player.collection.level_of(def.id)}
 				deck_cards[i].show_info()
+	for i: int in slot_buttons.size():
+		slot_buttons[i].theme_type_variation = &"PrimaryButton" if i == save.deck_slot else &""
 	var valid: bool = PlayerData.deck_valid(deck, col)
 	_deck_count.text = "%s/%s" % [Fa.digits(deck.size()), Fa.digits(SaveData.DECK_SIZE)]
 	var edge: Color = COUNT_FULL if deck.size() == SaveData.DECK_SIZE else COUNT_SHORT

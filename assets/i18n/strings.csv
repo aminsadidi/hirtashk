@@ -351,6 +351,9 @@ COLLECTION_LOCKED_NAME_FMT,%s  (قفل‌شده)
 COLLECTION_LOCKED_NOT_IN_DECK,تا به‌دستش نیاوری در دسته جا نمی‌گیرد
 COLLECTION_HOW_TO_GET_FMT,"هنوز این کارت را نداری. از بسته‌های کارت در می‌آید؛ شانس رده‌ی %s برای هر کارتِ داخل بسته دست‌کم ٪%s است."
 COLLECTION_PITY_FMT,"اگر %s بسته پشت‌سرهم افسانه‌ای نیاید، بسته‌ی بعدی افسانه‌ای دارد."
+COLLECTION_DECK_SLOT_FMT,دسته‌ی %s
+COLLECTION_DECK_SUGGEST,پیشنهاد بده
+COLLECTION_DECK_SUGGESTED,قوی‌ترین چینش از کارت‌های خودت. اگر خواستی عوضش کن.
 COLLECTION_DECK_HINT_FULL,برای عوض کردن: اول یک کارت از دسته بردار
 COLLECTION_DECK_HINT_FMT,"%s کارت دیگر به دسته اضافه کن"
 FARMAN_WHEN,"فرمان فقط یک بار در هر بازی و رایگان است. هر نوبت می‌توانی بزنی؛ اثرش بعد از رو شدن کارت‌های همان نوبت اجرا می‌شود و کارت‌های همان نوبتت هم شامل می‌شوند."
