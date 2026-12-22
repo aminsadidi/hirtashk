@@ -15,6 +15,7 @@ const OFFER_BRIGHT: Color = Color(1.22, 1.18, 1.1)
 const OFFER_PULSE: float = 1.1
 const STACK_STEP: Vector2 = Vector2(14, 12)
 const COINS_PER_STACK_STEP: int = 250
+const GEMS_PER_STACK_STEP: int = 225
 
 ## درگاه و مسیر ذخیره؛ تست‌ها پیش از ورود به درخت می‌گذارند. store خالی = انتخاب خودکار.
 var store: Store
@@ -22,6 +23,7 @@ var save_path: String = ""
 var rows: Dictionary = {}  # sku -> {"button": Button}؛ متن دکمه همان قیمت است
 var last_status: String = ""
 var _wallet: Control
+var _gems: Label
 
 @onready var _products: VBoxContainer = %Products
 @onready var _coins: Label = %CoinsLabel
@@ -35,6 +37,10 @@ func _ready() -> void:
 		store = Store.new(null, save_path)
 	_build_cards()
 	_wallet = WalletPill.wrap(_coins)
+	_gems = Label.new()
+	_gems.name = "GemsLabel"
+	_wallet.add_sibling(_gems)
+	WalletPill.wrap(_gems, RewardTile.gem())
 	_back.pressed.connect(go_back)
 	_restore.pressed.connect(store.restore)
 	for b: Button in [_back, _restore]:
@@ -113,10 +119,11 @@ static func _product_icon(product: Dictionary) -> Control:
 	stack.custom_minimum_size = ICON_SIZE
 	stack.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var count: int = coin_count(int(product["coins"]))
+	var gems: int = int(product["gems"])
+	var count: int = coin_count(int(product["coins"])) if gems == 0 else clampi(1 + gems / GEMS_PER_STACK_STEP, 1, 3)
 	var side: float = ICON_SIZE.y - STACK_STEP.y * (count - 1)
 	for i in count:
-		var coin: Control = RewardTile.coin()
+		var coin: Control = RewardTile.coin() if gems == 0 else RewardTile.gem()
 		coin.layout_direction = Control.LAYOUT_DIRECTION_LTR
 		coin.custom_minimum_size = Vector2(side, side)
 		coin.size = coin.custom_minimum_size
@@ -152,6 +159,8 @@ func _contents_text(product: Dictionary) -> String:
 	var parts: Array[String] = []
 	if int(product["coins"]) > 0:
 		parts.append(tr("SHOP_CONTENT_COINS_FMT") % Fa.digits(product["coins"]))
+	if int(product["gems"]) > 0:
+		parts.append(tr("SHOP_CONTENT_GEMS"))
 	if product["chest"] != "":
 		# بسته‌ی تنها: نامش بالاتر آمده، پس محتوایش نوشته می‌شود تا خریدار بداند چه می‌گیرد
 		parts.append(RewardArt.contents(product["chest"]) if parts.is_empty() else tr("SHOP_CONTENT_CHEST_FMT") % RewardArt.title(product["chest"]))
@@ -159,7 +168,9 @@ func _contents_text(product: Dictionary) -> String:
 
 
 func _refresh() -> void:
-	_coins.text = tr("SHOP_COINS_FMT") % Fa.digits(PlayerData.load(save_path).player.collection.coins)
+	var player: Profile = PlayerData.load(save_path).player
+	_coins.text = tr("SHOP_COINS_FMT") % Fa.digits(player.collection.coins)
+	_gems.text = Fa.digits(player.gems)
 	var owned: bool = PurchaseLedger.load_from(store.ledger_path).starter_pack
 	for sku: String in rows:
 		var price: String = store.price_of(sku)

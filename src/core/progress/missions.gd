@@ -4,6 +4,8 @@ extends RefCounted
 ## حالت یک Dictionary ساده است: {"day", "seed", "list": [{"id", "progress", "claimed"}]}.
 
 const COUNT: int = 3
+## جم هر مأموریت (کنار سکه‌اش)؛ راه اصلی به دست آوردن جم.
+const GEMS: int = 5
 ## id، متن، هدف، پاداش سکه (۲۰ تا ۵۰).
 const POOL: Array[Dictionary] = [
 	{"id": "win2", "text": "۲ مسابقه ببر", "goal": 2, "reward": 30},

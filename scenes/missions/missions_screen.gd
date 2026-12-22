@@ -79,10 +79,10 @@ func _build_rows() -> void:
 		count.add_theme_font_size_override("font_size", 30)
 		var emblem: MissionEmblem = MissionEmblem.new()
 		var button: Button = Button.new()
-		button.custom_minimum_size = Vector2(186, 72)
+		button.custom_minimum_size = Vector2(200, 72)
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		button.layout_direction = Control.LAYOUT_DIRECTION_LTR # تا سکه همیشه لبه‌ی بیرونی (چپ) بنشیند
-		button.add_theme_font_size_override("font_size", 28)
+		button.add_theme_font_size_override("font_size", 23)
 		button.add_theme_font_override("font", get_theme_default_font())
 		button.pressed.connect(_on_claim.bind(i))
 		UiMotion.add_press_bounce(button)
@@ -148,7 +148,7 @@ func _refresh_row(i: int) -> void:
 	panel.modulate = CLAIMED_TINT if m["claimed"] else Color.WHITE
 	(row["count"] as Label).text = "%s/%s" % [Fa.digits(mini(int(m["progress"]), int(def["goal"]))), Fa.digits(def["goal"])]
 	(row["count"] as Label).add_theme_color_override("font_color", DONE_COLOR if done else Color.WHITE)
-	button.text = tr("MISSIONS_CLAIMED") if m["claimed"] else tr("MISSIONS_CLAIM_FMT") % Fa.digits(def["reward"])
+	button.text = tr("MISSIONS_CLAIMED") if m["claimed"] else tr("MISSIONS_CLAIM_FMT") % [Fa.digits(def["reward"]), Fa.digits(Missions.GEMS)]
 	UiMotion.nudge(button, done and not m["claimed"])
 	button.disabled = not done or m["claimed"]
 	button.theme_type_variation = &"PrimaryButton" if done and not m["claimed"] else &""
@@ -157,5 +157,6 @@ func _refresh_row(i: int) -> void:
 
 func _on_claim(i: int) -> void:
 	if Missions.claim(save.missions, i, save.player.collection) > 0:
+		save.player.gems += Missions.GEMS
 		PlayerData.save(save, save_path)
 	_refresh()

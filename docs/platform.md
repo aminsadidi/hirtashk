@@ -18,6 +18,8 @@ Screen: `scenes/shop/shop_screen.tscn` (menu button «فروشگاه»).
 |---|---|---|
 | `coins_small` | consumable | 100 coins |
 | `coins_large` | consumable | 600 coins |
+| `gems_small` | consumable | 100 gems |
+| `gems_large` | consumable | 550 gems |
 | `gold_chest` | consumable | one gold chest (purchase refused before paying if all 4 slots are full) |
 | `starter_pack` | non-consumable (one-time) | 300 coins + 1 silver chest (also needs a free slot) |
 

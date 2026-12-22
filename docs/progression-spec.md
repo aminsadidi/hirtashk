@@ -7,9 +7,9 @@ Pure logic in `src/core/progress/`, no nodes, no `Time`/`OS` calls: the current 
 - Levels 1..10. **Levels never change power or cost in a match** (fair PvP; engine and golden matches are untouched). A level shows as a card frame/badge in the UI.
 - Level up from L to L+1 needs copies and coins (index = current level):
   - `COPIES` depends on the rarity (early levels are quick, the last ones long):
-    common `[0, 1, 2, 4, 8, 20, 60, 135, 250, 400]`, rare `[0, 1, 2, 3, 6, 14, 36, 70, 125, 200]`,
-    epic `[0, 1, 1, 2, 4, 7, 13, 22, 34, 55]`, legendary `[0, 1, 1, 1, 1, 2, 3, 4, 6, 9]`
-  - Goal: the first level-10 card takes at least 6 months even with unlimited buying (the unlock queue is the cap). Check with `tools/economy_sim.gd` after any change to packs, odds, timers or costs.
+    common `[0, 1, 2, 4, 8, 20, 60, 135, 260, 520]`, rare `[0, 1, 2, 3, 6, 14, 36, 70, 130, 260]`,
+    epic `[0, 1, 1, 2, 4, 7, 13, 22, 36, 72]`, legendary `[0, 1, 1, 1, 1, 2, 3, 4, 6, 12]`
+  - Goal: the first level-10 card takes at least 6 months for a paying player (100 bought gems a day plus bought packs in every free slot). Someone who burns 1000 gems a day is allowed to be faster (about 3.5 months). Check with `tools/economy_sim.gd` after any change to packs, odds, timers or costs.
   - `COINS  = [0, 10, 25, 50, 100, 200, 400, 800, 1500, 3000]`
 - `Collection`: `cards: Dictionary` id -> `{"level": int, "copies": int}`; `coins: int`. Starter 12 owned at level 1.
 - `can_level_up(id)`, `level_up(id) -> String` (error code or ""): `not_owned`, `max_level`, `not_enough_copies`, `not_enough_coins`.
@@ -118,3 +118,8 @@ The player side of quick play (`MatchSession.start_default`) and of story fights
 Shown in the collection screen header and on the story map.
 
 **UI**: the collection screen has a third tab «فرمانده» listing the 5 commanders (locked ones dimmed, with «پس از خوان N») and each farman's description; tapping an unlocked one saves it. While Hirtashk is selected, his letters are listed below (locked dimmed) and tapping an unlocked one equips it. Texts are in `assets/i18n/strings.csv` (`COMMANDER_DESC_*`, `LETTER_DESC_*`, `HIRTASHK_AGE_*`); names come from `name_fa` in the data.
+
+## Gems
+- `GemSkip`: opens an unlocking reward at once. Price = ceil(seconds left / 600) × 2^(uses today); back to normal at midnight, Tehran time. There is no hard cap.
+- Earned: welcome 30, daily login 5/5/8/8/10/10/20, each mission 5, first clear of a khan 10 (boss 25). Bought: `gems_small` 100, `gems_large` 550.
+- Gems never buy cards, levels or battle power directly.

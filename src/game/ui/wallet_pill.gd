@@ -11,7 +11,7 @@ const BUMP_SCALE: Vector2 = Vector2(1.25, 1.25)
 
 
 ## برچسب را در جای خودش داخل قرص می‌گذارد و قرص را برمی‌گرداند.
-static func wrap(label: Label) -> PanelContainer:
+static func wrap(label: Label, icon: Control = null) -> PanelContainer:
 	var pill: PanelContainer = PanelContainer.new()
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.bg_color = BG
@@ -25,7 +25,7 @@ static func wrap(label: Label) -> PanelContainer:
 	pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	var coin: Control = RewardTile.coin()
+	var coin: Control = icon if icon != null else RewardTile.coin()
 	coin.custom_minimum_size = COIN
 	label.add_theme_font_size_override("font_size", FONT_SIZE)
 	label.add_theme_color_override("font_color", TEXT)

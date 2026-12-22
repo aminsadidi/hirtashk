@@ -358,3 +358,37 @@ func test_new_card_dot_on_cards_tab() -> void:
 	fresh.go_to_page(HomeMenu.Page.CARDS, false)
 	assert_bool(fresh_dot.visible).is_false()
 	assert_bool(SettingsStore.load_from(SETTINGS).cards_seen.has("kaveh")).is_true()
+
+
+func test_unlocking_reward_opens_at_once_with_gems() -> void:
+	_save_with_chests()
+	var data: SaveData = PlayerData.load(SAVE)
+	data.player.chests.slots[0] = {"type": "pack_m", "state": "unlocking", "ready_at": NOW + 600}
+	data.player.gems = 5
+	PlayerData.save(data, SAVE)
+	var menu: HomeMenu = _home(true, false)
+	scene_runner(menu)
+	menu.call("_on_chest", 0)
+	var popup: SkipPopup = menu.get("_skip")
+	assert_bool(popup.visible).is_true()
+	(popup.find_child("SkipButton", true, false) as Button).pressed.emit()
+	assert_bool(popup.visible).is_false()
+	assert_bool((menu.get("_chest_popup") as Control).visible).is_true()
+	var after: Profile = PlayerData.load(SAVE).player
+	assert_int(after.gems).is_equal(4)
+	assert_object(after.chests.slots[0]).is_null()
+
+
+func test_not_enough_gems_leads_to_the_shop() -> void:
+	_save_with_chests()
+	var data: SaveData = PlayerData.load(SAVE)
+	data.player.chests.slots[0] = {"type": "pack_m", "state": "unlocking", "ready_at": NOW + 6000}
+	data.player.gems = 5
+	PlayerData.save(data, SAVE)
+	var menu: HomeMenu = _home(true, false)
+	scene_runner(menu)
+	menu.call("_on_chest", 0)
+	var popup: SkipPopup = menu.get("_skip")
+	(popup.find_child("SkipButton", true, false) as Button).pressed.emit()
+	assert_int(menu.page).is_equal(HomeMenu.Page.SHOP)
+	assert_int(PlayerData.load(SAVE).player.gems).is_equal(5)

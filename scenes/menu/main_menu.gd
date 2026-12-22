@@ -100,6 +100,9 @@ var _tab_buttons: Array[Button] = []
 var _tab_dots: Array[Control] = []
 var _wallet_label: Label
 var _wallet_pill: Control
+var _gems_label: Label
+var _gems_pill: Control
+var _skip: SkipPopup
 var _rating_pill: PanelContainer
 var _rating_label: Label
 var _menu_button: Button
@@ -251,6 +254,11 @@ func _build_top_bar() -> Control:
 	_wallet_pill = WalletPill.wrap(_wallet_label)
 	_wallet_pill.name = "WalletPill"
 	bar.add_child(_wallet_pill)
+	_gems_label = Label.new()
+	_gems_label.name = "GemsLabel"
+	_gems_pill = WalletPill.wrap(_gems_label, RewardTile.gem())
+	_gems_pill.name = "GemsPill"
+	bar.add_child(_gems_pill)
 	_rating_pill = PanelContainer.new()
 	_rating_pill.name = "RatingPill"
 	_rating_pill.add_theme_stylebox_override("panel", _box(CALM, CALM_EDGE, 30, 2))
@@ -576,6 +584,12 @@ func _build_popups() -> void:
 	UiMotion.add_press_bounce(mclose)
 	mbox.add_child(mclose)
 	_build_chest_popup()
+	_skip = SkipPopup.new()
+	_skip.clock = _now
+	_skip.can_shop = true
+	add_child(_skip)
+	_skip.accepted.connect(_on_skip)
+	_skip.shop_wanted.connect(func() -> void: go_to_page(Page.SHOP))
 	move_child(_daily_overlay, get_child_count() - 1)
 
 
@@ -891,7 +905,7 @@ func _embed(path: String, parent: Control) -> Control:
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for hidden: String in ["Background", "BackButton", "Title", "Ornament", "Age"]:
 		_keep_hidden(screen.find_child(hidden, true, false))
-	for coin_label: String in ["Coins", "CoinsLabel"]: # سکه را نوار بالا نشان می‌دهد؛ قرص دور برچسب پنهان می‌شود
+	for coin_label: String in ["Coins", "CoinsLabel", "GemsLabel"]: # سکه را نوار بالا نشان می‌دهد؛ قرص دور برچسب پنهان می‌شود
 		var label: Node = screen.find_child(coin_label, true, false)
 		if label != null:
 			var pill: Node = label
@@ -953,6 +967,7 @@ func _tick() -> void:
 
 func _refresh_wallet(bump: bool) -> void:
 	_wallet_label.text = Fa.digits(save.player.collection.coins)
+	_gems_label.text = Fa.digits(save.player.gems)
 	if bump:
 		WalletPill.bump(_wallet_pill)
 
@@ -1252,9 +1267,22 @@ func _on_chest(i: int) -> void:
 				PlayerData.save(save, save_path)
 				Juice.toast(self, tr("HOME_CHEST_STARTED"), GREEN, 0.62)
 		"unlocking":
-			Juice.toast(self, tr("HOME_CHEST_LEFT_FMT") % format_time(chests.seconds_left(i, t)), TEAL, 0.62)
+			_skip.open(save.player, i)
 		_:
 			_open_chest(i, t)
+	_refresh_chests()
+	_refresh_info()
+
+
+## جم داده شد: همان‌جا باز می‌شود.
+func _on_skip(i: int) -> void:
+	save = PlayerData.load(save_path)
+	if GemSkip.apply(save.player, i, _now()) != "":
+		return
+	PlayerData.save(save, save_path)
+	WalletPill.bump(_gems_pill)
+	_refresh_wallet(false)
+	_open_chest(i, _now())
 	_refresh_chests()
 	_refresh_info()
 
@@ -1426,6 +1454,9 @@ func _show_missions() -> void:
 		_missions_holder.remove_child(child)
 		child.queue_free()
 	var screen: Control = _embed(MISSIONS_SCENE, _missions_holder)
+	var column: Control = screen.get_node("Column")
+	column.offset_left = 4.0 # پنجره خودش حاشیه دارد؛ پهنا برای نوار پیشرفت
+	column.offset_right = -4.0
 	_adopt(screen)
 	_missions_popup.show()
 
@@ -1479,7 +1510,7 @@ func _open(scene_path: String) -> void:
 
 
 func _popup_open() -> bool:
-	return _menu_popup.visible or _quit_popup.visible or _missions_popup.visible or _chest_popup.visible or _daily_overlay.visible
+	return _menu_popup.visible or _quit_popup.visible or _missions_popup.visible or _chest_popup.visible or _skip.visible or _daily_overlay.visible
 
 
 ## برگشت اندروید: پنجره‌ی باز را می‌بندد، وگرنه به خانه برمی‌گردد، وگرنه تأیید خروج.
@@ -1488,6 +1519,8 @@ func handle_back() -> void:
 		_close_quit()
 	elif _chest_popup.visible:
 		_on_chest_dim()
+	elif _skip.visible:
+		_skip.hide()
 	elif _missions_popup.visible:
 		_close_missions()
 	elif _menu_popup.visible:
@@ -1559,6 +1592,7 @@ func _add_grand_prize(today: int) -> void:
 func _day_cell(day: int, today: int) -> Control:
 	var last: bool = day == DailyLogin.CYCLE
 	var amount: String = RewardArt.title(DailyLogin.CHEST_TYPE) if last else tr("DAILY_COINS_FMT") % Fa.digits(DailyLogin.COINS[day - 1])
+	amount += "\n" + tr("GEMS_PLUS_FMT") % Fa.digits(DailyLogin.GEMS[day - 1])
 	var state: String = "claimed" if day < today else ("today" if day == today else "later")
 	return RewardTile.make(tr("DAILY_DAY_FMT") % Fa.digits(day), amount, DailyLogin.CHEST_TYPE if last else "", state)
 
@@ -1575,7 +1609,7 @@ func _on_daily_button() -> void:
 	_claimed = true
 	_daily_days.hide()
 	_grand_prize.hide()
-	_daily_result.text = _result_text(result)
+	_daily_result.text = _result_text(result) + "\n" + tr("GEMS_PLUS_FMT") % Fa.digits(result["gems"])
 	_refresh_wallet(true)
 	_refresh_chests()
 	_invalidate_pages()

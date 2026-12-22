@@ -103,7 +103,7 @@ MENU_SUBTITLE,نگهبان فرّ ایرانی
 MENU_TITLE,هیرتاشک
 MENU_TUTORIAL,آموزش
 MISSIONS_CLAIMED,گرفته شد ✓
-MISSIONS_CLAIM_FMT,بگیر: %s سکه
+MISSIONS_CLAIM_FMT,%s سکه + %s جم
 MISSIONS_REFRESH_FMT,تازه شدن در %s
 MISSIONS_TITLE,مأموریت‌های روزانه
 RESULT_AGAIN,دوباره
@@ -367,3 +367,15 @@ REWARD_POUCH_M,کیسه‌ی زر
 REWARD_CARDS_FMT,%s کارت
 REWARD_FLOOR_FMT,"، دست‌کم یکی %s"
 REWARD_COINS_FMT,%s تا %s سکه
+SHOP_NAME_GEMS_SMALL,۱۰۰ جم
+SHOP_NAME_GEMS_LARGE,۵۵۰ جم
+SHOP_CONTENT_GEMS,برای باز کردن فوری جایزه‌ها
+SKIP_SHORT,زودتر
+SKIP_WAIT,صبر می‌کنم
+SKIP_ALL_FMT,همین حالا باز کن: %s
+SKIP_BUY_GEMS,خرید جم
+SKIP_HAVE_FMT,%s جم داری
+SKIP_NEED_FMT,%s جم لازم است و %s جم داری
+SKIP_DOUBLES,هر بار استفاده، قیمت بار بعدِ امروز را دو برابر می‌کند
+GEMS_PLUS_FMT,+ %s جم
+STORY_GEMS_FMT,خوان تازه: %s جم گرفتی!

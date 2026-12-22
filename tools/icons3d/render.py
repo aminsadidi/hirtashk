@@ -444,6 +444,23 @@ def missions():
     coin((0.3, -0.18, 0.5), (90, 0, 0), 0.14, g)
 
 
+def emerald():
+    """جم بازی: زمرد کشیده با تراش پله‌ای و قاب باریک طلایی."""
+    def ring(w, h, c, y):  # هشت‌ضلعی کشیده با گوشه‌های بریده
+        return [(x, y, z) for x, z in [(-w + c, h), (w - c, h), (w, h - c), (w, -h + c), (w - c, -h), (-w + c, -h), (-w, -h + c), (-w, h - c)]]
+    rings = [ring(0.5, 0.66, 0.24, 0.0), ring(0.42, 0.58, 0.2, -0.12), ring(0.32, 0.47, 0.15, -0.21), ring(0.22, 0.36, 0.1, -0.25)]
+    shades = [(0.0, 0.2, 0.07), (0.0, 0.42, 0.13), (0.01, 0.62, 0.2), (0.0, 0.34, 0.11), (0.0, 0.5, 0.16), (0.0, 0.16, 0.06), (0.0, 0.3, 0.1), (0.02, 0.75, 0.3)]
+    for j in range(3):  # هر وجه رنگ خودش را دارد تا در اندازه‌ی کوچک هم تراش پیدا باشد
+        for i in range(8):
+            k = (i + 1) % 8
+            c = shades[(i + 3 * j) % 8]
+            mesh("e", [rings[j][i], rings[j][k], rings[j + 1][k], rings[j + 1][i]], [(0, 1, 2, 3)], mat(c, 0.06, 0.0, coat=1.0, emit=0.5), smooth=False)
+    mesh("t", rings[3], [tuple(range(8))], mat((0.04, 0.8, 0.36), 0.05, 0.0, coat=1.0, emit=0.55), smooth=False)
+    o, q = ring(0.56, 0.72, 0.27, 0.02), ring(0.49, 0.65, 0.235, -0.04)
+    v = o + q + [(x, y + 0.12, z) for x, y, z in o]
+    mesh("rim", v, [(i, (i + 1) % 8, 8 + (i + 1) % 8, 8 + i) for i in range(8)] + [(16 + i, 16 + (i + 1) % 8, (i + 1) % 8, i) for i in range(8)], gold(0.25), smooth=False)
+
+
 for name in NAMES:
     kind = name.split("_")[0]
     if kind == "pack":
@@ -470,6 +487,10 @@ for name in NAMES:
     elif kind == "cards":
         s = reset(0.62, 2.35, 4)
         cards()
+    elif kind == "gem":
+        s = reset(0, 1.55, 0)
+        s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.8
+        emerald()
     s.render.filepath = f"{OUT}/{name}.png"
     bpy.ops.render.render(write_still=True)
     print("rendered", name)

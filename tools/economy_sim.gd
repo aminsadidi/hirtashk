@@ -1,14 +1,14 @@
 extends SceneTree
 ## چند روز طول می‌کشد تا اولین کارت به هر سطح برسد؟ با همان ChestRoll/Collection/ChestSlots بازی.
 ## godot --headless --path . -s res://tools/economy_sim.gd -- [runs] [player]
-## casual = ۳ برد در روز، active = ۸ برد، payer = ۸ برد + بسته‌ی بزرگ خریدنی در هر جای خالی و سکه‌ی بی‌حساب،
-## whale = بدترین حالت ممکن: ۲۴ ساعت بیدار، صف باز شدن هرگز خالی نمی‌ماند (ارتقا فقط روی یک کارت پیش‌رو).
+## casual = ۳ برد در روز، active = ۸ برد، payer = ۸ برد + ۱۰۰ جم خریده در روز + بسته‌ی بزرگ خریدنی در هر جای خالی و سکه‌ی بی‌حساب،
+## whale = بدترین حالت ممکن: ۲۴ ساعت بیدار، هر روز ۱۰۰۰ جم می‌خرد، صف باز شدن هرگز خالی نمی‌ماند (ارتقا فقط روی یک کارت پیش‌رو).
 
 const PLAYERS: Dictionary = {
-	"casual": {"wins": 3, "checks": 3, "buys": false, "days": 1500},
-	"active": {"wins": 8, "checks": 6, "buys": false, "days": 1100},
-	"payer": {"wins": 8, "checks": 8, "buys": true, "days": 900},
-	"whale": {"wins": 30, "checks": 96, "buys": true, "days": 500},
+	"casual": {"gems": 18, "wins": 3, "checks": 3, "buys": false, "days": 1500},
+	"active": {"gems": 24, "wins": 8, "checks": 6, "buys": false, "days": 1100},
+	"payer": {"gems": 24 + 100, "wins": 8, "checks": 8, "buys": true, "days": 900},
+	"whale": {"gems": 24 + 1000, "wins": 30, "checks": 96, "buys": true, "days": 500},
 }
 const DAY: int = 86400
 const FREE_COINS_PER_DAY: int = 90  # ورود روزانه و حدود دو مأموریت
@@ -44,6 +44,7 @@ func _play(who: Dictionary, seed_value: int, db: ContentDb, reached: Array[Array
 	var step: int = (DAY if checks > 24 else 16 * 3600) / checks
 	for day: int in int(who["days"]):
 		p.collection.coins += FREE_COINS_PER_DAY
+		p.gems += int(who["gems"])
 		var wins: int = 0
 		for c: int in checks:
 			var now: int = day * DAY + c * step
@@ -52,9 +53,12 @@ func _play(who: Dictionary, seed_value: int, db: ContentDb, reached: Array[Array
 				wins += 1
 			if who["buys"]:
 				p.collection.coins += 100000
-				while p.chests.add("pack_l"):
-					pass
+				_fill(p)
 			_tend(p, now)
+			while _skip_one(p, now): # هر وقت جمش برسد
+				if who["buys"]:
+					_fill(p)
+				_tend(p, now)
 			for id: String in p.collection.cards:
 				while p.collection.level_up(id) == "":
 					var lv: int = p.collection.level_of(id)
@@ -65,6 +69,18 @@ func _play(who: Dictionary, seed_value: int, db: ContentDb, reached: Array[Array
 							var rarity: String = db.cards[id].rarity
 							by_rarity[rarity] = int(by_rarity.get(rarity, 0)) + 1
 							return
+
+
+func _fill(p: Profile) -> void:
+	while p.chests.add("pack_l"):
+		pass
+
+
+func _skip_one(p: Profile, now: int) -> bool:
+	for i: int in ChestSlots.SIZE:
+		if GemSkip.apply(p, i, now) == "":
+			return true
+	return false
 
 
 ## آماده‌ها را باز می‌کند و کوتاه‌ترین قفل را شروع می‌کند.

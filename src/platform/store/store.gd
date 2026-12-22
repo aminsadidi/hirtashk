@@ -12,15 +12,19 @@ const COINS_SMALL: String = "coins_small"
 const COINS_LARGE: String = "coins_large"
 const GOLD_CHEST: String = "gold_chest"
 const STARTER_PACK: String = "starter_pack"
-const ORDER: Array[String] = [STARTER_PACK, COINS_SMALL, COINS_LARGE, GOLD_CHEST]
+const GEMS_SMALL: String = "gems_small"
+const GEMS_LARGE: String = "gems_large"
+const ORDER: Array[String] = [STARTER_PACK, GEMS_SMALL, GEMS_LARGE, GOLD_CHEST, COINS_SMALL, COINS_LARGE]
 const ALREADY_OWNED_CODE: int = 7
 
-## نام (کلید متن)، سکه، نوع صندوق و مصرفی بودن هر محصول. عددها داده‌اند، نه منطق.
+## نام (کلید متن)، سکه، جم، نوع صندوق و مصرفی بودن هر محصول. عددها داده‌اند، نه منطق.
 const PRODUCTS: Dictionary = {
-	COINS_SMALL: {"name": "SHOP_NAME_COINS_SMALL", "coins": 100, "chest": "", "consumable": true},
-	COINS_LARGE: {"name": "SHOP_NAME_COINS_LARGE", "coins": 600, "chest": "", "consumable": true},
-	GOLD_CHEST: {"name": "SHOP_NAME_GOLD_CHEST", "coins": 0, "chest": "pack_l", "consumable": true},
-	STARTER_PACK: {"name": "SHOP_NAME_STARTER_PACK", "coins": 300, "chest": "pack_m", "consumable": false},
+	GEMS_SMALL: {"name": "SHOP_NAME_GEMS_SMALL", "coins": 0, "gems": 100, "chest": "", "consumable": true},
+	GEMS_LARGE: {"name": "SHOP_NAME_GEMS_LARGE", "coins": 0, "gems": 550, "chest": "", "consumable": true},
+	COINS_SMALL: {"name": "SHOP_NAME_COINS_SMALL", "coins": 100, "gems": 0, "chest": "", "consumable": true},
+	COINS_LARGE: {"name": "SHOP_NAME_COINS_LARGE", "coins": 600, "gems": 0, "chest": "", "consumable": true},
+	GOLD_CHEST: {"name": "SHOP_NAME_GOLD_CHEST", "coins": 0, "gems": 0, "chest": "pack_l", "consumable": true},
+	STARTER_PACK: {"name": "SHOP_NAME_STARTER_PACK", "coins": 300, "gems": 0, "chest": "pack_m", "consumable": false},
 }
 
 var backend: StoreBackend
@@ -64,15 +68,16 @@ static func pick_verifier() -> PurchaseVerifier:
 
 
 ## تکی بودن (بسته‌ی شروع) و جای خالی صندوق را نمی‌بیند؛ فقط جایزه را اعمال می‌کند.
-## جایزه‌ی اعمال‌شده {"coins": int, "chest": String} یا {} اگر شناخته‌نشده یا جای صندوق نیست (بدون تغییر).
+## جایزه‌ی اعمال‌شده {"coins": int, "gems": int, "chest": String} یا {} اگر شناخته‌نشده یا جای صندوق نیست (بدون تغییر).
 static func grant(sku: String, profile: Profile) -> Dictionary:
 	if not PRODUCTS.has(sku) or not fits(sku, profile):
 		return {}
 	var product: Dictionary = PRODUCTS[sku]
 	profile.collection.coins += int(product["coins"])
+	profile.gems += int(product["gems"])
 	if product["chest"] != "":
 		profile.chests.add(product["chest"])
-	return {"coins": int(product["coins"]), "chest": product["chest"]}
+	return {"coins": int(product["coins"]), "gems": int(product["gems"]), "chest": product["chest"]}
 
 
 ## آیا جایزه‌ی sku جا می‌شود (صندوق به جایگاه خالی نیاز دارد).

@@ -43,8 +43,8 @@ func _button(runner: GdUnitSceneRunner, sku: String) -> Button:
 func test_renders_all_products() -> void:
 	var runner: GdUnitSceneRunner = _runner()
 	var rows: Dictionary = runner.scene().get("rows")
-	assert_int(rows.size()).is_equal(4)
-	assert_int((runner.find_child("Products") as Control).get_child_count()).is_equal(4)
+	assert_int(rows.size()).is_equal(6)
+	assert_int((runner.find_child("Products") as Control).get_child_count()).is_equal(6)
 	assert_str(_button(runner, Store.STARTER_PACK).text).is_equal("TEST")
 	assert_str(_button(runner, Store.COINS_SMALL).text).is_equal("TEST")
 	assert_bool(_button(runner, Store.COINS_SMALL).disabled).is_false()

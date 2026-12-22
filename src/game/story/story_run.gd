@@ -3,6 +3,9 @@ extends RefCounted
 ## وضعیت مسابقه‌ی داستانی جاری (بین صحنه‌ها) و ثبت نتیجه در ذخیره.
 
 const MAP_SCENE: String = "res://scenes/story/story_map.tscn"
+## جم بردِ نخستِ هر خوان و هر باس.
+const KHAN_GEMS: int = 10
+const BOSS_GEMS: int = 25
 
 ## خوان کلِ در حال بازی (۱ تا ۷ فصل ۱، ۸ تا ۱۴ فصل ۲)؛ ۱- یعنی بازی سریع.
 static var current_khan: int = -1
@@ -56,17 +59,30 @@ static func make_session() -> MatchSession:
 	return session
 
 
+## جم بردِ نخستِ هر خوان را برمی‌گرداند (۰ = تکراری یا باخت).
 ## نتیجه را روی save اعمال می‌کند: برد/باخت و باز شدن خوان بعدی (فقط بردِ خوانِ بعدیِ باز نشده).
 ## played_level > 0 یعنی مهارت پنهان، رشته و شمارنده‌ی باخت باس هم به‌روز شود.
-static func apply_result(save: SaveData, khan: int, won: bool, played_level: int = 0, boss: bool = false) -> void:
+static func apply_result(save: SaveData, khan: int, won: bool, played_level: int = 0, boss: bool = false) -> int:
+	var gems: int = 0
 	if won:
 		save.wins += 1
 		if khan == save.story_khan + 1:
 			save.story_khan = mini(khan, SaveData.MAX_KHAN)
+			gems = BOSS_GEMS if boss else KHAN_GEMS
+			_add_gems(save, gems)
 	else:
 		save.losses += 1
 	if played_level > 0:
 		_adapt(save, khan, won, played_level, boss)
+	return gems
+
+
+## پروفایل زنده فقط در ذخیره‌ی PlayerData هست؛ در ذخیره‌ی خام همان مقدار در دیکشنری می‌نشیند.
+static func _add_gems(save: SaveData, gems: int) -> void:
+	if save.player != null:
+		save.player.gems += gems
+	elif not save.profile.is_empty():
+		save.profile["gems"] = Lenient.int_or(save.profile.get("gems"), Profile.WELCOME_GEMS) + gems
 
 
 static func _adapt(save: SaveData, khan: int, won: bool, played_level: int, boss: bool) -> void:
@@ -83,9 +99,10 @@ static func _adapt(save: SaveData, khan: int, won: bool, played_level: int, boss
 
 
 ## نتیجه‌ی مسابقه‌ی داستانی جاری را در فایل ذخیره می‌نویسد.
-static func record(winner: int) -> void:
+static func record(winner: int) -> int:
 	if not active() or winner == MatchState.DRAW or winner < 0: # مساوی یا بدون نتیجه: برد و باختی ثبت نمی‌شود
-		return
+		return 0
 	var save: SaveData = SaveStore.load_from(save_path)
-	apply_result(save, current_khan, winner == 0, current_level, current_boss)
+	var gems: int = apply_result(save, current_khan, winner == 0, current_level, current_boss)
 	SaveStore.save(save, save_path)
+	return gems
