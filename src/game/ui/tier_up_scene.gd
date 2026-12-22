@@ -53,6 +53,7 @@ func _build(def: CardDef, old_level: int, new_level: int) -> void:
 	add_child(bg)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_stage = Control.new()
+	_stage.layout_direction = Control.LAYOUT_DIRECTION_LTR # جاها مطلق‌اند؛ در فارسی آینه نشوند
 	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.size = CARD_SIZE
 	_stage.pivot_offset = CARD_SIZE / 2.0
@@ -60,6 +61,7 @@ func _build(def: CardDef, old_level: int, new_level: int) -> void:
 	add_child(_stage)
 	_stage.add_child(_card(def, old_level))
 	_clip = Control.new()
+	_clip.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	_clip.clip_contents = true
 	_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_clip.position = Vector2(0, CARD_SIZE.y)
@@ -70,12 +72,14 @@ func _build(def: CardDef, old_level: int, new_level: int) -> void:
 	_clip.add_child(_new_card)
 	# لبه‌ی نور: هاله‌ی پهن کم‌رنگ و خط باریک داغ
 	_edge = Control.new()
+	_edge.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_edge.position = Vector2(-6.0, CARD_SIZE.y)
 	_edge.modulate.a = 0.0
 	_stage.add_child(_edge)
 	for band: Vector2 in [Vector2(9.0, 0.3), Vector2(4.0, 0.6), Vector2(1.2, 1.0)]:
 		var line: ColorRect = ColorRect.new()
+		line.layout_direction = Control.LAYOUT_DIRECTION_LTR
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.color = Color(EDGE_COLOR, band.y) if band.y < 1.0 else Color(1, 1, 0.92)
 		line.size = Vector2(CARD_SIZE.x + 12.0, band.x)

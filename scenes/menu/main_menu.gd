@@ -1225,6 +1225,7 @@ func _reward_holder(c: Dictionary, db: ContentDb) -> Control:
 	card.modulate.a = 0.0
 	var tags: HBoxContainer = HBoxContainer.new()
 	tags.name = "Tags"
+	tags.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	tags.alignment = BoxContainer.ALIGNMENT_CENTER
 	tags.add_theme_constant_override("separation", 4)
 	tags.position = Vector2(0, REWARD_CARD.y + 4)

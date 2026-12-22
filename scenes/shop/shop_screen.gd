@@ -107,6 +107,7 @@ static func _product_icon(product: Dictionary) -> Control:
 		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var chest: ColorRect = ChestLook.make(CHEST_ICON_SIZE)
 		ChestLook.style(chest, product["chest"], "ready")
+		chest.layout_direction = Control.LAYOUT_DIRECTION_LTR # جای مطلق؛ در فارسی آینه نشود
 		chest.position = Vector2(0, ICON_SIZE.y - CHEST_ICON_SIZE.y)
 		holder.add_child(chest)
 		return holder
@@ -119,6 +120,7 @@ static func _product_icon(product: Dictionary) -> Control:
 	var side: float = ICON_SIZE.y - STACK_STEP.y * (count - 1)
 	for i in count:
 		var coin: Control = RewardTile.coin()
+		coin.layout_direction = Control.LAYOUT_DIRECTION_LTR
 		coin.custom_minimum_size = Vector2(side, side)
 		coin.size = coin.custom_minimum_size
 		# سکه‌ی آخر (بالا و جلو) روی بقیه کشیده می‌شود.

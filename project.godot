@@ -48,6 +48,7 @@ pointing/emulate_touch_from_mouse=true
 [internationalization]
 
 locale/fallback="fa"
+locale/test="fa"
 locale/translations=PackedStringArray("res://assets/i18n/strings.fa.translation")
 
 [rendering]

@@ -147,3 +147,65 @@ func test_targeting_hint_explains_the_farman_and_queued_note_follows() -> void:
 	_overlays(board)[0].pressed.emit()
 	await await_millis(50)
 	assert_str(hint.text).contains(tr("FARMAN_QUEUED_HINT"))
+
+
+## گزارش گوشی: در زبان فارسی قاب‌های طلایی آینه می‌شدند و بیرون از صفحه می‌افتادند. قاب باید روی خود کارت باشد و لمس واقعی کار کند.
+func test_glow_sits_on_the_card_in_persian_and_a_real_tap_picks_it() -> void:
+	var old_locale: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("fa")
+	var ctx: Array = await _setup("hirtashk")
+	var runner: GdUnitSceneRunner = ctx[0]
+	var board: Board = ctx[1]
+	var session: MatchSession = ctx[2]
+	var uid: int = _play_first(board, session)
+	await await_millis(800)
+	(board.find_child("FarmanButton", true, false) as FarmanBar).pressed.emit()
+	await await_millis(50)
+	var card: Rect2 = (board._renderer.cards[uid] as BoardCard).get_global_rect()
+	var glow: Rect2 = _overlays(board)[0].get_global_rect()
+	assert_vector(glow.position).is_equal_approx(card.position, Vector2(2, 2))
+	assert_vector(glow.size).is_equal_approx(card.size, Vector2(2, 2))
+	runner.set_mouse_position(card.get_center())
+	await await_millis(50)
+	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	await await_millis(150)
+	TranslationServer.set_locale(old_locale)
+	assert_bool(session.farman_pending()).is_true()
+
+
+func test_location_glow_sits_on_the_location_in_persian() -> void:
+	var old_locale: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("fa")
+	var ctx: Array = await _setup("artemisia")
+	var board: Board = ctx[1]
+	var session: MatchSession = ctx[2]
+	_play_first(board, session)
+	await await_millis(800)
+	(board.find_child("FarmanButton", true, false) as FarmanBar).pressed.emit()
+	await await_millis(50)
+	_overlays(board)[0].pressed.emit()
+	await await_millis(100)
+	TranslationServer.set_locale(old_locale)
+	var rects: Array[Vector2] = []
+	for i: int in session.farman_locations(session.pending[0].card_uid):
+		rects.append((board.locations[i] as Control).get_global_rect().position)
+	assert_int(rects.size()).is_greater(0)
+	for b: Button in _overlays(board):
+		assert_bool(rects.any(func(r: Vector2) -> bool: return r.distance_to(b.global_position) < 2.0)).is_true()
+
+
+## توضیح فرمان باید کامل داخل صفحه و بالای دکمه‌ها باشد (پیش‌تر از پایین صفحه بیرون می‌زد).
+func test_hint_is_fully_on_screen_above_the_button() -> void:
+	var ctx: Array = await _setup("hirtashk")
+	var board: Board = ctx[1]
+	_play_first(board, ctx[2])
+	await await_millis(300)
+	var button: FarmanBar = board.find_child("FarmanButton", true, false) as FarmanBar
+	button.pressed.emit()
+	await await_millis(100)
+	var hint: Rect2 = board._farman._hint.get_global_rect()
+	assert_bool(board._farman._hint.visible).is_true()
+	assert_bool(board.get_viewport_rect().encloses(hint)).is_true()
+	assert_float(hint.size.y).is_less(260.0) # کادر به اندازه‌ی متن
+	assert_float(hint.end.y).is_less_equal(button.get_global_rect().position.y)
+	assert_str(TranslationServer.get_locale()).is_equal("fa") # تست‌ها هم با زبان واقعی بازیکن
