@@ -312,3 +312,10 @@ func test_match_that_never_comes_queues_again() -> void:
 	assert_int(_fake.opens).is_equal(opens + 1)
 	assert_int(_screen.state).is_equal(Matchmaking.State.CONNECTING)
 	assert_bool(_button("OfflineButton").visible).is_true()
+
+
+func test_unreachable_server_shows_a_code_for_support() -> void:
+	_screen._fail("MM_ERR_UNREACHABLE")
+	_screen._show_code(HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR)
+	assert_str(_label("HintLabel").text).contains(Fa.digits(5))
+	assert_bool(_label("HintLabel").visible).is_true()

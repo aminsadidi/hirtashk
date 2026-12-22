@@ -13,6 +13,11 @@ const GOLD: Color = Color(1.0, 0.8, 0.36)
 const TEAR_AT: float = 0.105
 const TEETH: int = 14
 const RAYS: int = 12
+## لبه‌های چپ و راست بسته در تصویر، و بیشترین لوله شدن نوار (رادیان).
+const EDGE_LEFT: float = 0.06
+const EDGE_RIGHT: float = 0.94
+const CURL: float = 2.3
+const LIGHT_BANDS: int = 8
 
 var type: String = ""
 var status: String = "empty"
@@ -26,6 +31,14 @@ var opening: float = 0.0:
 	set(v):
 		opening = v
 		queue_redraw()
+
+## ۰ تا ۱: چه‌قدر از نوار بالای بسته پاره شده (از چپ)؛ نوار پاره رو به بالا لوله می‌شود. با opening کنده می‌شود و می‌رود.
+var tear: float = 0.0:
+	set(v):
+		tear = v
+		queue_redraw()
+## پرتوهای پشت را کس دیگری می‌کشد (نمایش باز شدن بسته که کارت باید بین نور و بسته باشد).
+var bare: bool = false
 
 var _closed: Texture2D
 var _opened: Texture2D
@@ -91,7 +104,7 @@ func _draw() -> void:
 		_draw_empty(middle)
 		return
 	var time: float = Time.get_ticks_msec() / 1000.0
-	if status == "ready":
+	if status == "ready" and not bare:
 		_draw_rays(middle, time)
 	var at: Vector2 = middle
 	if charge > 0.0 and opening <= 0.0:
@@ -151,28 +164,19 @@ static func _halo() -> Texture2D:
 
 func _draw_pack(at: Vector2, dim: Color) -> void:
 	var box: Rect2 = _fit(_closed, at)
+	if tear > 0.0:
+		_draw_torn(box)
+		return
 	if opening <= 0.0:
 		draw_texture_rect(_closed, box, false, dim)
 		if charge > 0.0: # نور از خط پارگی بیرون می‌زند
 			var y: float = box.position.y + box.size.y * TEAR_AT
 			draw_line(Vector2(box.position.x, y), Vector2(box.position.x + box.size.x * charge, y), Color(1.0, 0.97, 0.8, charge), 2.0 + 4.0 * charge, true)
 		return
-	var edge: PackedVector2Array = PackedVector2Array()
-	for i: int in TEETH + 1:
-		edge.append(Vector2(float(i) / TEETH, TEAR_AT + (0.012 if i % 2 == 0 else -0.012)))
+	var edge: PackedVector2Array = _teeth()
 	var open: float = clampf(opening, 0.0, 1.0)
-	# نور از دهانه‌ی بسته
 	var mouth: float = box.position.y + box.size.y * TEAR_AT
-	var spread: float = box.size.x * (0.5 + 0.35 * open)
-	var center_x: float = box.get_center().x
-	var up: float = mouth - box.size.y * 0.4 * open
-	var hot: Color = Color(1, 0.95, 0.72, 0.85 * open)
-	var gone: Color = Color(1, 0.8, 0.4, 0.0)
-	for side: float in [-1.0, 1.0]: # وسط پرنور، کناره‌ها محو
-		var root: Vector2 = Vector2(center_x, mouth)
-		var corner: Vector2 = Vector2(center_x + side * spread, up)
-		draw_polygon(PackedVector2Array([root, Vector2(center_x + side * box.size.x * 0.5, mouth), corner]), PackedColorArray([hot, Color(hot, 0.0), gone]))
-		draw_polygon(PackedVector2Array([root, corner, Vector2(center_x, up)]), PackedColorArray([hot, gone, gone]))
+	_draw_light(box, open)
 	var body: PackedVector2Array = edge.duplicate()
 	body.append_array([Vector2(1, 1), Vector2(0, 1)])
 	_draw_piece(body, box, Transform2D.IDENTITY, Color.WHITE)
@@ -182,6 +186,115 @@ func _draw_pack(at: Vector2, dim: Color) -> void:
 	var pivot: Vector2 = Vector2(box.end.x, mouth)
 	var fly: Transform2D = Transform2D(0.0, pivot + Vector2(box.size.x * 0.3, -box.size.y * 0.34) * open) * Transform2D(open * 1.1, Vector2.ZERO) * Transform2D(0.0, -pivot)
 	_draw_piece(strip, box, fly, Color(1, 1, 1, 1.0 - smoothstep(0.55, 1.0, open)))
+
+
+static func _teeth() -> PackedVector2Array:
+	var edge: PackedVector2Array = PackedVector2Array()
+	for i: int in TEETH + 1:
+		edge.append(Vector2(float(i) / TEETH, TEAR_AT + (0.012 if i % 2 == 0 else -0.012)))
+	return edge
+
+
+## نور از دهانه‌ی باز بسته: وسط پرنور، کناره‌ها محو.
+func _draw_light(box: Rect2, open: float) -> void:
+	var mouth: float = box.position.y + box.size.y * TEAR_AT
+	var spread: float = box.size.x * (0.5 + 0.35 * open)
+	var center_x: float = box.get_center().x
+	var up: float = mouth - box.size.y * 0.4 * open
+	var hot: Color = Color(1, 0.95, 0.72, 0.85 * open)
+	var gone: Color = Color(1, 0.8, 0.4, 0.0)
+	for side: float in [-1.0, 1.0]:
+		var root: Vector2 = Vector2(center_x, mouth)
+		var corner: Vector2 = Vector2(center_x + side * spread, up)
+		draw_polygon(PackedVector2Array([root, Vector2(center_x + side * box.size.x * 0.5, mouth), corner]), PackedColorArray([hot, Color(hot, 0.0), gone]))
+		draw_polygon(PackedVector2Array([root, corner, Vector2(center_x, up)]), PackedColorArray([hot, gone, gone]))
+
+
+## جای نوک پارگی در مختصات همین کنترل (جرقه‌ها از این‌جا می‌پرند).
+func tear_point() -> Vector2:
+	if _closed == null:
+		return size / 2.0
+	var box: Rect2 = _fit(_closed, size / 2.0)
+	return box.position + Vector2(lerpf(EDGE_LEFT, EDGE_RIGHT, clampf(tear, 0.0, 1.0)), TEAR_AT) * box.size
+
+
+## بسته‌ی نیمه‌پاره: تنه، نوار سالم سمت راست، نوار پاره که رو به بالا لوله شده و نوری که از شکاف می‌زند.
+func _draw_torn(box: Rect2) -> void:
+	var front: float = lerpf(EDGE_LEFT, EDGE_RIGHT, clampf(tear, 0.0, 1.0))
+	var open: float = clampf(opening, 0.0, 1.0)
+	var mouth: float = box.position.y + box.size.y * TEAR_AT
+	if open > 0.0:
+		_draw_light(box, open)
+	else: # از شکاف باز: نوارهای نور که به بالا و به کناره‌ها محو می‌شوند
+		var left: float = box.position.x + EDGE_LEFT * box.size.x
+		var wide: float = (front - EDGE_LEFT) * box.size.x
+		var rise: float = box.size.y * (0.12 + 0.3 * tear)
+		var hot: Color = Color(1, 0.95, 0.72, 0.5 + 0.4 * tear)
+		var gone: Color = Color(1, 0.8, 0.4, 0.0)
+		for i: int in LIGHT_BANDS:
+			var x0: float = left + wide * i / LIGHT_BANDS
+			var x1: float = left + wide * (i + 1) / LIGHT_BANDS
+			var c0: Color = Color(hot, hot.a * sin(PI * i / LIGHT_BANDS))
+			var c1: Color = Color(hot, hot.a * sin(PI * (i + 1) / LIGHT_BANDS))
+			var lean: float = box.size.x * 0.1
+			draw_polygon(PackedVector2Array([Vector2(x0, mouth), Vector2(x1, mouth), Vector2(x1 - lean, mouth - rise), Vector2(x0 - lean, mouth - rise)]),
+				PackedColorArray([c0, c1, gone, gone]))
+	var edge: PackedVector2Array = _teeth()
+	var body: PackedVector2Array = edge.duplicate()
+	body.append_array([Vector2(1, 1), Vector2(0, 1)])
+	_draw_piece(body, box, Transform2D.IDENTITY, Color.WHITE)
+	# لبه‌ی سفید فویل پاره‌شده
+	var cut: PackedVector2Array = PackedVector2Array()
+	for p: Vector2 in edge:
+		if p.x >= EDGE_LEFT and p.x <= front:
+			cut.append(box.position + p * box.size)
+	if cut.size() > 1:
+		draw_polyline(cut, Color(1, 1, 0.94, 0.85), maxf(2.0, box.size.x * 0.006), true)
+	if tear < 1.0: # نوار سالم
+		var rest: PackedVector2Array = PackedVector2Array([Vector2(front, TEAR_AT)])
+		for p: Vector2 in edge:
+			if p.x > front:
+				rest.append(p)
+		rest.append_array([Vector2(1, 0), Vector2(front, 0)])
+		_draw_piece(rest, box, Transform2D.IDENTITY, Color.WHITE)
+	var pivot: Vector2 = Vector2(box.position.x + front * box.size.x, mouth)
+	var fly: Transform2D = Transform2D(0.0, pivot + Vector2(box.size.x * 0.4, -box.size.y * 0.5) * open + Vector2(0, box.size.y * 0.3) * open * open) * Transform2D(open * 2.4, Vector2.ZERO) * Transform2D(0.0, -pivot)
+	_draw_curl(box, front, fly, 1.0 - smoothstep(0.55, 1.0, open))
+	if open <= 0.0: # نوک پارگی می‌درخشد
+		var glow: float = box.size.x * 0.11
+		draw_texture_rect(_halo(), Rect2(pivot - Vector2(glow, glow), Vector2(glow, glow) * 2.0), false, Color(1, 0.96, 0.8, 0.9))
+
+
+## نوار پاره از نوک پارگی به چپ: هرچه دورتر، خمیده‌تر؛ هر دندانه یک چهارضلعی بافت‌دار.
+func _draw_curl(box: Rect2, front: float, move: Transform2D, alpha: float) -> void:
+	if alpha <= 0.0 or front - EDGE_LEFT < 0.01: # آغاز پارگی: چهارضلعی‌ها هنوز پهنایی ندارند
+		return
+	var steps: int = maxi(2, ceili((front - EDGE_LEFT) * TEETH * 2.0))
+	var step: float = (front - EDGE_LEFT) / steps
+	var at: Vector2 = Vector2(box.position.x + front * box.size.x, box.position.y + box.size.y * TEAR_AT)
+	var band: float = box.size.y * TEAR_AT
+	var u: float = front
+	var bend: float = 0.0
+	for i: int in steps:
+		var next_bend: float = CURL * (1.0 - exp(-3.2 * (front - u + step)))
+		var next_at: Vector2 = at + Vector2(-cos(next_bend), -sin(next_bend)) * step * box.size.x
+		var points: PackedVector2Array = PackedVector2Array([
+			move * at, move * next_at,
+			move * (next_at + Vector2(sin(next_bend), -cos(next_bend)) * band),
+			move * (at + Vector2(sin(bend), -cos(bend)) * band)])
+		var uv: PackedVector2Array = PackedVector2Array([Vector2(u, TEAR_AT), Vector2(u - step, TEAR_AT), Vector2(u - step, 0), Vector2(u, 0)])
+		var shade: float = lerpf(1.0, 0.72, clampf(next_bend / CURL, 0.0, 1.0)) # پشت نوار تیره‌تر است
+		var tint: Color = Color(shade, shade, shade, alpha)
+		# دو مثلث به‌جای یک چهارضلعی: در خم تند، اضلاع روی هم می‌افتند و چهارضلعی رسم نمی‌شود
+		draw_primitive(PackedVector2Array([points[0], points[1], points[2]]), _three(tint), PackedVector2Array([uv[0], uv[1], uv[2]]), _closed)
+		draw_primitive(PackedVector2Array([points[0], points[2], points[3]]), _three(tint), PackedVector2Array([uv[0], uv[2], uv[3]]), _closed)
+		at = next_at
+		bend = next_bend
+		u -= step
+
+
+static func _three(color: Color) -> PackedColorArray:
+	return PackedColorArray([color, color, color])
 
 
 func _draw_piece(uv: PackedVector2Array, box: Rect2, move: Transform2D, tint: Color) -> void:

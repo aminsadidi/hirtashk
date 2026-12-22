@@ -21,6 +21,7 @@ const SLOW_CONNECT_SECONDS: float = 5.0
 const SLOW_SEARCH_SECONDS: float = 26.0
 ## حریف تا این موقع نیامد: پاسخ سرور گم شده است؛ دوباره صف می‌بندد.
 const SEARCH_LIMIT: float = 32.0
+const PROBE_SECONDS: float = 8.0
 const ROOM_ERROR_KEYS: Dictionary = {
 	"room_not_found": "MM_ERR_ROOM_NOT_FOUND", "room_full": "MM_ERR_ROOM_FULL", "room_expired": "MM_ERR_ROOM_EXPIRED",
 	"bad_deck": "MM_ERR_DECK", "bad_message": "MM_ERR_BAD_MESSAGE", "rate_limited": "MM_ERR_LIMIT",
@@ -221,6 +222,30 @@ func _on_error(code: String, _text: String) -> void:
 func _fail(key: String) -> void:
 	client.disconnect_from_server()
 	_show(State.ERROR, key, "MM_RETRY")
+	if key == "MM_ERR_UNREACHABLE":
+		_diagnose()
+
+
+## وصل نشد: همان سرور با یک درخواست ساده امتحان می‌شود تا کد خطا بگوید گیر کجاست
+## (۲ نام پیدا نشد، ۳ و ۴ راه بسته، ۵ رمزنگاری، ۱۳ بی‌پاسخ، ۰ سرور باز است و فقط WebSocket بسته است).
+func _diagnose() -> void:
+	if not client.url.begins_with("wss://"):
+		return
+	var probe: HTTPRequest = HTTPRequest.new()
+	probe.timeout = PROBE_SECONDS
+	add_child(probe)
+	probe.request_completed.connect(func(result: int, _status_code: int, _headers: PackedStringArray, _body: PackedByteArray) -> void:
+		probe.queue_free()
+		_show_code(result))
+	if probe.request("https://" + client.url.trim_prefix("wss://").trim_suffix("/") + "/health") != OK:
+		probe.queue_free()
+
+
+func _show_code(result: int) -> void:
+	if state != State.ERROR:
+		return
+	_hint.text = tr("MM_ERR_CODE_FMT") % Fa.digits(result)
+	_hint.visible = true
 
 
 func _show(new_state: State, status_key: String, button_key: String) -> void:

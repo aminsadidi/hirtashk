@@ -397,3 +397,13 @@ DIALOGUE_TAP,برای ادامه لمس کن
 RESULT_STORY_NEXT,ادامه‌ی داستان
 RESULT_HERO_FMT,پهلوان نبرد: %s با قدرت %s
 RESULT_STORY_START,شروع داستان
+PACK_TEAR_1,بزن تا بسته پاره شود
+PACK_TEAR_2,باز هم بزن!
+PACK_TEAR_3,یک بار دیگر!
+PACK_FIRST,بزن تا اولین کارت بیرون بیاید
+PACK_NEXT,بزن برای کارت بعدی
+PACK_LAST_ONE,و حالا کارت آخر…
+PACK_ALL,بزن برای دیدن همه
+PACK_LEFT_FMT,%s کارت دیگر
+PACK_SKIP,همه را نشان بده
+MM_ERR_CODE_FMT,کد خطا: %s
