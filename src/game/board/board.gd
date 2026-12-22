@@ -10,6 +10,7 @@ signal match_finished(winner: int)
 const MAX_TURNS: int = 6
 const TURN_SECONDS: float = 30.0
 ## سهم فاصله‌ی بالای سنگرها از فضای اضافه‌ی صفحه‌های بلند.
+const PUZZLE_FACE: Texture2D = preload("res://assets/art/prologue/simorgh_face.webp")
 const TALL_TILE_SHARE: float = 0.3 # سهم کاشی سنگرها از جای خالی، برای خط درشت‌تر قانون
 const TALL_TOP_SHARE: float = 1.0 / 3.0
 const MATCHMAKING_SCENE: String = "res://scenes/online/matchmaking.tscn"
@@ -94,11 +95,22 @@ func _ready() -> void:
 	set_turn(1)
 	set_farr(0, 0)
 	await get_tree().process_frame # صبر برای چیدمان کامل ظرف‌ها
-	if session == null:
+	if session == null and PuzzleRun.active:
+		_start_puzzle()
+	elif session == null:
 		var story_session: MatchSession = StoryRun.make_session()
 		attach(story_session if story_session != null else MatchSession.start_default(), StoryRun.taunts if story_session != null else {})
 		if story_session != null and not StoryRun.opponent_title.is_empty():
 			VersusSplash.play(self, tr("RESULT_YOU"), StoryRun.opponent_title, _medallion_for(0), _medallion_for(1)) # خوان هم مثل آنلاین با «در برابر» شروع می‌شود
+
+
+## معمای روز: بی‌زمان، بی‌گرو و بی‌فرمان؛ سیمرغ معما را می‌گوید.
+func _start_puzzle() -> void:
+	timed = false
+	_stake_bar.puzzle_mode()
+	attach(PuzzleRun.make_session())
+	if session != null:
+		_say(tr("PUZZLE_INTRO"))
 
 
 ## جلسه را وصل و وضعیتش را کامل نمایش می‌دهد؛ taunts (اختیاری) تیکه‌های حریف در بازی داستانی.
@@ -139,6 +151,8 @@ static func card_levels(collection: Collection) -> Dictionary:
 
 ## «پهلوان ۱۲۳۴، امتیاز ۱۰۴۰»؛ در داستان عنوان خوان؛ بدون اطلاعات حریف همان «حریف». حریف ربات و انسان یکسان نشان داده می‌شوند.
 func _opponent_text() -> String:
+	if session is PuzzleSession:
+		return tr("PUZZLE_TITLE")
 	var online: OnlineSession = session as OnlineSession
 	if online == null and session != null and session.story and not StoryRun.opponent_title.is_empty():
 		return StoryRun.opponent_title
@@ -454,6 +468,9 @@ func _on_rajaz() -> void:
 func _on_retreat() -> void:
 	if _busy or session.state.phase != MatchState.PHASE_ACTION:
 		return
+	if session is PuzzleSession:
+		_leave()
+		return
 	Sfx.play("retreat")
 	session.retreat()
 	_show_result(false)
@@ -498,11 +515,13 @@ func _render() -> void:
 	_farman.refresh(session, _busy)
 	var opponent: PlayerState = session.state.players[1]
 	var face: Texture2D = StoryRun.opponent_face() if session.story else null
+	if session is PuzzleSession:
+		face = PUZZLE_FACE
 	if face != null:
 		_opp_medallion.set_portrait(face)
 	else:
 		_opp_medallion.set_commander(opponent.commander_id)
-	_opp_medallion.set_state(false, opponent.farman_used) # فرمانش را که داد خاکستری می‌شود
+	_opp_medallion.set_state(false, opponent.farman_used and not session is PuzzleSession) # فرمانش را که داد خاکستری می‌شود
 	_settle()
 
 
@@ -545,7 +564,8 @@ func _show_deck_left() -> void:
 func _show_result(verdicts: bool = true) -> void:
 	_set_busy(true)
 	# جایزه و ثبت داستان پیش از انیمیشن، تا بستن بازی در میانه چیزی را گم نکند.
-	var chest: String = MatchRewards.apply(session, session.story)
+	var puzzle: Dictionary = PuzzleRun.record(session.state.winner) if session is PuzzleSession else {}
+	var chest: String = MatchRewards.apply(session, session.story) if puzzle.is_empty() else String(puzzle["chest"])
 	var gems: int = 0
 	if session.story:
 		gems = StoryRun.record(session.state.winner)
@@ -570,9 +590,20 @@ func _show_result(verdicts: bool = true) -> void:
 			screen.offer_story_next()
 	elif not continue_to.is_empty():
 		screen.offer_story_next("RESULT_STORY_START")
+	elif not puzzle.is_empty():
+		_show_puzzle_result(screen, puzzle)
 	screen.menu_pressed.connect(_leave.bind(continue_to))
 	screen.chest_pressed.connect(_leave.bind(CHESTS_SCENE))
 	match_finished.emit(session.state.winner)
+
+
+func _show_puzzle_result(screen: ResultScreen, puzzle: Dictionary) -> void:
+	if not puzzle["won"]:
+		screen.show_puzzle(tr("PUZZLE_FAILED"), PuzzleRun.hint())
+		return
+	var coins: int = puzzle["coins"]
+	screen.show_puzzle(tr("PUZZLE_SOLVED_FMT") % Fa.digits(coins) if coins > 0 else tr("PUZZLE_SOLVED_AGAIN"), "")
+	screen.offer_story_next("RESULT_MENU")
 
 
 ## پیش از صفحه‌ی نتیجه، سنگرها یکی‌یکی برنده‌شان را نشان می‌دهند.
@@ -591,6 +622,7 @@ func _leave(target: String = "") -> void:
 	if _left:
 		return
 	_left = true
+	PuzzleRun.leave()
 	_renderer.cancel_drags()
 	if session != null:
 		session.close()  # آنلاین: اگر مسابقه تمام نشده retreat می‌فرستد

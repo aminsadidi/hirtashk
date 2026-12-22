@@ -31,6 +31,9 @@ var granted_tokens: Array[String] = []
 ## جایزه‌ی ورود روزانه: روز (وقت تهران) آخرین دریافت (-۱ = هیچ‌وقت) و شماره‌ی روز چرخه‌ی ۷ روزه (۰ تا ۷).
 var login_day: int = -1
 var login_streak: int = 0
+## معمای روز: روز آخرین حل (-۱ = هیچ‌وقت) و شمار کل حل‌ها.
+var puzzle_day: int = -1
+var puzzles_solved: int = 0
 ## مهارت پنهان داستان (Elo؛ ۰ = هنوز تنظیم نشده)، رشته‌ی برد(+)/باخت(−) پیاپی و باخت‌های پیاپی هر باس (کلید = شماره‌ی خوان کل). به بازیکن نشان داده نمی‌شود.
 var story_skill: int = 0
 var story_streak: int = 0
@@ -45,6 +48,7 @@ func to_dict() -> Dictionary:
 		"tutorial_done": tutorial_done, "missions": missions.duplicate(true),
 		"commander": commander, "letter": letter, "granted_tokens": granted_tokens.duplicate(),
 		"login_day": login_day, "login_streak": login_streak,
+		"puzzle_day": puzzle_day, "puzzles_solved": puzzles_solved,
 		"story_skill": story_skill, "story_streak": story_streak, "boss_losses": boss_losses.duplicate()}
 
 
@@ -70,6 +74,8 @@ static func from_dict(d: Dictionary) -> SaveData:
 				s.granted_tokens.append(token)
 	s.login_day = maxi(_int_or(d.get("login_day"), -1), -1)
 	s.login_streak = clampi(_int_or(d.get("login_streak"), 0), 0, DailyLogin.CYCLE)
+	s.puzzle_day = maxi(_int_or(d.get("puzzle_day"), -1), -1)
+	s.puzzles_solved = maxi(_int_or(d.get("puzzles_solved"), 0), 0)
 	s.story_skill = maxi(_int_or(d.get("story_skill"), 0), 0)
 	s.story_streak = clampi(_int_or(d.get("story_streak"), 0), -MAX_STREAK, MAX_STREAK)
 	if d.get("boss_losses") is Dictionary:

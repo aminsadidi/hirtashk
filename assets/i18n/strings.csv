@@ -397,3 +397,12 @@ DIALOGUE_TAP,برای ادامه لمس کن
 RESULT_STORY_NEXT,ادامه‌ی داستان
 RESULT_HERO_FMT,پهلوان نبرد: %s با قدرت %s
 RESULT_STORY_START,شروع داستان
+PUZZLE_TITLE,معمای روز
+PUZZLE_DONE,حل شد
+PUZZLE_INTRO,فقط همین یک نوبت را داری. راهِ برد را پیدا کن!
+PUZZLE_LEAVE,خروج
+PUZZLE_LEAVE_CONFIRM,از معما بیرون می‌روی؟ تا آخر امروز می‌توانی برگردی.
+PUZZLE_FAILED,نشد؛ راه دیگری هم هست
+PUZZLE_SOLVED_FMT,معما حل شد! %s سکه گرفتی
+PUZZLE_SOLVED_AGAIN,باز هم حل شد!
+PUZZLE_HINT_FMT,سیمرغ می‌گوید: اول «%s» را روی «%s» بگذار.
