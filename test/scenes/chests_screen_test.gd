@@ -36,7 +36,7 @@ func _row(runner: GdUnitSceneRunner, i: int) -> Dictionary:
 func test_slot_states_render() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	assert_int((runner.scene().get("rows") as Array).size()).is_equal(4)
-	assert_str((_row(runner, 0)["type"] as Label).text).is_equal("بسته‌ی پهلوان")
+	assert_str((_row(runner, 0)["type"] as Label).text).is_equal("بسته‌ی فیروزه")
 	assert_str((_row(runner, 0)["state"] as Label).text).is_equal("در حال باز شدن ۰۰:۱۴:۱۰")
 	assert_bool((_row(runner, 0)["button"] as Button).disabled).is_true()
 	assert_bool((_row(runner, 0)["button"] as Button).visible).is_false() # زمان و نوار جای دکمه‌ی بی‌کار
@@ -45,7 +45,7 @@ func test_slot_states_render() -> void:
 	assert_str((_row(runner, 1)["button"] as Button).text).is_equal("بازگشایی")
 	assert_bool((_row(runner, 1)["button"] as Button).disabled).is_true() # دیگری در حال باز شدن است
 	assert_bool((_row(runner, 1)["button"] as Button).visible).is_false()
-	assert_str((_row(runner, 2)["type"] as Label).text).is_equal("بسته‌ی سیمرغ")
+	assert_str((_row(runner, 2)["type"] as Label).text).is_equal("بسته‌ی یاقوت")
 	assert_str((_row(runner, 2)["state"] as Label).text).is_equal("آماده")
 	assert_bool((_row(runner, 2)["button"] as Button).disabled).is_false()
 	assert_bool((_row(runner, 3)["button"] as Button).visible).is_false()

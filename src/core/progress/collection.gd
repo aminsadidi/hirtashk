@@ -3,11 +3,19 @@ extends RefCounted
 ## کلکسیون کارت‌ها و سکه؛ سطح کارت فقط ظاهری است و قدرت را عوض نمی‌کند.
 
 const MAX_LEVEL: int = 10
-const COPIES: Array[int] = [0, 2, 4, 8, 16, 30, 50, 80, 120, 200]
+## نسخه‌ی لازم برای رفتن از سطح L به L+1 (اندیس = سطح فعلی)، جدا برای هر کمیابی: شروع تند، پایان کند.
+## عددها با tools/economy_sim.gd تنظیم شده‌اند: اولین کارت سطح ۱۰ حتی با خرید بی‌حساب دست‌کم ۶ ماه می‌برد.
+const COPIES: Dictionary = {
+	"common": [0, 1, 2, 4, 8, 20, 60, 135, 250, 400],
+	"rare": [0, 1, 2, 3, 6, 14, 36, 70, 125, 200],
+	"epic": [0, 1, 1, 2, 4, 7, 13, 22, 34, 55],
+	"legendary": [0, 1, 1, 1, 1, 2, 3, 4, 6, 9],
+}
 const COINS: Array[int] = [0, 10, 25, 50, 100, 200, 400, 800, 1500, 3000]
 
 var cards: Dictionary = {}  # id -> {"level": int, "copies": int}
 var coins: int = 0
+var db: ContentDb = null  # برای کمیابی کارت‌ها؛ Profile می‌گذارد
 
 
 func owns(id: String) -> bool:
@@ -24,6 +32,16 @@ func level_of(id: String) -> int:
 	return cards[id]["level"] if cards.has(id) else 0
 
 
+## نسخه‌ی لازم برای ارتقای بعدی کارت (۰ در آخرین سطح).
+func copies_needed(id: String) -> int:
+	var lv: int = level_of(id)
+	return copies_for(db.cards[id].rarity if db != null and db.cards.has(id) else "common", lv)
+
+
+static func copies_for(rarity: String, level: int) -> int:
+	return COPIES[rarity][level] if level >= 1 and level < MAX_LEVEL else 0
+
+
 ## کد خطا یا "" اگر ارتقا ممکن باشد.
 func check_level_up(id: String) -> String:
 	if not cards.has(id):
@@ -31,7 +49,7 @@ func check_level_up(id: String) -> String:
 	var lv: int = cards[id]["level"]
 	if lv >= MAX_LEVEL:
 		return "max_level"
-	if cards[id]["copies"] < COPIES[lv]:
+	if cards[id]["copies"] < copies_needed(id):
 		return "not_enough_copies"
 	if coins < COINS[lv]:
 		return "not_enough_coins"
@@ -47,7 +65,7 @@ func level_up(id: String) -> String:
 	if err != "":
 		return err
 	var lv: int = cards[id]["level"]
-	cards[id]["copies"] -= COPIES[lv]
+	cards[id]["copies"] -= copies_needed(id)
 	coins -= COINS[lv]
 	cards[id]["level"] = lv + 1
 	return ""

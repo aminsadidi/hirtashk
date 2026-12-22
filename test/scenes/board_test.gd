@@ -158,7 +158,7 @@ func test_match_end_rewards_chest_once_on_temp_save() -> void:
 	session.state.end_reason = "locations"
 	await board._show_result()
 	var chest: Label = board.find_child("ChestLabel", true, false)
-	assert_str(chest.text).is_equal("بسته‌ی پهلوان گرفتی!\nبرای دیدنش بزن")
+	assert_str(chest.text).is_equal("بسته‌ی فیروزه گرفتی!\nبرای دیدنش بزن")
 	assert_int(PlayerData.load().player.chests.slots.filter(func(x: Variant) -> bool: return x != null).size()).is_equal(1)
 
 

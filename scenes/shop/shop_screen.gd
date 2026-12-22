@@ -153,7 +153,8 @@ func _contents_text(product: Dictionary) -> String:
 	if int(product["coins"]) > 0:
 		parts.append(tr("SHOP_CONTENT_COINS_FMT") % Fa.digits(product["coins"]))
 	if product["chest"] != "":
-		parts.append(tr("SHOP_CONTENT_CHEST_FMT") % RewardArt.title(product["chest"]))
+		# بسته‌ی تنها: نامش بالاتر آمده، پس محتوایش نوشته می‌شود تا خریدار بداند چه می‌گیرد
+		parts.append(RewardArt.contents(product["chest"]) if parts.is_empty() else tr("SHOP_CONTENT_CHEST_FMT") % RewardArt.title(product["chest"]))
 	return "\n+ ".join(parts) # هر قلم در سطری جدا، تا متن وسط نام نشکند
 
 

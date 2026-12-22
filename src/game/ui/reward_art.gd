@@ -10,7 +10,7 @@ const COLORS: Dictionary = {
 }
 const GOLD: Color = Color(1.0, 0.8, 0.36)
 ## خط پارگی زیر دوخت بالای بسته (کسری از بلندی) و دندانه‌هایش.
-const TEAR_AT: float = 0.115
+const TEAR_AT: float = 0.105
 const TEETH: int = 14
 const RAYS: int = 12
 
@@ -39,6 +39,7 @@ static func make(art_size: Vector2) -> RewardArt:
 	art.custom_minimum_size = art_size
 	art.size = art_size
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS # تصویر بزرگ در قاب کوچک صفحه‌ی اصلی مات یا پرنویز نشود
 	art.resized.connect(art.queue_redraw)
 	return art
 
@@ -49,6 +50,18 @@ static func is_known(reward: String) -> bool:
 
 static func title(reward: String) -> String:
 	return TranslationServer.translate("REWARD_" + reward.to_upper())
+
+
+## آنچه داخلش است: «۵ کارت، دست‌کم یکی حماسی» یا «۱۰۰ تا ۱۵۰ سکه».
+static func contents(reward: String) -> String:
+	if ChestRoll.POUCHES.has(reward):
+		var range_of: Dictionary = ChestRoll.POUCHES[reward]
+		return TranslationServer.translate("REWARD_COINS_FMT") % [Fa.digits(range_of["min"]), Fa.digits(range_of["max"])]
+	var pack: Dictionary = ChestRoll.PACKS[reward]
+	var text: String = TranslationServer.translate("REWARD_CARDS_FMT") % Fa.digits(pack["picks"])
+	if pack["floor"] == "common":
+		return text
+	return text + TranslationServer.translate("REWARD_FLOOR_FMT") % TranslationServer.translate("CARD_RARITY_" + String(pack["floor"]).to_upper())
 
 
 static func color_of(reward: String) -> Color:
@@ -84,7 +97,7 @@ func _draw() -> void:
 		at += Vector2(sin(time * 71.0), cos(time * 53.0)) * charge * size.y * 0.018
 	elif status == "ready" and opening <= 0.0 and is_processing():
 		at.y += sin(time * 2.6) * size.y * 0.014
-	var dim: Color = Color(0.74, 0.76, 0.88) if status == "locked" else Color.WHITE
+	var dim: Color = Color(0.9, 0.91, 0.97) if status == "locked" else Color.WHITE
 	if type.begins_with("pack"):
 		_draw_pack(at, dim)
 	else:

@@ -140,7 +140,7 @@ SHOP_CONTENT_CHEST_FMT,%s
 SHOP_CONTENT_COINS_FMT,%s سکه
 SHOP_NAME_COINS_LARGE,۶۰۰ سکه
 SHOP_NAME_COINS_SMALL,۱۰۰ سکه
-SHOP_NAME_GOLD_CHEST,بسته‌ی سیمرغ
+SHOP_NAME_GOLD_CHEST,بسته‌ی یاقوت
 SHOP_NAME_STARTER_PACK,بسته‌ی شروع
 SHOP_NO_PRICE,—
 SHOP_ONCE,فقط یک‌بار
@@ -345,7 +345,7 @@ COLLECTION_SORT_COST,هزینه
 COLLECTION_LOCKED_CELL,قفل‌شده
 COLLECTION_LOCKED_NAME_FMT,%s  (قفل‌شده)
 COLLECTION_LOCKED_NOT_IN_DECK,تا به‌دستش نیاوری در دسته جا نمی‌گیرد
-COLLECTION_HOW_TO_GET_FMT,"هنوز این کارت را نداری. از بسته‌های کارت در می‌آید؛ شانس رده‌ی %s برای هر کارتِ داخل بسته ٪%s است."
+COLLECTION_HOW_TO_GET_FMT,"هنوز این کارت را نداری. از بسته‌های کارت در می‌آید؛ شانس رده‌ی %s برای هر کارتِ داخل بسته دست‌کم ٪%s است."
 COLLECTION_PITY_FMT,"اگر %s بسته پشت‌سرهم افسانه‌ای نیاید، بسته‌ی بعدی افسانه‌ای دارد."
 COLLECTION_DECK_HINT_FULL,برای عوض کردن: اول یک کارت از دسته بردار
 COLLECTION_DECK_HINT_FMT,"%s کارت دیگر به دسته اضافه کن"
@@ -359,8 +359,11 @@ HOME_BATTLE_SUB_FMT,فصل %s، خوان %s
 HOME_BATTLE_SUB_DONE,همه‌ی خوان‌ها را فتح کردی
 HOME_BATTLE_SUB_OFFLINE,بدون اینترنت، هر وقت خواستی
 HOME_BATTLE_SUB_ONLINE,رقابت با بازیکن‌های واقعی
-REWARD_PACK_S,بسته‌ی پهلوان
-REWARD_PACK_M,بسته‌ی شاهان
-REWARD_PACK_L,بسته‌ی سیمرغ
+REWARD_PACK_S,بسته‌ی فیروزه
+REWARD_PACK_M,بسته‌ی لاجورد
+REWARD_PACK_L,بسته‌ی یاقوت
 REWARD_POUCH_S,کیسه‌ی سکه
 REWARD_POUCH_M,کیسه‌ی زر
+REWARD_CARDS_FMT,%s کارت
+REWARD_FLOOR_FMT,"، دست‌کم یکی %s"
+REWARD_COINS_FMT,%s تا %s سکه

@@ -29,7 +29,7 @@ func test_grid_has_39_cells_with_owned_and_unowned_looks() -> void:
 	assert_int(cells.size()).is_equal(39)
 	assert_str((runner.find_child("Coins") as Label).text).is_equal("سکه: ۱۲۰")
 	var owned: Button = cells["kaveh"]
-	assert_str(owned.text).contains("سطح ۱").contains("۰/۲")
+	assert_str(owned.text).contains("سطح ۱").contains("۰/۱")
 	assert_bool(owned.disabled).is_false()
 	var unowned: Button = cells["simorgh"]
 	assert_str(unowned.text).is_equal("قفل‌شده")
@@ -149,11 +149,11 @@ func test_cell_bar_shows_copies_and_card_follows_level() -> void:
 	var bar: ProgressBar = bars["kaveh"]
 	assert_bool(bar.visible).is_true()
 	assert_float(bar.value).is_equal(0.0)
-	assert_float(bar.max_value).is_equal(2.0)
+	assert_float(bar.max_value).is_equal(1.0)
 	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
 	col.add_card("kaveh", 2)
 	runner.scene().call("_refresh")
-	assert_float(bar.value).is_equal(2.0)
+	assert_float(bar.value).is_equal(1.0)
 	col.level_up("kaveh")
 	runner.scene().call("_refresh")
 	assert_int(int((cards["kaveh"] as BoardCard).card_info["level"])).is_equal(2)

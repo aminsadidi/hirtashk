@@ -530,13 +530,14 @@ func _refresh_detail() -> void:
 		_progress.text = tr("COLLECTION_MAX_LEVEL")
 	else:
 		_progress.text = tr("COLLECTION_PROGRESS_FMT") % [Fa.digits(col.cards[_selected]["copies"]),
-			Fa.digits(Collection.COPIES[lv]), Fa.digits(Collection.COINS[lv])]
+			Fa.digits(col.copies_needed(_selected)), Fa.digits(Collection.COINS[lv])]
 	_reason.text = tr(REASONS.get(err, ""))
 	_level_up.disabled = err != ""
 	_copies_bar.visible = err != "max_level"
 	if _copies_bar.visible:
-		_copies_bar.max_value = Collection.COPIES[lv]
-		_copies_bar.value = mini(int(col.cards[_selected]["copies"]), Collection.COPIES[lv])
+		var need: int = col.copies_needed(_selected)
+		_copies_bar.max_value = need
+		_copies_bar.value = mini(int(col.cards[_selected]["copies"]), need)
 		_copies_bar.add_theme_stylebox_override("fill", _round_style(COPIES_READY if _copies_bar.value >= _copies_bar.max_value else COPIES_FILL))
 	UiMotion.nudge(_level_up, err == "")
 
@@ -625,7 +626,7 @@ func _refresh_cell(id: String, col: Collection) -> void:
 		card.card_info["level"] = lv
 		card.show_info()
 	_fill_cell_bar(bar, col, id, lv)
-	var copies: String = tr("COLLECTION_MAX_COPIES") if lv >= Collection.MAX_LEVEL else "%s/%s" % [Fa.digits(col.cards[id]["copies"]), Fa.digits(Collection.COPIES[lv])]
+	var copies: String = tr("COLLECTION_MAX_COPIES") if lv >= Collection.MAX_LEVEL else "%s/%s" % [Fa.digits(col.cards[id]["copies"]), Fa.digits(col.copies_needed(id))]
 	b.text = tr("COLLECTION_CELL_FMT") % [Fa.digits(lv), copies]
 	var ready: bool = col.can_level_up(id) and not _deck_mode
 	if ready: # نوار پر نسخه‌ها را نشان می‌دهد؛ متن فقط خبر ارتقا را می‌دهد
@@ -636,7 +637,7 @@ func _refresh_cell(id: String, col: Collection) -> void:
 
 
 func _fill_cell_bar(bar: ProgressBar, col: Collection, id: String, lv: int) -> void:
-	var need: int = Collection.COPIES[lv] if lv < Collection.MAX_LEVEL else 1
+	var need: int = maxi(col.copies_needed(id), 1)
 	bar.max_value = need
 	bar.value = need if lv >= Collection.MAX_LEVEL else mini(int(col.cards[id]["copies"]), need)
 	var ready: bool = bar.value >= need

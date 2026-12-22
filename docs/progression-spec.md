@@ -6,22 +6,28 @@ Pure logic in `src/core/progress/`, no nodes, no `Time`/`OS` calls: the current 
 
 - Levels 1..10. **Levels never change power or cost in a match** (fair PvP; engine and golden matches are untouched). A level shows as a card frame/badge in the UI.
 - Level up from L to L+1 needs copies and coins (index = current level):
-  - `COPIES = [0, 2, 4, 8, 16, 30, 50, 80, 120, 200]`
+  - `COPIES` depends on the rarity (early levels are quick, the last ones long):
+    common `[0, 1, 2, 4, 8, 20, 60, 135, 250, 400]`, rare `[0, 1, 2, 3, 6, 14, 36, 70, 125, 200]`,
+    epic `[0, 1, 1, 2, 4, 7, 13, 22, 34, 55]`, legendary `[0, 1, 1, 1, 1, 2, 3, 4, 6, 9]`
+  - Goal: the first level-10 card takes at least 6 months even with unlimited buying (the unlock queue is the cap). Check with `tools/economy_sim.gd` after any change to packs, odds, timers or costs.
   - `COINS  = [0, 10, 25, 50, 100, 200, 400, 800, 1500, 3000]`
 - `Collection`: `cards: Dictionary` id -> `{"level": int, "copies": int}`; `coins: int`. Starter 12 owned at level 1.
 - `can_level_up(id)`, `level_up(id) -> String` (error code or ""): `not_owned`, `max_level`, `not_enough_copies`, `not_enough_coins`.
 
 ## Rewards: card packs and gold pouches
 
-Every reward is one thing: a pack gives only cards, a pouch gives only coins. One full win cycle pays the same as the old chests (400 coins on average, 73 copies).
+Every reward is one thing: a pack gives only cards, a pouch gives only coins. A rarer card comes with fewer copies; the last card of a bigger pack has a rarity floor.
 
-| type | name | unlock seconds | coins | card copies | picks |
+| type | name | unlock seconds | cards | copies per card (common/rare/epic/legendary) | last card at least |
 |---|---|---|---|---|---|
-| pack_s | بسته‌ی پهلوان | 900 (15 min) | – | 6 | 3 |
-| pack_m | بسته‌ی شاهان | 10800 (3 h) | – | 12 | 4 |
-| pack_l | بسته‌ی سیمرغ | 28800 (8 h) | – | 25 | 5 |
-| pouch_s | کیسه‌ی سکه | 900 | 40–60 | – | – |
-| pouch_m | کیسه‌ی زر | 10800 | 100–150 | – | – |
+| pack_s | بسته‌ی فیروزه | 900 (15 min) | 3 | 2/1/1/1 | – |
+| pack_m | بسته‌ی لاجورد | 10800 (3 h) | 4 | 3/2/1/1 | rare |
+| pack_l | بسته‌ی یاقوت | 28800 (8 h) | 5 | 5/3/2/1 | epic |
+
+| type | name | unlock seconds | coins |
+|---|---|---|---|
+| pouch_s | کیسه‌ی سکه | 900 | 40–60 |
+| pouch_m | کیسه‌ی زر | 10800 | 100–150 |
 
 - Old saves: `wood`/`silver`/`gold` slots load as `pack_s`/`pack_m`/`pack_l` with the same timer.
 - `BotCollection` still simulates the old chests (`ChestRoll.CHESTS`) because the server has a port of it; do not change one without the other.
@@ -33,7 +39,7 @@ Every reward is one thing: a pack gives only cards, a pouch gives only coins. On
 ## Opening a reward (`ChestRoll.open(profile, type, rng)`)
 
 1. Pouch: coins `rng.range_int(min, max)`, no cards, pity unchanged. Pack: no coins, steps below.
-2. Card picks: `picks` cards. Each pick: roll rarity with odds (per mille): common 600, rare 280, epic 100, legendary 20. Then a uniform card id of that rarity from `ContentDb` (sorted ids). Cards in one pack are all different. Copies split over picks: integer division, remainder to the first pick.
+2. Card picks: `picks` cards. Each pick: roll rarity with odds (per mille): common 600, rare 280, epic 100, legendary 20. Then a uniform card id of that rarity from `ContentDb` (sorted ids). Cards in one pack are all different. Copies per card come from the table.
 3. **Pity:** `profile.pity` counts opened packs since the last legendary. If `pity >= 30`, the first pick is forced legendary. Any legendary pick resets pity to 0; otherwise +1 per pack.
 4. A card not yet owned becomes owned at level 1; its copies from that pick go to `copies` (a new card also counts as owning it, copies still added).
 5. Returns a `rewards` Dictionary: `{"coins": int, "cards": [{"id", "copies", "new": bool}]}`.

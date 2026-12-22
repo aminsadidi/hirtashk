@@ -18,6 +18,7 @@ var rng: Pcg32 = Pcg32.new()
 static func new_profile(seed_value: int, content: ContentDb) -> Profile:
 	var p: Profile = Profile.new()
 	p.db = content
+	p.collection.db = content
 	p.rng = Pcg32.new(seed_value)
 	for id: String in STARTER:
 		p.collection.add_card(id)
@@ -51,6 +52,7 @@ static func from_dict(d: Dictionary, content: ContentDb) -> Profile:
 	var p: Profile = Profile.new()
 	p.db = content
 	p.collection = Collection.from_dict(d["collection"])
+	p.collection.db = content
 	for id: String in p.collection.cards.keys():
 		if content != null and not content.cards.has(id):
 			p.collection.cards.erase(id)  # کارتی که دیگر در data/cards نیست نادیده گرفته می‌شود

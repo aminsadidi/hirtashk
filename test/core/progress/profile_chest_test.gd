@@ -47,12 +47,10 @@ func test_packs_give_only_different_cards() -> void:
 			assert_int(r["coins"]).is_equal(0)
 			assert_int(p.collection.coins).is_equal(coins)
 			assert_int(r["cards"].size()).is_equal(cfg["picks"])
-			var total: int = 0
 			var ids: Dictionary = {}
 			for c: Dictionary in r["cards"]:
-				total += c["copies"]
+				assert_int(c["copies"]).is_equal(cfg["copies"][TestFixture.db().cards[c["id"]].rarity])
 				ids[c["id"]] = true
-			assert_int(total).is_equal(cfg["copies"])
 			assert_int(ids.size()).is_equal(cfg["picks"])
 
 
@@ -70,25 +68,39 @@ func test_pouches_give_only_coins_and_leave_pity_alone() -> void:
 	assert_int(p.pity).is_equal(12)
 
 
-## جدا شدن کارت و سکه اقتصاد را عوض نمی‌کند: میانگین یک چرخه‌ی کامل نزدیک صندوق‌های قدیم است.
-func test_a_full_cycle_pays_like_the_old_chests() -> void:
-	var old: Vector2 = Vector2.ZERO
-	for type: String in BotCollection.CYCLE:
-		var c: Dictionary = ChestRoll.CHESTS[type]
-		old += Vector2((c["min"] + c["max"]) / 2.0, c["copies"])
-	var fresh: Vector2 = Vector2.ZERO
-	for type: String in Profile.CYCLE:
-		if ChestRoll.PACKS.has(type):
-			fresh.y += ChestRoll.PACKS[type]["copies"]
-		else:
-			fresh.x += (ChestRoll.POUCHES[type]["min"] + ChestRoll.POUCHES[type]["max"]) / 2.0
-	assert_float(fresh.x / old.x).is_between(0.9, 1.1)
-	assert_float(fresh.y / old.y).is_between(0.9, 1.1)
+func test_bigger_packs_end_with_a_guaranteed_rarity() -> void:
+	var p: Profile = _p()
+	for type: String in ["pack_m", "pack_l"]:
+		var floor_rank: int = ChestRoll.RARITIES.find(ChestRoll.PACKS[type]["floor"])
+		for i: int in 40:
+			var last: Dictionary = _open(p, type)["cards"].back()
+			assert_int(ChestRoll.RARITIES.find(TestFixture.db().cards[last["id"]].rarity)).is_greater_equal(floor_rank)
 
 
-func test_copies_split_remainder_to_first() -> void:
-	var r: Dictionary = _open(_p(), "pack_m")
-	assert_array(r["cards"].map(func(c: Dictionary) -> int: return c["copies"])).is_equal([3, 3, 3, 3])
+## خریدار بی‌حساب: صف باز شدن روزی فقط ۳ بسته‌ی بزرگ جا دارد؛ در ۶ ماه با سکه‌ی نامحدود هیچ کارتی به سطح آخر نمی‌رسد.
+func test_no_card_is_maxed_in_six_months_of_buying() -> void:
+	assert_int(3 * ChestSlots.UNLOCK_SECONDS["pack_l"]).is_equal(86400)
+	var db: ContentDb = PlayerData.content()
+	for seed_value: int in [1, 2, 3]:
+		var p: Profile = Profile.new_profile(seed_value, db)
+		p.collection.coins = 100000000
+		var best: int = 1
+		for i: int in 180 * 3:
+			ChestRoll.open(p, "pack_l", p.rng)
+			if i == 20: # یک هفته: شروع باید تند باشد
+				best = _level_all(p)
+				assert_int(best).is_greater_equal(5)
+		best = _level_all(p)
+		assert_int(best).is_between(8, Collection.MAX_LEVEL - 1)
+
+
+func _level_all(p: Profile) -> int:
+	var best: int = 1
+	for id: String in p.collection.cards:
+		while p.collection.level_up(id) == "":
+			pass
+		best = maxi(best, p.collection.level_of(id))
+	return best
 
 
 func test_same_seed_same_rewards() -> void:

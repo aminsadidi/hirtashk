@@ -247,9 +247,106 @@ def pack(name, foil):
             zig = 0.011 * (1 if int(u * 60) % 2 else -1) if v in (0.0, 1.0) else 0
             return (x, -side * (puff + wr + 0.006) - crimp, y + zig)
         return at
-    front = mat((1, 1, 1), 0.33, 0.1, coat=0.55, image=f"{TEX}/{name}_print.png")
+    front = mat((1, 1, 1), 0.3, 0.45, coat=0.9, image=f"{TEX}/{name}_print.png")
     grid(241, 420, surf(1), front, uv=True)
     grid(121, 200, surf(-1), mat(foil, 0.3, 0.8))
+    g = gold(0.2)
+    for z in (h / 2 - seal - 0.02, -h / 2 + seal + 0.02):  # نوار طلایی کنار دوخت‌ها
+        box((w + 0.012, 0.05, 0.03), (0, -0.012, z), g, 0.01)
+    emblem(name, g)
+
+
+def relief(pts, y, depth, material, w=0.012):
+    n = len(pts)
+    v = [(x, y - depth, z) for x, z in pts] + [(x, y + 0.03, z) for x, z in pts]
+    o = mesh("r", v, [tuple(range(n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], material, smooth=False)
+    return bevel(o, w, 4)
+
+
+def star_pts(n, R, r, turn=0.0, cz=0.0):
+    return [((R if i % 2 == 0 else r) * math.sin(math.pi * i / n + turn), cz + (R if i % 2 == 0 else r) * math.cos(math.pi * i / n + turn)) for i in range(2 * n)]
+
+
+def gem(r, y, color, cz=0.0):
+    """نگین تراش‌خورده: تخت بالا، تراش‌های هشت‌تایی."""
+    rings = [(1.0, 0.0), (0.78, 0.34), (0.45, 0.48)]
+    v, f, k = [], [], 8
+    for j, (q, d) in enumerate(rings):
+        v += [(q * r * math.sin(math.tau * (i + 0.5 * (j % 2)) / k), y - d * r, cz + q * r * math.cos(math.tau * (i + 0.5 * (j % 2)) / k)) for i in range(k)]
+    for j in range(2):
+        for i in range(k):
+            a, b, c, e = j * k + i, j * k + (i + 1) % k, (j + 1) * k + i, (j + 1) * k + (i + 1) % k
+            f += [(a, b, c), (b, e, c)] if j % 2 == 0 else [(a, b, e), (a, e, c)]
+    f.append(tuple(2 * k + i for i in range(k)))
+    m = mat(color, 0.08, 0.0, coat=1.0, emit=0.35)
+    mesh("gem", v, f, m, smooth=False)
+
+
+def facet_star(n, R, r, y, height, material, turn=0.0):
+    """ستاره‌ی تراش‌خورده: هر پر دو وجه دارد و نور را دو رنگ برمی‌گرداند."""
+    pts = star_pts(n, R, r, turn)
+    v = [(x, y, z) for x, z in pts] + [(x, y + 0.05, z) for x, z in pts] + [(0, y - height, 0)]
+    k = 2 * n
+    f = [(i, (i + 1) % k, 2 * k) for i in range(k)] + [(i, k + i, k + (i + 1) % k, (i + 1) % k) for i in range(k)]
+    mesh("fs", v, f, material, smooth=False)
+
+
+def feather(cx, cz, length, width, angle, y, material, side=1):
+    """پر نوک‌تیز با تیغه‌ی میانی."""
+    n = 14
+    a = math.radians(angle)
+    def at(t, q):
+        x, z = t * length, q + 0.1 * length * t * t  # خمیدگی رو به بالا
+        return (side * (cx + x * math.cos(a) - z * math.sin(a)), cz + x * math.sin(a) + z * math.cos(a))
+    wid = lambda t: width * min(1.0, (t * 3 + 0.35)) * (1 - max(0.0, (t - 0.62) / 0.38) ** 1.7)
+    v, f = [], []
+    for i in range(n + 1):
+        t = i / n
+        for q, d in ((wid(t), 0.0), (0.0, 0.02), (-wid(t), 0.0)):
+            x, z = at(t, q)
+            v.append((x, y - d, z))
+    for i in range(n):
+        for j in range(2):
+            f.append((i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3))
+    o = mesh("feather", v, f, material, smooth=False)
+    sol = o.modifiers.new("s", "SOLIDIFY")
+    sol.thickness, sol.offset = 0.02, 0
+
+
+def emblem(name, g):
+    y = -0.12
+    dark = {"pack_s": (0.0, 0.05, 0.07), "pack_m": (0.004, 0.006, 0.12), "pack_l": (0.1, 0.0, 0.012)}[name]
+    enamel = mat(dark, 0.35, 0.0)
+    shine = mat((1.0, 0.66, 0.2), 0.42, 0.85, emit=0.1)
+    if name == "pack_l":  # دو بال گشوده‌ی سیمرغ دور نگین یاقوت
+        for side in (1, -1):
+            arm = lambda t: (0.1 + 0.2 * t, 0.02 + 0.29 * t ** 0.8)
+            for i in range(8):  # شاهپرها از بازو آویزان: نزدیک تن رو به پایین، سر بال رو به بیرون
+                t = i / 7
+                x, z = arm(t)
+                feather(x, z, 0.2 + 0.04 * math.sin(math.pi * t), 0.032, -84 + 54 * t, y - 0.004 * i, shine, side)
+            for i in range(7):  # ردیف کوتاه رو
+                t = (i + 0.3) / 7
+                x, z = arm(t)
+                feather(x, z + 0.012, 0.11, 0.028, -80 + 54 * t, y - 0.05 - 0.004 * i, shine, side)
+            feather(0.06, -0.03, 0.42, 0.034, 51, y - 0.085, shine, side)  # بازو
+            feather(0.03, -0.16, 0.27, 0.042, -74, y - 0.01, shine, side)
+        feather(0, -0.16, 0.34, 0.05, -90, y - 0.03, shine)
+        relief(star_pts(8, 0.215, 0.165), y - 0.095, 0.03, g)
+        relief(star_pts(8, 0.17, 0.131), y - 0.12, 0.012, enamel, 0.004)
+        gem(0.128, y - 0.132, (0.95, 0.01, 0.06))
+    elif name == "pack_m":  # شمسه‌ی دوازده‌پر با نگین لاجورد
+        facet_star(12, 0.43, 0.27, y, 0.045, shine)
+        relief(star_pts(12, 0.285, 0.235, math.pi / 12), y - 0.045, 0.012, enamel, 0.004)
+        facet_star(8, 0.27, 0.19, y - 0.05, 0.034, shine)
+        relief(star_pts(8, 0.17, 0.131), y - 0.085, 0.014, enamel, 0.004)
+        gem(0.128, y - 0.098, (0.04, 0.2, 1.0))
+    else:  # ستاره‌ی هشت‌پر با نگین فیروزه
+        relief(star_pts(8, 0.37, 0.283), y, 0.03, g)
+        relief(star_pts(8, 0.315, 0.241), y - 0.025, 0.012, enamel, 0.004)
+        facet_star(8, 0.29, 0.13, y - 0.034, 0.036, shine)
+        relief(star_pts(8, 0.158, 0.121), y - 0.075, 0.02, g)
+        gem(0.115, y - 0.094, (0.0, 0.75, 0.68))
 
 
 def card_box(image, loc, rot, s=1.0):
@@ -351,6 +448,10 @@ for name in NAMES:
     kind = name.split("_")[0]
     if kind == "pack":
         s = reset(0, 1.62, 0, 0.72)
+        light((-1.2, -5, 1.5), 150, (1, 0.97, 0.92), 3.0)
+        light((2.5, -4, -2.5), 90, (1, 0.85, 0.65), 3.0)
+        bpy.context.scene.collection.objects[-1].visible_glossy = False  # بازتاب چهارگوشش روی فویل دیده نشود
+        s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.95
         pack(name, {"pack_s": (0.03, 0.3, 0.3), "pack_m": (0.07, 0.07, 0.5), "pack_l": (0.45, 0.03, 0.08)}[name])
     elif kind == "pouch":
         s = reset(0.78, 2.42, 16)
