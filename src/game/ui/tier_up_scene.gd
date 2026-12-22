@@ -13,6 +13,7 @@ const CENTER_Y: float = 0.42
 const ENTER_SECONDS: float = 0.4
 const CHARGE_SECONDS: float = 0.8
 const WIPE_SECONDS: float = 1.0
+const SFX_HIT_AT: float = 0.8 # ضربه‌ی صدای ارتقا این‌قدر بعد از شروعش است
 const EDGE_COLOR: Color = Color(1.0, 0.86, 0.5)
 const TITLE_COLOR: Color = Color(1.0, 0.82, 0.36)
 ## رنگ نور هر رده (۱ تا ۴): مس، فیروزه، طلا، لاجورد-طلا.
@@ -142,6 +143,7 @@ func _play() -> void:
 	t.tween_property(_edge, "modulate:a", 1.0, 0.08)
 	t.tween_method(_wipe, 0.0, 1.0, WIPE_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	t.parallel().tween_method(_set_bg.bind("power"), 0.6, 1.0, WIPE_SECONDS)
+	t.parallel().tween_callback(Sfx.play.bind("tier_up")).set_delay(WIPE_SECONDS - SFX_HIT_AT)
 	t.tween_callback(_impact)
 	t.tween_property(_edge, "modulate:a", 0.0, 0.15)
 	t.parallel().tween_property(_stage, "scale", big * 1.08, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -167,7 +169,6 @@ func _wipe(v: float) -> void:
 
 func _impact() -> void:
 	_clip.clip_contents = false # پرتوهای رده‌ی ۴ بیرون قاب
-	Sfx.play("power_up")
 	Juice.flash_screen(self, Juice.FLASH_COLOR, 0.35)
 	# Juice فقط مقیاس خود کارت را می‌بیند؛ جانشینی به اندازه‌ی کارت بزرگ‌شده
 	var proxy: Control = Control.new()

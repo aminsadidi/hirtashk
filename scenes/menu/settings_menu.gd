@@ -109,6 +109,7 @@ func _on_sfx_changed(value: float) -> void:
 
 func _on_vibration_toggled(on: bool) -> void:
 	_store.vibration = on
+	Sfx.play("toggle")
 	_commit()
 	if on:
 		Haptics.buzz(PREVIEW_BUZZ_MS) # لرزش نمونه تا بازیکن حسش کند
@@ -116,11 +117,13 @@ func _on_vibration_toggled(on: bool) -> void:
 
 func _on_light_fx_toggled(on: bool) -> void:
 	_store.light_effects = on
+	Sfx.play("toggle")
 	_commit()
 
 
 func _on_error_reports_toggled(on: bool) -> void:
 	_store.error_reports = on
+	Sfx.play("toggle")
 	_commit()
 
 

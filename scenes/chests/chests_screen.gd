@@ -15,6 +15,7 @@ const OPEN_BUTTON_WIDTH: float = 180.0
 ## لرزش و نور درزها پیش از باز شدن، با چند تپش لرزش (و ویبره) فزاینده.
 const CHARGE_SECONDS: float = 1.1
 const CHARGE_BEATS: int = 3
+const COINS_SFX_DELAY: float = 0.55
 ## کارت از دهانه‌ی صندوق (بالاتر) پایین می‌آید.
 const REWARD_RISE: float = 70.0
 const REVEAL_GAP: float = 0.05
@@ -208,6 +209,7 @@ func _on_slot(i: int) -> void:
 			return
 		"locked":
 			chests.start_unlock(i, t)
+			Sfx.play("select")
 			# «بازگشایی» فقط شمارش معکوس را شروع می‌کند؛ بدون این پیام فقط صدای دکمه شنیده می‌شد و بازیکن فکر می‌کرد صندوق خراب است
 			Juice.toast(self, tr("CHESTS_OPENING_FMT") % format_time(chests.seconds_left(i, t)), RewardArt.color_of(chests.slots[i]["type"]))
 		"ready":
@@ -270,6 +272,10 @@ func _play_chest_open() -> void:
 	tween.tween_method(func(v: float) -> void: _big_chest.opening = v, 0.0, 1.0, OPEN_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_callback(func() -> void:
 		Sfx.play("chest_open")
+		if int(last_rewards["coins"]) > 0:
+			get_tree().create_timer(COINS_SFX_DELAY).timeout.connect(Sfx.play.bind("coins"))
+		elif int(last_rewards.get("gems", 0)) > 0:
+			get_tree().create_timer(COINS_SFX_DELAY).timeout.connect(Sfx.play.bind("gem"))
 		Juice.burst(self, _big_chest, RewardArt.color_of(_opened_type))
 		Juice.flash_screen(self, Juice.FLASH_COLOR, 0.22)
 		Juice.shake(_panel)
@@ -297,7 +303,7 @@ func _release_held_tweens() -> void:
 
 
 func _charge_beat(i: int) -> void:
-	Sfx.play("chest_shake")
+	Sfx.play("chest_shake", i)
 	Haptics.buzz(8 + 7 * i)
 
 
@@ -364,7 +370,7 @@ func _show_reward_cards() -> void:
 ## ضربه‌ی رو شدن کارت به رنگ کمیابی‌اش؛ هرچه کمیاب‌تر، نور و لرزش بیشتر.
 func _rarity_hit(holder: Control, card: Control, rank: int) -> void:
 	var color: Color = RARITY_FX[rank]
-	Sfx.play("card_reveal" if rank < 2 else "power_up")
+	Sfx.play("card_reveal" if rank < 2 else "reward" if rank == 2 else "legendary")
 	Juice.flash_ring(self, card)
 	Juice.burst(self, card, color)
 	Haptics.buzz(10 + 12 * rank)

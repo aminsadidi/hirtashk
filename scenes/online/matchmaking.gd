@@ -190,6 +190,7 @@ func _on_match(msg: Dictionary) -> void:
 
 
 func _on_error(code: String, _text: String) -> void:
+	Sfx.play("error")
 	match state:
 		State.CONNECTING, State.SEARCHING:
 			_fail(ERROR_KEYS.get(code, "MM_ERR_GENERIC"))

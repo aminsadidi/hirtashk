@@ -428,3 +428,84 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
+
+==== Music instruments and sound effects (CC0 1.0, Public Domain Dedication) ====
+Versilian Studios: VSCO 2 Community Edition and Versilian Community Sample Library (VCSL)
+https://versilian-studios.com/vsco-community/
+https://versilian-studios.com/vcsl/
+Freesound recordings:
+unsheath_sword.wav by Qat
+https://freesound.org/people/Qat/sounds/107589/
+whoosh+boom.wav by Capashen
+https://freesound.org/people/Capashen/sounds/118934/
+Arrow Release and Hit.wav by calvarychurchatlanta
+https://freesound.org/people/calvarychurchatlanta/sounds/179996/
+Horse Gallop - Loopable.mp3 by HebronTheatre
+https://freesound.org/people/HebronTheatre/sounds/197212/
+fire-whoosh.wav by hnhnh
+https://freesound.org/people/hnhnh/sounds/244926/
+Santur Phrase I by nsmusic
+https://freesound.org/people/nsmusic/sounds/258090/
+Basic Fire Whoosh 2 by LookIMadeAThing
+https://freesound.org/people/LookIMadeAThing/sounds/260555/
+Swing.mp3 by XxChr0nosxX
+https://freesound.org/people/XxChr0nosxX/sounds/268227/
+raven call.ogg by adharca
+https://freesound.org/people/adharca/sounds/275466/
+Unsheathed blade by deleted_user_2906614
+https://freesound.org/people/deleted_user_2906614/sounds/320521/
+arrow hitting target.wav by dleigh
+https://freesound.org/people/dleigh/sounds/321129/
+tinfoil 05.wav by Anthousai
+https://freesound.org/people/Anthousai/sounds/337524/
+Swish Single 4 by deleted_user_6479820
+https://freesound.org/people/deleted_user_6479820/sounds/393811/
+sound aluminum foil unroll tear wrap put down - homemade.wav by buzzatsea
+https://freesound.org/people/buzzatsea/sounds/431219/
+Sword Hit by qubodup
+https://freesound.org/people/qubodup/sounds/442769/
+cannon.mp3 by Kneeling
+https://freesound.org/people/Kneeling/sounds/448002/
+big stone door suddenly slamming shut by PaceHeart
+https://freesound.org/people/PaceHeart/sounds/465807/
+volley of arrows01.wav by mcaseydesign
+https://freesound.org/people/mcaseydesign/sounds/474121/
+Bass Impact - Ki_01.mp3 by Kievinay
+https://freesound.org/people/Kievinay/sounds/512389/
+purse_coin by cupido-1
+https://freesound.org/people/cupido-1/sounds/519645/
+Foley_Impact_Smash_Tiles_Stereo.wav by Nox_Sound
+https://freesound.org/people/Nox_Sound/sounds/554367/
+Shuffling Through Gold Coins on a Soft Surface.wav by The_Frisbee_of_Peace
+https://freesound.org/people/The_Frisbee_of_Peace/sounds/575584/
+SFX_STICKERRIPPER_foilBooms_04.wav by MrFossy
+https://freesound.org/people/MrFossy/sounds/590363/
+Sword Contact (with swipe) by ultraaxvii
+https://freesound.org/people/ultraaxvii/sounds/591155/
+Large Wings Flapping - Foley.wav by tothrec2
+https://freesound.org/people/tothrec2/sounds/596541/
+Big Lion Roar by _justMonke_
+https://freesound.org/people/_justMonke_/sounds/611721/
+2022-01-14-crystal-bell-08.flac by arseniiv
+https://freesound.org/people/arseniiv/sounds/614832/
+Card.wav by CaptainYulef
+https://freesound.org/people/CaptainYulef/sounds/638697/
+bamboo1.wav by PercussionFiend
+https://freesound.org/people/PercussionFiend/sounds/66220/
+Woodblock-soft.wav by hollandm
+https://freesound.org/people/hollandm/sounds/692828/
+Eagle s.mp3 by GrayEpic
+https://freesound.org/people/GrayEpic/sounds/697363/
+War Horn Dark Cinematic Sound Effect by anderson91santos
+https://freesound.org/people/anderson91santos/sounds/714562/
+Paper Page Flip by OnlyOz
+https://freesound.org/people/OnlyOz/sounds/828802/
+whoosh low by MeanRaccoon
+https://freesound.org/people/MeanRaccoon/sounds/830856/
+flipCard.wav by Splashdust
+https://freesound.org/people/Splashdust/sounds/84322/
+Gem Sparkle by Qvantor
+https://freesound.org/people/Qvantor/sounds/878614/
+
+All of the above are released under CC0 1.0 Universal
+(https://creativecommons.org/publicdomain/zero/1.0/). Credit is not required; it is given here with thanks.

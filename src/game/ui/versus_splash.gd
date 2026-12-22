@@ -37,12 +37,12 @@ func _build(me: String, them: String) -> void:
 	add_child(_emblem)
 	_emblem.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_emblem.draw.connect(_draw_emblem)
+	Sfx.play("match_found") # ضربه‌ی صدا ۰٫۶ ثانیه بعد است، هم‌زمان با کوبیدن ستاره
 	var t: Tween = create_tween()
 	t.tween_property(top, "position:x", 0.0, IN_SECONDS).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property(bottom, "position:x", 0.0, IN_SECONDS).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	t.tween_method(_set_star, 0.0, 1.0, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_callback(func() -> void:
-		Sfx.play("rajaz")
 		Haptics.buzz(30)
 		Juice.shake(top)
 		Juice.shake(bottom))

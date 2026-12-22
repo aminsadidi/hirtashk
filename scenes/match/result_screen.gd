@@ -183,7 +183,7 @@ func _stamp(row: Control) -> void:
 	row.scale = Vector2(ROW_STAMP_SCALE, ROW_STAMP_SCALE)
 	row.create_tween().tween_property(row, "scale", Vector2.ONE, ROW_STAMP_STEP).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if row.get_meta("won", false):
-		Sfx.play("power_up")
+		Sfx.play("verdict_win", row.get_index())
 		Juice.burst(self, row, WIN_ROW)
 		Haptics.buzz(12)
 

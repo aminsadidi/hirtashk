@@ -1,20 +1,14 @@
-# SFX files
+# Sounds
 
-`Sfx.play(id)` loads `res://assets/audio/sfx/<id>.ogg` if the file exists and plays it on the `SFX` bus.
-A missing file is silently skipped. The current files are synthesized by `tools/make_sfx.py` (our own work, no samples); edit that script and re-run it to change a sound. Any outside sound must be CC0-style licensed and recorded in `docs/THIRD_PARTY.md`.
+`Sfx.play(id)` plays `<id>.ogg` on the `SFX` bus; `<id>_2.ogg` and `<id>_3.ogg` are other takes of the same sound
+(picked at random without repeating, or by step for rising chains: `Sfx.play("power_up", 2)`). A missing file is skipped silently.
+Big sounds duck the music, and a button that has its own sound cuts the generic tap.
 
-Expected files (short, under 1 s, mono OGG Vorbis):
+Music is in `assets/audio/music/` and is played by the `MusicPlayer` autoload: `menu` (Shur), `battle` + `battle_high`
+(Homayoun, 6/8; two layers in sync, the second fades in near the end or after a rajaz) and `boss` (Esfahan, 7/8). All loop seamlessly.
 
-| file | when |
-|---|---|
-| `card_place.ogg` | player drops a card on a location |
-| `card_reveal.ogg` | a card is revealed after end turn |
-| `power_up.ogg` | a card's power goes up |
-| `power_down.ogg` | a card's power goes down |
-| `destroy.ogg` | a card is destroyed |
-| `rajaz.ogg` | rajaz (stake doubled) |
-| `win.ogg` | match won |
-| `lose.ogg` | match lost |
-| `button.ogg` | button press |
-| `chest_shake.ogg` | each shake beat before a chest opens |
-| `chest_open.ogg` | chest lid bursts open |
+The hit of these sounds is not at the start, so start them early: `hero_*` 0.45 s, `match_found` 0.6 s, `tier_up` 0.8 s, `climax` 0.5 s.
+A new legendary card needs a `hero_<card id>.ogg` with its hit at 0.45 s and a colour in `EventAnimator.HERO_COLORS`.
+
+Rebuild (needs numpy, scipy, soundfile, ffmpeg): unpack the CC0 sources listed in `docs/THIRD_PARTY.md` as `tools/audio/bank.py` expects, then
+`bank.py`, `songs.py menu|battle|boss|win|lose`, `sfx.py 0 1`. Outside sounds must be CC0 and recorded in `docs/THIRD_PARTY.md`.

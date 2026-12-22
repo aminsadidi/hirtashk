@@ -35,9 +35,49 @@
 
 ## صداها
 
-| صدا | مسیر | سازنده | لایسنس |
-| --- | --- | --- | --- |
-| همه‌ی افکت‌های صوتی (کارت، رجز، برد و باخت، صندوق، دکمه) | `assets/audio/sfx/*.ogg` | ساخته‌ی خود پروژه با کد `tools/make_sfx.py` (سنتز از صفر: سیم زخمه‌ای شبیه سنتور و تار، دف، نویز؛ بدون هیچ نمونه‌ی صوتی بیرونی) | مال خود پروژه |
+همه‌ی آهنگ‌ها و افکت‌ها ساخته‌ی خود پروژه‌اند (آهنگ‌سازی و چیدمان در `tools/audio/`)، از ضبط سازها و صداهای واقعی با لایسنس **CC0 1.0** (دامنه‌ی عمومی: استفاده‌ی تجاری آزاد، بدون اجبار به نام بردن). هیچ صدای ساخته‌شده با هوش مصنوعی در بازی نیست.
 
-- برای ساختن دوباره: `python3 tools/make_sfx.py` (به numpy و ffmpeg با libvorbis نیاز دارد).
-- موسیقی هنوز نداریم. هر موسیقی بیرونی باید لایسنس CC0 یا تجاری آزاد داشته باشد و اینجا ثبت شود (قرارداد مایکت، بند مالکیت معنوی).
+| منبع | لایسنس | کجا |
+| --- | --- | --- |
+| VSCO 2 Community Edition (Versilian Studios) — https://versilian-studios.com/vsco-community/ | CC0 1.0 | زهی، برنجی، تیمپانی، هارپ، سنج، گونگ |
+| Versilian Community Sample Library (VCSL) — https://versilian-studios.com/vcsl/ | CC0 1.0 | طبل قاب‌دار (دف)، دارابوکا (تمبک)، سالتری (سنتور)، استرام‌استیک (تار)، رکوردر (نی) |
+| unsheath_sword.wav by Qat — https://freesound.org/people/Qat/sounds/107589/ | CC0 1.0 | افکت |
+| whoosh+boom.wav by Capashen — https://freesound.org/people/Capashen/sounds/118934/ | CC0 1.0 | افکت |
+| Arrow Release and Hit.wav by calvarychurchatlanta — https://freesound.org/people/calvarychurchatlanta/sounds/179996/ | CC0 1.0 | افکت |
+| Horse Gallop - Loopable.mp3 by HebronTheatre — https://freesound.org/people/HebronTheatre/sounds/197212/ | CC0 1.0 | افکت |
+| fire-whoosh.wav by hnhnh — https://freesound.org/people/hnhnh/sounds/244926/ | CC0 1.0 | افکت |
+| Santur Phrase I by nsmusic — https://freesound.org/people/nsmusic/sounds/258090/ | CC0 1.0 | ضربه‌ی سنتور در موسیقی و افکت‌ها |
+| Basic Fire Whoosh 2 by LookIMadeAThing — https://freesound.org/people/LookIMadeAThing/sounds/260555/ | CC0 1.0 | افکت |
+| Swing.mp3 by XxChr0nosxX — https://freesound.org/people/XxChr0nosxX/sounds/268227/ | CC0 1.0 | افکت |
+| raven call.ogg by adharca — https://freesound.org/people/adharca/sounds/275466/ | CC0 1.0 | افکت |
+| Unsheathed blade by deleted_user_2906614 — https://freesound.org/people/deleted_user_2906614/sounds/320521/ | CC0 1.0 | افکت |
+| arrow hitting target.wav by dleigh — https://freesound.org/people/dleigh/sounds/321129/ | CC0 1.0 | افکت |
+| tinfoil 05.wav by Anthousai — https://freesound.org/people/Anthousai/sounds/337524/ | CC0 1.0 | افکت |
+| Swish Single 4 by deleted_user_6479820 — https://freesound.org/people/deleted_user_6479820/sounds/393811/ | CC0 1.0 | افکت |
+| sound aluminum foil unroll tear wrap put down - homemade.wav by buzzatsea — https://freesound.org/people/buzzatsea/sounds/431219/ | CC0 1.0 | افکت |
+| Sword Hit by qubodup — https://freesound.org/people/qubodup/sounds/442769/ | CC0 1.0 | افکت |
+| cannon.mp3 by Kneeling — https://freesound.org/people/Kneeling/sounds/448002/ | CC0 1.0 | افکت |
+| big stone door suddenly slamming shut by PaceHeart — https://freesound.org/people/PaceHeart/sounds/465807/ | CC0 1.0 | افکت |
+| volley of arrows01.wav by mcaseydesign — https://freesound.org/people/mcaseydesign/sounds/474121/ | CC0 1.0 | افکت |
+| Bass Impact - Ki_01.mp3 by Kievinay — https://freesound.org/people/Kievinay/sounds/512389/ | CC0 1.0 | افکت |
+| purse_coin by cupido-1 — https://freesound.org/people/cupido-1/sounds/519645/ | CC0 1.0 | افکت |
+| Foley_Impact_Smash_Tiles_Stereo.wav by Nox_Sound — https://freesound.org/people/Nox_Sound/sounds/554367/ | CC0 1.0 | افکت |
+| Shuffling Through Gold Coins on a Soft Surface.wav by The_Frisbee_of_Peace — https://freesound.org/people/The_Frisbee_of_Peace/sounds/575584/ | CC0 1.0 | افکت |
+| SFX_STICKERRIPPER_foilBooms_04.wav by MrFossy — https://freesound.org/people/MrFossy/sounds/590363/ | CC0 1.0 | افکت |
+| Sword Contact (with swipe) by ultraaxvii — https://freesound.org/people/ultraaxvii/sounds/591155/ | CC0 1.0 | افکت |
+| Large Wings Flapping - Foley.wav by tothrec2 — https://freesound.org/people/tothrec2/sounds/596541/ | CC0 1.0 | افکت |
+| Big Lion Roar by _justMonke_ — https://freesound.org/people/_justMonke_/sounds/611721/ | CC0 1.0 | افکت |
+| 2022-01-14-crystal-bell-08.flac by arseniiv — https://freesound.org/people/arseniiv/sounds/614832/ | CC0 1.0 | افکت |
+| Card.wav by CaptainYulef — https://freesound.org/people/CaptainYulef/sounds/638697/ | CC0 1.0 | افکت |
+| bamboo1.wav by PercussionFiend — https://freesound.org/people/PercussionFiend/sounds/66220/ | CC0 1.0 | افکت |
+| Woodblock-soft.wav by hollandm — https://freesound.org/people/hollandm/sounds/692828/ | CC0 1.0 | افکت |
+| Eagle s.mp3 by GrayEpic — https://freesound.org/people/GrayEpic/sounds/697363/ | CC0 1.0 | افکت |
+| War Horn Dark Cinematic Sound Effect by anderson91santos — https://freesound.org/people/anderson91santos/sounds/714562/ | CC0 1.0 | افکت |
+| Paper Page Flip by OnlyOz — https://freesound.org/people/OnlyOz/sounds/828802/ | CC0 1.0 | افکت |
+| whoosh low by MeanRaccoon — https://freesound.org/people/MeanRaccoon/sounds/830856/ | CC0 1.0 | افکت |
+| flipCard.wav by Splashdust — https://freesound.org/people/Splashdust/sounds/84322/ | CC0 1.0 | افکت |
+| Gem Sparkle by Qvantor — https://freesound.org/people/Qvantor/sounds/878614/ | CC0 1.0 | افکت |
+
+- ضبط‌های Freesound «پیش‌نمایش hq» همان صفحه‌اند. لایسنس هرکدام از صفحه‌ی خودش خوانده شده است.
+- هر موسیقی یا صدای بیرونی دیگر باید لایسنس CC0 یا تجاری آزاد داشته باشد و اینجا ثبت شود (قرارداد مایکت، بند مالکیت معنوی).
+- خروجی پلن رایگان ElevenLabs مجوز تجاری روشن ندارد؛ در بازی نگذارید.

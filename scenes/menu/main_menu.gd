@@ -1361,6 +1361,7 @@ func _show_chest_popup() -> void:
 		Haptics.buzz(40)
 		Juice.burst(self, _chest_big, RewardArt.color_of(_opened_type))).set_delay(OPEN_SECONDS * 0.3)
 	if int(last_rewards["coins"]) > 0: # سکه‌ها می‌شمرند تا بالا
+		_chest_tween.tween_callback(Sfx.play.bind("coins"))
 		_chest_tween.tween_method(func(v: float) -> void:
 			_chest_coins.text = tr("CHESTS_COINS_FMT") % Fa.digits(roundi(v)), 0.0, float(last_rewards["coins"]), COUNT_SECONDS).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	if gems: # خبر کمیاب: زمرد با نور سبز رو می‌شود
@@ -1368,7 +1369,7 @@ func _show_chest_popup() -> void:
 			_chest_coins.text = _reward_amount()
 			Juice.flash_screen(self, RewardTile.GEM_COLOR, 0.25)
 			Juice.burst(self, _chest_big, RewardTile.GEM_COLOR)
-			Sfx.play("power_up")
+			Sfx.play("gem")
 			Haptics.buzz(45))
 		_chest_tween.tween_interval(COUNT_SECONDS)
 	for holder: Control in holders:
@@ -1437,7 +1438,7 @@ func _reveal_holder(holder: Control, animate: bool) -> void:
 	if animate:
 		card.scale = Vector2.ONE * REWARD_SCALE * 0.6
 		card.create_tween().tween_property(card, "scale", Vector2.ONE * REWARD_SCALE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		Sfx.play("card_reveal" if rank < 2 else "power_up")
+		Sfx.play("card_reveal" if rank < 2 else "reward" if rank == 2 else "legendary")
 		Haptics.buzz(10 + 10 * rank)
 		Juice.burst(self, card, RARITY_FX[rank])
 
@@ -1634,6 +1635,7 @@ func _on_daily_button() -> void:
 		return
 	PlayerData.save(save, save_path)
 	_claimed = true
+	Sfx.play("reward")
 	_daily_days.hide()
 	_grand_prize.hide()
 	_daily_result.text = _result_text(result)

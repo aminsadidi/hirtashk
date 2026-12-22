@@ -148,7 +148,7 @@ func _play_reveal(revealed: ShaderMaterial, name_fa: String) -> void:
 
 
 func _reveal_impact(tile: Control) -> void:
-	Sfx.play("card_reveal")
+	Sfx.play("card_slam")
 	Juice.burst(self, tile, DROP_GLOW)
 	Haptics.buzz(20)
 
@@ -226,10 +226,11 @@ func _pop_power(label: Label, up: bool) -> void:
 
 
 ## پایان مسابقه: نیمه‌ی برنده‌ی این سنگر (پایین = ما، بالا = حریف) طلایی یا سرخ روشن می‌شود و کاشی می‌کوبد.
-func show_verdict() -> void:
+func show_verdict(step: int = 0) -> int:
 	if _mine == _theirs:
-		return
+		return 0
 	var won: bool = _mine > _theirs
+	Sfx.play("verdict_win" if won else "verdict_lose", step)
 	var side: Control = player_side if won else opponent_side
 	var color: Color = WIN_GLOW if won else LOSS_GLOW
 	var style: StyleBoxFlat = StyleBoxFlat.new()
@@ -256,3 +257,4 @@ func show_verdict() -> void:
 	tween.parallel().tween_property(tile, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Juice.burst(self, tile, color)
 	Haptics.buzz(12)
+	return 1 if won else 0

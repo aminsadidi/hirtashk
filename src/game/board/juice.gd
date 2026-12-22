@@ -13,6 +13,9 @@ const FLASH_COLOR: Color = Color(1.0, 0.85, 0.45)
 ## جرقه‌ی دوم رو شدن کارت‌های رده‌ی بالا.
 const GOLD_COLOR: Color = Color(1.0, 0.68, 0.2)
 const BURST_AMOUNT: int = 36
+const WAVE_SIZE: float = 200.0
+const JOLT_REACH: float = 1100.0
+const JOLT_SPEED: float = 5200.0
 const BANNER_COLOR: Color = Color(1.0, 0.8, 0.38)
 const BANNER_HOLD: float = 0.7
 
@@ -30,18 +33,19 @@ static func delta_text(delta: int) -> String:
 
 
 ## host چند بار به‌سرعت جابه‌جا می‌شود و سر جایش برمی‌گردد (با «جلوه‌های سبک» خاموش است).
-static func shake(host: Control) -> void:
+static func shake(host: Control, strength: float = 1.0) -> void:
 	if SettingsStore.light():
 		return
 	var home: Vector2 = host.get_meta("shake_home", host.position)
 	host.set_meta("shake_home", home) # لرزش‌های هم‌پوشان به همان جا برمی‌گردند
 	var tween: Tween = host.create_tween()
-	var steps: int = 4
+	var steps: int = 4 if strength <= 1.0 else 7 # لرزش سنگین بیشتر هم طول می‌کشد
+	var seconds: float = SHAKE_SECONDS * steps / 4.0
 	for i: int in steps:
 		var fade: float = 1.0 - float(i) / steps
-		var offset: Vector2 = Vector2(SHAKE_PIXELS * fade * (1 if i % 2 == 0 else -1), SHAKE_PIXELS * 0.5 * fade)
-		tween.tween_property(host, "position", home + offset, SHAKE_SECONDS / (steps + 1))
-	tween.tween_property(host, "position", home, SHAKE_SECONDS / (steps + 1))
+		var offset: Vector2 = Vector2(SHAKE_PIXELS * fade * (1 if i % 2 == 0 else -1), SHAKE_PIXELS * 0.5 * fade) * strength
+		tween.tween_property(host, "position", home + offset, seconds / (steps + 1))
+	tween.tween_property(host, "position", home, seconds / (steps + 1))
 
 
 ## بالای کارت عدد تغییر قدرت می‌آید، بالا می‌رود و محو می‌شود. delta = ۰ کاری نمی‌کند.
@@ -71,14 +75,14 @@ static func float_number(host: Control, card: Control, delta: int) -> Label:
 
 
 ## حلقه‌ی برق طلایی دور کارت که بزرگ و محو می‌شود (لحظه‌ی رو شدن).
-static func flash_ring(host: Control, card: Control) -> void:
+static func flash_ring(host: Control, card: Control, color: Color = FLASH_COLOR) -> void:
 	var ring: Panel = Panel.new()
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.draw_center = false
 	style.set_border_width_all(5)
-	style.border_color = FLASH_COLOR
+	style.border_color = color
 	style.set_corner_radius_all(60)
-	style.shadow_color = Color(FLASH_COLOR, 0.8)
+	style.shadow_color = Color(color, 0.8)
 	style.shadow_size = 18
 	ring.add_theme_stylebox_override("panel", style)
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -126,6 +130,64 @@ static func burst(host: Control, card: Control, color: Color = FLASH_COLOR) -> v
 	sparks.global_position = card.global_position + extent
 	sparks.emitting = true
 	sparks.finished.connect(sparks.queue_free)
+
+
+## پرده‌ی تیره‌ی کوتاه پشت کارتی که وارد می‌شود (z کمتر از کارتِ بالا رفته): تند می‌آید، seconds می‌ماند و محو می‌شود.
+static func veil(host: Control, z: int, strength: float, seconds: float) -> void:
+	var dark: ColorRect = ColorRect.new()
+	dark.color = Color(0.02, 0.01, 0.07, 0.0)
+	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dark.z_index = z
+	host.add_child(dark)
+	dark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var tween: Tween = dark.create_tween()
+	tween.tween_property(dark, "color:a", strength, 0.16)
+	tween.tween_interval(maxf(0.0, seconds - 0.16))
+	tween.tween_property(dark, "color:a", 0.0, 0.3)
+	tween.tween_callback(dark.queue_free)
+
+
+## موج ضربه: سه حلقه‌ی گرد که پشت سر هم از وسط کارت باز می‌شوند.
+static func shockwave(host: Control, card: Control, color: Color) -> void:
+	var center: Vector2 = card.get_global_transform() * (card.size * 0.5)
+	for i: int in 3:
+		var ring: Panel = Panel.new()
+		var style: StyleBoxFlat = StyleBoxFlat.new()
+		style.draw_center = false
+		style.set_border_width_all(7 - i * 2)
+		style.border_color = color.lightened(0.45 - 0.2 * i)
+		style.set_corner_radius_all(int(WAVE_SIZE))
+		style.corner_detail = 20
+		style.shadow_color = Color(color, 0.55)
+		style.shadow_size = 12
+		ring.add_theme_stylebox_override("panel", style)
+		ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ring.z_index = 54
+		host.add_child(ring)
+		ring.size = Vector2(WAVE_SIZE, WAVE_SIZE)
+		ring.pivot_offset = ring.size * 0.5
+		ring.global_position = center - ring.pivot_offset
+		ring.scale = Vector2(0.25, 0.25)
+		ring.modulate.a = 0.0
+		var tween: Tween = ring.create_tween()
+		tween.tween_interval(0.07 * i)
+		tween.tween_property(ring, "modulate:a", 1.0, 0.03)
+		tween.tween_property(ring, "scale", Vector2.ONE * (3.4 - 0.7 * i), 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(ring, "modulate:a", 0.0, 0.55).set_ease(Tween.EASE_IN)
+		tween.tween_callback(ring.queue_free)
+
+
+## کارت‌های دیگر از ضربه کمی می‌پرند؛ نزدیک‌ترها زودتر و بیشتر.
+static func jolt(card: Control, from: Vector2) -> void:
+	if SettingsStore.light() or card.scale != Vector2.ONE:
+		return
+	var distance: float = card.global_position.distance_to(from)
+	var kick: float = clampf(1.0 - distance / JOLT_REACH, 0.15, 1.0)
+	card.pivot_offset = card.size / 2.0
+	var tween: Tween = card.create_tween()
+	tween.tween_interval(distance / JOLT_SPEED)
+	tween.tween_property(card, "scale", Vector2.ONE * (1.0 + 0.12 * kick), 0.07).set_ease(Tween.EASE_OUT)
+	tween.tween_property(card, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## روشن شدن کوتاه کل صفحه (ضربه‌ی نور).
