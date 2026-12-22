@@ -2,13 +2,16 @@ class_name LeaderboardScreen
 extends SubScreen
 ## «جدول هفته»: ۵۰ نفر اول رتبه‌بندی هفتگی و ردیف خود بازیکن، از سرور. بدون اینترنت پیام آفلاین می‌دهد.
 
-const ACCOUNT_SCENE: String = "res://scenes/menu/account_screen.tscn"
 const ME_COLOR: Color = Color(1, 0.84, 0.45)
 const COLUMN_WIDTHS: Array[int] = [90, 0, 120, 90]
 const RETRY_SIZE: Vector2 = Vector2(280, 84)
 
 ## تست‌ها قبل از add_child یک کلاینت با انتقال جعلی می‌دهند.
 var client: OnlineClient
+## صفحه‌ای که دکمه‌ی برگشت به آن می‌رود؛ «حساب من» پیش از باز کردن عوضش می‌کند.
+static var back_scene: String = SubScreen.MAIN_MENU_SCENE
+var save_path: String = ""
+var card: LeagueCard
 
 @onready var _week: Label = %WeekLabel
 @onready var _status: Label = %StatusLabel
@@ -34,6 +37,12 @@ func _ready() -> void:
 	if client == null:
 		client = OnlineClient.new()
 		add_child(client)
+	card = LeagueCard.new()
+	($Column/Ornament as Control).add_sibling(card)
+	card.claim_button.pressed.connect(claim)
+	client.load_account()
+	_refresh_card()
+	client.profile_updated.connect(_refresh_card)
 	client.welcomed.connect(_on_welcomed)
 	client.leaderboard_received.connect(show_board)
 	client.connection_failed.connect(_offline)
@@ -44,6 +53,22 @@ func _ready() -> void:
 	else:
 		client.connect_to_server()
 	UiMotion.play_intro([%Title, _back_button])
+
+
+func _refresh_card() -> void:
+	card.show_profile(client.account.profile, PlayerData.load(save_path).missions, GameClock.now())
+
+
+## جایزه‌ی فصل گذشته، یک بار برای هر فصل.
+func claim() -> void:
+	var data: SaveData = PlayerData.load(save_path)
+	var prize: Dictionary = League.pay(client.account.profile, data.missions, data.player)
+	if prize.is_empty() or PlayerData.save(data, save_path) != OK:
+		return
+	Sfx.play("gem" if int(prize["rank"]["gems"]) > 0 else "coin")
+	Juice.burst(self, card.medal, LeagueCard.GOLD)
+	Juice.toast(self, LeagueCard.prize_text(prize["rank"]), LeagueCard.GOLD, 0.0)
+	_refresh_card()
 
 
 func _offline() -> void:
@@ -153,4 +178,7 @@ func _fill_row(row: HBoxContainer, cells: Array, highlight: bool) -> void:
 func go_back() -> void:
 	if is_instance_valid(client):
 		client.disconnect_from_server()
-	ScreenTransition.go(get_tree(), ACCOUNT_SCENE)
+	Sfx.play("back")
+	var target: String = back_scene
+	back_scene = MAIN_MENU_SCENE
+	ScreenTransition.go(get_tree(), target)

@@ -35,6 +35,8 @@ signal restore_received(blob: Variant, at: int)
 signal leaderboard_received(msg: Dictionary)
 ## پاسخ verify_purchase (docs/online-protocol.md).
 signal purchase_verified(msg: Dictionary)
+## نبرد امتیازی تمام شد و پروفایل تازه رسید.
+signal rated(profile: Dictionary)
 ## حریف قطع شد (connected=false) یا برگشت؛ فقط وسط مسابقه.
 signal opponent_status(connected: bool, grace_ms: int)
 ## سرور اعتبارنامه‌ی ذخیره‌شده را نشناخت و پروفایل تازه ساخت (پروفایل قبلی در account.prev_pid می‌ماند).
@@ -264,6 +266,9 @@ func handle_text(text: String) -> void:
 	match String(msg["t"]):
 		"welcome":
 			_on_welcome(msg)
+		"profile":
+			_store_profile(msg)
+			rated.emit(account.profile)
 		"recovery":
 			recovery_received.emit(str(msg.get("code", "")))
 		"recovered":

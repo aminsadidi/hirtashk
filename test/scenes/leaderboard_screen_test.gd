@@ -62,7 +62,7 @@ func test_renders_top_and_highlights_me() -> void:
 	assert_bool(mine.has_theme_color_override("font_color")).is_true()
 	assert_bool(other.has_theme_color_override("font_color")).is_false()
 	assert_str((_screen.find_child("MeLabel", true, false) as Label).text).is_equal("رتبه‌ی تو: ۲، امتیاز ۱۱۰۰، ۴ برد")
-	assert_str((_screen.find_child("WeekLabel", true, false) as Label).text).is_equal("هفته‌ی ۵۱ سال ۲۰۲۶")
+	assert_str((_screen.find_child("WeekLabel", true, false) as Label).text).is_equal("جدول هفته‌ی ۵۱ سال ۲۰۲۶")
 	assert_bool((_screen.get("_podium") as Control).visible).is_false()
 
 
@@ -120,3 +120,23 @@ func test_old_version_error_offers_no_retry() -> void:
 	_fake.inbox.append('{"t":"error","code":"bad_version","msg":"x"}')
 	_client._process(0.1)
 	assert_bool((_screen.find_child("RetryButton", true, false) as Button).visible).is_false()
+
+
+func test_season_prize_is_claimed_once() -> void:
+	const SAVE: String = "user://league_test_save.json"
+	_open()
+	_screen.save_path = SAVE
+	_client._process(0.1)
+	_fake.inbox.append('{"t":"welcome","v":1,"secret":"aabbccddaabbccddaabbccddaabbccdd","profile":{"pid":"abc123def456","name":"پهلوان ۱۲۳۴","rating":1120,"peak":1180,"season":"1405-10","season_games":2,"last_season":{"season":"1405-09","league":"silver"},"wins":0,"losses":0,"draws":0}}')
+	_client._process(0.1)
+	var before: Profile = PlayerData.load(SAVE).player
+	assert_bool(_screen.card.claim_button.visible).is_true()
+	_screen.card.claim_button.pressed.emit()
+	assert_bool(_screen.card.claim_button.visible).is_false()
+	_screen.claim()
+	var after: Profile = PlayerData.load(SAVE).player
+	assert_int(after.collection.coins - before.collection.coins).is_equal(120)
+	assert_int(after.gems - before.gems).is_equal(2)
+	for suffix: String in ["", ".bak", ".tmp"]:
+		if FileAccess.file_exists(SAVE + suffix):
+			DirAccess.remove_absolute(SAVE + suffix)

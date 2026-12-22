@@ -318,3 +318,13 @@ func test_messages_after_close_are_ignored() -> void:
 	next.turn = 3
 	_client.handle_text(JSON.stringify({"t": "turn", "view": OnlineHelper.view_of(next), "events": [], "deadline_ms": 25000}))
 	assert_int(_session.state.turn).is_equal(1)
+
+
+func test_rated_match_reports_the_new_rating() -> void:
+	var before: Dictionary = {"name": "x", "rating": 1000}
+	_client.account.profile = before
+	var s: OnlineSession = OnlineSession.from_start(_client, JSON.parse_string(OnlineHelper.start_msg(_offline.state)))
+	var hits: Array[int] = [0]
+	s.rating_changed.connect(func() -> void: hits[0] += 1)
+	_client.handle_text('{"t":"profile","profile":{"pid":"abc123def456","name":"x","rating":1016,"wins":1,"losses":0,"draws":0}}')
+	assert_array([s.rating_before, s.rating_after, hits[0]]).is_equal([1000, 1016, 1])

@@ -468,6 +468,41 @@ def emerald(loc=(0, 0, 0), rot=(0, 0, 0), size=1.0):
         put(o, loc, rot, size)
 
 
+def league(name):
+    """مدال رده‌های لیگ؛ هر رده پرآرایه‌تر از رده‌ی پیش."""
+    metal, dark, stone = {
+        "league_clay": (mat((0.55, 0.2, 0.1), 0.6, 0.0, bump=0.25, bump_scale=30), (0.16, 0.05, 0.025), None),
+        "league_copper": (mat((0.95, 0.4, 0.2), 0.26, 1.0), (0.1, 0.025, 0.012), (1.0, 0.36, 0.03)),
+        "league_silver": (mat((0.86, 0.89, 0.96), 0.2, 1.0), (0.03, 0.05, 0.1), (0.35, 0.75, 1.0)),
+        "league_gold": (gold(0.22), (0.12, 0.008, 0.015), (0.95, 0.01, 0.06)),
+        "league_lapis": (gold(0.22), (0.004, 0.012, 0.2), (0.04, 0.2, 1.0)),
+        "league_simorgh": (gold(0.2), (0.0, 0.07, 0.08), (0.0, 0.8, 0.7)),
+    }[name]
+    enamel = mat(dark, 0.55, 0.0)
+    level = ["clay", "copper", "silver", "gold", "lapis", "simorgh"].index(name.split("_")[1])
+    if level == 5:  # دو بال گشوده پشت مدال
+        for side in (1, -1):
+            for row, (count, length, width, y) in enumerate([(8, 0.62, 0.075, 0.08), (7, 0.42, 0.065, 0.03)]):
+                for i in range(count):
+                    t = i / (count - 1)
+                    feather(0.34 + 0.2 * t, -0.22 + 0.5 * t, length * (0.75 + 0.25 * t), width, -42 + 100 * t, y - 0.004 * i, metal if row == 0 else mat((0.0, 0.5, 0.48), 0.25, 0.6), side)
+    if level >= 3:  # پرتوهای پشت
+        facet_star(16 if level > 3 else 12, 0.74, 0.5, 0.05, 0.05, metal, math.pi / 16 if level > 3 else 0.0)
+    relief(star_pts(8, 0.62, 0.475), 0.0, 0.07, metal, 0.045)  # لبه‌ی پهن، تا قاب نور بگیرد
+    relief(star_pts(8, 0.575, 0.44), -0.05, 0.035, metal, 0.02)
+    relief(star_pts(8, 0.52, 0.398), -0.075, 0.018, enamel, 0.006)
+    if level >= 2:
+        torus(0.4, 0.022, (0, -0.09, 0), metal, (90, 0, 0))
+    if level >= 4:
+        for i in range(8):
+            a = math.tau * i / 8
+            ball(0.032, (0.455 * math.sin(a), -0.1, 0.455 * math.cos(a)), metal)
+    facet_star(8, 0.36, 0.17 if level < 3 else 0.2, -0.09, 0.07, metal)
+    if stone:
+        relief(star_pts(8, 0.2, 0.153), -0.14, 0.03, metal, 0.008)
+        gem(0.15, -0.165, stone)
+
+
 for name in NAMES:
     kind = name.split("_")[0]
     if kind == "pack":
@@ -494,6 +529,12 @@ for name in NAMES:
     elif kind == "cards":
         s = reset(0.62, 2.35, 4)
         cards()
+    elif kind == "league":
+        s = reset(0, 1.95 if name.endswith("simorgh") else 1.6, 0)
+        s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.7
+        light((-1.6, -5, 2.4), 170, (1, 0.96, 0.9), 1.6)
+        light((2.2, -4, -1.8), 60, (0.75, 0.8, 1), 1.6)
+        league(name)
     elif kind == "gem":
         s = reset(0, 1.55, 0)
         s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.8
