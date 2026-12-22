@@ -19,8 +19,8 @@ const ALREADY_OWNED_CODE: int = 7
 const PRODUCTS: Dictionary = {
 	COINS_SMALL: {"name": "SHOP_NAME_COINS_SMALL", "coins": 100, "chest": "", "consumable": true},
 	COINS_LARGE: {"name": "SHOP_NAME_COINS_LARGE", "coins": 600, "chest": "", "consumable": true},
-	GOLD_CHEST: {"name": "SHOP_NAME_GOLD_CHEST", "coins": 0, "chest": "gold", "consumable": true},
-	STARTER_PACK: {"name": "SHOP_NAME_STARTER_PACK", "coins": 300, "chest": "silver", "consumable": false},
+	GOLD_CHEST: {"name": "SHOP_NAME_GOLD_CHEST", "coins": 0, "chest": "pack_l", "consumable": true},
+	STARTER_PACK: {"name": "SHOP_NAME_STARTER_PACK", "coins": 300, "chest": "pack_m", "consumable": false},
 }
 
 var backend: StoreBackend

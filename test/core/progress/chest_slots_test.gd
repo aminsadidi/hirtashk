@@ -5,14 +5,14 @@ extends GdUnitTestSuite
 func test_add_until_full() -> void:
 	var s: ChestSlots = ChestSlots.new()
 	for i: int in 4:
-		assert_bool(s.add("wood")).is_true()
+		assert_bool(s.add("pack_s")).is_true()
 	assert_bool(s.is_full()).is_true()
-	assert_bool(s.add("gold")).is_false()
+	assert_bool(s.add("pack_l")).is_false()
 
 
 func test_unlock_lifecycle() -> void:
 	var s: ChestSlots = ChestSlots.new()
-	s.add("wood")
+	s.add("pack_s")
 	assert_str(s.status(0, 100)).is_equal("locked")
 	assert_str(s.start_unlock(0, 1000)).is_equal("")
 	assert_str(s.status(0, 1899)).is_equal("unlocking")
@@ -25,8 +25,8 @@ func test_unlock_lifecycle() -> void:
 
 func test_busy_and_not_locked() -> void:
 	var s: ChestSlots = ChestSlots.new()
-	s.add("silver")
-	s.add("gold")
+	s.add("pouch_m")
+	s.add("pack_l")
 	assert_str(s.start_unlock(0, 0)).is_equal("")
 	assert_str(s.start_unlock(1, 10)).is_equal("busy")
 	assert_str(s.start_unlock(0, 10)).is_equal("busy")
@@ -36,8 +36,8 @@ func test_busy_and_not_locked() -> void:
 
 func test_take_and_round_trip() -> void:
 	var s: ChestSlots = ChestSlots.new()
-	s.add("wood")
-	s.add("gold")
+	s.add("pack_s")
+	s.add("pack_l")
 	s.start_unlock(1, 50)
 	s.take(0)
 	var r: ChestSlots = ChestSlots.from_dict(s.to_dict())

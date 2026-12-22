@@ -13,23 +13,23 @@ func after_test() -> void:
 
 func test_chest_not_locked_for_years_after_clock_jumped_forward_then_back() -> void:
 	var s: ChestSlots = ChestSlots.new()
-	s.add("wood")
+	s.add("pack_s")
 	var future: int = 2000000000
 	assert_str(s.start_unlock(0, future)).is_equal("")
 	var now: int = 1700000000 # ساعت درست شد
-	assert_int(s.seconds_left(0, now)).is_equal(ChestSlots.UNLOCK_SECONDS["wood"])
+	assert_int(s.seconds_left(0, now)).is_equal(ChestSlots.UNLOCK_SECONDS["pack_s"])
 	assert_str(s.status(0, now)).is_equal("unlocking")
-	assert_str(s.status(0, now + ChestSlots.UNLOCK_SECONDS["wood"])).is_equal("ready")
+	assert_str(s.status(0, now + ChestSlots.UNLOCK_SECONDS["pack_s"])).is_equal("ready")
 
 
 func test_chest_busy_check_uses_clamped_time() -> void:
 	var s: ChestSlots = ChestSlots.new()
-	s.add("wood")
-	s.add("wood")
+	s.add("pack_s")
+	s.add("pack_s")
 	s.start_unlock(0, 2000000000)
 	var now: int = 1700000000
 	s.status(0, now) # رندر صفحه
-	assert_str(s.start_unlock(1, now + ChestSlots.UNLOCK_SECONDS["wood"])).is_equal("")
+	assert_str(s.start_unlock(1, now + ChestSlots.UNLOCK_SECONDS["pack_s"])).is_equal("")
 
 
 func test_missions_survive_clock_moving_back() -> void:

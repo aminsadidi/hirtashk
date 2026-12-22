@@ -29,21 +29,18 @@ CARD_RARITY_LEGENDARY,افسانه‌ای
 CARD_RARITY_RARE,کمیاب
 CHESTS_COINS_FMT,%s سکه
 CHESTS_EMPTY,خالی
-CHESTS_EMPTY_HINT,با برد در بازی صندوق می‌گیری
+CHESTS_EMPTY_HINT,با هر برد یک بسته‌ی کارت یا کیسه‌ی زر می‌گیری
 CHESTS_GREAT,عالی!
 CHESTS_LOCKED,قفل
-CHESTS_WAITING,قفل، پس از صندوقِ در حال باز شدن
-CHESTS_NAME_FMT,صندوق %s
+CHESTS_WAITING,قفل، پس از جایزه‌ی در حال باز شدن
+CHESTS_NAME_FMT,%s
 CHESTS_NEW,جدید!
 CHESTS_OPEN,باز کن
 CHESTS_OPENING_FMT,در حال باز شدن %s
 CHESTS_READY,آماده
 CHESTS_REWARDS,جایزه‌ها
 CHESTS_START_OPEN,بازگشایی
-CHESTS_TITLE,صندوق‌ها
-CHEST_GOLD,طلایی
-CHEST_SILVER,نقره‌ای
-CHEST_WOOD,چوبی
+CHESTS_TITLE,جایزه‌ها
 COLLECTION_CELL_FMT,سطح %s  ·  %s
 COLLECTION_CELL_READY_FMT,ارتقا!  ·  سطح %s
 COLLECTION_COINS_FMT,سکه: %s
@@ -92,7 +89,7 @@ FARMAN_HINT_GRAVE,یک کارت نابودشده را انتخاب کن
 FARMAN_HINT_LOCATION,سنگر مقصد را انتخاب کن
 FARMAN_READY,فرمان آماده
 FARMAN_USED,فرمان استفاده شد
-MENU_CHESTS,صندوق‌ها
+MENU_CHESTS,جایزه‌ها
 MENU_COLLECTION,مجموعه
 MENU_CONTACT,تماس با ما
 MENU_EVENT_FMT,رویداد هفته: %s — جایزه‌ی برد %s سکه
@@ -110,7 +107,7 @@ MISSIONS_CLAIM_FMT,بگیر: %s سکه
 MISSIONS_REFRESH_FMT,تازه شدن در %s
 MISSIONS_TITLE,مأموریت‌های روزانه
 RESULT_AGAIN,دوباره
-RESULT_CHEST_FMT,صندوق %s گرفتی!
+RESULT_CHEST_FMT,%s گرفتی!
 RESULT_CHEST_GO,برای دیدنش بزن
 RESULT_DRAW,مساوی
 RESULT_LOSS,شکست
@@ -139,11 +136,11 @@ SETTINGS_MUSIC,موسیقی
 SETTINGS_SFX,صداها
 SETTINGS_TITLE,تنظیمات
 SHOP_COINS_FMT,سکه‌ها: %s
-SHOP_CONTENT_CHEST_FMT,صندوق %s
+SHOP_CONTENT_CHEST_FMT,%s
 SHOP_CONTENT_COINS_FMT,%s سکه
 SHOP_NAME_COINS_LARGE,۶۰۰ سکه
 SHOP_NAME_COINS_SMALL,۱۰۰ سکه
-SHOP_NAME_GOLD_CHEST,صندوق طلایی
+SHOP_NAME_GOLD_CHEST,بسته‌ی سیمرغ
 SHOP_NAME_STARTER_PACK,بسته‌ی شروع
 SHOP_NO_PRICE,—
 SHOP_ONCE,فقط یک‌بار
@@ -151,7 +148,7 @@ SHOP_OWNED,خریداری شد
 SHOP_RESTORE,بازیابی خریدها
 SHOP_STATUS_CANCELLED,لغو شد
 SHOP_STATUS_FAILED,خرید انجام نشد
-SHOP_STATUS_FULL,جای خالی برای صندوق نداری؛ اول یکی را باز کن
+SHOP_STATUS_FULL,جای خالی برای جایزه نداری؛ اول یکی را باز کن
 SHOP_STATUS_NOTHING_TO_RESTORE,خریدی برای بازیابی پیدا نشد
 SHOP_STATUS_OWNED,این بسته را قبلاً خریده‌ای
 SHOP_STATUS_PURCHASING,در حال خرید…
@@ -242,11 +239,10 @@ BOARD_DROP_INVALID,این کارت را نمی‌شود اینجا گذاشت.
 DAILY_TITLE,جایزه‌ی ورود روزانه
 DAILY_DAY_FMT,روز %s
 DAILY_COINS_FMT,%s سکه
-DAILY_CHEST_FMT,صندوق %s
 DAILY_CLAIM,دریافت
 DAILY_GOT_COINS_FMT,%s سکه گرفتی!
-DAILY_GOT_CHEST_FMT,صندوق %s گرفتی!
-DAILY_CHEST_FULL_FMT,جای خالی برای صندوق نبود؛ به‌جایش %s سکه گرفتی!
+DAILY_GOT_CHEST_FMT,%s گرفتی!
+DAILY_CHEST_FULL_FMT,جای خالی برای بسته نبود؛ به‌جایش %s سکه گرفتی!
 BOARD_OPPONENT_RATED_FMT,%s، امتیاز %s
 MENU_ACCOUNT,حساب من
 ACCOUNT_TITLE,حساب من
@@ -329,9 +325,9 @@ HOME_EVENT_NONE_HINT,رویداد بعدی به‌زودی اعلام می‌ش�
 HOME_EVENT_TOAST_FMT,رویداد هفته: %s
 HOME_MISSIONS_TITLE,مأموریت‌های روزانه
 HOME_CHEST_EMPTY,خالی
-HOME_CHEST_EMPTY_TOAST,جایگاه خالی است؛ با هر برد یک صندوق می‌گیری
-HOME_CHEST_BUSY,صندوق دیگری در حال باز شدن است
-HOME_CHEST_STARTED,باز شدن صندوق شروع شد
+HOME_CHEST_EMPTY_TOAST,با هر برد یک بسته‌ی کارت یا کیسه‌ی زر می‌گیری
+HOME_CHEST_BUSY,جایزه‌ی دیگری در حال باز شدن است
+HOME_CHEST_STARTED,شمارش باز شدن شروع شد
 HOME_CHEST_LEFT_FMT,%s تا باز شدن مانده
 HOME_CHEST_LOCKED,قفل‌شده
 HOME_CHEST_READY,باز کن!
@@ -349,10 +345,22 @@ COLLECTION_SORT_COST,هزینه
 COLLECTION_LOCKED_CELL,قفل‌شده
 COLLECTION_LOCKED_NAME_FMT,%s  (قفل‌شده)
 COLLECTION_LOCKED_NOT_IN_DECK,تا به‌دستش نیاوری در دسته جا نمی‌گیرد
-COLLECTION_HOW_TO_GET_FMT,"هنوز این کارت را نداری. از صندوق‌های جایزه‌ی برد در می‌آید؛ شانس کارت %s در هر بار باز کردن صندوق ٪%s است."
-COLLECTION_PITY_FMT,"اگر %s صندوق پشت‌سرهم افسانه‌ای نیاید، صندوق بعدی افسانه‌ای دارد."
+COLLECTION_HOW_TO_GET_FMT,"هنوز این کارت را نداری. از بسته‌های کارت در می‌آید؛ شانس رده‌ی %s برای هر کارتِ داخل بسته ٪%s است."
+COLLECTION_PITY_FMT,"اگر %s بسته پشت‌سرهم افسانه‌ای نیاید، بسته‌ی بعدی افسانه‌ای دارد."
 COLLECTION_DECK_HINT_FULL,برای عوض کردن: اول یک کارت از دسته بردار
 COLLECTION_DECK_HINT_FMT,"%s کارت دیگر به دسته اضافه کن"
 FARMAN_WHEN,"فرمان فقط یک بار در هر بازی و رایگان است. هر نوبت می‌توانی بزنی؛ اثرش بعد از رو شدن کارت‌های همان نوبت اجرا می‌شود و کارت‌های همان نوبتت هم شامل می‌شوند."
 FARMAN_QUEUED_HINT,"فرمان ثبت شد و با پایان نوبت اجرا می‌شود. برای برداشتنش دکمه را دوباره بزن."
 >>>>>>> task/bug-list
+HOME_MISSIONS_SHORT,مأموریت‌ها
+HOME_EVENT_TITLE,رویداد هفته
+HOME_EVENT_BONUS_FMT,هر برد %s سکه جایزه
+HOME_BATTLE_SUB_FMT,فصل %s، خوان %s
+HOME_BATTLE_SUB_DONE,همه‌ی خوان‌ها را فتح کردی
+HOME_BATTLE_SUB_OFFLINE,بدون اینترنت، هر وقت خواستی
+HOME_BATTLE_SUB_ONLINE,رقابت با بازیکن‌های واقعی
+REWARD_PACK_S,بسته‌ی پهلوان
+REWARD_PACK_M,بسته‌ی شاهان
+REWARD_PACK_L,بسته‌ی سیمرغ
+REWARD_POUCH_S,کیسه‌ی سکه
+REWARD_POUCH_M,کیسه‌ی زر

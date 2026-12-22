@@ -16,7 +16,6 @@ const REASONS: Dictionary = {
 	"draw": "RESULT_REASON_DRAW",
 	"retreat": "RESULT_REASON_RETREAT",
 }
-const CHEST_NAMES: Dictionary = {"wood": "CHEST_WOOD", "silver": "CHEST_SILVER", "gold": "CHEST_GOLD"}
 ## رنگ پرتو و عنوان هر نتیجه، و اینکه پرتو بچرخد یا نه.
 const MOODS: Dictionary = {
 	"win": [Color(1.0, 0.8, 0.35), 1.0],
@@ -245,10 +244,10 @@ func _confetti() -> void:
 
 ## اگر صندوقی افتاده (type = wood / silver / gold) پیامش با یک جهش کوچک نشان داده می‌شود؛ "" یعنی هیچ.
 func show_chest(type: String) -> void:
-	if not CHEST_NAMES.has(type):
+	if not RewardArt.is_known(type):
 		_chest.hide()
 		return
-	_chest.text = tr("RESULT_CHEST_FMT") % tr(CHEST_NAMES[type]) + "\n" + tr("RESULT_CHEST_GO")
+	_chest.text = tr("RESULT_CHEST_FMT") % RewardArt.title(type) + "\n" + tr("RESULT_CHEST_GO")
 	_chest.mouse_filter = Control.MOUSE_FILTER_STOP
 	_chest.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	if not _chest.gui_input.is_connected(_on_chest_input):
@@ -270,15 +269,15 @@ func _on_chest_input(event: InputEvent) -> void:
 
 ## صندوق شیدری آماده‌ی باز شدن بالای پیام صندوق.
 func _show_chest_art(type: String) -> void:
-	var art: ColorRect = _chest.get_node_or_null("Art") as ColorRect
+	var art: RewardArt = _chest.get_node_or_null("Art") as RewardArt
 	if art == null:
-		art = ChestLook.make(CHEST_ART_SIZE)
+		art = RewardArt.make(CHEST_ART_SIZE)
 		art.name = "Art"
 		_chest.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		_chest.custom_minimum_size.y = CHEST_ART_SIZE.y + CHEST_TEXT_ROOM # دو سطر: نام صندوق و «بزن»
 		_chest.add_child(art)
 		_chest.resized.connect(func() -> void: art.position = Vector2((_chest.size.x - CHEST_ART_SIZE.x) / 2.0, 0.0))
-	ChestLook.style(art, type, "ready")
+	art.show_reward(type, "ready")
 
 
 ## ردیف هر سنگر: کاشی کوچک منظره‌ی سنگر و «نام: تو N، حریف M» به رنگ برنده.

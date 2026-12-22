@@ -42,10 +42,15 @@ func _add_plaque() -> void:
 	add_child(_plaque)
 	_plaque.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	resized.connect(func() -> void: mat.set_shader_parameter("box", size))
-	for st: String in ["normal", "hover", "pressed"]:
+	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var style: StyleBox = get_theme_stylebox(st).duplicate()
 		if style is StyleBoxFlat:
 			(style as StyleBoxFlat).bg_color.a = 0.0
+		else: # لوح تم زیر لوح خودش دیده نشود؛ فقط حاشیه‌های درونی می‌ماند
+			var blank: StyleBoxEmpty = StyleBoxEmpty.new()
+			for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+				blank.set_content_margin(side, style.get_content_margin(side))
+			style = blank
 		add_theme_stylebox_override(st, style)
 
 

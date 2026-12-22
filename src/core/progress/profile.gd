@@ -4,7 +4,8 @@ extends RefCounted
 
 const STARTER: Array[String] = ["kaveh", "rakhsh", "esfandiyar", "rostam", "parsi_archer", "javidan",
 	"shah_abbas", "dariush", "chapar", "sattar_khan", "amir_kabir", "topchi"]
-const CYCLE: Array[String] = ["wood", "wood", "silver", "wood", "wood", "silver", "wood", "gold", "wood", "silver", "wood", "silver"]
+## کارت و سکه یکی در میان؛ زمان‌ها همان چرخه‌ی قدیم (۷ کوچک، ۴ متوسط، ۱ بزرگ).
+const CYCLE: Array[String] = ["pack_s", "pouch_s", "pack_m", "pouch_s", "pack_s", "pouch_m", "pack_s", "pack_l", "pouch_s", "pack_m", "pack_s", "pouch_m"]
 
 var db: ContentDb  # داده‌ی بازی؛ ذخیره نمی‌شود
 var collection: Collection = Collection.new()

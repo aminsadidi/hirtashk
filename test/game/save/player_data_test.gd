@@ -90,9 +90,9 @@ func test_player_deck_uses_saved_when_valid_else_default() -> void:
 func test_win_drops_a_chest_and_loss_does_not() -> void:
 	assert_str(PlayerData.on_match_end(false)).is_equal("")
 	assert_bool(FileAccess.file_exists(PATH)).is_false()
-	assert_str(PlayerData.on_match_end(true)).is_equal("wood")
+	assert_str(PlayerData.on_match_end(true)).is_equal("pack_s")
 	var d: SaveData = PlayerData.load()
-	assert_str(d.player.chests.slots[0]["type"]).is_equal("wood")
+	assert_str(d.player.chests.slots[0]["type"]).is_equal("pack_s")
 	assert_int(d.player.cycle_pos).is_equal(1)
 
 
@@ -142,9 +142,21 @@ func test_malformed_chest_slots_are_skipped_or_clamped() -> void:
 	_write_save(prof)
 	var slots: Array = PlayerData.load().player.chests.slots
 	assert_object(slots[0]).is_null()
-	assert_dict(slots[1]).is_equal({"type": "gold", "state": "locked", "ready_at": 0})
-	assert_dict(slots[2]).is_equal({"type": "wood", "state": "locked", "ready_at": 0})
+	assert_dict(slots[1]).is_equal({"type": "pack_l", "state": "locked", "ready_at": 0})
+	assert_dict(slots[2]).is_equal({"type": "pack_s", "state": "locked", "ready_at": 0})
 	assert_object(slots[3]).is_null()
+
+
+## ذخیره‌ی پیش از جدا شدن کارت و سکه: صندوقِ در حال باز شدن با همان زمان بسته‌ی کارت می‌شود و هیچ جایزه‌ای گم نمی‌شود.
+func test_old_chests_become_card_packs() -> void:
+	var prof: Dictionary = _fresh_profile_dict()
+	prof["chests"]["slots"] = [{"type": "wood", "state": "locked", "ready_at": 0}, {"type": "silver", "state": "unlocking", "ready_at": 5000}, null, {"type": "gold", "state": "locked", "ready_at": 0}]
+	_write_save(prof)
+	var slots: Array = PlayerData.load().player.chests.slots
+	assert_dict(slots[0]).is_equal({"type": "pack_s", "state": "locked", "ready_at": 0})
+	assert_dict(slots[1]).is_equal({"type": "pack_m", "state": "unlocking", "ready_at": 5000})
+	assert_object(slots[2]).is_null()
+	assert_str(slots[3]["type"]).is_equal("pack_l")
 
 
 func test_card_removed_from_data_is_ignored_and_deck_falls_back() -> void:

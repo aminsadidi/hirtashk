@@ -9,8 +9,10 @@ func test_dynamic_text_keys_exist_for_all_commanders_and_letters() -> void:
 		assert_str(tr("COMMANDER_DESC_" + id.to_upper())).is_not_equal("COMMANDER_DESC_" + id.to_upper())
 	for id: String in _db.letters:
 		assert_str(tr("LETTER_DESC_" + id.to_upper())).is_not_equal("LETTER_DESC_" + id.to_upper())
-	for type: String in ChestRoll.CHESTS:
-		assert_str(tr("CHEST_" + type.to_upper())).is_not_equal("CHEST_" + type.to_upper())
+	for type: String in ChestSlots.UNLOCK_SECONDS: # هر جایزه نام، تصویر و محتوا دارد
+		assert_str(RewardArt.title(type)).is_not_equal("REWARD_" + type.to_upper())
+		assert_bool(ResourceLoader.exists(RewardArt.DIR + type + ".webp")).override_failure_message(type).is_true()
+		assert_bool(ChestRoll.PACKS.has(type) != ChestRoll.POUCHES.has(type)).override_failure_message(type).is_true()
 
 
 func test_unlock_tables_reference_existing_content() -> void:

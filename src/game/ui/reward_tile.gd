@@ -24,9 +24,9 @@ static func make(title: String, amount: String, chest_type: String, state: Strin
 	panel.add_child(box)
 	# روز گرفته‌شده را مهر تیک‌دار نشان می‌دهد؛ تیک دوم در عنوان تکراری بود.
 	box.add_child(_label(title, 22, TEAL if state == "claimed" else Color(1, 0.96, 0.86)))
-	var icon: Control = ChestLook.make(ICON_SIZE * Vector2(1.3, 1.0)) if chest_type != "" else coin()
+	var icon: Control = RewardArt.make(ICON_SIZE * Vector2(1.3, 1.2)) if chest_type != "" else coin()
 	if chest_type != "":
-		ChestLook.style(icon as ColorRect, chest_type, "ready" if state == "today" else "locked")
+		(icon as RewardArt).show_reward(chest_type, "ready" if state == "today" else "unlocking")
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(icon)
 	if state == "claimed":

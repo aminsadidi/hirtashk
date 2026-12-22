@@ -4,7 +4,7 @@ extends RefCounted
 
 const CYCLE: int = 7
 const COINS: Array[int] = [10, 15, 20, 25, 30, 40]
-const CHEST_TYPE: String = "silver"
+const CHEST_TYPE: String = "pack_m"
 ## جای خالی برای صندوق روز هفتم نبود.
 const FULL_SLOTS_COINS: int = 60
 

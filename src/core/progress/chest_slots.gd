@@ -4,7 +4,10 @@ extends RefCounted
 
 const SIZE: int = 4
 const STATES: Array[String] = ["locked", "unlocking", "ready"]
-const UNLOCK_SECONDS: Dictionary = {"wood": 900, "silver": 10800, "gold": 28800}
+## بسته‌ی کارت (pack) فقط کارت می‌دهد و کیسه‌ی زر (pouch) فقط سکه.
+const UNLOCK_SECONDS: Dictionary = {"pack_s": 900, "pouch_s": 900, "pack_m": 10800, "pouch_m": 10800, "pack_l": 28800}
+## صندوق‌های ذخیره‌ی قدیمی (پیش از جدا شدن کارت و سکه) بسته‌ی هم‌زمان خودشان می‌شوند.
+const LEGACY: Dictionary = {"wood": "pack_s", "silver": "pack_m", "gold": "pack_l"}
 
 var slots: Array = []  # عضو خالی = null، وگرنه {"type","state","ready_at"}
 
@@ -80,9 +83,12 @@ static func from_dict(d: Dictionary) -> ChestSlots:
 	for i: int in mini(SIZE, (raw as Array).size()):
 		var s: Variant = raw[i]
 		# نوع ناشناخته یا ورودی خراب = جایگاه خالی؛ وضعیت نامعتبر = قفل‌شده
-		if not s is Dictionary or not UNLOCK_SECONDS.has(s.get("type")):
+		if not s is Dictionary:
+			continue
+		var type: Variant = LEGACY.get(s.get("type"), s.get("type"))
+		if not UNLOCK_SECONDS.has(type):
 			continue
 		var state: Variant = s.get("state")
-		c.slots[i] = {"type": String(s["type"]), "state": state if state is String and STATES.has(state) else "locked",
+		c.slots[i] = {"type": String(type), "state": state if state is String and STATES.has(state) else "locked",
 			"ready_at": maxi(Lenient.int_or(s.get("ready_at"), 0), 0)}
 	return c

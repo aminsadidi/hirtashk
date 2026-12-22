@@ -43,9 +43,10 @@ func test_grand_prize_names_its_chest_and_glows() -> void:
 	var texts: Array[String] = []
 	for l: Node in prize.find_children("*", "Label", true, false):
 		texts.append((l as Label).text)
-	assert_array(texts).contains([tr("DAILY_CHEST_FMT") % tr("CHEST_" + DailyLogin.CHEST_TYPE.to_upper())])
-	var chest: ColorRect = prize.get_child(0).get_child(1)
-	assert_float((chest.material as ShaderMaterial).get_shader_parameter("ready")).is_equal(1.0)
+	assert_array(texts).contains([RewardArt.title(DailyLogin.CHEST_TYPE)])
+	var pack: RewardArt = prize.get_child(0).get_child(1)
+	assert_str(pack.type).is_equal(DailyLogin.CHEST_TYPE)
+	assert_str(pack.status).is_equal("ready")
 
 
 func test_dialog_hidden_during_tutorial() -> void:

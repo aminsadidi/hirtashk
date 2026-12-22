@@ -11,24 +11,30 @@ Pure logic in `src/core/progress/`, no nodes, no `Time`/`OS` calls: the current 
 - `Collection`: `cards: Dictionary` id -> `{"level": int, "copies": int}`; `coins: int`. Starter 12 owned at level 1.
 - `can_level_up(id)`, `level_up(id) -> String` (error code or ""): `not_owned`, `max_level`, `not_enough_copies`, `not_enough_coins`.
 
-## Chests
+## Rewards: card packs and gold pouches
 
-| type | unlock seconds | coins | card copies | picks |
-|---|---|---|---|---|
-| wood | 900 (15 min) | 10–20 | 3 | 1 |
-| silver | 10800 (3 h) | 30–60 | 8 | 2 |
-| gold | 28800 (8 h) | 80–150 | 20 | 3 |
+Every reward is one thing: a pack gives only cards, a pouch gives only coins. One full win cycle pays the same as the old chests (400 coins on average, 73 copies).
 
+| type | name | unlock seconds | coins | card copies | picks |
+|---|---|---|---|---|---|
+| pack_s | بسته‌ی پهلوان | 900 (15 min) | – | 6 | 3 |
+| pack_m | بسته‌ی شاهان | 10800 (3 h) | – | 12 | 4 |
+| pack_l | بسته‌ی سیمرغ | 28800 (8 h) | – | 25 | 5 |
+| pouch_s | کیسه‌ی سکه | 900 | 40–60 | – | – |
+| pouch_m | کیسه‌ی زر | 10800 | 100–150 | – | – |
+
+- Old saves: `wood`/`silver`/`gold` slots load as `pack_s`/`pack_m`/`pack_l` with the same timer.
+- `BotCollection` still simulates the old chests (`ChestRoll.CHESTS`) because the server has a port of it; do not change one without the other.
 - `ChestSlots`: 4 slots; each `{"type", "state": "locked"|"unlocking"|"ready", "ready_at": int}`. Only one chest unlocks at a time.
 - `add(type) -> bool` (false if full). `start_unlock(slot, now)`: error `busy` if another is unlocking, `not_locked`. `status(slot, now)` turns `unlocking` into `ready` when `now >= ready_at`. `seconds_left(slot, now)`.
 - `skip(slot, now)`: instant open costs gems later; out of scope (no gems yet).
-- Drop on a win: fixed cycle of 12 `["wood","wood","silver","wood","wood","silver","wood","gold","wood","silver","wood","silver"]`, index `cycle_pos` stored in the profile; no drop if slots full (`cycle_pos` does not advance).
+- Drop on a win: fixed cycle of 12 `["pack_s","pouch_s","pack_m","pouch_s","pack_s","pouch_m","pack_s","pack_l","pouch_s","pack_m","pack_s","pouch_m"]`, index `cycle_pos` stored in the profile; no drop if slots full (`cycle_pos` does not advance).
 
-## Opening a chest (`ChestRoll.open(profile, type, rng)`)
+## Opening a reward (`ChestRoll.open(profile, type, rng)`)
 
-1. Coins: `rng.range_int(min, max)`.
-2. Card picks: `picks` cards. Each pick: roll rarity with odds (per mille): common 600, rare 280, epic 100, legendary 20. Then a uniform card id of that rarity from `ContentDb` (sorted ids). Copies split over picks: integer division, remainder to the first pick.
-3. **Pity:** `profile.pity` counts opened chests since the last legendary. If `pity >= 30`, the first pick is forced legendary. Any legendary pick resets pity to 0; otherwise +1 per chest.
+1. Pouch: coins `rng.range_int(min, max)`, no cards, pity unchanged. Pack: no coins, steps below.
+2. Card picks: `picks` cards. Each pick: roll rarity with odds (per mille): common 600, rare 280, epic 100, legendary 20. Then a uniform card id of that rarity from `ContentDb` (sorted ids). Cards in one pack are all different. Copies split over picks: integer division, remainder to the first pick.
+3. **Pity:** `profile.pity` counts opened packs since the last legendary. If `pity >= 30`, the first pick is forced legendary. Any legendary pick resets pity to 0; otherwise +1 per pack.
 4. A card not yet owned becomes owned at level 1; its copies from that pick go to `copies` (a new card also counts as owning it, copies still added).
 5. Returns a `rewards` Dictionary: `{"coins": int, "cards": [{"id", "copies", "new": bool}]}`.
 
