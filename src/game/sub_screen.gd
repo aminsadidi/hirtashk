@@ -11,6 +11,7 @@ var embedded: bool = false
 func go_back() -> void:
 	if embedded:
 		return
+	Sfx.play("back")
 	ScreenTransition.go(get_tree(), MAIN_MENU_SCENE)
 
 

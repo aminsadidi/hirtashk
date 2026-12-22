@@ -338,6 +338,7 @@ func _set_mode(deck_mode: bool) -> void:
 		_era = "" # فیلتر دوره در حالت دسته نیست
 	_deck_mode = deck_mode
 	_commander_mode = false
+	Sfx.play("tab")
 	_overlay.hide()
 	_refresh()
 
@@ -345,12 +346,14 @@ func _set_mode(deck_mode: bool) -> void:
 func _set_commander_mode() -> void:
 	_deck_mode = false
 	_commander_mode = true
+	Sfx.play("tab")
 	_overlay.hide()
 	_refresh()
 
 
 func _set_era(era: String) -> void:
 	_era = era
+	Sfx.play("tab")
 	_refresh()
 
 
@@ -361,12 +364,14 @@ func _on_cell(id: String) -> void:
 		_open_detail(id) # قفل‌شده به دسته نمی‌آید؛ جزئیات و راه به‌دست‌آوردنش را می‌بیند
 	elif not deck.has(id) and deck.size() < SaveData.DECK_SIZE:
 		deck.append(id)
+		Sfx.play("card_place")
 		_refresh()
 
 
 func _remove_from_deck(index: int) -> void:
 	if index < deck.size():
 		deck.remove_at(index)
+		Sfx.play("card_return")
 		_refresh()
 
 
@@ -374,6 +379,7 @@ func _save_deck() -> void:
 	if not PlayerData.deck_valid(deck, save.player.collection):
 		return
 	save.deck = deck.duplicate()
+	Sfx.play("select")
 	PlayerData.save(save, save_path)
 	_refresh()
 	_deck_count.text += "  " + tr("COLLECTION_SAVED")
@@ -404,6 +410,8 @@ func _do_level_up() -> void:
 func _celebrate_level_up(new_tier: bool, new_level: int) -> void:
 	Juice.flash_ring(self, _detail_card)
 	Juice.burst(self, _detail_card)
+	if not new_tier: # با رده‌ی تازه صدای صحنه‌ی ارتقا می‌آید
+		Sfx.play("power_up")
 	if new_tier:
 		TierUpScene.open(self, db.cards[_selected], new_level - 1, new_level)
 
@@ -728,12 +736,14 @@ func _add_medallion(b: Button, id: String, equipped: bool, locked: bool) -> void
 func _pick_commander(id: String) -> void:
 	if Unlocks.commander_unlocked(id, save.story_khan):
 		save.commander = id
+		Sfx.play("select")
 		_save_choice()
 
 
 func _pick_letter(id: String) -> void:
 	if Unlocks.letter_unlocked(id, save.story_khan):
 		save.letter = id
+		Sfx.play("select")
 		_save_choice()
 
 

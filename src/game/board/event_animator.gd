@@ -13,9 +13,24 @@ const SETTLE_SECONDS: float = 0.22
 const SQUASH: Vector2 = Vector2(1.12, 0.88)
 const SHAKE_AGAIN: float = 0.12
 const BUZZ_DESTROY_MS: int = 40
+## رویدادهای جابه‌جایی کارت که فقط صدا دارند.
+const CARD_MOVE_SFX: Dictionary = {"card_moved": "card_move", "card_returned": "card_return", "card_hidden": "card_hide"}
 const BUZZ_REVEAL_MS: int = 15
 const BUZZ_RAJAZ_MS: int = 60
 const TOAST_WAIT: float = 0.5
+## کارت افسانه‌ای با صدای ورود خودش می‌آید: صفحه تاریک می‌شود، کارت بالاتر می‌رود و ضربه درست روی اوج صدا می‌نشیند.
+const HERO_LIFT: float = 2.3
+const HERO_EDGE: float = 16.0
+const HERO_HANG: float = 0.42
+const HERO_HIT_AT: float = 0.45
+const HERO_SHAKE: float = 2.4
+const HERO_FREEZE: float = 0.07
+const HERO_VEIL: float = 0.62
+const HERO_COLORS: Dictionary = {
+	"simorgh": Color(1.0, 0.45, 0.12), "rostam": Color(1.0, 0.3, 0.22), "arash": Color(0.45, 0.85, 1.0),
+	"kourosh": Color(1.0, 0.82, 0.35), "dariush": Color(0.72, 0.5, 1.0), "nader_shah": Color(1.0, 0.55, 0.2),
+	"amir_kabir": Color(0.35, 0.95, 0.8), "mirza_kuchak_khan": Color(0.45, 1.0, 0.5),
+}
 const ME_COLOR: Color = Color(0.3, 0.85, 0.78)
 const OPP_COLOR: Color = Color(1.0, 0.42, 0.35)
 
@@ -23,9 +38,10 @@ const OPP_COLOR: Color = Color(1.0, 0.42, 0.35)
 ## cards: uid -> BoardCard. تا پایان همه‌ی رویدادها منتظر می‌ماند. host باید Control باشد (لرزش و عدد شناور).
 ## db (اختیاری): برای نام فرمانده در بنر فرمان.
 static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db: ContentDb = null) -> void:
+	var ups: int = 0 # قوی شدن‌های پشت سر هم، هر بار یک پله زیرتر
 	for e: GameEvent in events:
 		if db != null and (e.type == "farman" or e.type == "farman_fizzled"):
-			Sfx.play("rajaz") # جایگزین تا افکت اختصاصی بیاید
+			Sfx.play("farman_fizzled" if e.type == "farman_fizzled" else "farman")
 			FarmanBanner.show(host, FarmanBanner.text_for(e, db))
 			await host.get_tree().create_timer(STEP).timeout
 			continue
@@ -39,16 +55,21 @@ static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db:
 			Sfx.play("rajaz")
 			Haptics.buzz(BUZZ_RAJAZ_MS)
 			continue
+		if CARD_MOVE_SFX.has(e.type):
+			Sfx.play(CARD_MOVE_SFX[e.type])
+			continue
 		var card: BoardCard = cards.get(int(e.data.get("uid", -1))) as BoardCard
 		if card == null or not is_instance_valid(card):
 			continue
 		var tween: Tween = null
 		match e.type:
 			"card_revealed":
-				Sfx.play("card_reveal")
-				tween = _reveal(host, card)
+				ups = 0
+				tween = _reveal(host, card, cards)
 			"power_changed":
-				tween = _change_power(host, card, int(e.data["power"]))
+				if int(e.data["power"]) > int(card.card_info.get("power", 0)):
+					ups += 1
+				tween = _change_power(host, card, int(e.data["power"]), ups - 1)
 			"card_destroyed":
 				Sfx.play("destroy")
 				Haptics.buzz(BUZZ_DESTROY_MS)
@@ -60,11 +81,11 @@ static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db:
 			await tween.finished
 
 
-static func _change_power(host: Control, card: BoardCard, power: int) -> Tween:
+static func _change_power(host: Control, card: BoardCard, power: int, step: int = 0) -> Tween:
 	var delta: int = power - int(card.card_info.get("power", power))
 	card.set_power(power)
 	if delta != 0:
-		Sfx.play("power_up" if delta > 0 else "power_down")
+		Sfx.play("power_up" if delta > 0 else "power_down", maxi(step, 0))
 		Juice.float_number(host, card, delta)
 	return _pulse(host, card)
 
@@ -72,29 +93,42 @@ static func _change_power(host: Control, card: BoardCard, power: int) -> Tween:
 ## کارت پنهان می‌چرخد و رو می‌شود، لحظه‌ای بالا در هوا می‌ماند، بعد روی سنگر می‌کوبد (کمی پهن می‌شود و برمی‌گردد).
 ## شدت ضربه با رده‌ی کارت بالا می‌رود: رده‌ی ۳ نور طلایی و جرقه‌ی دوبل، رده‌ی ۴ موج ضربه و لرزش بیشتر.
 ## کارت دیده‌شده فقط ضربان می‌زند.
-static func _reveal(host: Control, card: BoardCard) -> Tween:
+static func _reveal(host: Control, card: BoardCard, cards: Dictionary = {}) -> Tween:
 	if card.modulate.a >= 1.0:
 		return _pulse(host, card)
+	var hero: String = Sfx.hero_id(str(card.card_info.get("id", "")))
+	var lift: float = LIFT_SCALE if hero == "" else HERO_LIFT
 	var tier: int = CardLook.art_tier(int(card.card_info.get("level", 1)))
-	card.pivot_offset = card.size / 2.0
-	card.scale = Vector2(0.05, LIFT_SCALE)
+	card.pivot_offset = card.size / 2.0 if hero == "" else inside_pivot(card.position.x if card.get_parent() == host else card.global_position.x - host.global_position.x, card.size, lift, host.size.x)
+	card.scale = Vector2(0.05, lift)
 	card.rotation = -0.12
 	card.z_index += LIFT_Z
 	var tween: Tween = host.create_tween()
 	tween.set_parallel()
 	tween.tween_property(card, "modulate:a", 1.0, STEP * 0.6)
-	tween.tween_property(card, "scale", Vector2(LIFT_SCALE, LIFT_SCALE), REVEAL_SECONDS * 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(card, "scale", Vector2(lift, lift), REVEAL_SECONDS * 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(card, "rotation", 0.0, REVEAL_SECONDS * 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.set_parallel(false)
-	tween.tween_interval(HANG_SECONDS)
+	if hero == "":
+		Sfx.play("card_reveal")
+		tween.tween_interval(HANG_SECONDS)
+	else:
+		Juice.veil(host, LIFT_Z - 1, HERO_VEIL, REVEAL_SECONDS * 0.6 + HERO_HANG + SLAM_SECONDS)
+		var before_hit: float = HERO_HIT_AT - SLAM_SECONDS
+		tween.tween_interval(HERO_HANG - before_hit)
+		tween.tween_callback(Sfx.play.bind(hero))
+		tween.tween_interval(before_hit)
 	tween.tween_property(card, "scale", SQUASH, SLAM_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_callback(_impact.bind(host, card, tier))
+	tween.tween_callback(_impact.bind(host, card, tier) if hero == "" else _hero_impact.bind(host, card, tier, cards))
+	if hero != "":
+		tween.tween_interval(HERO_FREEZE) # مکث کوتاه روی لحظه‌ی برخورد
 	tween.tween_property(card, "scale", Vector2.ONE, SETTLE_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	return tween
 
 
 static func _impact(host: Control, card: BoardCard, tier: int) -> void:
 	card.z_index -= LIFT_Z
+	Sfx.play("card_slam")
 	Juice.flash_ring(host, card)
 	Juice.burst(host, card)
 	Juice.flash_screen(host, Juice.FLASH_COLOR, 0.1 + 0.03 * tier)
@@ -105,6 +139,30 @@ static func _impact(host: Control, card: BoardCard, tier: int) -> void:
 	if tier >= 4:
 		Juice.flash_ring(host, card)
 		host.get_tree().create_timer(SHAKE_AGAIN).timeout.connect(Juice.shake.bind(host))
+
+
+## مرکز بزرگ شدن کارت طوری که کارتِ بزرگ‌شده از لبه‌ی چپ و راست صفحه بیرون نزند.
+static func inside_pivot(left: float, card_size: Vector2, lift: float, width: float) -> Vector2:
+	var grow: float = lift - 1.0
+	var lowest: float = (left + card_size.x * lift + HERO_EDGE - width) / grow
+	var highest: float = (left - HERO_EDGE) / grow
+	return Vector2(clampf(card_size.x * 0.5, minf(lowest, highest), highest), card_size.y * 0.5)
+
+
+## فرود کارت افسانه‌ای: موج ضربه‌ی سه‌لایه به رنگ خودش، لرزش سنگین و تکان خوردن کارت‌های دیگر تخته.
+static func _hero_impact(host: Control, card: BoardCard, tier: int, cards: Dictionary) -> void:
+	card.z_index -= LIFT_Z
+	var color: Color = HERO_COLORS.get(str(card.card_info.get("id", "")), Juice.GOLD_COLOR)
+	Juice.flash_screen(host, color.lightened(0.55), 0.22)
+	Juice.shockwave(host, card, color)
+	Juice.burst(host, card, color)
+	Juice.burst(host, card, Juice.GOLD_COLOR if tier >= 3 else color.lightened(0.35))
+	Juice.flash_ring(host, card, color)
+	Haptics.buzz(BUZZ_RAJAZ_MS)
+	Juice.shake(host, HERO_SHAKE)
+	for other: Variant in cards.values():
+		if is_instance_valid(other) and other != card and other is BoardCard and (other as BoardCard).modulate.a >= 1.0:
+			Juice.jolt(other as BoardCard, card.global_position)
 
 
 static func _pulse(host: Node, card: BoardCard) -> Tween:

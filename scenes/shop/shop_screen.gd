@@ -188,6 +188,8 @@ func _on_status(code: String) -> void:
 	else:
 		_status.text = tr(STATUS_KEYS[code])
 	_refresh()
+	if code in ["failed", "rejected", "unavailable", "full"]:
+		Sfx.play("error")
 	if code == "success" or code == "restored":
 		_celebrate()
 
@@ -197,5 +199,5 @@ func _celebrate() -> void:
 	Juice.flash_screen(self, OFFER_GOLD, 0.18)
 	Juice.burst(self, _wallet, OFFER_GOLD)
 	Haptics.buzz(25)
-	Sfx.play("power_up")
+	Sfx.play("purchase")
 	WalletPill.bump(_wallet)
