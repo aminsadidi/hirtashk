@@ -80,6 +80,7 @@ func _ready() -> void:
 	_end_turn_button.pressed.connect(end_turn_pressed.emit)
 	_end_turn_button.pressed.connect(_end_turn)
 	UiMotion.add_press_bounce(_end_turn_button)
+	add_child(FrameWatch.new())
 	SkyLook.apply(($Background as CanvasItem).material as ShaderMaterial)
 	if SettingsStore.light():
 		(($Background as CanvasItem).material as ShaderMaterial).set_shader_parameter("detail", 0.0)
