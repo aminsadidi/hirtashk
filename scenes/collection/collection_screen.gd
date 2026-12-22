@@ -651,11 +651,12 @@ func _build_commanders() -> void:
 	commander_buttons.clear()
 	letter_buttons.clear()
 	_add_head("COLLECTION_COMMANDERS_HEAD")
+	_add_note(tr("FARMAN_WHEN"))
 	var chosen: String = Unlocks.effective_commander(save)
 	for row: Array in Unlocks.COMMANDERS:
 		var id: String = row[0]
 		var def: CommanderDef = db.commanders[id]
-		var b: Button = _choice_button(def.name_fa, tr("COMMANDER_DESC_" + id.to_upper()), row[1], id == chosen)
+		var b: Button = _choice_button(def.name_fa, CommanderText.describe(id, save), row[1], id == chosen)
 		b.disabled = not Unlocks.commander_unlocked(id, save.story_khan)
 		b.pressed.connect(_pick_commander.bind(id))
 		_add_medallion(b, id, id == chosen, b.disabled)
@@ -671,6 +672,16 @@ func _build_commanders() -> void:
 		b.disabled = not Unlocks.letter_unlocked(id, save.story_khan)
 		b.pressed.connect(_pick_letter.bind(id))
 		letter_buttons[id] = b
+
+
+func _add_note(text: String) -> void:
+	var l: Label = Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 26)
+	l.add_theme_color_override("font_color", ABILITY_COLOR)
+	_commander_box.add_child(l)
 
 
 func _add_head(key: String) -> void:
