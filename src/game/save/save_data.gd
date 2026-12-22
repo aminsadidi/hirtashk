@@ -57,6 +57,14 @@ func select_deck(slot: int) -> void:
 	deck_slots[slot] = deck.duplicate()
 
 
+## اولین جای خالی دسته؛ -1 اگر هر سه پر باشند.
+func empty_slot() -> int:
+	for i: int in DECK_SLOTS:
+		if i != deck_slot and (deck_slots[i] as Array).is_empty():
+			return i
+	return -1
+
+
 func _slots_dict() -> Array:
 	var out: Array = deck_slots.duplicate(true)
 	out[deck_slot] = deck.duplicate()

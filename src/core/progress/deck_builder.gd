@@ -7,6 +7,8 @@ const SIZE: int = 12
 const CURVE: Array = [[1, 2, 4, 6], [3, 4, 3, 5], [5, 9, 2, 3]]
 const STRENGTH_PATH: String = "res://data/deck_strength.json"
 const UNKNOWN: float = 0.5
+## با ۵ کارت تازه، دسته‌ی پیشنهادی ۶۱٪ از ۳۶۰ نبرد را از دسته‌ی شروع برد (tools/deck_strength.gd -- check).
+const NEW_CARDS: int = 5
 
 
 ## شناسه -> نرخ برد دسته‌هایی که این کارت را داشتند (ساخته‌ی tools/deck_strength.gd).
@@ -41,6 +43,13 @@ static func build(ids: Array, cards: Dictionary, strength: Dictionary) -> Array[
 		var cb: int = (cards[b] as CardDef).cost
 		return ca < cb if ca != cb else a < b)
 	return out
+
+
+## بازیکنی که کارت تازه دارد ولی هنوز با دسته‌ی شروع می‌جنگد.
+static func outgrew_starter(deck: Array, ids: Array, cards: Dictionary) -> bool:
+	if ids.filter(func(id: Variant) -> bool: return cards.has(id)).size() < SIZE + NEW_CARDS:
+		return false
+	return deck.size() == SIZE and deck.all(func(id: Variant) -> bool: return Profile.STARTER.has(id))
 
 
 static func _group(cost: int) -> int:

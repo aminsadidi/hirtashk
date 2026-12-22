@@ -1,7 +1,7 @@
 extends SceneTree
 ## data/deck_strength.json را از رکوردهای balance_sim می‌سازد، یا دسته‌ی پیشنهادی را با دسته‌ی شروع می‌سنجد:
 ## godot --headless --path . -s res://tools/deck_strength.gd -- build a.json b.json ...
-## godot --headless --path . -s res://tools/deck_strength.gd -- check FIRST_SEED MATCHES
+## godot --headless --path . -s res://tools/deck_strength.gd -- check FIRST_SEED MATCHES [EXTRA_CARDS=10]
 
 
 func _initialize() -> void:
@@ -9,7 +9,7 @@ func _initialize() -> void:
 	if args[0] == "build":
 		_build(args.slice(1))
 	else:
-		_check(int(args[1]), int(args[2]))
+		_check(int(args[1]), int(args[2]), int(args[3]) if args.size() > 3 else 10)
 	quit()
 
 
@@ -26,8 +26,8 @@ func _build(paths: PackedStringArray) -> void:
 	print("records ", records.size(), " cards ", out.size())
 
 
-## هر مسابقه: کلکسیون تصادفی (۱۲ کارت شروع + ۱۰ کارت دیگر)؛ پیشنهادی در برابر دسته‌ی شروع و در برابر ۱۲ کارت تصادفی همان کلکسیون.
-func _check(first: int, count: int) -> void:
+## هر مسابقه: کلکسیون تصادفی (۱۲ کارت شروع + extra کارت دیگر)؛ پیشنهادی در برابر دسته‌ی شروع و در برابر ۱۲ کارت تصادفی همان کلکسیون.
+func _check(first: int, count: int, extra: int) -> void:
 	var db: ContentDb = ContentDb.new()
 	db.load_all()
 	var strength: Dictionary = DeckBuilder.load_strength()
@@ -37,7 +37,7 @@ func _check(first: int, count: int) -> void:
 		var rest: Array = db.cards.keys().filter(func(id: String) -> bool: return not Profile.STARTER.has(id))
 		rest.sort()
 		rng.shuffle(rest)
-		var owned: Array = Profile.STARTER + rest.slice(0, 10)
+		var owned: Array = Profile.STARTER + rest.slice(0, extra)
 		var mine: Array[String] = DeckBuilder.build(owned, db.cards, strength)
 		rng.shuffle(owned)
 		for k: int in 2:
