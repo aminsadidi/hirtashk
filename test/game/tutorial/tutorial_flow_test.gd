@@ -6,7 +6,7 @@ func test_starts_on_play_step() -> void:
 	var f: TutorialFlow = TutorialFlow.new()
 	assert_int(f.step).is_equal(TutorialFlow.PLAY)
 	assert_bool(f.is_action()).is_true()
-	assert_str(f.text()).is_equal("این کارت را روی یک سنگر بکش")
+	assert_str(f.text()).is_equal("پهلوانی را به یاد بیاور: کارت را روی سنگر بکش")
 
 
 func test_idle_does_not_advance_and_next_ignored_on_actions() -> void:
@@ -43,7 +43,7 @@ func test_info_steps_run_to_the_end() -> void:
 	assert_bool(f.finished()).is_false()
 	assert_bool(f.next()).is_true()
 	assert_bool(f.finished()).is_true()
-	assert_str(f.text()).is_equal("حالا خودت ادامه بده!")
+	assert_str(f.text()).is_equal("پهلوانان بیدار شدند. حالا خودت ادامه بده!")
 	assert_bool(f.next()).is_false()
 
 

@@ -182,7 +182,7 @@ func test_first_start_flag() -> void:
 	assert_bool(SettingsStore.load_from(SETTINGS).tutorial_offered).is_true()
 
 
-func test_first_start_opens_tutorial_once_and_skips_daily() -> void:
+func test_first_start_opens_prologue_once_and_skips_daily() -> void:
 	var d: SaveData = SaveData.new()
 	d.player = Profile.new_profile(3, PlayerData.content())
 	PlayerData.save(d, SAVE)
@@ -190,7 +190,7 @@ func test_first_start_opens_tutorial_once_and_skips_daily() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(menu)
 	await await_idle_frame()
 	await await_idle_frame()
-	assert_array(_opened).is_equal([HomeMenu.TUTORIAL_SCENE])
+	assert_array(_opened).is_equal([HomeMenu.PROLOGUE_SCENE])
 	assert_bool(SettingsStore.load_from(SETTINGS).tutorial_offered).is_true()
 	assert_bool((runner.find_child("DailyOverlay") as Control).visible).is_false()
 	# شروع دوباره‌ی برنامه (حتی اگر آموزش رد نشده باشد): دیگر خودکار باز نمی‌شود

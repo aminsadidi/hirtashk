@@ -9,6 +9,7 @@ const CHESTS_SCENE: String = "res://scenes/chests/chests_screen.tscn"
 const SHOP_SCENE: String = "res://scenes/shop/shop_screen.tscn"
 const BOARD_SCENE: String = "res://scenes/board/board.tscn"
 const MISSIONS_SCENE: String = "res://scenes/missions/missions_screen.tscn"
+const PROLOGUE_SCENE: String = "res://scenes/prologue/prologue.tscn"
 const TUTORIAL_SCENE: String = "res://scenes/tutorial/tutorial.tscn"
 const SETTINGS_SCENE: String = "res://scenes/menu/settings_menu.tscn"
 const MATCHMAKING_SCENE: String = "res://scenes/online/matchmaking.tscn"
@@ -173,7 +174,7 @@ func _ready() -> void:
 	if _first_start(settings):
 		settings.tutorial_offered = true
 		settings.save_to(settings_path)
-		_open.call_deferred(TUTORIAL_SCENE)
+		_open.call_deferred(PROLOGUE_SCENE)
 		return
 	ClockSync.synced.connect(_on_clock_synced)
 	_maybe_show_daily()
@@ -188,7 +189,7 @@ func _on_clock_synced() -> void:
 		_maybe_show_daily()
 
 
-## بار اولِ اجرا (آموزش هنوز دیده یا رد نشده و پیشنهاد نشده): یک‌بار مستقیم به آموزش می‌رود.
+## بار اولِ اجرا (آموزش هنوز دیده یا رد نشده و پیشنهاد نشده): یک‌بار مستقیم به مقدمه‌ی داستان و بعد آموزش می‌رود.
 func _first_start(settings: SettingsStore) -> bool:
 	return first_start(settings, SaveStore.load_from(save_path).tutorial_done)
 

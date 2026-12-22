@@ -106,6 +106,8 @@ Hirtashk is the player's guardian spirit (Simorgh-like). His farman comes from t
 
 The player side of quick play (`MatchSession.start_default`) and of story fights (`StoryRun.make_session`) uses the effective commander and letter; the opponent is unchanged.
 
+**Main story and prologue** (`scenes/prologue/`, `src/game/story/prologue_stage.gd`): every hero lives in the Book of Memory; the Farr Thief («دزدِ فرّ», with the White Div and Zahhak) steals its light and the pages scatter, so heroes are forgotten; the Simorgh burns itself and from its ashes the child Hirtashk is born, who forgets no name. The player is Hirtashk, cards are the lost pages, the Simorgh is the guide. Seven shots in sync with `prologue.ogg` (`STARTS`); a tap jumps to the next shot and the music follows. It opens once on the first start, then goes to the tutorial; the story map (chapter 1) can replay it.
+
 **Hirtashk's age** («سن هیرتاشک») is cosmetic: `HirtashkAge.stage(wins, story_khan)` (`src/core/progress/hirtashk_age.gd`), the highest stage that applies:
 
 | Stage | Name | Condition |

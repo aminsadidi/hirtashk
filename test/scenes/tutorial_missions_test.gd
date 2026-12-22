@@ -47,7 +47,7 @@ func test_tutorial_first_step_and_play_advances() -> void:
 	await await_millis(300)
 	var screen: Control = runner.scene()
 	var session: MatchSession = screen.get("session")
-	assert_str((runner.find_child("CoachText") as Label).text).is_equal("این کارت را روی یک سنگر بکش")
+	assert_str((runner.find_child("CoachText") as Label).text).is_equal("پهلوانی را به یاد بیاور: کارت را روی سنگر بکش")
 	assert_bool((runner.find_child("NextButton") as Button).visible).is_false()
 	var uid: int = -1
 	for c: CardInstance in session.state.players[0].hand:
@@ -98,7 +98,7 @@ func test_tutorial_info_steps_finish_and_mark_done() -> void:
 	screen.call("_on_next")
 	assert_bool(flow.finished()).is_true()
 	assert_bool(SaveStore.load_from(PATH).tutorial_done).is_true()
-	assert_str((runner.find_child("CoachText") as Label).text).is_equal("حالا خودت ادامه بده!")
+	assert_str((runner.find_child("CoachText") as Label).text).is_equal("پهلوانان بیدار شدند. حالا خودت ادامه بده!")
 
 
 func test_missions_screen_shows_three_rows_and_countdown() -> void:

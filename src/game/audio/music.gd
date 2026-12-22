@@ -88,6 +88,8 @@ func _mix(delta: float) -> void:
 
 ## مسیر صحنه -> آهنگ. هر صحنه‌ی ناشناخته آهنگ منو را دارد.
 static func track_for_scene(scene_path: String) -> String:
+	if scene_path.contains("/scenes/prologue/"):
+		return "" # مقدمه آهنگ هم‌زمان خودش را دارد
 	for part: String in BATTLE_SCENES:
 		if scene_path.contains(part):
 			return "battle"

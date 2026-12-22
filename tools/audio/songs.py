@@ -166,6 +166,65 @@ def lose():
     T.hit("drum","bds",3.6,.6,0,-3,rate=.85)
     for i,d in enumerate((8,5,1)): T.santur(s(d),3.65+i*.28,.4,db=-6)
     return T
+def prologue():
+    """مقدمه‌ی داستان، هم‌زمان با نماها: کتاب ۰، پهلوانان ۶٫۵، دیو ۱۲٫۵، فراموشی ۱۹٫۵، سیمرغ ۲۵، زاده شدن ۳۱٫۵، نام بازی ۳۸."""
+    T=Track(48,61,loop=False); s=scale(62,SHUR); sj=scale(62,[0,2,4,5,7,9,11])
+    # ۰ کتاب: هارپ و نی تنها
+    T.hit("perc","bell",.1,.4,.4,-18); strings(T,Dm,.3,3.2,.3,-9,hi=False); strings(T,Bb,3.4,3.2,.38,-7)
+    for i,m in enumerate((50,57,62,65,69,65,62,57,46,53,58,62,65,70,74,77)): T.note("harp","harp",m,.3+i*.385,1.8,.45+.012*i,.3,-5,rel=.7)
+    u=1.0
+    for d,l in((5,1.1),(6,.4),(5,.9),(4,.7),(3,.7),(4,.4),(5,1.2)): T.note("ney","ney",s(d),u,l*.98,.58,.05,-1,rel=.2,att=.05,early=.03); u+=l
+    T.hit("perc","cresl",3.6,.6,0,-13); T.note("low","troll",38,5.1,1.35,.7,0,-10,att=.9,rel=.06)
+    # ۶٫۵ سه ضربه برای سه پهلوان
+    for k,(t,h,m) in enumerate(((6.5,Dm,62),(8.5,F,65),(10.5,Gm,67))):
+        T.hit("drum","bd",t,.95,0,-1); T.note("drum","timp",38 if k!=2 else 43,t,1.6,.85,.1,-3); T.hit("perc","cym",t,.6,.2,-12); T.hit("perc","gongs",t,.5,0,-15)
+        for i,x in enumerate(h): T.note("br","tbn",(50+(x-2)%12)-(12 if i==0 and (x-2)%12<8 else 0),t,1.7,.85,.3,-5,rel=.3,att=.012)
+        for o,k2,db in((0,"horn",0),(12,"vn",-5)): T.note("br",k2,m+o,t,.9,.9,-.25,db,rel=.15,att=.015); T.note("br",k2,m+o+(3 if k!=1 else 4),t+1.0,.95,.85,-.25,db,rel=.2,att=.015)
+        strings(T,h,t,1.95,.7,-4); T.santur(m+12,t,.8,db=-3); T.riz(m,t+.2,1.6,.5,-5)
+        for q in range(8): T.hit("perc",("dum","tak","dums","tak","dum","tak","tak","tak")[q],t+q*.25,.75 if q%4==0 else .5,.15,-7); T.note("ost","vcsp",38 if k!=2 else 43,t+q*.25,.2,.6,.35,-3,rel=.09)
+    # ۱۲٫۵ دیو: سکوت، غرش، ضربه‌ی ۱۴
+    T.note("low","troll",38,12.5,1.45,.75,0,-8,att=1.1,rel=.05); T.hit("perc","cres",12.4,.6,0,-12)
+    for m in(26,33): T.note("str","cb",m if m>=28 else 38,12.6,6.6,.75,.2,-1,rel=.8,att=.6)
+    T.hit("drum","gong",14,.85,0,-5); T.hit("drum","bd",14,1,0,1); T.hit("drum","bds",14.03,1,0,1,rate=.8)
+    for m in(38,39,44,50): T.note("br","tbn",m,14,2.6,.95,.2,-3,rel=.9,att=.02)
+    for i in range(14): 
+        t=16+i*.25; T.hit("drum","tom" if i%4 else "bd",t,.4+.035*i,(-.3,.3)[i%2],-5); T.note("ost","vcsp",38+(1 if i%4==3 else 0),t,.2,.5+.03*i,.35,-3,rel=.09)
+    for x,t in((62,16),(61.5,17.2),(60,18.2)): T.note("str","vn",x+12,t,1.25,.65,-.35,-6,rel=.4,att=.2)
+    # ۱۹٫۵ فراموشی: ساز تنها
+    strings(T,Gm,19.6,2.7,.3,-9,hi=False); strings(T,D5,22.3,2.6,.28,-10,hi=False); u=19.8
+    for d,l in((8,.9),(7,.6),(6,.5),(5,1.3),(4,.6),(3,1.2)): T.note("solo","solo",s(d),u,l,.55,0,2,rel=.3,att=.06,early=.03); u+=l
+    for i,m in enumerate((74,70,67,62)): T.santur(m,20.1+i*1.1,.35,db=-8)
+    # ۲۵ سیمرغ: آرام آرام بالا می‌رود، شعله ۲۷٫۵
+    strings(T,Bb,25,2.5,.45,-5); 
+    for i,m in enumerate((58,62,65,70,74,77,82,86)): T.note("harp","harp",m,25.1+i*.28,2,.55,.3,-4,rel=.7)
+    T.hit("perc","cres",25.9,.6,0,-11); T.hit("drum","bds",27.5,.85,0,-1); T.hit("perc","cym",27.5,.6,.2,-12)
+    for h,t,l,v in((F,27.5,2,.62),(C5,29.5,2,.75)):
+        strings(T,h,t,l,v,-3)
+        for q in range(16): T.santur(sorted([62+(x-2)%12 for x in h])[q%len(h)]+12*(q//4%2),t+q*.125,.4+.012*q,db=-5,ring=.8)
+    u=27.5
+    for d,l in((5,1),(6,.5),(7,.5),(8,1),(9,1)): T.note("br","horn",s(d),u,l,.8,-.2,-1,rel=.2,att=.03,early=.02); T.note("str","vn",s(d)+12,u,l,.7,-.35,-4,rel=.25,att=.05,early=.03); u+=l
+    # ۳۱٫۵ نفس نگه داشته، ۳۳٫۵ زاده شدن (ماژور)
+    T.note("str","vn",81,31.5,2,.4,-.35,-8,rel=.1,att=.5); T.note("low","troll",45,31.6,1.85,.8,0,-8,att=1.4,rel=.04); T.hit("perc","cresl",30.9,.7,0,-11)
+    for i,d in enumerate((1,3,5,8,10,12,15,17)): T.note("harp","harp",sj(d),33.0+i*.062,2.4,.65,.3,-3,rel=.7)
+    T.hit("drum","bd",33.5,1,0,0); T.hit("perc","cym",33.5,.85,.1,-8); T.hit("drum","gong",33.5,.6,0,-11); T.hit("perc","bell",33.55,.6,.4,-14)
+    for h,t,l in((D,33.5,1.5),([7,11,2],35,1.5),([9,1,4],36.5,1.5)):
+        strings(T,h,t,l,.8,-2)
+        for i,x in enumerate(h): T.note("br","tbn",(50+(x-2)%12)-(12 if i==0 and (x-2)%12<8 else 0),t,l,.75,.3,-6,rel=.25,att=.03)
+        T.note("drum","timp",38 if h[0]!=9 else 45,t,1.4,.7,.1,-5)
+        for q in range(6): T.hit("perc",("dum","tak","tak","dums","tak","tak")[q],t+q*.25,.7 if q%3==0 else .45,.15,-9)
+    u=33.5
+    for d,l in((5,1),(6,.25),(7,.25),(8,1),(9,.25),(8,.25),(7,.5),(9,1)): 
+        for k,o,db in(("horn",0,0),("tpt",0,-7),("vn",12,-3)): T.note("br",k,sj(d)+o,u,l*.97,.88,(-.25,.2,-.4)[("horn","tpt","vn").index(k)],db,rel=.2,att=.02,early=.02)
+        u+=l
+    T.note("low","troll",45,37.2,.8,.9,0,-7,att=.5,rel=.04); T.hit("perc","cres",36.9,.7,0,-11)
+    # ۳۸ نام بازی: کوبش و آکورد پایان
+    t=38.0+.35; T.hit("drum","bd",t,1,0,2); T.hit("drum","bds",t+.02,1,0,0); T.hit("perc","cym",t,.9,.1,-7); T.hit("drum","gong",t,.8,0,-8)
+    for m in(38,45,50,54,57): T.note("br","tbn" if m<55 else "horn",m,t,3.4,.95,.2,-3,rel=1.2,att=.015)
+    for m in(62,69,74): T.note("br","tpt" if m<74 else "vn",m,t,3.2,.85,-.2,-5,rel=1.2,att=.015)
+    strings(T,D,t,5.5,.8,-1); T.riz(74,t,2.6,.6,-4)
+    for i,d in enumerate((8,10,12,15,17,19,22)): T.note("harp","harp",sj(d),t+.9+i*.1,2.6,.55,.3,-5,rel=.8)
+    for i,(d,l) in enumerate(((5,1.0),(3,.5),(2,.5),(1,3.0))): T.note("ney","ney",sj(d)+0,t+3.2+(0,1.0,1.5,2.0)[i],l,.55,.05,-2,rel=.5,att=.05)
+    return T
 # میکس: (شدت، بیلدآپ ریورب بزرگ، ریورب کوچک، برش پایین)
 MIX={"str":(0,.28,.05,45),"harp":(1.5,.26,.08,60),"santur":(-1.5,.17,.14,170),"mel":(3,.25,.05,120),"ney":(5,.30,.10,170),"perc":(6,.10,.12,55),"low":(6,.2,0,28),"ost":(0,.14,.10,45),"bass":(0,.06,.05,34),"tar":(2.5,.10,.14,110),
 "X_drum":(6,.17,.08,30),"X_brass":(0,.24,.06,60),"X_str":(-1,.24,.06,150),"drum":(5,.17,.08,30),"brass":(0,.24,.06,60),"br":(0,.24,.06,60),"solo":(0,.28,.08,160)}
@@ -192,7 +251,7 @@ if __name__=="__main__":
         a=mix(src,lambda k:k[0]!="X"); b=mix(src,lambda k:k[0]=="X"); A=master(a,-19,True); B_=master(b,-18.5,True)
         S=limit(A+B_); sf.write("../m/battle.wav",A,SR); sf.write("../m/battle_high.wav",B_,SR); sf.write("../m/battle_sum.wav",S,SR); fs=["battle","battle_high","battle_sum"]
     else:
-        x=master(mix(src),{"menu":-19,"boss":-16.5,"win":-15,"lose":-18}[n],src.loop)
+        x=master(mix(src),{"menu":-19,"boss":-16.5,"win":-15,"lose":-18,"prologue":-17}[n],src.loop)
         if not src.loop: x[-int(1.2*SR):]*=np.linspace(1,0,int(1.2*SR))[:,None]**1.5
         sf.write(f"../m/{n}.wav",x,SR); fs=[n]
     for f in fs: print(f,lufs(f"../m/{f}.wav"))
