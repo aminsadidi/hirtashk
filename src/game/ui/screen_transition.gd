@@ -54,7 +54,7 @@ static func go(tree: SceneTree, path: String) -> void:
 		_live._retarget(path)
 		return
 	if SettingsStore.light():
-		tree.change_scene_to_file(path)
+		tree.change_scene_to_file.call_deferred(path) # در میانه‌ی اعلان «بازگشت» گوشی، ریشه بی‌درنگ صحنه را رها نمی‌کند و موتور خطا می‌دهد
 		return
 	_live = ScreenTransition.new()
 	_live.target = path
