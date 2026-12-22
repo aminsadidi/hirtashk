@@ -78,7 +78,7 @@ static func play(id: String, step: int = -1) -> void:
 	player.finished.connect(player.queue_free)
 	# به آخر فریم: دکمه‌ی بازگشت گوشی وقتی می‌رسد که ریشه فرزند تازه نمی‌پذیرد و صدا گم می‌شد
 	player.autoplay = true
-	tree.root.add_child.call_deferred(player)
+	join_later(tree, player)
 	if id == TAP_ID:
 		_tap = weakref(player)
 	if id in STINGS:
@@ -87,6 +87,18 @@ static func play(id: String, step: int = -1) -> void:
 	var music: Music = Music.instance()
 	if duck > 0.0 and music != null:
 		music.duck(duck)
+
+
+## گره را آخر فریم به ریشه اضافه می‌کند، فقط اگر تا آن لحظه پاک نشده باشد.
+## add_child.call_deferred(node) خودش این را نمی‌سنجد: گره‌ی پاک‌شده را به درخت می‌چسباند، حافظه خراب می‌شود و بازی می‌افتد.
+static func join_later(tree: SceneTree, node: Node) -> void:
+	_join.call_deferred(tree, weakref(node))
+
+
+static func _join(tree: SceneTree, ref: WeakRef) -> void:
+	var node: Node = ref.get_ref() as Node
+	if node != null and not node.is_queued_for_deletion():
+		tree.root.add_child(node)
 
 
 ## آهنگ برد یا باخت اگر هنوز می‌زند آرام محو می‌شود (بازیکن صفحه را عوض کرد).
