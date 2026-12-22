@@ -77,9 +77,13 @@ static func commander_name(session: MatchSession) -> String:
 	return (session.state.db.commanders[session.farman_commander()] as CommanderDef).name_fa
 
 
-## «نام: توضیح» فرمانده‌ی بازیکن.
+## «نام: توضیح» فرمانده‌ی بازیکن. فرمان هیرتاشک از نامه‌ی مجهزش می‌آید (Farman.ability)، پس توضیح هم از نامه است.
 static func description(session: MatchSession) -> String:
-	return commander_name(session) + ": " + TranslationServer.translate("FARMAN_DESC_" + session.farman_commander().to_upper())
+	var key: String = "FARMAN_DESC_" + session.farman_commander().to_upper()
+	var p: PlayerState = session.state.players[0]
+	if p.commander_id == "hirtashk" and session.state.db.letters.has(p.letter_id):
+		key = "LETTER_DESC_" + p.letter_id.to_upper()
+	return commander_name(session) + ": " + TranslationServer.translate(key)
 
 
 func _on_down() -> void:

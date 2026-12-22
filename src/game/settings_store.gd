@@ -7,6 +7,8 @@ const MAX_VOLUME: int = 100
 const MODES: Array[String] = ["story", "offline", "online"]
 const _SECTION: String = "audio"
 const _GAME: String = "game"
+## ترتیب‌های مجاز فهرست «مجموعه»: <کلید>_<asc|desc>.
+const COLLECTION_SORTS: Array[String] = ["level_desc", "level_asc", "cost_asc", "cost_desc"]
 
 ## بلندی موسیقی، ۰ تا ۱۰۰.
 var music_volume: int = 80
@@ -22,6 +24,9 @@ var error_reports: bool = false
 var play_mode: String = "story"
 ## آموزش بار اول یک‌بار به بازیکن پیشنهاد شده است (دیگر خودکار باز نمی‌شود).
 var tutorial_offered: bool = false
+
+## ترتیب کارت‌های صفحه‌ی مجموعه (یکی از COLLECTION_SORTS).
+var collection_sort: String = "level_desc"
 
 ## «جلوه‌های سبک» در حافظه، تا کارت‌ها و جلوه‌ها هر بار فایل تنظیمات را نخوانند (۱- = هنوز خوانده نشده).
 static var _light_cache: int = -1
@@ -44,6 +49,8 @@ static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
 		store.play_mode = mode if typeof(mode) == TYPE_STRING and mode in MODES else "story"
 		var offered: Variant = file.get_value(_GAME, "tutorial_offered", false)
 		store.tutorial_offered = offered if typeof(offered) == TYPE_BOOL else false
+		var sort_key: Variant = file.get_value(_GAME, "collection_sort", "level_desc")
+		store.collection_sort = sort_key if typeof(sort_key) == TYPE_STRING and COLLECTION_SORTS.has(sort_key) else "level_desc"
 	return store
 
 
@@ -65,6 +72,7 @@ func save_to(path: String = DEFAULT_PATH) -> Error:
 	file.set_value(_GAME, "error_reports", error_reports)
 	file.set_value(_GAME, "play_mode", play_mode)
 	file.set_value(_GAME, "tutorial_offered", tutorial_offered)
+	file.set_value(_GAME, "collection_sort", collection_sort)
 	return file.save(path)
 
 
