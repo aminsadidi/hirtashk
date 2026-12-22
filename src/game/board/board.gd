@@ -49,6 +49,7 @@ var _taunts: TauntTracker
 var _deck_pile: DeckPile
 var _opp_hand: OpponentHandBadge
 var _emotes: EmoteBar
+var _speed: SpeedButton
 var _my_bubble: TauntBubble
 var _busy: bool = false
 var _left: bool = false
@@ -105,7 +106,7 @@ func _ready() -> void:
 		var story_session: MatchSession = StoryRun.make_session()
 		attach(story_session if story_session != null else MatchSession.start_default(), StoryRun.taunts if story_session != null else {})
 		if story_session != null and not StoryRun.opponent_title.is_empty():
-			VersusSplash.play(self, tr("RESULT_YOU"), StoryRun.opponent_title, _medallion_for(0), _medallion_for(1)) # خوان هم مثل آنلاین با «در برابر» شروع می‌شود
+			VersusSplash.play(self, tr("RESULT_YOU"), StoryRun.opponent_title, medallion_for(0), medallion_for(1)) # خوان هم مثل آنلاین با «در برابر» شروع می‌شود
 
 
 ## معمای روز: بی‌زمان، بی‌گرو و بی‌فرمان؛ سیمرغ معما را می‌گوید.
@@ -130,6 +131,8 @@ func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 		if session is OnlineSession:
 			(session as OnlineSession).opponent_presence_changed.connect(_on_opponent_presence)
 			_add_emotes(session as OnlineSession)
+	if not session.is_online() and timed:
+		_add_speed()
 	_opponent_label.text = _opponent_text()
 	_add_opponent_medallion()
 	_time_left = session.turn_seconds()
@@ -196,6 +199,16 @@ func _on_opponent_presence() -> void:
 		_say(tr("BOARD_OPPONENT_BACK"))
 	else:
 		Sfx.play("opponent_away")
+
+
+## سرعت ×۲ فقط در نبرد معمولی آفلاین؛ آموزش و معما آهسته می‌مانند.
+func _add_speed() -> void:
+	if _speed != null:
+		return
+	_speed = SpeedButton.new()
+	_speed.name = "SpeedButton"
+	_farr_orb.add_child(_speed)
+	_speed.position = Vector2(_farr_orb.size.x - SpeedButton.SIZE.x, -SpeedButton.SIZE.y - 2.0)
 
 
 ## دکمه‌ی جمله‌های آماده بالای گوی فرّ، روبه‌روی دسته‌ی کارت؛ جمله‌ی خودم بالای دست من می‌آید.
@@ -439,7 +452,11 @@ func _end_turn() -> void:
 	if not _alive():
 		return
 	_renderer.stage_opponent(session, events)
+	if _speed != null:
+		_speed.begin()
 	await EventAnimator.play(self, _renderer.cards, events, session.state.db)
+	if _speed != null and is_instance_valid(_speed):
+		_speed.finish()
 	if not _alive():
 		return
 	_render()
@@ -503,7 +520,7 @@ func _on_retreat() -> void:
 
 
 ## مدال فرمانده‌ی بازیکن player؛ در داستان، حریف چهره‌ی خودش را دارد نه فرمانده‌ی دسته‌اش را.
-func _medallion_for(player: int) -> CommanderMedallion:
+func medallion_for(player: int) -> CommanderMedallion:
 	var medal: CommanderMedallion = CommanderMedallion.make(VersusSplash.MEDAL)
 	var face: Texture2D = StoryRun.opponent_face() if player == 1 and session.story else null
 	if face != null:

@@ -112,10 +112,8 @@ by the next `begin_turn` events. `match_start`/`turn` repeat for every turn; `ra
   **The queue never pairs two players on the same IP** (IPv6: same /64): they stay queued and, like anyone with no
   opponent, get a server bot after the bot delay. Unknown and loopback addresses are not compared (local dev/tests still
   pair). Setting the env `RATED_ALLOW_SAME_IP=1` lifts the restriction.
-  The bot is the GreedyBot (TypeScript port, identical choices to the
-  GDScript `GreedyBot`): it plays a copy of the player's deck/commander/letter, submits right after each turn opens
-  (the player gets `opponent_locked` at once), never calls `rajaz` and never retreats; it does not use the
-  commander's farman. A bot match is a normal match (same timers, `resume`, `match_end`) and is logged server-side with `vs_bot: true` (never sent to the client).
+  The bot has a level and an Elo near the player's (it follows the win/loss streak), plays its own deck, thinks for a
+  human-like time and may call `rajaz` or retreat. A bot match is a normal match (same timers, `resume`, `match_end`) and is logged server-side with `vs_bot: true` (never sent to the client).
 - Friend rooms: `create_room{deck, commander, letter}` → `room_created{code}`. The code is 6 characters from
   `23456789ABCDEFGHJKMNPQRSTUVWXYZ` (no 0/O/1/I/L), unique among rooms that are open or running. The friend sends
   `join_room{code, deck, commander, letter}` (code is case-insensitive); both players then get `match_start`.
@@ -134,11 +132,11 @@ by the next `begin_turn` events. `match_start`/`turn` repeat for every turn; `ra
   `pid` and `secret` (a wrong secret silently yields a new profile, so the client sees a different `pid` and a `secret`).
   A new profile is kept in server memory only until it matters (first `get_recovery`, `backup`, or finished rated/bot match); a guest that never does any of these is forgotten, and a later `hello` with its pid gets a fresh profile. If an IP already stored 30 new profiles in the last hour, further ones are never stored: `get_recovery`/`backup` then answer `rate_limited`. `recover` is also limited to 10 attempts per IP per 10 minutes. The name is generated, never typed. No real name, e-mail, phone, IP or device id is stored in the profile.
   Messages sent right after `hello` are handled after `welcome`.
-- **Rating.** Elo, K = 32, start 1000, for matches between two humans paired by `queue`. Winner by the match result
+- **Rating.** Elo, K = 32, start 1000, for matches found by `queue`, against a human or a server bot (rated at its own Elo). Winner by the match result
   (a `retreat`, disconnect past the reconnect window or two missed turns is a loss for that player; a draw is a draw).
-  `server_shutdown` (winner -1) changes nothing. **Bot matches and friend-room matches change no rating** and are not on the
-  leaderboard (bot results are only counted server-side). `profile` in `welcome` shows `rating/wins/losses/draws` (PvP only).
-  Anti-cheat: a queue match is rated only if both players have finished at least 3 matches (bot, friend or PvP), they are
+  `server_shutdown` (winner -1) changes nothing. **Friend-room matches change no rating** and are not on the
+  leaderboard. `profile` in `welcome` shows `rating/wins/losses/draws` (rated matches only).
+  Anti-cheat: a match between two humans is rated only if both players have finished at least 3 matches (bot, friend or PvP), they are
   not on the same IP (IPv6: same /64), and it did not end by retreat/forfeit before turn 3. Other PvP matches change no
   rating, wins or losses. A turn is forfeited after two missed turns **in a row**.
 - **League seasons.** A season is one Jalali month in Tehran time (`season: "1405-10"`). `peak` is the best rating and
