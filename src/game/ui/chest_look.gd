@@ -14,6 +14,8 @@ const LOOKS: Dictionary = {
 ## ColorRect تازه با ماده‌ی صندوق به اندازه‌ی size.
 static func make(size: Vector2) -> ColorRect:
 	var art: ColorRect = ColorRect.new()
+	# پیش از اندازه دادن: جهت در اولین محاسبه‌ی جا ذخیره می‌شود و بیرون از درخت دیگر عوض نمی‌شود
+	art.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	art.custom_minimum_size = size
 	art.size = size
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE

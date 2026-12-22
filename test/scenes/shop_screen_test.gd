@@ -131,3 +131,20 @@ func test_short_product_list_sits_centred_on_tall_screens() -> void:
 	var products: VBoxContainer = runner.find_child("Products")
 	assert_int(products.alignment).is_equal(BoxContainer.ALIGNMENT_CENTER)
 	assert_bool(products.size_flags_vertical & Control.SIZE_EXPAND != 0).is_true()
+
+
+## در فارسی صندوق آینه می‌شد و روی نام محصول می‌افتاد؛ نمادها باید داخل قاب خودشان بمانند.
+func test_product_icons_stay_inside_their_frame() -> void:
+	var runner: GdUnitSceneRunner = _runner()
+	await await_millis(100)
+	var seen: int = 0
+	for frame: Node in runner.scene().find_children("*", "Control", true, false):
+		if not (frame.name.begins_with("ChestIcon") or frame.name.begins_with("CoinStack")):
+			continue
+		var box: Rect2 = (frame as Control).get_global_rect()
+		for icon: Node in frame.get_children():
+			var r: Rect2 = (icon as Control).get_global_rect()
+			assert_float(r.position.x).is_greater_equal(box.position.x - 12.0)
+			assert_float(r.end.x).is_less_equal(box.end.x + 12.0)
+			seen += 1
+	assert_int(seen).is_greater(2)

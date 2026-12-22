@@ -119,6 +119,7 @@ static func _product_icon(product: Dictionary) -> Control:
 	var side: float = ICON_SIZE.y - STACK_STEP.y * (count - 1)
 	for i in count:
 		var coin: Control = RewardTile.coin()
+		coin.layout_direction = Control.LAYOUT_DIRECTION_LTR
 		coin.custom_minimum_size = Vector2(side, side)
 		coin.size = coin.custom_minimum_size
 		# سکه‌ی آخر (بالا و جلو) روی بقیه کشیده می‌شود.

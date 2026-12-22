@@ -7,6 +7,7 @@ const DIM: Color = Color(0.45, 0.45, 0.45)
 const INFO_SECONDS: float = 6.0 # توضیح فرمان را بشود در آرامش خواند
 const HINT_WIDE: float = 560.0
 const HINT_WRAP_CHARS: int = 36
+const HINT_GAP: float = 12.0
 
 ## وضعیت انتخاب هدف یا صف فرمان عوض شد (تخته قفل کشیدن کارت‌ها را از نو می‌سنجد).
 signal targeting_changed
@@ -34,9 +35,11 @@ func setup(button: FarmanBar, renderer: BoardRenderer, columns: Array[Node]) -> 
 	layout_direction = Control.LAYOUT_DIRECTION_LTR # مختصات مطلق؛ آینه‌ی RTL جای دکمه‌ها را عوض نکند
 	z_index = 30
 	_hint = _make_panel()
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE # روی دست می‌نشیند؛ لمس کارت‌ها را نگیرد
 	_hint_label = Label.new()
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.add_child(_hint_label)
+	_hint.minimum_size_changed.connect(_place_hint, CONNECT_DEFERRED) # ارتفاع متن چندخطی یک فریم بعد معلوم می‌شود
 	_picker = _make_panel()
 	_picker_list = VBoxContainer.new()
 	_picker.add_child(_picker_list)
@@ -166,10 +169,12 @@ func _overlay(rect: Rect2, on_tap: Callable) -> void:
 	style.set_corner_radius_all(14)
 	for state: String in ["normal", "hover", "pressed", "focus"]:
 		glow.add_theme_stylebox_override(state, style)
+	glow.pressed.connect(on_tap)
+	# اول افزودن، بعد جا دادن: گره‌ی بیرون از درخت در زبان فارسی راست‌به‌چپ حساب می‌شود و جایش آینه (بیرون از صفحه) می‌شد
+	glow.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	add_child(glow)
 	glow.position = rect.position - global_position
 	glow.size = rect.size
-	glow.pressed.connect(on_tap)
-	add_child(glow)
 	var tween: Tween = glow.create_tween().set_loops()
 	tween.tween_property(glow, "modulate:a", 0.45, 0.5)
 	tween.tween_property(glow, "modulate:a", 1.0, 0.5)
@@ -193,9 +198,20 @@ func _say(text: String) -> void:
 	var wide: bool = text.length() > HINT_WRAP_CHARS # متن بلند خط‌به‌خط می‌شود
 	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wide else TextServer.AUTOWRAP_OFF
 	_hint_label.custom_minimum_size.x = HINT_WIDE if wide else 0.0
+	# برچسب چندخطی ارتفاعش را از عرض فعلی‌اش می‌گیرد؛ با عرض صفر هر حرف یک خط می‌شد و کادری خالی و بسیار بلند می‌ساخت
+	_hint_label.size.x = HINT_WIDE if wide else 0.0
 	_hint.show()
+	_place_hint()
+
+
+## کادر راهنما اندازه‌ی متن، زیر سنگرها و بالای دکمه‌ها (پیش‌تر زیر دکمه می‌رفت و از صفحه بیرون می‌زد).
+func _place_hint() -> void:
 	_hint.reset_size()
-	_hint.position = Vector2((size.x - _hint.size.x) / 2.0, _button.get_global_rect().end.y + 10.0 - global_position.y)
+	var below_board: float = 0.0
+	for column: Node in _columns:
+		below_board = maxf(below_board, (column as Control).get_global_rect().end.y + HINT_GAP)
+	var above_button: float = _button.get_global_rect().position.y - HINT_GAP - _hint.size.y
+	_hint.position = Vector2((size.x - _hint.size.x) / 2.0, minf(below_board, above_button) - global_position.y)
 
 
 ## توضیح فرمان با نگه‌داشتن دکمه؛ چند ثانیه می‌ماند.
