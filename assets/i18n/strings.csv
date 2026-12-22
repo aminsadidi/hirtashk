@@ -419,6 +419,7 @@ TALES_NEXT_FMT,شبِ بعد: «%s»
 TALES_NEXT_TALE_FMT,قصه‌ی بعد: «%s»
 TALES_END_FMT,پایانِ قصه‌ی «%s»
 TALES_ALL_READ,همه‌ی شب‌ها را خواندی. قصه‌های تازه در راه است.
+TALES_READY_SHORT,شبِ تازه آماده است
 TALES_READY,شبِ تازه‌ای باز شده. بخوانش!
 TALES_TOMORROW,شبِ بعد با مأموریت‌های فردا باز می‌شود
 TALES_LEFT_FMT,%s مأموریت دیگر تا شبِ بعد
@@ -450,3 +451,34 @@ PACK_ALL,بزن برای دیدن همه
 PACK_LEFT_FMT,%s کارت دیگر
 PACK_SKIP,همه را نشان بده
 MM_ERR_CODE_FMT,کد خطا: %s
+MONTH_1,فروردین
+MONTH_2,اردیبهشت
+MONTH_3,خرداد
+MONTH_4,تیر
+MONTH_5,مرداد
+MONTH_6,شهریور
+MONTH_7,مهر
+MONTH_8,آبان
+MONTH_9,آذر
+MONTH_10,دی
+MONTH_11,بهمن
+MONTH_12,اسفند
+PATH_KHAN_1,خوان اول
+PATH_KHAN_2,خوان دوم
+PATH_KHAN_3,خوان سوم
+PATH_KHAN_4,خوان چهارم
+PATH_KHAN_5,خوان پنجم
+PATH_KHAN_6,خوان ششم
+PATH_KHAN_7,خوان هفتم
+PATH_TITLE,راه هفت‌خوان
+PATH_TITLE_FMT,هفت‌خوانِ %s
+PATH_RULES_FMT,هر برد %s امتیاز، هر باخت %s و هر مأموریت %s
+PATH_NEXT_FMT,%s امتیاز تا جایزه‌ی بعد
+PATH_READY_FMT,%s جایزه آماده است
+PATH_DONE,این ماه را تمام کردی!
+PATH_DAYS_FMT,%s روز از این ماه مانده
+PATH_TAKE,بگیر
+PATH_TAKEN,گرفته شد
+PATH_POINTS_FMT,%s امتیاز
+PATH_GEMS_FMT,%s جم
+PATH_NO_SLOT,جای جایزه‌ها پر است؛ اول یکی را باز کن

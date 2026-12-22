@@ -19,6 +19,7 @@ var now: int = -1
 var rows: Array[Dictionary] = []  # هر مأموریت: {"panel", "emblem", "text", "bar", "count", "button"}
 
 var _tales: Button
+var _path: Button
 
 @onready var _list: VBoxContainer = %List
 @onready var _timer_label: Label = %RefreshLabel
@@ -60,21 +61,39 @@ static func format_time(seconds: int) -> String:
 
 ## نوار «قصه‌های شب» بالای فهرست: چند مأموریت تا شب بعد مانده، یا شبی که آماده‌ی خواندن است.
 func _build_tales() -> void:
-	_tales = Button.new()
-	_tales.name = "TalesButton"
-	_tales.custom_minimum_size = Vector2(0, 116)
-	_tales.add_theme_font_override("font", StoryDialogue.FONT)
-	_tales.add_theme_font_size_override("font_size", 32)
-	_tales.pressed.connect(func() -> void: ScreenTransition.go(get_tree(), TalesScreen.PATH))
-	UiMotion.add_press_bounce(_tales)
-	_list.add_child(_tales)
+	var pair: HBoxContainer = HBoxContainer.new()
+	pair.add_theme_constant_override("separation", 12)
+	_list.add_child(pair)
+	_path = _door("PathButton", PathScreen.PATH)
+	_tales = _door("TalesButton", TalesScreen.PATH)
+	pair.add_child(_path)
+	pair.add_child(_tales)
+
+
+func _door(id: String, target: String) -> Button:
+	var b: Button = Button.new()
+	b.name = id
+	b.custom_minimum_size = Vector2(0, 116)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.size_flags_stretch_ratio = 1.0
+	b.clip_text = true
+	b.add_theme_font_override("font", StoryDialogue.FONT)
+	b.add_theme_font_size_override("font_size", 27)
+	b.pressed.connect(func() -> void: ScreenTransition.go(get_tree(), target))
+	UiMotion.add_press_bounce(b)
+	return b
 
 
 func _refresh_tales() -> void:
 	var unread: bool = Tales.has_unread(save.missions, TaleBook.total())
 	_tales.theme_type_variation = &"PrimaryButton" if unread else &""
-	_tales.text = "%s\n%s" % [tr("TALES_TITLE"), tr("TALES_READY") if unread else TalesScreen.unlock_text(save.missions)]
+	_tales.text = "%s\n%s" % [tr("TALES_TITLE"), tr("TALES_READY_SHORT") if unread else TalesScreen.unlock_text(save.missions)]
 	UiMotion.nudge(_tales, unread)
+	var walk: Dictionary = MonthPath.state(save.missions, save.player, _now())
+	var ready_now: bool = MonthPath.ready_count(walk) > 0
+	_path.theme_type_variation = &"PrimaryButton" if ready_now else &""
+	_path.text = "%s\n%s" % [tr("PATH_TITLE"), PathScreen.subtitle(walk)]
+	UiMotion.nudge(_path, ready_now)
 
 
 func _build_rows() -> void:

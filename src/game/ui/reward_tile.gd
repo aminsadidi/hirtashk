@@ -15,7 +15,7 @@ const CLAIMED_DIM: Color = Color(0.6, 0.6, 0.66)
 const STAMP_RADIUS: float = 22.0
 
 
-static func make(title: String, amount: String, chest_type: String, state: String) -> PanelContainer:
+static func make(title: String, amount: String, chest_type: String, state: String, is_gem: bool = false) -> PanelContainer:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.custom_minimum_size = Vector2(140, 160)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -26,7 +26,7 @@ static func make(title: String, amount: String, chest_type: String, state: Strin
 	panel.add_child(box)
 	# روز گرفته‌شده را مهر تیک‌دار نشان می‌دهد؛ تیک دوم در عنوان تکراری بود.
 	box.add_child(_label(title, 22, TEAL if state == "claimed" else Color(1, 0.96, 0.86)))
-	var icon: Control = RewardArt.make(ICON_SIZE * Vector2(1.3, 1.2)) if chest_type != "" else coin()
+	var icon: Control = RewardArt.make(ICON_SIZE * Vector2(1.3, 1.2)) if chest_type != "" else (gem() if is_gem else coin())
 	if chest_type != "":
 		(icon as RewardArt).show_reward(chest_type, "ready" if state == "today" else "unlocking")
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -59,10 +59,9 @@ static func _add_stamp(icon: Control) -> void:
 		stamp.draw_circle(c, STAMP_RADIUS, Color(0.05, 0.25, 0.24, 0.85))
 		stamp.draw_arc(c, STAMP_RADIUS - 2.0, 0.0, TAU, 40, TEAL, 3.0, true)
 		stamp.draw_polyline(PackedVector2Array([c + Vector2(-9, 0), c + Vector2(-3, 7), c + Vector2(10, -8)]), Color(0.85, 1.0, 0.96), 5.0, true))
+	icon.layout_direction = Control.LAYOUT_DIRECTION_LTR # در چیدمان راست‌به‌چپ مهر به لبه می‌پرید
 	icon.add_child(stamp)
-	var place: Callable = func() -> void: stamp.position = icon.size / 2.0 - stamp.size / 2.0
-	icon.resized.connect(place)
-	place.call()
+	stamp.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
 
 
 static func _style(state: String) -> StyleBoxFlat:

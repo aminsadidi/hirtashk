@@ -51,6 +51,9 @@ static func fix_future_days(now: int, path: String = "") -> bool:
 		changed = true
 	if Lenient.int_or(data.missions.get("day"), -1) > today:
 		data.missions["day"] = today
+		if data.missions.get(MonthPath.KEY) is Dictionary:
+			var path_state: Dictionary = data.missions[MonthPath.KEY]
+			path_state["month"] = mini(Lenient.int_or(path_state.get("month"), -1), MonthPath.month_of(now))
 		var tales: Dictionary = Tales.state(data.missions)
 		tales["day"] = mini(int(tales["day"]), today)
 		changed = true
@@ -115,6 +118,8 @@ static func record_missions(summary: Dictionary, path: String = "", now: int = -
 	var data: SaveData = PlayerData.load(path)
 	var t: int = now if now >= 0 else GameClock.now()
 	Missions.ensure(data.missions, t, int(data.player.rng.state))
+	var done: int = Tales.done_count(data.missions)
 	Missions.record(data.missions, summary, t)
+	MonthPath.earn(MonthPath.state(data.missions, data.player, t), bool(summary.get("won", false)), Tales.done_count(data.missions) - done)
 	Tales.earn(data.missions, TaleBook.total())
 	save(data, path)
