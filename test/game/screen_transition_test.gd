@@ -4,7 +4,8 @@ extends GdUnitTestSuite
 
 func after_test() -> void:
 	if is_instance_valid(ScreenTransition._live):
-		ScreenTransition._live.free()
+		ScreenTransition._live._finish()
+		await get_tree().process_frame
 
 
 func _transitions() -> Array[Node]:
@@ -19,15 +20,44 @@ func test_second_request_only_retargets() -> void:
 	assert_str(ScreenTransition._live.target).is_equal("res://b.tscn")
 
 
-## لمس «انصراف» درست بعد از باز شدن صفحه: صحنه عوض شده ولی کاشی‌ها هنوز کنار نرفته‌اند.
-func test_request_while_revealing_covers_again() -> void:
+## لمس «انصراف» درست بعد از باز شدن صفحه: صحنه عوض شده ولی صفحه‌ی تازه هنوز کامل نیامده.
+func test_request_while_revealing_starts_over_for_the_new_target() -> void:
 	ScreenTransition.go(get_tree(), "res://a.tscn")
 	await get_tree().process_frame
 	var running: ScreenTransition = ScreenTransition._live
 	running.swapped = true
 	ScreenTransition.go(get_tree(), "res://b.tscn")
+	assert_int(_transitions().size()).is_equal(1)
 	assert_str(running.target).is_equal("res://b.tscn")
-	assert_bool(running.swapped).is_false() # دوباره می‌پوشاند و بعد صحنه را عوض می‌کند
+	assert_bool(running.swapped).is_false()
+	assert_bool(running._tween.is_valid()).is_true()
+
+
+func test_style_follows_the_direction_of_travel() -> void:
+	var menu: String = ScreenTransition.MENU
+	var trail: Array[String] = []
+	var contact: String = "res://scenes/menu/contact.tscn"
+	var about: String = "res://scenes/menu/about.tscn"
+	assert_int(ScreenTransition.style_for(menu, contact, trail)).is_equal(ScreenTransition.Style.PUSH)
+	assert_int(ScreenTransition.style_for(contact, about, trail)).is_equal(ScreenTransition.Style.PUSH)
+	assert_int(ScreenTransition.style_for(about, contact, trail)).is_equal(ScreenTransition.Style.POP)
+	assert_int(ScreenTransition.style_for(contact, menu, trail)).is_equal(ScreenTransition.Style.POP)
+	assert_array(trail).is_empty()
+	assert_int(ScreenTransition.style_for(menu, "res://scenes/board/board.tscn", trail)).is_equal(ScreenTransition.Style.CLASH)
+	assert_int(ScreenTransition.style_for("res://scenes/board/board.tscn", menu, trail)).is_equal(ScreenTransition.Style.CLASH)
+	assert_int(ScreenTransition.style_for(menu, Prologue.STORY_SCENE, trail)).is_equal(ScreenTransition.Style.PUSH)
+	assert_int(ScreenTransition.style_for(Prologue.STORY_SCENE, "res://scenes/prologue/prologue.tscn", trail)).is_equal(ScreenTransition.Style.FADE)
+
+
+func test_screen_is_left_untouched_after_every_style() -> void:
+	for style: int in ScreenTransition.Style.values():
+		var t: ScreenTransition = ScreenTransition.new()
+		add_child(t)
+		get_tree().root.canvas_transform = Transform2D(0.0, Vector2(50, 0))
+		t.style = style as ScreenTransition.Style
+		t._finish()
+		assert_bool(get_tree().root.canvas_transform.is_equal_approx(Transform2D.IDENTITY)).is_true()
+	await get_tree().process_frame
 
 
 class BackListener extends Node:
