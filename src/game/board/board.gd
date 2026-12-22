@@ -70,6 +70,7 @@ func _ready() -> void:
 	UiMotion.add_press_bounce(_end_turn_button)
 	if SettingsStore.light():
 		(($Background as CanvasItem).material as ShaderMaterial).set_shader_parameter("detail", 0.0)
+	BakedShader.apply($Background as ColorRect) # پس‌زمینه‌ی سنگین کم‌نرخ رسم می‌شود (کارایی گوشی)
 	_stake_bar.rajaz_pressed.connect(_on_rajaz)
 	_stake_bar.retreat_confirmed.connect(_on_retreat)
 	for i: int in locations.size():

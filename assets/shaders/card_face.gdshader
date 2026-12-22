@@ -182,9 +182,15 @@ void fragment() {
 		col = vec4(mix(col.rgb, mix(glow_color.rgb, GOLD.rgb, 0.5), r / max(r + col.a, 0.001)), max(col.a, r));
 	}
 
-	vec4 card;
+	vec4 card = vec4(0.0);
 	vec4 pop = vec4(0.0); // بخشی از پهلوان که از قاب بیرون زده
-	if (is_back) {
+	// کارایی گوشی: بیرون از قاب (حاشیه‌ی سایه و هاله) چیزی از چهره دیده نمی‌شود، فقط سر پهلوانِ بیرون‌زده بالای قاب؛
+	// پس بدنه‌ی گران شیدر آنجا اجرا نمی‌شود.
+	// (وقتی کارت کوچک کشیده می‌شود لبه‌ی نرم fill از ۲ واحد پهن‌تر است؛ پس آستانه با fwidth بزرگ می‌شود تا لبه نبُرد.)
+	bool in_card = outer < max(2.0, fwidth(outer)) || (has_figure && break_out && p.y < 40.0);
+	if (!in_card) {
+		// پیکسل حاشیه
+	} else if (is_back) {
 		card = card_back(p);
 	} else {
 		card = vec4(metal(dot(p / card_size, vec2(0.62, 0.38)) * 1.15 + 0.05), 1.0);
