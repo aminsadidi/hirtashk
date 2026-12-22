@@ -135,3 +135,4 @@ Shown in the collection screen header and on the story map.
 - `GemSkip`: opens an unlocking reward at once. Price = ceil(seconds left / 600) × 2^(uses today); back to normal at midnight, Tehran time. There is no hard cap. All of it is two saved numbers on the device (day, count): no timer and no server request.
 - Gems are rare on purpose: a pouch holds gems instead of coins at 3% (pouch_s, 1 gem) and 8% (pouch_m, 2 gems); the first win over a boss gives 3. Login, missions and normal wins give none.
 - Gems never buy cards, levels or battle power directly.
+- `Skies` (`src/core/progress/skies.gd`, colours in `src/game/ui/sky_look.gd`): six palettes for the living background of menus and fights, chosen in the shop. Night is free, dawn opens after khan 7 and desert after khan 14; yalda and gulf cost 60 gems, golden 100. Looks only, no power. Every palette must stay dark enough for white text.

@@ -482,3 +482,14 @@ PATH_TAKEN,گرفته شد
 PATH_POINTS_FMT,%s امتیاز
 PATH_GEMS_FMT,%s جم
 PATH_NO_SLOT,جای جایزه‌ها پر است؛ اول یکی را باز کن
+SKY_TITLE,آسمان بازی
+SKY_NIGHT,شب لاجورد
+SKY_DAWN,سپیده‌ی دماوند
+SKY_DESERT,غروب کویر
+SKY_YALDA,شب یلدا
+SKY_GULF,شب خلیج فارس
+SKY_GOLDEN,شب زرین
+SKY_CHOSEN,انتخاب شده
+SKY_PICK,انتخاب
+SKY_KHAN_FMT,پس از خوان %s
+SKY_NO_GEMS,جم کافی نداری

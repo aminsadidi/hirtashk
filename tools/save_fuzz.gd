@@ -107,6 +107,9 @@ func _use(id: int, text: String) -> void:
 	for step: int in MonthPath.REWARDS.size():
 		MonthPath.claim(walk, step, d.player)
 	MonthCard.claim(d.player, NOW)
+	for sky: String in Skies.ALL:
+		Skies.pick(d.player, d.story_khan, sky)
+	SkyLook.apply(ShaderMaterial.new(), Skies.current(d.player, d.story_khan))
 	DailyLogin.claim(d, NOW)
 	for slot: int in ChestSlots.SIZE:
 		d.player.chests.start_unlock(slot, NOW)

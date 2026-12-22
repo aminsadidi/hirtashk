@@ -165,3 +165,18 @@ func test_product_icons_stay_inside_their_frame() -> void:
 			assert_float(r.end.x).is_less_equal(box.end.x + 12.0)
 			seen += 1
 	assert_int(seen).is_greater(2)
+
+
+func test_sky_is_bought_with_gems_even_without_a_store() -> void:
+	var data: SaveData = PlayerData.load(SAVE)
+	data.player.gems = 60
+	PlayerData.save(data, SAVE)
+	var runner: GdUnitSceneRunner = _runner(false)
+	var skies: Dictionary = runner.scene().get("sky_buttons")
+	assert_int(skies.size()).is_equal(Skies.ALL.size())
+	(skies["yalda"] as Button).pressed.emit()
+	data = PlayerData.load(SAVE)
+	assert_int(data.player.gems).is_equal(0)
+	assert_str(data.player.sky).is_equal("yalda")
+	assert_bool((skies["yalda"] as Button).disabled).is_true()
+	SkyLook.set_current("")
