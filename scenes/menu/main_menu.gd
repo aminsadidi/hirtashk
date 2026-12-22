@@ -581,6 +581,7 @@ func _build_popups() -> void:
 	var items: Array = [
 		["MenuSettings", "MENU_SETTINGS", "settings", _open.bind(SETTINGS_SCENE)],
 		["MenuAccount", "MENU_ACCOUNT", "account", _open.bind(ACCOUNT_SCENE)],
+		["MenuPath", "PATH_TITLE", "missions", _open.bind(PathScreen.PATH)],
 		["MenuTales", "TALES_TITLE", "missions", _open.bind(TalesScreen.PATH)],
 		["MenuLeaderboard", "HOME_MENU_LEADERBOARD", "missions", _open.bind(LEADERBOARD_SCENE)],
 		["MenuChests", "MENU_CHESTS", "chests", _open.bind(CHESTS_SCENE)],
@@ -1084,7 +1085,8 @@ func _refresh_info() -> void:
 	var counts: Dictionary = mission_counts()
 	_tab_dots[Page.SHOP].visible = MonthCard.due(save.player, _now()) > 0
 	_missions_badge.text = "%s/%s" % [Fa.digits(counts["done"]), Fa.digits(Missions.COUNT)]
-	_missions_dot.visible = counts["claimable"] > 0 or Tales.has_unread(save.missions, TaleBook.total())
+	_missions_dot.visible = counts["claimable"] > 0 or Tales.has_unread(save.missions, TaleBook.total()) \
+		or MonthPath.ready_count(MonthPath.state(save.missions, save.player, _now())) > 0
 	_event_available = event_info(_now(), PlayerData.content()) != ""
 	var place: String = event_info(_now(), PlayerData.content())
 	_event_title.text = tr("HOME_EVENT_TITLE")

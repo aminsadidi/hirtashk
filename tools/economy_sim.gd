@@ -40,6 +40,7 @@ func _initialize() -> void:
 func _play(who: Dictionary, seed_value: int, db: ContentDb, reached: Array[Array], by_rarity: Dictionary) -> void:
 	var p: Profile = Profile.new_profile(seed_value, db)
 	var best: int = 1
+	var missions: Dictionary = {}
 	var checks: int = who["checks"]
 	var step: int = (DAY if checks > 24 else 16 * 3600) / checks
 	for day: int in int(who["days"]):
@@ -51,6 +52,12 @@ func _play(who: Dictionary, seed_value: int, db: ContentDb, reached: Array[Array
 			while wins * checks < int(who["wins"]) * (c + 1):
 				Profile.on_win(p)
 				wins += 1
+				# راه ماهانه: هر برد با یک باخت و روزی سه مأموریت (بدترین حالت برای سرعت)
+				var walk: Dictionary = MonthPath.state(missions, p, now)
+				MonthPath.earn(walk, true, 3 if wins == 1 else 0)
+				MonthPath.earn(walk, false, 0)
+				for reward: int in MonthPath.REWARDS.size():
+					MonthPath.claim(walk, reward, p)
 			if who["buys"]:
 				p.collection.coins += 100000
 				_fill(p)
