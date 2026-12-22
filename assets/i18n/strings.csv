@@ -394,3 +394,5 @@ PROLOGUE_SKIP,رد کردن
 PROLOGUE_REPLAY,تماشای داستان
 TUTORIAL_GUIDE,سیمرغ
 DIALOGUE_TAP,برای ادامه لمس کن
+RESULT_STORY_NEXT,ادامه‌ی داستان
+RESULT_HERO_FMT,پهلوان نبرد: %s با قدرت %s

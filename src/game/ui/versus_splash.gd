@@ -1,6 +1,6 @@
 class_name VersusSplash
 extends Control
-## آغاز نبرد آنلاین: نوار لاجوردی «تو» از راست و نوار شنگرفی نام حریف از چپ می‌آیند، ستاره‌ی «در برابر»
+## آغاز نبرد: نوار لاجوردی «تو» از راست و نوار شنگرفی نام حریف از چپ می‌آیند، ستاره‌ی «در برابر»
 ## وسطشان می‌کوبد، کمی می‌مانند و بیرون می‌روند. لمس را رد نمی‌کند (روی تخته‌ی زنده می‌آید).
 
 const FONT: Font = preload("res://assets/fonts/lalezar/Lalezar-Regular.ttf")
@@ -12,26 +12,29 @@ const IN_SECONDS: float = 0.3
 const HOLD_SECONDS: float = 0.9
 const OUT_SECONDS: float = 0.25
 const STAR_RADIUS: float = 70.0
+const MEDAL: float = 210.0
 
 var _star_scale: float = 0.0
 var _emblem: Control
 
 
-static func play(host: Control, me: String, them: String) -> VersusSplash:
+static func play(host: Control, me: String, them: String, my_face: Control = null, their_face: Control = null) -> VersusSplash:
 	var s: VersusSplash = VersusSplash.new()
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	s.z_index = 80
 	host.add_child(s)
 	s.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	s._build(me, them)
+	s._build(me, them, my_face, their_face)
 	return s
 
 
-func _build(me: String, them: String) -> void:
+func _build(me: String, them: String, my_face: Control = null, their_face: Control = null) -> void:
 	var w: float = size.x
 	var mid: float = size.y * 0.42
 	var top: PanelContainer = _band(me, LAPIS, Vector2(w, mid - BAND_HEIGHT - STAR_RADIUS * 0.75))
 	var bottom: PanelContainer = _band(them, VERMILION, Vector2(-w, mid + STAR_RADIUS * 0.75))
+	_seat(top, my_face, 0.82)
+	_seat(bottom, their_face, 0.18)
 	_emblem = Control.new() # بعد از نوارها تا ستاره رویشان باشد
 	_emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_emblem)
@@ -51,6 +54,18 @@ func _build(me: String, them: String) -> void:
 	t.parallel().tween_property(bottom, "position:x", w, OUT_SECONDS).set_ease(Tween.EASE_IN)
 	t.parallel().tween_method(_set_star, 1.0, 0.0, OUT_SECONDS)
 	t.tween_callback(queue_free)
+
+
+## چهره‌ی بزرگ روی نوار: من سمت راست، حریف سمت چپ؛ از نوار بیرون می‌زند و با آن می‌آید و می‌رود.
+func _seat(band: Control, face: Control, x: float) -> void:
+	if face == null:
+		return
+	var holder: Control = Control.new() # بیرون از چیدمان PanelContainer
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.layout_direction = Control.LAYOUT_DIRECTION_LTR # وگرنه جای چهره در چیدمان راست‌به‌چپ آینه می‌شود
+	band.add_child(holder)
+	holder.add_child(face)
+	face.position = Vector2(size.x * x, BAND_HEIGHT * 0.5) - Vector2(MEDAL, MEDAL) * 0.5
 
 
 func _band(text: String, color: Color, at: Vector2) -> PanelContainer:
