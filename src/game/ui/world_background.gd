@@ -4,6 +4,7 @@ extends ColorRect
 
 
 func _ready() -> void:
+	SkyLook.apply(material as ShaderMaterial)
 	if SettingsStore.light():
 		(material as ShaderMaterial).set_shader_parameter("detail", 0.0)
 		for child: Node in get_children():

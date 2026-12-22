@@ -76,6 +76,7 @@ const REVEAL_STEP: float = 0.4
 const COUNT_SECONDS: float = 0.8
 
 ## مسیرها و زمان (ثانیه‌ی یونیکس؛ منفی = ساعت سیستم)؛ تست‌ها عوض می‌کنند.
+var _book_button: Button
 var _puzzle_button: Button
 var _puzzle_label: Label
 var _puzzle_dot: Control
@@ -581,6 +582,7 @@ func _build_popups() -> void:
 	var items: Array = [
 		["MenuSettings", "MENU_SETTINGS", "settings", _open.bind(SETTINGS_SCENE)],
 		["MenuAccount", "MENU_ACCOUNT", "account", _open.bind(ACCOUNT_SCENE)],
+		["MenuBook", "BOOK_TITLE", "missions", _open.bind(BookScreen.PATH)],
 		["MenuPath", "PATH_TITLE", "missions", _open.bind(PathScreen.PATH)],
 		["MenuTales", "TALES_TITLE", "missions", _open.bind(TalesScreen.PATH)],
 		["MenuLeaderboard", "HOME_MENU_LEADERBOARD", "missions", _open.bind(LEADERBOARD_SCENE)],
@@ -951,7 +953,20 @@ func _build_cards_page(root: Control) -> void:
 	replay.custom_minimum_size = Vector2(0, 62)
 	replay.pressed.connect(_open.bind(TUTORIAL_SCENE))
 	UiMotion.add_press_bounce(replay)
-	column.add_child(replay)
+	var top: HBoxContainer = HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	column.add_child(top)
+	_book_button = Button.new()
+	_book_button.name = "BookButton"
+	_book_button.text = "BOOK_TITLE"
+	_book_button.custom_minimum_size = Vector2(0, 62)
+	_book_button.add_theme_font_size_override("font_size", 24)
+	_book_button.theme_type_variation = &"PrimaryButton" if _pages_ready() else &"SmallButton"
+	_book_button.pressed.connect(_open.bind(BookScreen.PATH))
+	UiMotion.add_press_bounce(_book_button)
+	for b: Button in [_book_button, replay]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(b)
 	var holder: Control = Control.new()
 	holder.name = "CollectionHolder"
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1023,7 +1038,15 @@ func _refresh_all() -> void:
 	_refresh_puzzle()
 	_refresh_chests()
 	_refresh_tabs()
-	_tab_dots[Page.CARDS].visible = _has_new_cards() and page != Page.CARDS
+	var pages_ready: bool = _pages_ready()
+	if _book_button != null: # صفحه‌ی کارت‌ها دیرتر ساخته می‌شود
+		_book_button.theme_type_variation = &"PrimaryButton" if pages_ready else &"SmallButton"
+	_tab_dots[Page.CARDS].visible = (_has_new_cards() or pages_ready) and page != Page.CARDS
+
+
+## در «دفتر یاد» صفحه‌ای هست که پاداشش گرفته نشده؟
+func _pages_ready() -> bool:
+	return HeroBook.ready_count(HeroBook.state(save.missions), BookScreen.heroes()) > 0
 
 
 func _tick() -> void:

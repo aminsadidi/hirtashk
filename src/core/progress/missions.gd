@@ -127,11 +127,14 @@ static func claim(d: Dictionary, i: int, collection: Collection) -> int:
 ## کارت‌های بازی‌شده = کارت‌های باقی‌مانده روی تخته در پایان (کارت نابودشده شمرده نمی‌شود).
 static func summarize(state: MatchState, player: int, rajaz_used: bool = false) -> Dictionary:
 	var eras: Dictionary = {"myth": 0, "kings": 0, "modern": 0}
+	var cards: Array[String] = []
 	var best_power: int = 0
 	var kings_max: int = 0
 	for i: int in state.locations.size():
 		var kings: int = 0
 		for c: CardInstance in (state.locations[i] as LocationState).cards[player]:
+			if not cards.has(c.def_id):
+				cards.append(c.def_id)
 			var era: String = (state.db.cards[c.def_id] as CardDef).era
 			eras[era] = int(eras.get(era, 0)) + 1
 			kings += 1 if era == "kings" else 0
@@ -140,4 +143,4 @@ static func summarize(state: MatchState, player: int, rajaz_used: bool = false) 
 		if mine > RulesEngine.location_power(state, i, 1 - player):
 			best_power = maxi(best_power, mine)
 	return {"won": state.winner == player, "rajaz_used": rajaz_used, "cards_played_by_era": eras,
-		"max_location_power_won": best_power, "kings_in_one_location": kings_max}
+		"max_location_power_won": best_power, "kings_in_one_location": kings_max, "cards": cards}

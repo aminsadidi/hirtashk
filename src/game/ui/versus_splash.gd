@@ -102,7 +102,7 @@ func _set_star(v: float) -> void:
 
 
 func _draw_emblem() -> void:
-	if _star_scale <= 0.0:
+	if _star_scale <= 0.02: # ستاره‌ی خیلی ریز مثلث‌بندی نمی‌شود
 		return
 	var c: Vector2 = Vector2(size.x / 2.0, size.y * 0.42)
 	var r: float = STAR_RADIUS * _star_scale

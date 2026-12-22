@@ -20,6 +20,9 @@ var skip_count: int = 0
 ## کارت ماه (MonthCard)؛ ۱- یعنی هیچ‌وقت نداشته.
 var card_until: int = -1
 var card_claimed: int = -1
+## آسمان‌های خریده‌شده و انتخاب‌شده (Skies).
+var skies: Array[String] = []
+var sky: String = Skies.DEFAULT
 
 
 static func new_profile(seed_value: int, content: ContentDb) -> Profile:
@@ -53,7 +56,8 @@ static func open_ready(p: Profile, slot: int, now: int) -> Dictionary:
 func to_dict() -> Dictionary:
 	return {"collection": collection.to_dict(), "chests": chests.to_dict(), "cycle_pos": cycle_pos,
 		"pity": pity, "rng": rng.to_dict(),
-		"gems": gems, "skip_day": skip_day, "skip_count": skip_count, "card_until": card_until, "card_claimed": card_claimed}
+		"gems": gems, "skip_day": skip_day, "skip_count": skip_count, "card_until": card_until, "card_claimed": card_claimed,
+		"skies": skies.duplicate(), "sky": sky}
 
 
 static func from_dict(d: Dictionary, content: ContentDb) -> Profile:
@@ -73,4 +77,9 @@ static func from_dict(d: Dictionary, content: ContentDb) -> Profile:
 	p.skip_count = clampi(Lenient.int_or(d.get("skip_count"), 0), 0, GemSkip.MAX_DOUBLINGS)
 	p.card_until = maxi(Lenient.int_or(d.get("card_until"), -1), -1)
 	p.card_claimed = clampi(Lenient.int_or(d.get("card_claimed"), p.card_until), -1, p.card_until)
+	if d.get("skies") is Array:
+		for id: Variant in d["skies"]:
+			if id is String and Skies.ALL.has(id) and not p.skies.has(id):
+				p.skies.append(id)
+	p.sky = d["sky"] if d.get("sky") is String and Skies.ALL.has(d["sky"]) else Skies.DEFAULT
 	return p

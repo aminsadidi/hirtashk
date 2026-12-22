@@ -32,6 +32,7 @@ var store: Store
 var save_path: String = ""
 var rows: Dictionary = {}  # sku -> {"button": Button}؛ متن دکمه همان قیمت است
 var last_status: String = ""
+var sky_buttons: Dictionary = {}  # شناسه‌ی آسمان -> دکمه
 var _wallet: Control
 var _gems: Label
 
@@ -74,6 +75,7 @@ func _build_cards() -> void:
 			pair.add_theme_constant_override("separation", 14)
 			_products.add_child(pair)
 		pair.add_child(_tile(sku))
+	_build_skies()
 
 
 func _banner(sku: String) -> Control:
@@ -271,7 +273,9 @@ func _contents_text(product: Dictionary) -> String:
 
 
 func _refresh() -> void:
-	var player: Profile = PlayerData.load(save_path).player
+	var data: SaveData = PlayerData.load(save_path)
+	var player: Profile = data.player
+	_refresh_skies(data)
 	_coins.text = tr("SHOP_COINS_FMT") % Fa.digits(player.collection.coins)
 	_gems.text = Fa.digits(player.gems)
 	var owned: bool = PurchaseLedger.load_from(store.ledger_path).starter_pack
@@ -289,6 +293,67 @@ func _refresh() -> void:
 		if sku == Store.MONTH_CARD:
 			_refresh_card(player, button, note)
 	_restore.disabled = not store.is_available()
+
+
+## بخش «آسمان بازی»: زمینه‌ها با پیش‌نمایش زنده؛ بی‌نیاز از درگاه پرداخت.
+func _build_skies() -> void:
+	var title: Label = _text(tr("SKY_TITLE"), 42, OFFER_GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_products.add_child(title)
+	var pair: HBoxContainer = null
+	for id: String in Skies.ALL:
+		if pair == null or pair.get_child_count() == 2:
+			pair = HBoxContainer.new()
+			pair.add_theme_constant_override("separation", 14)
+			_products.add_child(pair)
+		var panel: PanelContainer = PanelContainer.new()
+		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var column: VBoxContainer = VBoxContainer.new()
+		column.add_theme_constant_override("separation", 10)
+		column.add_child(SkyLook.preview(id, Vector2(230, 150)))
+		var label: Label = _text(tr("SKY_%s" % id.to_upper()), 30, Color.WHITE)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(label)
+		var button: Button = Button.new()
+		button.custom_minimum_size = Vector2(0, 76)
+		button.add_theme_font_size_override("font_size", 28)
+		button.pressed.connect(_pick_sky.bind(id))
+		UiMotion.add_press_bounce(button)
+		column.add_child(button)
+		panel.add_child(column)
+		pair.add_child(panel)
+		sky_buttons[id] = button
+
+
+func _refresh_skies(save: SaveData) -> void:
+	var now_id: String = Skies.current(save.player, save.story_khan)
+	for id: String in sky_buttons:
+		var button: Button = sky_buttons[id]
+		var rule: Dictionary = Skies.ALL[id]
+		var mine: bool = Skies.owned(save.player, save.story_khan, id)
+		button.disabled = id == now_id or (not mine and rule.has("khan"))
+		button.theme_type_variation = &"PrimaryButton" if not mine and rule.has("gems") else &""
+		if id == now_id:
+			button.text = tr("SKY_CHOSEN")
+		elif mine:
+			button.text = tr("SKY_PICK")
+		else:
+			button.text = tr("PATH_GEMS_FMT") % Fa.digits(rule["gems"]) if rule.has("gems") else tr("SKY_KHAN_FMT") % Fa.digits(rule["khan"])
+
+
+func _pick_sky(id: String) -> void:
+	var data: SaveData = PlayerData.load(save_path)
+	var fail: String = Skies.pick(data.player, data.story_khan, id)
+	if fail == "no_gems":
+		Sfx.play("error")
+		_status.text = tr("SKY_NO_GEMS")
+		return
+	if fail != "" or PlayerData.save(data, save_path) != OK:
+		return
+	Sfx.play("select")
+	SkyLook.set_current(id)
+	SkyLook.refresh($Background)
+	_refresh()
 
 
 ## کارت ماه: اگر جمی مانده باشد، دکمه همان را می‌دهد؛ وگرنه خرید یا تمدید است.
