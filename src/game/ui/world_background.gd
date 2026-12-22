@@ -9,3 +9,4 @@ func _ready() -> void:
 		for child: Node in get_children():
 			if child is CPUParticles2D:
 				(child as CPUParticles2D).emitting = false
+	BakedShader.apply(self) # شیدر سنگین کم‌نرخ و به‌اندازه‌ی طراحی رسم می‌شود، نه هر فریمِ تمام‌پیکسل

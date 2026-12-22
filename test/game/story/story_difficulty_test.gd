@@ -8,9 +8,9 @@ func before_test() -> void:
 	_d = StoryDifficulty.load_default()
 
 
-func test_config_loads_and_ladder_starts_at_level_three() -> void:
+func test_config_loads_and_ladder_starts_at_level_one() -> void:
 	assert_object(_d).is_not_null()
-	assert_int(_d.effective_skill(0)).is_equal(_d.elo_of(3))
+	assert_int(_d.effective_skill(0)).is_equal(_d.elo_of(1))
 	assert_int(_d.elo_of(10)).is_greater(_d.elo_of(1))
 
 
@@ -75,7 +75,7 @@ func test_old_save_loads_with_defaults() -> void:
 	assert_int(s.story_skill).is_equal(0)
 	assert_int(s.story_streak).is_equal(0)
 	assert_dict(s.boss_losses).is_empty()
-	assert_int(_d.effective_skill(s.story_skill)).is_equal(_d.elo_of(3))
+	assert_int(_d.effective_skill(s.story_skill)).is_equal(_d.elo_of(1))
 
 
 func test_save_round_trip_and_sanitising() -> void:
@@ -129,7 +129,7 @@ func test_personality_is_seeded_and_fixed_when_given() -> void:
 func test_apply_result_updates_hidden_state() -> void:
 	var save: SaveData = SaveData.new()
 	StoryRun.apply_result(save, 2, true, 3, false)
-	assert_int(save.story_skill).is_greater(_d.elo_of(3))
+	assert_int(save.story_skill).is_greater(_d.elo_of(1))
 	assert_int(save.story_streak).is_equal(1)
 	StoryRun.apply_result(save, 7, false, 6, true)
 	StoryRun.apply_result(save, 7, false, 6, true)

@@ -37,6 +37,10 @@ var _db: ContentDb
 var _big_chest: ColorRect
 var _opened_type: String = ""
 var _reward_cards: HBoxContainer
+## انیمیشن‌های جایزه که ساخته شده‌اند ولی تا پایان قفلیِ ساخت کارت‌ها و شیدرها (چند فریم) متوقف‌اند.
+var _held_tweens: Array[Tween] = []
+## کامپایل شیدر کارت در گوشی یک بار و روی فریمِ باز کردن اتفاق می‌افتاد؛ حالا زود و نامحسوس.
+static var _card_shader_warm: bool = false
 
 @onready var _slots: VBoxContainer = %Slots
 @onready var _back: Button = %BackButton
@@ -62,6 +66,24 @@ func _ready() -> void:
 	add_child(timer)
 	_refresh()
 	UiMotion.play_intro([%Title, _slots, _back])
+	_warm_card_shader()
+
+
+## یک کارت تقریباً نامرئی چند فریم کشیده می‌شود تا شیدر چهره‌ی کارت (سنگین‌ترین شیدر بازی) پیش از اولین باز کردن کامپایل شود.
+func _warm_card_shader() -> void:
+	if _card_shader_warm or _db.cards.is_empty():
+		return
+	_card_shader_warm = true
+	var def: CardDef = _db.cards[_db.cards.keys()[0]]
+	var card: BoardCard = BOARD_CARD.instantiate()
+	card.theme = CARD_THEME
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.modulate.a = 0.02
+	add_child(card)
+	card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def}
+	card.show_info()
+	card.can_be_interacted_with = false
+	get_tree().create_timer(0.5).timeout.connect(card.queue_free)
 
 
 func _now() -> int:
@@ -176,10 +198,15 @@ func _on_slot(i: int) -> void:
 	match chests.status(i, t):
 		"locked":
 			chests.start_unlock(i, t)
+			# «بازگشایی» فقط شمارش معکوس را شروع می‌کند؛ بدون این پیام فقط صدای دکمه شنیده می‌شد و بازیکن فکر می‌کرد صندوق خراب است
+			Juice.toast(self, tr("CHESTS_OPENING_FMT") % format_time(chests.seconds_left(i, t)), TYPE_COLORS[chests.slots[i]["type"]])
 		"ready":
 			_opened_type = chests.slots[i]["type"]
 			last_rewards = Profile.open_ready(save.player, i, t)
+			PlayerData.save(save, save_path) # پیش از ساختن انیمیشن، تا وقفه‌ی نوشتن فایل از زمان آن کم نکند
+			_refresh()
 			_show_rewards()
+			return
 	PlayerData.save(save, save_path)
 	_refresh()
 
@@ -194,6 +221,7 @@ func _show_rewards() -> void:
 	UiMotion.play_intro([_panel])
 	UiMotion.play_intro(items)
 	_show_reward_cards()
+	_release_held_tweens()
 
 
 ## بالای پنجره‌ی جایزه صندوق بزرگ اول می‌لرزد و نور از درزهایش بیرون می‌زند، بعد درش با انفجار نور باز می‌شود.
@@ -214,7 +242,7 @@ func _play_chest_open() -> void:
 	var mat: ShaderMaterial = _big_chest.material as ShaderMaterial
 	mat.set_shader_parameter("opening", 0.0)
 	mat.set_shader_parameter("charge", 0.0)
-	var tween: Tween = create_tween()
+	var tween: Tween = _hold(create_tween())
 	tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("charge", v), 0.0, 1.0, CHARGE_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	# تپش‌های لرزش که هر بار قوی‌تر می‌شوند
 	for i: int in CHARGE_BEATS:
@@ -227,6 +255,26 @@ func _play_chest_open() -> void:
 		Juice.flash_screen(self, Juice.FLASH_COLOR, 0.22)
 		Juice.shake(_panel)
 		Haptics.buzz(45)).set_delay(OPEN_SECONDS * 0.25)
+
+
+## Tween زمان را با delta فریم جلو می‌برد؛ ساختن کارت‌ها و کامپایل شیدر در گوشی چند صد میلی‌ثانیه طول می‌کشد و
+## باعث می‌شد لرزش و باز شدن (۱٫۷ ثانیه) یکجا پریده و فقط صدا شنیده شود. پس تا دو فریم پس از ساخت متوقف می‌مانند.
+func _hold(tween: Tween) -> Tween:
+	tween.pause()
+	_held_tweens.append(tween)
+	return tween
+
+
+func _release_held_tweens() -> void:
+	var tweens: Array[Tween] = _held_tweens
+	_held_tweens = []
+	var tree: SceneTree = get_tree()
+	# بدون await: اگر صفحه در این دو فریم بسته شود خطای «نمونه‌ی از بین رفته» نمی‌دهد
+	tree.process_frame.connect(func() -> void:
+		tree.process_frame.connect(func() -> void:
+			for tween: Tween in tweens:
+				if tween.is_valid():
+					tween.play(), CONNECT_ONE_SHOT), CONNECT_ONE_SHOT)
 
 
 func _charge_beat(i: int) -> void:
@@ -270,7 +318,7 @@ func _show_reward_cards() -> void:
 		card.position = Vector2(0, -REWARD_RISE)
 		card.modulate.a = 0.0
 		card.show_front = false
-		var t: Tween = card.create_tween()
+		var t: Tween = _hold(card.create_tween())
 		t.tween_interval(delay)
 		t.tween_property(card, "modulate:a", 1.0, 0.1)
 		t.parallel().tween_property(card, "scale", Vector2.ONE * REWARD_CARD_SCALE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

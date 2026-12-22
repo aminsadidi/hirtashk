@@ -76,6 +76,28 @@ func test_start_unlock_when_nothing_is_busy() -> void:
 	button.pressed.emit()
 	assert_str((_row(runner, 1)["state"] as Label).text).is_equal("در حال باز شدن ۰۳:۰۰:۰۰")
 	assert_bool(FileAccess.file_exists(PATH)).is_true()
+	# پیام کوتاهی نشان می‌دهد که شمارش معکوس شروع شد (بدون آن بازیکن فکر می‌کرد دکمه کار نکرده)
+	var toast: Label = null
+	for pill: Node in runner.scene().get_children():
+		if pill is PanelContainer and pill.get_child(0) is Label:
+			toast = pill.get_child(0) as Label
+	assert_object(toast).is_not_null()
+	assert_str(toast.text).is_equal("در حال باز شدن ۰۳:۰۰:۰۰")
+
+
+## چرخه‌ی کامل: قفل → در حال باز شدن → آماده (با گذشت زمان) → باز شدن و نمایش جایزه.
+func test_full_lifecycle_locked_to_rewards() -> void:
+	var runner: GdUnitSceneRunner = _screen(false)
+	var button: Button = _row(runner, 0)["button"]
+	button.pressed.emit()
+	assert_str((_row(runner, 0)["state"] as Label).text).is_equal("در حال باز شدن ۰۰:۱۵:۰۰") # چوبی ۱۵ دقیقه
+	runner.scene().set("now", NOW + 900)
+	runner.scene().call("_refresh")
+	assert_str((_row(runner, 0)["state"] as Label).text).is_equal("آماده")
+	(_row(runner, 0)["button"] as Button).pressed.emit()
+	assert_bool((runner.find_child("Overlay") as Control).visible).is_true()
+	assert_int(((runner.scene().get("last_rewards") as Dictionary)["cards"] as Array).size()).is_greater(0)
+	assert_int((runner.scene().get("_reward_cards") as Control).get_child_count()).is_greater(0)
 
 
 func test_opening_ready_chest_shows_rewards() -> void:
@@ -128,3 +150,51 @@ func test_chest_slots_sit_centred_on_tall_screens() -> void:
 	var slots: VBoxContainer = root.find_child("Slots")
 	assert_int(slots.alignment).is_equal(BoxContainer.ALIGNMENT_CENTER)
 	assert_bool(slots.size_flags_vertical & Control.SIZE_EXPAND != 0).is_true()
+
+
+## باز کردن صندوق آماده: انیمیشن لرزش و باز شدن واقعاً اجرا می‌شود و جایزه (سکه، کارت‌ها، نشان «جدید» و ×تعداد) دیده و بسته‌شدنی است.
+func test_opening_plays_animation_and_shows_reward_view() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	var overlay: Control = runner.find_child("Overlay")
+	(_row(runner, 2)["button"] as Button).pressed.emit()
+	var rewards: Dictionary = runner.scene().get("last_rewards")
+	var cards: Array = rewards["cards"]
+	assert_bool(overlay.visible).is_true()
+	# پیش از رها شدن انیمیشن‌ها (دو فریم) همه چیز ساخته و متوقف است، نه وسط راه
+	var chest: ColorRect = runner.scene().get("_big_chest")
+	assert_object(chest).is_not_null()
+	var mat: ShaderMaterial = chest.material as ShaderMaterial
+	assert_float(mat.get_shader_parameter("opening")).is_equal(0.0)
+	await await_millis(6500)
+	assert_bool(overlay.visible).is_true()
+	assert_float(mat.get_shader_parameter("charge")).is_equal_approx(1.0, 0.01)
+	assert_float(mat.get_shader_parameter("opening")).is_equal_approx(1.0, 0.01)
+	# سکه
+	var lines: Control = runner.find_child("Lines")
+	var coin_texts: Array[String] = []
+	for n: Node in lines.find_children("*", "Label", true, false):
+		coin_texts.append((n as Label).text)
+	assert_bool(coin_texts.any(func(t: String) -> bool: return t.contains(Fa.digits(rewards["coins"])))).is_true()
+	# کارت‌ها: رو، پیدا، با برچسب تعداد و برای کارت تازه نشان «جدید!»
+	var holders: Array[Node] = (runner.scene().get("_reward_cards") as Control).get_children()
+	assert_int(holders.size()).is_equal(cards.size())
+	var new_expected: int = cards.filter(func(c: Dictionary) -> bool: return c["new"]).size()
+	var new_seen: int = 0
+	var copies_seen: int = 0
+	for holder: Node in holders:
+		var card: BoardCard = holder.get_child(0) as BoardCard
+		assert_bool(card.show_front).is_true()
+		assert_float(card.modulate.a).is_equal_approx(1.0, 0.01)
+		assert_float(card.scale.x).is_equal_approx(1.3, 0.05)
+		for tag: Node in holder.get_children().slice(1):
+			var text: String = ((tag as Node).get_child(0) as Label).text
+			if text == "جدید!":
+				new_seen += 1
+			elif text.begins_with("×"):
+				copies_seen += 1
+	assert_int(new_seen).is_equal(new_expected)
+	assert_int(copies_seen).is_equal(cards.size())
+	# بستن با «عالی!»؛ جایگاه صندوق خالی مانده و جایزه به کیف رفته است
+	(runner.find_child("CloseButton") as Button).pressed.emit()
+	assert_bool(overlay.visible).is_false()
+	assert_bool((runner.scene().get("save") as SaveData).player.chests.slots[2] == null).is_true()
