@@ -288,7 +288,7 @@ ACCOUNT_YES,بله، ادامه
 ACCOUNT_NO,نه، لغو
 ACCOUNT_LEADERBOARD_BUTTON,لیگ و جدول هفته
 LB_TITLE,لیگ
-LB_WEEK_FMT,جدول هفته‌ی %s سال %s
+LB_WEEK,جدول این هفته
 LB_HEADER_RANK,رتبه
 LB_HEADER_NAME,نام
 LB_HEADER_RATING,امتیاز
@@ -364,7 +364,7 @@ HOME_EVENT_BONUS_FMT,هر برد %s سکه جایزه
 HOME_BATTLE_SUB_FMT,فصل %s، خوان %s
 HOME_BATTLE_SUB_DONE,همه‌ی خوان‌ها را فتح کردی
 HOME_BATTLE_SUB_OFFLINE,بدون اینترنت، هر وقت خواستی
-HOME_BATTLE_SUB_ONLINE,رقابت با بازیکن‌های واقعی
+HOME_BATTLE_SUB_ONLINE,نبرد امتیازی، لیگ هر ماه
 REWARD_PACK_S,بسته‌ی فیروزه
 REWARD_PACK_M,بسته‌ی لاجورد
 REWARD_PACK_L,بسته‌ی یاقوت
