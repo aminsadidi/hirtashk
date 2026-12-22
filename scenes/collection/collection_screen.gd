@@ -37,10 +37,17 @@ const COUNT_BG: Color = Color(0.06, 0.06, 0.18)
 const COUNT_FULL: Color = Color(0.3, 0.8, 0.75)
 const COUNT_SHORT: Color = Color(0.95, 0.68, 0.3)
 const COUNT_FONT: int = 32
+const LOCK_SIZE: float = 56.0
+const SORT_UP: String = "▲"
+const SORT_DOWN: String = "▼"
+## کارت قفل: کدر و خاکستری (چهره‌ی کارت دیده می‌شود تا بازیکن بداند چیست).
+const LOCKED_CELL: Color = Color(0.5, 0.52, 0.62)
 
 ## پیشرفت بازیکن (با player زنده)؛ اگر ست نشود از فایل خوانده می‌شود. save_path برای تست.
 var save: SaveData
 var save_path: String = ""
+## فایل تنظیمات (ترتیب فهرست در آن می‌ماند)؛ تست مسیر دیگری می‌دهد.
+var settings_path: String = SettingsStore.DEFAULT_PATH
 var db: ContentDb
 var cells: Dictionary = {}  # id -> Button (همیشه همه‌ی کارت‌ها؛ فیلتر فقط پنهان می‌کند)
 var deck_cells: Array[Button] = []
@@ -55,8 +62,16 @@ var commander_buttons: Dictionary = {}
 var letter_buttons: Dictionary = {}
 var _selected: String = ""
 var _era_buttons: Array[Button] = []
+## ترتیب فهرست: کلید «level» یا «cost» و جهت؛ پیش‌فرض سطح بالا اول.
+var _sort_key: String = "level"
+var _sort_desc: bool = true
+var sort_buttons: Dictionary = {}  # کلید -> Button
+var _sort_row: HBoxContainer
+var _taps: Array[TapScroll] = [] # نگه‌داشتن مرجع؛ وگرنه اتصال سیگنال با آزاد شدن شیء می‌میرد
+var _hint: Label
 ## id -> BoardCard درون هر خانه
 var cell_cards: Dictionary = {}
+var cell_locks: Dictionary = {}  # id -> PadlockIcon روی کارت‌های به‌دست‌نیامده
 var cell_bars: Dictionary = {}  # id -> ProgressBar: نوار نسخه‌ها تا ارتقای بعدی زیر هر کارت
 var _detail_holder: Control
 var _detail_card: BoardCard
@@ -78,6 +93,7 @@ var _keyword: Label
 @onready var _era_row: HBoxContainer = %EraRow
 @onready var _deck_box: VBoxContainer = %DeckBox
 @onready var _deck_grid: GridContainer = %DeckGrid
+@onready var _title_label: Label = %Title
 var _curve: DeckCurve
 
 @onready var _deck_count: Label = %DeckCount
@@ -107,8 +123,19 @@ func _ready() -> void:
 	_curve = DeckCurve.new()
 	_count_pill.get_parent().add_child(_curve)
 	_count_pill.get_parent().move_child(_curve, 0)
+	_load_sort()
+	_hint = Label.new()
+	_hint.add_theme_font_size_override("font_size", 26)
+	_hint.add_theme_color_override("font_color", ABILITY_COLOR)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_deck_box.add_child(_hint)
+	_deck_box.move_child(_hint, 1)
 	_build_eras()
+	_build_sort_row()
 	_build_cells()
+	_taps.append(TapScroll.attach(_scroll, func() -> Array: return cells.values()))
+	_taps.append(TapScroll.attach(_commander_scroll, func() -> Array: return commander_buttons.values() + letter_buttons.values()))
 	_cards_tab.pressed.connect(_set_mode.bind(false))
 	_deck_tab.pressed.connect(_set_mode.bind(true))
 	_commander_tab.pressed.connect(_set_commander_mode)
@@ -136,10 +163,7 @@ func _build_eras() -> void:
 
 func _build_cells() -> void:
 	var ids: Array = db.cards.keys()
-	ids.sort_custom(func(a: String, b: String) -> bool:
-		var ca: CardDef = db.cards[a]
-		var cb: CardDef = db.cards[b]
-		return a < b if ca.cost == cb.cost else ca.cost < cb.cost)
+	ids.sort()
 	var cell_style: StyleBoxEmpty = StyleBoxEmpty.new()
 	cell_style.content_margin_top = 140.0 * CELL_CARD_SCALE + CELL_TOP + CELL_BAR_GAP + 4.0 + CELL_BAR.y
 	for id: String in ids:
@@ -149,11 +173,13 @@ func _build_cells() -> void:
 		b.add_theme_font_override("font", get_theme_default_font())  # رقم فارسی خوانا
 		for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 			b.add_theme_stylebox_override(state, cell_style)
+		TapScroll.ignore_touch(b)
 		b.pressed.connect(_on_cell.bind(id))
 		_grid.add_child(b)
 		cells[id] = b
 		cell_cards[id] = _add_cell_card(b, db.cards[id])
 		cell_bars[id] = _add_cell_bar(b)
+		cell_locks[id] = _add_cell_lock(b)
 	_deck_grid.columns = DECK_COLUMNS
 	var filled: StyleBoxEmpty = StyleBoxEmpty.new()
 	var empty: StyleBoxFlat = StyleBoxFlat.new()
@@ -190,7 +216,7 @@ func _add_cell_card(cell: Button, def: CardDef) -> BoardCard:
 	card.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	cell.add_child(card)
 	_ignore_mouse(card)
-	card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": save.player.collection.level_of(def.id)}
+	card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": maxi(save.player.collection.level_of(def.id), 1)}
 	card.show_info()
 	card.can_be_interacted_with = false
 	card.size = Vector2(100, 140)
@@ -214,6 +240,92 @@ func _add_cell_bar(cell: Button) -> ProgressBar:
 	return bar
 
 
+## قفل روی کارت به‌دست‌نیامده (فقط برای کارت‌های قفل دیده می‌شود).
+func _add_cell_lock(cell: Button) -> PadlockIcon:
+	var lock: PadlockIcon = PadlockIcon.new(LOCK_SIZE)
+	cell.add_child(lock)
+	cell.resized.connect(func() -> void: lock.position = Vector2((cell.size.x - LOCK_SIZE) / 2.0, CELL_TOP + 140.0 * CELL_CARD_SCALE * 0.5 - LOCK_SIZE / 2.0))
+	return lock
+
+
+func _load_sort() -> void:
+	var parts: PackedStringArray = SettingsStore.load_from(settings_path).collection_sort.split("_")
+	_sort_key = parts[0]
+	_sort_desc = parts[1] == "desc"
+
+
+## دو دکمه‌ی ترتیب: سطح و هزینه؛ لمس دوباره‌ی دکمه‌ی فعال جهت را برعکس می‌کند.
+func _build_sort_row() -> void:
+	_sort_row = HBoxContainer.new()
+	_sort_row.add_theme_constant_override("separation", 8)
+	_sort_row.custom_minimum_size = Vector2(0, 56)
+	_era_row.get_parent().add_child(_sort_row)
+	_era_row.get_parent().move_child(_sort_row, _era_row.get_index() + 1)
+	var caption: Label = Label.new()
+	caption.text = tr("COLLECTION_SORT_BY")
+	caption.add_theme_font_size_override("font_size", 28)
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_sort_row.add_child(caption)
+	for key: String in ["level", "cost"]:
+		var b: Button = Button.new()
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 28)
+		b.pressed.connect(_set_sort.bind(key))
+		UiMotion.add_press_bounce(b)
+		_sort_row.add_child(b)
+		sort_buttons[key] = b
+
+
+func _set_sort(key: String) -> void:
+	if key == _sort_key:
+		_sort_desc = not _sort_desc
+	else:
+		_sort_key = key
+		_sort_desc = key == "level" # سطح: بالا اول؛ هزینه: ارزان اول
+	var store: SettingsStore = SettingsStore.load_from(settings_path)
+	store.collection_sort = "%s_%s" % [_sort_key, "desc" if _sort_desc else "asc"]
+	store.save_to(settings_path)
+	_refresh()
+
+
+func _refresh_sort_buttons() -> void:
+	for key: String in sort_buttons:
+		var b: Button = sort_buttons[key]
+		var active: bool = key == _sort_key
+		var arrow: String = (SORT_DOWN if _sort_desc else SORT_UP) if active else ""
+		b.text = tr("COLLECTION_SORT_" + key.to_upper()) + (" " + arrow if active else "")
+		b.theme_type_variation = &"PrimaryButton" if active else &""
+
+
+## کارت‌های در دسترس بالا، قفل‌شده‌ها همیشه پایین؛ درون هر دسته طبق ترتیب انتخابی.
+func ordered_ids() -> Array[String]:
+	var col: Collection = save.player.collection
+	var ids: Array[String] = []
+	ids.assign(cells.keys())
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		var owned_a: bool = col.owns(a)
+		if owned_a != col.owns(b):
+			return owned_a
+		var ca: CardDef = db.cards[a]
+		var cb: CardDef = db.cards[b]
+		var by_level: int = col.level_of(a) - col.level_of(b)
+		var by_cost: int = ca.cost - cb.cost
+		var first: int = by_level if _sort_key == "level" else by_cost
+		if first != 0:
+			return (first > 0) == _sort_desc
+		var second: int = by_cost if _sort_key == "level" else -by_level # گره: ارزان‌تر، یا سطح بالاتر
+		if second != 0:
+			return second < 0
+		return a < b)
+	return ids
+
+
+func _apply_order() -> void:
+	var ids: Array[String] = ordered_ids()
+	for i: int in ids.size():
+		_grid.move_child(cells[ids[i]], i)
+
+
 static func _ignore_mouse(node: Node) -> void:
 	if node is Control:
 		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -222,6 +334,8 @@ static func _ignore_mouse(node: Node) -> void:
 
 
 func _set_mode(deck_mode: bool) -> void:
+	if deck_mode:
+		_era = "" # فیلتر دوره در حالت دسته نیست
 	_deck_mode = deck_mode
 	_commander_mode = false
 	_overlay.hide()
@@ -243,6 +357,8 @@ func _set_era(era: String) -> void:
 func _on_cell(id: String) -> void:
 	if not _deck_mode:
 		_open_detail(id)
+	elif not save.player.collection.owns(id):
+		_open_detail(id) # قفل‌شده به دسته نمی‌آید؛ جزئیات و راه به‌دست‌آوردنش را می‌بیند
 	elif not deck.has(id) and deck.size() < SaveData.DECK_SIZE:
 		deck.append(id)
 		_refresh()
@@ -391,15 +507,23 @@ func _refresh_detail() -> void:
 		_build_detail_extras()
 	var col: Collection = save.player.collection
 	var def: CardDef = db.cards[_selected]
+	var owned: bool = col.owns(_selected)
 	var lv: int = col.level_of(_selected)
-	_detail_card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": save.player.collection.level_of(def.id)}
+	_detail_card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": maxi(lv, 1)}
 	_detail_card.show_info()
+	_detail_card.modulate = Color.WHITE if owned else LOCKED_CELL
 	_refresh_tier_path(def, lv)
 	AbilityTag.show(_keyword, _ability, def.text_fa)
 	_ability.visible = not def.text_fa.is_empty()
-	_name.text = tr("COLLECTION_NAME_FMT") % [def.name_fa, Fa.digits(lv)]
+	_name.text = (tr("COLLECTION_NAME_FMT") % [def.name_fa, Fa.digits(lv)]) if owned else tr("COLLECTION_LOCKED_NAME_FMT") % def.name_fa
 	_name.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
 	_info.text = tr("COLLECTION_INFO_FMT") % [tr(RARITY_NAMES[def.rarity]), tr(ERA_NAMES[def.era])] # هزینه و قدرت روی خود کارت پیداست
+	_level_up.visible = owned
+	if not owned:
+		_progress.text = how_to_get(def)
+		_reason.text = tr("COLLECTION_LOCKED_NOT_IN_DECK")
+		_copies_bar.visible = false
+		return
 	var err: String = col.check_level_up(_selected)
 	if err == "max_level":
 		_progress.text = tr("COLLECTION_MAX_LEVEL")
@@ -416,6 +540,23 @@ func _refresh_detail() -> void:
 	UiMotion.nudge(_level_up, err == "")
 
 
+## راه به‌دست‌آوردن کارت قفل‌شده: همه‌ی کارت‌ها از صندوق‌های جایزه‌ی برد می‌افتند؛ شانس هر رده از ChestRoll.ODDS.
+static func how_to_get(def: CardDef) -> String:
+	var per_mille: int = 0
+	for odd: Array in ChestRoll.ODDS:
+		if odd[0] == def.rarity:
+			per_mille = int(odd[1])
+	@warning_ignore("integer_division")
+	var text: String = tr_static("COLLECTION_HOW_TO_GET_FMT") % [tr_static(RARITY_NAMES[def.rarity]), Fa.digits(per_mille / 10)]
+	if def.rarity == "legendary":
+		text += "\n" + tr_static("COLLECTION_PITY_FMT") % Fa.digits(ChestRoll.PITY_LIMIT)
+	return text
+
+
+static func tr_static(key: String) -> String:
+	return TranslationServer.translate(key)
+
+
 func _refresh() -> void:
 	var col: Collection = save.player.collection
 	_coins.text = tr("COLLECTION_COINS_FMT") % Fa.digits(col.coins)
@@ -424,7 +565,11 @@ func _refresh() -> void:
 	_deck_tab.theme_type_variation = &"PrimaryButton" if _deck_mode else &""
 	_commander_tab.theme_type_variation = &"PrimaryButton" if _commander_mode else &""
 	_deck_box.visible = _deck_mode
-	_era_row.visible = not _commander_mode
+	_era_row.visible = not _commander_mode and not _deck_mode
+	_sort_row.visible = not _commander_mode
+	_title_label.visible = not _deck_mode # در حالت دسته جا برای شبکه‌ی کارت‌ها
+	_wallet.visible = not _deck_mode
+	_age.visible = not _deck_mode
 	_scroll.visible = not _commander_mode
 	_commander_scroll.visible = _commander_mode
 	if _commander_mode:
@@ -433,6 +578,8 @@ func _refresh() -> void:
 		_era_buttons[i].theme_type_variation = &"PrimaryButton" if ERAS[i][0] == _era else &""
 	for id: String in cells:
 		_refresh_cell(id, col)
+	_refresh_sort_buttons()
+	_apply_order()
 	for i: int in deck_cells.size():
 		var has: bool = i < deck.size()
 		deck_cells[i].disabled = not has
@@ -448,6 +595,7 @@ func _refresh() -> void:
 	(_count_pill.get_theme_stylebox("panel") as StyleBoxFlat).border_color = edge
 	_deck_count.add_theme_color_override("font_color", edge.lightened(0.6))
 	_save_button.disabled = not valid
+	_hint.text = tr("COLLECTION_DECK_HINT_FULL") if deck.size() >= SaveData.DECK_SIZE else tr("COLLECTION_DECK_HINT_FMT") % Fa.digits(SaveData.DECK_SIZE - deck.size())
 	var costs: Array[int] = []
 	for id: String in deck:
 		costs.append((db.cards[id] as CardDef).cost)
@@ -459,18 +607,20 @@ func _refresh_cell(id: String, col: Collection) -> void:
 	var def: CardDef = db.cards[id]
 	b.visible = _era == "" or def.era == _era
 	var card: BoardCard = cell_cards[id]
-	card.show_front = col.owns(id)
+	card.show_front = true
 	var bar: ProgressBar = cell_bars[id]
 	bar.visible = col.owns(id)
+	(cell_locks[id] as Control).visible = not col.owns(id)
 	if not col.owns(id):
-		b.text = tr("COMMON_HIDDEN_NAME")
-		b.add_theme_font_size_override("font_size", 34)
-		b.disabled = true
-		b.modulate = LOCKED
+		b.text = tr("COLLECTION_LOCKED_CELL")
+		b.add_theme_font_size_override("font_size", 26)
+		b.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
+		b.disabled = false # لمس جزئیات را باز می‌کند؛ به دسته نمی‌رود
+		b.modulate = LOCKED_CELL
 		return
 	b.add_theme_font_size_override("font_size", 22)
 	var lv: int = col.level_of(id)
-	if int(card.card_info.get("level", 1)) != lv: # پس از ارتقا تصویر رده‌ی تازه
+	if int(card.card_info.get("level", 1)) != lv: # پس از ارتقا یا به‌دست‌آمدن تصویر رده‌ی تازه
 		card.card_info["level"] = lv
 		card.show_info()
 	_fill_cell_bar(bar, col, id, lv)
@@ -544,6 +694,7 @@ func _choice_button(title: String, desc: String, need_khan: int, equipped: bool)
 	b.add_theme_font_override("font", get_theme_default_font())
 	b.theme_type_variation = &"PrimaryButton" if equipped else &""
 	b.modulate = Color.WHITE if unlocked else DIM
+	TapScroll.ignore_touch(b)
 	_commander_box.add_child(b)
 	return b
 
@@ -582,5 +733,7 @@ func _save_choice() -> void:
 func go_back() -> void:
 	if _overlay.visible:
 		_overlay.hide()
-	else:
-		super()
+		return
+	if deck != save.deck and PlayerData.deck_valid(deck, save.player.collection):
+		_save_deck() # تغییر دسته با رفتن از صفحه گم نشود
+	super()

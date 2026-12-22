@@ -312,3 +312,13 @@ ABOUT_PRIVACY_BODY,"هیرتاشک برای بازی به هیچ اطلاعات 
 همه‌ی خریدها فقط از طریق مایکت است و اطلاعات پرداخت به ما داده نمی‌شود. بازی تبلیغ نشان نمی‌دهد و فقط دسترسی اینترنت، لرزش و پرداخت مایکت را دارد."
 ABOUT_LICENSES_TITLE,"لایسنس‌ها"
 ABOUT_LICENSES_INTRO,"هیرتاشک با موتور آزاد گودو ساخته شده و از این افزونه‌ها و فونت‌های آزاد استفاده می‌کند. متن کامل لایسنس هر کدام در ادامه آمده است."
+COLLECTION_SORT_BY,ترتیب:
+COLLECTION_SORT_LEVEL,سطح
+COLLECTION_SORT_COST,هزینه
+COLLECTION_LOCKED_CELL,قفل‌شده
+COLLECTION_LOCKED_NAME_FMT,%s  (قفل‌شده)
+COLLECTION_LOCKED_NOT_IN_DECK,تا به‌دستش نیاوری در دسته جا نمی‌گیرد
+COLLECTION_HOW_TO_GET_FMT,"هنوز این کارت را نداری. از صندوق‌های جایزه‌ی برد در می‌آید؛ شانس کارت %s در هر بار باز کردن صندوق ٪%s است."
+COLLECTION_PITY_FMT,"اگر %s صندوق پشت‌سرهم افسانه‌ای نیاید، صندوق بعدی افسانه‌ای دارد."
+COLLECTION_DECK_HINT_FULL,برای عوض کردن: اول یک کارت از دسته بردار
+COLLECTION_DECK_HINT_FMT,"%s کارت دیگر به دسته اضافه کن"

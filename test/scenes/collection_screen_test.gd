@@ -3,10 +3,11 @@ extends GdUnitTestSuite
 
 const SCREEN: String = "res://scenes/collection/collection_screen.tscn"
 const PATH: String = "user://collection_screen_test.json"
+const SETTINGS: String = "user://collection_screen_test_settings.cfg"
 
 
 func after_test() -> void:
-	for p: String in [PATH, PATH + ".bak", PATH + ".tmp"]:
+	for p: String in [PATH, PATH + ".bak", PATH + ".tmp", SETTINGS]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
 
@@ -18,6 +19,7 @@ func _screen(coins: int = 120) -> GdUnitSceneRunner:
 	save.player.collection.coins = coins
 	screen.set("save", save)
 	screen.set("save_path", PATH)
+	screen.set("settings_path", SETTINGS)
 	return scene_runner(screen)
 
 
@@ -30,8 +32,9 @@ func test_grid_has_39_cells_with_owned_and_unowned_looks() -> void:
 	assert_str(owned.text).contains("سطح ۱").contains("۰/۲")
 	assert_bool(owned.disabled).is_false()
 	var unowned: Button = cells["simorgh"]
-	assert_str(unowned.text).is_equal("؟")
-	assert_bool(unowned.disabled).is_true()
+	assert_str(unowned.text).is_equal("قفل‌شده")
+	assert_bool((runner.scene().get("cell_locks")["simorgh"] as Control).visible).is_true()
+	assert_bool((runner.scene().get("cell_cards")["simorgh"] as BoardCard).show_front).is_true() # چهره‌ی کارت دیده می‌شود
 
 
 func test_era_filter_hides_other_eras() -> void:
@@ -230,3 +233,165 @@ func test_detail_panel_fits_the_portrait_screen_for_the_longest_text() -> void:
 	await await_idle_frame()
 	var panel: Control = runner.scene().get_node("Overlay/Panel")
 	assert_float(panel.get_combined_minimum_size().y).is_less_equal(1280.0 - 40.0)
+
+
+func _scroll_probe(runner: GdUnitSceneRunner) -> ScrollContainer:
+	await await_idle_frame()
+	await await_idle_frame()
+	return runner.find_child("Scroll") as ScrollContainer
+
+
+func test_card_grid_scrolls_with_touch_drag_over_cells() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	var scroll: ScrollContainer = await _scroll_probe(runner)
+	var max_scroll: float = (scroll.get_v_scroll_bar().max_value - scroll.get_v_scroll_bar().page)
+	assert_float(max_scroll).is_greater(200.0) # محتوا بلندتر از پنجره است
+	var from: Vector2 = scroll.get_global_rect().get_center()
+	runner.simulate_screen_touch_press(0, from)
+	await runner.simulate_screen_touch_drag_absolute(0, from + Vector2(0, -400), 0.3)
+	runner.simulate_screen_touch_release(0)
+	await await_idle_frame()
+	assert_int(scroll.scroll_vertical).is_greater(100)
+
+
+func test_card_grid_scrolls_with_mouse_wheel() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	var scroll: ScrollContainer = await _scroll_probe(runner)
+	runner.simulate_mouse_move(scroll.get_global_rect().get_center())
+	for i: int in 5:
+		runner.simulate_mouse_button_pressed(MOUSE_BUTTON_WHEEL_DOWN)
+		await runner.await_input_processed()
+	await await_idle_frame()
+	assert_int(scroll.scroll_vertical).is_greater(0)
+
+
+func test_tap_on_a_cell_opens_detail_while_scroll_still_works() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	var scroll: ScrollContainer = await _scroll_probe(runner)
+	var cell: Button = runner.scene().get("cells")["kaveh"]
+	var at: Vector2 = cell.get_global_rect().get_center()
+	runner.simulate_mouse_move(at)
+	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
+	await runner.await_input_processed()
+	runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)
+	await runner.await_input_processed()
+	assert_bool((runner.find_child("Overlay") as Control).visible).is_true()
+	assert_int(scroll.scroll_vertical).is_equal(0)
+
+
+func _owned_extra(runner: GdUnitSceneRunner, ids: Array, level: int = 1) -> Collection:
+	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
+	for id: String in ids:
+		col.add_card(id)
+		col.cards[id]["level"] = level
+	return col
+
+
+func _order(runner: GdUnitSceneRunner) -> Array:
+	var grid: Control = runner.find_child("Grid")
+	return grid.get_children().map(func(b: Node) -> String: return runner.scene().get("cells").find_key(b))
+
+
+func test_locked_cards_are_shown_dimmed_with_how_to_get_and_stay_last() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
+	var order: Array = _order(runner)
+	assert_int(order.size()).is_equal(39)
+	var first_locked: int = order.find_custom(func(id: String) -> bool: return not col.owns(id))
+	assert_int(first_locked).is_equal(12) # ۱۲ کارت شروع بالا، بقیه قفل
+	for i: int in order.size():
+		assert_bool(col.owns(order[i])).is_equal(i < first_locked)
+	var cell: Button = runner.scene().get("cells")["simorgh"]
+	assert_bool(cell.visible).is_true()
+	assert_float(cell.modulate.r).is_less(0.7) # کدر
+	cell.pressed.emit() # جزئیات قفل‌شده
+	assert_bool((runner.find_child("Overlay") as Control).visible).is_true()
+	assert_str((runner.find_child("CardProgress") as Label).text).contains("صندوق").contains("افسانه‌ای")
+	assert_bool((runner.find_child("LevelUpButton") as Button).visible).is_false()
+
+
+func test_default_order_is_level_desc_and_sort_buttons_cover_cost_and_level() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	var db: ContentDb = PlayerData.content()
+	var col: Collection = _owned_extra(runner, ["kaveh"], 5)
+	runner.scene().call("_refresh")
+	assert_str(_order(runner)[0]).is_equal("kaveh") # بالاترین سطح اول
+	var sorts: Dictionary = runner.scene().get("sort_buttons")
+	(sorts["cost"] as Button).pressed.emit() # هزینه: ارزان اول
+	var costs: Array = _order(runner).slice(0, 12).map(func(id: String) -> int: return db.cards[id].cost)
+	var ascending: Array = costs.duplicate()
+	ascending.sort()
+	assert_array(costs).is_equal(ascending)
+	(sorts["cost"] as Button).pressed.emit() # دوباره: گران اول
+	costs = _order(runner).slice(0, 12).map(func(id: String) -> int: return db.cards[id].cost)
+	var descending: Array = costs.duplicate()
+	descending.sort()
+	descending.reverse()
+	assert_array(costs).is_equal(descending)
+	(sorts["level"] as Button).pressed.emit()
+	assert_str(_order(runner)[0]).is_equal("kaveh")
+	(sorts["level"] as Button).pressed.emit() # سطح کم اول؛ کاوه (۵) آخرِ در دسترس‌ها
+	assert_str(_order(runner)[11]).is_equal("kaveh")
+	for id: String in _order(runner).slice(12): # قفل‌ها همیشه آخر
+		assert_bool(col.owns(id)).is_false()
+
+
+func test_sort_choice_is_persisted_in_settings() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	(runner.scene().get("sort_buttons")["cost"] as Button).pressed.emit()
+	assert_str(SettingsStore.load_from(SETTINGS).collection_sort).is_equal("cost_asc")
+	var again: GdUnitSceneRunner = _screen() # صفحه‌ی تازه همان ترتیب را می‌خواند
+	var db: ContentDb = PlayerData.content()
+	var first: int = db.cards[_order(again)[0]].cost
+	var twelfth: int = db.cards[_order(again)[11]].cost
+	assert_int(first).is_less_equal(twelfth)
+
+
+func test_locked_card_cannot_be_added_to_the_deck() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	runner.scene().call("_set_mode", true)
+	(runner.scene().get("deck_cells")[0] as Button).pressed.emit()
+	(runner.scene().get("cells")["simorgh"] as Button).pressed.emit()
+	assert_array(runner.scene().get("deck")).has_size(11)
+	assert_bool((runner.scene().get("deck") as Array).has("simorgh")).is_false()
+
+
+func test_swapping_a_card_in_the_main_deck_works_and_is_saved() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	_owned_extra(runner, ["arash"])
+	runner.scene().call("_set_mode", true)
+	var out: String = (runner.scene().get("deck") as Array)[2]
+	(runner.scene().get("deck_cells")[2] as Button).pressed.emit() # برداشتن
+	(runner.scene().get("cells")["arash"] as Button).pressed.emit() # گذاشتن
+	var deck: Array = runner.scene().get("deck")
+	assert_bool(deck.has("arash")).is_true()
+	assert_bool(deck.has(out)).is_false()
+	(runner.find_child("SaveButton") as Button).pressed.emit()
+	var saved: Array = PlayerData.load(PATH).deck
+	assert_bool(saved.has("arash")).is_true()
+	assert_bool(saved.has(out)).is_false()
+	assert_array(saved).has_size(12)
+
+
+func test_leaving_with_a_complete_edited_deck_saves_it() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	_owned_extra(runner, ["arash"])
+	runner.scene().call("_set_mode", true)
+	(runner.scene().get("deck_cells")[0] as Button).pressed.emit()
+	(runner.scene().get("cells")["arash"] as Button).pressed.emit()
+	runner.scene().call("go_back")
+	assert_bool(PlayerData.load(PATH).deck.has("arash")).is_true()
+
+
+func test_deck_mode_leaves_room_to_scroll_the_pool() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	runner.scene().call("_set_mode", true)
+	var scroll: ScrollContainer = await _scroll_probe(runner)
+	assert_float(scroll.size.y).is_greater(300.0) # بیش از یک ردیف دیده شود
+	assert_bool(scroll.get_global_rect().end.y <= 1280.0).is_true()
+	var from: Vector2 = scroll.get_global_rect().get_center()
+	runner.simulate_screen_touch_press(0, from)
+	await runner.simulate_screen_touch_drag_absolute(0, from + Vector2(0, -300), 0.3)
+	runner.simulate_screen_touch_release(0)
+	await await_idle_frame()
+	assert_int(scroll.scroll_vertical).is_greater(50)
