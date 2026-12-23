@@ -55,6 +55,8 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `signup` | `name: string`, `key: string` (64 hex) | make this guest an account |
 | `login` | `name`, `key` | take over an account on a new phone |
 | `set_password` | `key`, optional `old: string` | new password; `old` is not needed right after `recover` |
+| `report` | `version`, `os`, `model`, `items: [{msg, where, count}]` (max 20) | anonymous error report, only with the player's consent; answer `report_ok` |
+| `feedback` | `mood: 0..3` (1 unhappy, 3 happy), `text` (3..600 chars), `version`, `os`, `model` | anonymous note to the maker; answer `feedback_ok`, or `error{rate_limited}` |
 | `google_start` | – | begin "sign in with Google" for this profile |
 | `google_code` | `code: string` (6 digits from the browser page) | finish it on the phone that started it |
 | `google_switch` | – | after `google_account`: continue as that profile |

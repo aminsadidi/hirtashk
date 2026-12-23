@@ -77,6 +77,7 @@ const COUNT_SECONDS: float = 0.8
 
 ## مسیرها و زمان (ثانیه‌ی یونیکس؛ منفی = ساعت سیستم)؛ تست‌ها عوض می‌کنند.
 var _light_offer: LightOffer
+var report_path: String = ErrorReportQueue.DEFAULT_PATH
 var _book_button: Button
 var _puzzle_button: Button
 var _puzzle_label: Label
@@ -189,30 +190,33 @@ func _ready() -> void:
 		return
 	LaunchCurtain.open_once(get_tree())
 	CloudSave.watch(self, save_path)
+	ReportSender.watch(self, settings_path)
 	if GoogleReturn.reopened(account_path):
 		_open.call_deferred(ACCOUNT_SCENE)
 	ClockSync.synced.connect(_on_clock_synced)
 	if LightOffer.wanted(settings):
-		_light_offer = LightOffer.new()
-		_light_offer.settings_path = settings_path
-		_light_offer.tree_exited.connect(func() -> void:
-			_light_offer = null
-			if is_inside_tree():
-				_on_clock_synced()) # ذخیره‌ی تازه و جایزه‌ی روزانه
-		add_child(_light_offer)
+		_show_offer(LightOffer.new())
+		return
+	if ErrorOffer.due(settings, ErrorReportQueue.load_from(report_path)):
+		_show_offer(ErrorOffer.new())
 		return
 	if AccountOffer.due(settings, AccountStore.load_from(account_path), save, DayClock.day_of(_now())):
 		var offer: AccountOffer = AccountOffer.new()
-		_light_offer = offer
-		offer.settings_path = settings_path
 		offer.open_account = _open.bind(ACCOUNT_SCENE)
-		offer.tree_exited.connect(func() -> void:
-			_light_offer = null
-			if is_inside_tree():
-				_on_clock_synced())
-		add_child(offer)
+		_show_offer(offer)
 		return
 	_maybe_show_daily()
+
+
+## هر بار فقط یک پیشنهاد؛ با بسته شدنش ذخیره‌ی تازه و جایزه‌ی روزانه می‌آید.
+func _show_offer(offer: LightOffer) -> void:
+	_light_offer = offer
+	offer.settings_path = settings_path
+	offer.tree_exited.connect(func() -> void:
+		_light_offer = null
+		if is_inside_tree():
+			_on_clock_synced())
+	add_child(offer)
 
 
 ## ساعت واقعی رسید: شمارش‌ها درست می‌شوند و اگر روز تازه است جایزه‌ی روزانه پیشنهاد می‌شود.

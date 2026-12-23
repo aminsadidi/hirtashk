@@ -20,6 +20,7 @@ func after_test() -> void:
 
 
 func _cleanup() -> void:
+	ProjectSettings.set_setting("hirtashk/server_url", "")
 	OnlineHelper.set_account({})
 	for p: String in [SAVE, SAVE + ".bak", SAVE + ".tmp", SAVE + ".corrupt"]:
 		if FileAccess.file_exists(p):
@@ -493,8 +494,7 @@ func test_opened_elsewhere_is_said_plainly() -> void:
 
 
 func test_account_offer_comes_after_wins_and_not_every_day() -> void:
-	if OnlineClient.server_url().is_empty():
-		return
+	ProjectSettings.set_setting("hirtashk/server_url", "ws://test") # در سورس خالی است و هنگام ساخت فایل نصبی پر می‌شود
 	var settings: SettingsStore = SettingsStore.new()
 	var account: AccountStore = AccountStore.new()
 	var data: SaveData = SaveData.new()

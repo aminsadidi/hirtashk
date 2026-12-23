@@ -18,6 +18,8 @@ const PRESS_SCALE: Vector2 = Vector2(0.97, 0.97)
 @onready var _back_button: Button = %BackButton
 @onready var _title: Label = %Title
 @onready var _panel: PanelContainer = $Column/Panel
+var feedback: FeedbackCard
+var _feedback_button: Button
 
 
 func _ready() -> void:
@@ -29,7 +31,35 @@ func _ready() -> void:
 	UiMotion.add_press_bounce(_back_button)
 	_make_row($Column/Panel/Body/EmailLabel, _email_value, "mail", SupportInfo.link("mailto:", SupportInfo.EMAIL))
 	_make_row($Column/Panel/Body/PhoneLabel, _phone_value, "phone", SupportInfo.link("tel:", SupportInfo.PHONE))
+	if not OnlineClient.server_url().is_empty():
+		_add_feedback_button()
 	UiMotion.play_intro([_title, _panel, _about_button, _back_button])
+
+
+func _add_feedback_button() -> void:
+	_feedback_button = Button.new()
+	_feedback_button.name = "FeedbackButton"
+	_feedback_button.text = "FEEDBACK_TITLE"
+	_feedback_button.theme_type_variation = &"PrimaryButton"
+	_feedback_button.custom_minimum_size = _about_button.custom_minimum_size
+	_feedback_button.pressed.connect(open_feedback)
+	UiMotion.add_press_bounce(_feedback_button)
+	$Column.add_child(_feedback_button)
+	$Column.move_child(_feedback_button, _panel.get_index() + 1)
+
+
+func open_feedback() -> void:
+	Sfx.play("button")
+	feedback = FeedbackCard.new()
+	add_child(feedback)
+
+
+## برگشت اول کارت نظر را می‌بندد.
+func go_back() -> void:
+	if is_instance_valid(feedback) and not feedback.is_queued_for_deletion():
+		feedback.close()
+		return
+	super.go_back()
 
 
 ## عنوان و مقدار یک راه تماس را در کاشی‌ای با نشان گرد آیکن می‌گذارد؛

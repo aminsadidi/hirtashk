@@ -50,4 +50,16 @@ func save_to(path: String = DEFAULT_PATH) -> Error:
 
 ## پیام report پروتکل (docs/online-protocol.md).
 func to_message() -> Dictionary:
-	return {"t": "report", "version": str(ProjectSettings.get_setting("application/config/version", "")), "os": OS.get_name(), "items": items.duplicate(true)}
+	var msg: Dictionary = {"t": "report", "items": items.duplicate(true)}
+	msg.merge(phone())
+	return msg
+
+
+## نسخه‌ی بازی و مدل گوشی؛ هیچ شناسه‌ای نیست.
+static func phone() -> Dictionary:
+	return {"version": str(ProjectSettings.get_setting("application/config/version", "")), "os": ("%s %s" % [OS.get_name(), OS.get_version()]).left(32), "model": OS.get_model_name().left(48)}
+
+
+## خطای کد خود بازی یا بسته شدن ناگهانی (نه هشدارهای ریز موتور) که ارزش پرسیدن از بازیکن را دارد.
+func serious() -> bool:
+	return items.any(func(it: Dictionary) -> bool: return String(it["where"]).begins_with("res://"))

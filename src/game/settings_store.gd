@@ -28,6 +28,8 @@ var fast_battle: bool = false
 var emotes: bool = true
 ## گزارش ناشناس خطا به سرور (متن خطا و نسخه‌ی بازی، بدون داده‌ی شخصی). پیش‌فرض خاموش: فقط با رضایت بازیکن.
 var error_reports: bool = false
+## ErrorOffer یک بار پرسیده است.
+var error_asked: bool = false
 ## حالت بازی انتخاب‌شده در منوی اصلی: "story" | "offline" | "online".
 var play_mode: String = "story"
 ## آموزش بار اول یک‌بار به بازیکن پیشنهاد شده است (دیگر خودکار باز نمی‌شود).
@@ -63,6 +65,8 @@ static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
 		store.emotes = talk if typeof(talk) == TYPE_BOOL else true
 		var rep: Variant = file.get_value(_GAME, "error_reports", false)
 		store.error_reports = rep if typeof(rep) == TYPE_BOOL else false
+		var asked: Variant = file.get_value(_GAME, "error_asked", false)
+		store.error_asked = asked if typeof(asked) == TYPE_BOOL else false
 		var mode: Variant = file.get_value(_GAME, "play_mode", "story")
 		store.play_mode = mode if typeof(mode) == TYPE_STRING and mode in MODES else "story"
 		var offered: Variant = file.get_value(_GAME, "tutorial_offered", false)
@@ -98,6 +102,7 @@ func save_to(path: String = DEFAULT_PATH) -> Error:
 	file.set_value(_GAME, "fast_battle", fast_battle)
 	file.set_value(_GAME, "emotes", emotes)
 	file.set_value(_GAME, "error_reports", error_reports)
+	file.set_value(_GAME, "error_asked", error_asked)
 	file.set_value(_GAME, "play_mode", play_mode)
 	file.set_value(_GAME, "tutorial_offered", tutorial_offered)
 	file.set_value(_GAME, "collection_sort", collection_sort)
