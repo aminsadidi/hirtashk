@@ -67,6 +67,19 @@ func puzzle_mode() -> void:
 	_dialog.title = tr("PUZZLE_LEAVE")
 
 
+## بازپخش: رجز نیست و دکمه‌ی دوم همیشه «خروج» است.
+func replay_mode(leave: Callable) -> void:
+	puzzle_mode()
+	_stake_label.modulate.a = 1.0
+	_retreat_button.hide()
+	var exit: Button = _retreat_button.duplicate(0) as Button
+	exit.name = "ReplayExit"
+	exit.disabled = false
+	exit.show()
+	_retreat_button.add_sibling(exit)
+	exit.pressed.connect(leave)
+
+
 ## گرو عوض شد (رجز یا دوبرابر شدن نوبت آخر): برچسب می‌کوبد و لحظه‌ای سرخ می‌شود.
 func _punch_stake() -> void:
 	_stake_label.pivot_offset = _stake_label.size * 0.5

@@ -109,6 +109,14 @@ func _load_opponent(raw: Variant) -> void:
 		opponent_rating = int(info["rating"])
 
 
+func deck_left() -> int:
+	return deck_counts[0]
+
+
+func opponent_hand_left() -> int:
+	return opponent_hand_count
+
+
 func is_online() -> bool:
 	return true
 

@@ -317,6 +317,15 @@ func can_submit() -> bool:
 	return true
 
 
+## کارت‌های مانده در دسته‌ی من و در دست حریف (آنلاین فقط شمارشان می‌آید).
+func deck_left() -> int:
+	return state.players[0].deck.size()
+
+
+func opponent_hand_left() -> int:
+	return state.players[1].hand.size()
+
+
 ## منابع جلسه را آزاد می‌کند (آنلاین: اتصال را می‌بندد).
 func close() -> void:
 	pass

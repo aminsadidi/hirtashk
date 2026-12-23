@@ -168,20 +168,31 @@ func offer_story_next(label_key: String = "RESULT_STORY_NEXT") -> void:
 
 ## پس از برد: دکمه‌ی «کارت پیروزی» کنار دکمه‌ی دوم می‌نشیند، پس صفحه‌ی کوتاه هم جا کم نمی‌آورد.
 func offer_card(state: MatchState, player: String) -> void:
-	if not VictoryCard.possible(state):
-		return
-	var row: HBoxContainer = HBoxContainer.new()
-	row.name = "SecondRow"
-	row.add_theme_constant_override("separation", 14)
-	_menu.add_sibling(row)
-	_menu.reparent(row, false)
-	_menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if VictoryCard.possible(state):
+		_second_button("CardButton", "VICTORYCARD_BUTTON", _open_card.bind(state, player))
+
+
+## «بازپخش» همین نبرد.
+func offer_replay(on_watch: Callable) -> void:
+	_second_button("ReplayButton", "REPLAY_BUTTON", on_watch)
+
+
+## دکمه‌ای کنار دکمه‌ی دوم.
+func _second_button(id: String, key: String, action: Callable) -> void:
+	var row: HBoxContainer = _menu.get_parent() as HBoxContainer
+	if row == null:
+		row = HBoxContainer.new()
+		row.name = "SecondRow"
+		row.add_theme_constant_override("separation", 14)
+		_menu.add_sibling(row)
+		_menu.reparent(row, false)
+		_menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var b: Button = Button.new()
-	b.name = "CardButton"
-	b.text = "VICTORYCARD_BUTTON"
+	b.name = id
+	b.text = key
 	b.custom_minimum_size = _menu.custom_minimum_size
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.pressed.connect(_open_card.bind(state, player))
+	b.pressed.connect(action)
 	UiMotion.add_press_bounce(b)
 	row.add_child(b)
 	UiMotion.play_intro([b])
