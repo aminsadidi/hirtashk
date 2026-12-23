@@ -6,10 +6,14 @@ extends Node
 ## سقف پشتیبان (بایت UTF-8) طبق docs/online-protocol.md.
 const MAX_BYTES: int = 65536
 ## کمترین فاصله‌ی دو تلاش خودکار (میلی‌ثانیه).
-const EVERY_MSEC: int = 5 * 60 * 1000
+const EVERY_MSEC: int = 2 * 60 * 1000
+## خانه هر چند ثانیه می‌پرسد آیا چیزی برای ذخیره مانده است.
+const CHECK_SECONDS: float = 20.0
 const GIVE_UP_SECONDS: float = 15.0
 
 static var _last_try: int = -EVERY_MSEC
+## چیزی که نباید منتظر بماند (خرید با پول واقعی) تازه به ذخیره اضافه شده است.
+static var urgent: bool = false
 
 ## تست‌ها کلاینت با انتقال جعلی می‌دهند.
 var client: OnlineClient
@@ -42,15 +46,32 @@ static func due(account: AccountStore, text: String) -> bool:
 		and account.backup_hash != text.md5_text() and text.to_utf8_buffer().size() <= MAX_BYTES
 
 
-## از خانه صدا می‌شود؛ null = کاری نبود.
+## آیا وقت تلاش بعدی رسیده؟ خرید منتظر فاصله نمی‌ماند.
+static func time_to_try(now_msec: int) -> bool:
+	return urgent or now_msec - _last_try >= EVERY_MSEC
+
+
+## تا وقتی host (خانه) باز است، هر تغییری که هنوز در ابر نیست حداکثر چند دقیقه بعد فرستاده می‌شود.
+static func watch(host: Node, path: String) -> void:
+	start(host, path)
+	var timer: Timer = Timer.new()
+	timer.name = "CloudSaveTimer"
+	timer.wait_time = CHECK_SECONDS
+	timer.autostart = true
+	timer.timeout.connect(func() -> void: start(host, path))
+	host.add_child(timer)
+
+
+## null = کاری نبود.
 static func start(host: Node, path: String) -> CloudSave:
 	var now: int = Time.get_ticks_msec()
-	if OnlineClient.server_url().is_empty() or now - _last_try < EVERY_MSEC or not FileAccess.file_exists(path):
+	if OnlineClient.server_url().is_empty() or not time_to_try(now) or not FileAccess.file_exists(path):
 		return null
 	var account: AccountStore = AccountStore.load_from()
 	if not account.auto_backup or not due(account, blob(path)):
 		return null
 	_last_try = now
+	urgent = false
 	var sync: CloudSave = CloudSave.new()
 	sync.save_path = path
 	host.add_child(sync)

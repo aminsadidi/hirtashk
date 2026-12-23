@@ -68,7 +68,7 @@ read the player's own hand, the board and farr, so they keep working on a view.
 
 | t | fields | meaning |
 |---|--------|---------|
-| `welcome` | `v: 1`, `profile: {pid, name, named, rating, wins, losses, draws, season, peak, season_games, last_season}`, `secret` (only when the profile was just created) | hello accepted |
+| `welcome` | `v: 1`, `profile: {pid, name, named, rating, wins, losses, draws, season, peak, season_games, last_season}`, `secret` (only when the profile was just created), `recoverable: true` (only when the profile has a recovery code or a Google account; the client then keeps its cloud save on), `google_login: true` (only when sign in with Google is set up) | hello accepted |
 | `profile` | `profile` (as in `welcome`) | sent right after `match_end` of a rated match. Additive: old clients ignore it |
 | `recovery` | `code` (`XXXX-XXXX-XXXX`) | answer to `get_recovery` |
 | `recovered` | `pid`, `secret` (new), `profile` (as in `welcome`) | answer to `recover`; this connection now is that profile |

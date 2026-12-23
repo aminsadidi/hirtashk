@@ -188,7 +188,7 @@ func _ready() -> void:
 		_open.call_deferred(PROLOGUE_SCENE)
 		return
 	LaunchCurtain.open_once(get_tree())
-	CloudSave.start(self, save_path)
+	CloudSave.watch(self, save_path)
 	if GoogleReturn.reopened(account_path):
 		_open.call_deferred(ACCOUNT_SCENE)
 	ClockSync.synced.connect(_on_clock_synced)

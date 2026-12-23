@@ -223,6 +223,7 @@ func _apply(sku: String, token: String, ledger: PurchaseLedger, grant_rewards: b
 			data.add_granted(token)
 			if PlayerData.save(data, save_path) != OK:
 				return "unknown"
+			CloudSave.urgent = true
 	if sku == STARTER_PACK:
 		ledger.starter_pack = true
 	ledger.add(token)

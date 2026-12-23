@@ -348,6 +348,9 @@ func _on_welcome(msg: Dictionary) -> void:
 	google_login = msg.get("google_login") is bool and msg["google_login"]
 	_store_profile(msg)
 	_welcomed = true
+	if msg.get("recoverable") is bool and msg["recoverable"] and not account.auto_backup:
+		account.auto_backup = true # کد یا گوگل دارد (مثلاً از نسخه‌ی قدیمی بازی)، پس دارایی‌هایش هم باید در ابر باشد
+		account.save()
 	if phase == Phase.RECONNECTING and not token.is_empty():
 		phase = Phase.ONLINE
 		send({"t": "resume", "token": token})
