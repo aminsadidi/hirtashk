@@ -25,7 +25,13 @@ for target in "$@"; do
 	# two retries for a passing network error while Gradle downloads its dependencies
 	for attempt in 1 2 3; do
 		godot --headless --install-android-build-template --export-release "Android" "$out" && break
-		echo "export of $target failed (attempt $attempt)"; sleep $((attempt * 30))
+		echo "export of $target failed (attempt $attempt)"
+		# Gradle remembers a "not found" answer, on disk and in its daemon, so a plain retry repeats it in seconds
+		if [ -n "${CI:-}" ]; then
+			pkill -f GradleDaemon || true
+			rm -rf /root/.gradle/caches/modules-2
+		fi
+		sleep $((attempt * 30))
 	done
 	test -s "$out"
 	libs="$(unzip -l "$out" | grep -o 'lib/[^/]*/libgodot_android.so' | sort | tr '\n' ' ')"
