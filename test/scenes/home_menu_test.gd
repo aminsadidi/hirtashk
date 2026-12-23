@@ -220,7 +220,8 @@ func test_menu_panel_reaches_every_destination() -> void:
 	var expected: Dictionary = {
 		"MenuSettings": HomeMenu.SETTINGS_SCENE, "MenuAccount": HomeMenu.ACCOUNT_SCENE,
 		"MenuLeaderboard": HomeMenu.LEADERBOARD_SCENE, "MenuChests": HomeMenu.CHESTS_SCENE,
-		"MenuContact": HomeMenu.CONTACT_SCENE, "MenuAbout": HomeMenu.ABOUT_SCENE}
+		"MenuContact": HomeMenu.CONTACT_SCENE, "MenuAbout": HomeMenu.ABOUT_SCENE,
+		"MenuTales": TalesScreen.PATH, "MenuPath": PathScreen.PATH, "MenuBook": BookScreen.PATH}
 	for button_name: String in expected:
 		_opened.clear()
 		(runner.find_child(button_name) as Button).pressed.emit()
@@ -237,6 +238,23 @@ func test_menu_panel_reaches_every_destination() -> void:
 	assert_bool((runner.find_child("QuitPopup") as Control).visible).is_true()
 	(runner.find_child("QuitNo") as Button).pressed.emit()
 	assert_bool((runner.find_child("QuitPopup") as Control).visible).is_false()
+
+
+func test_menu_tiles_show_their_pictures_and_what_is_new() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	menu.save.missions["tales"] = {"open": 0, "day": 1, "read": 0}
+	(runner.find_child("MenuButton") as Button).pressed.emit()
+	for i: int in 120:
+		await await_idle_frame()
+	for id: String in ["MenuTales", "MenuPath", "MenuBook", "MenuLeaderboard", "MenuChests"]:
+		var tile: MenuTile = runner.find_child(id)
+		assert_bool(ResourceLoader.exists(tile.art_path)).is_true()
+		assert_object((tile.get("_art") as TextureRect).texture).is_not_null()
+	var tales: MenuTile = runner.find_child("MenuTales")
+	assert_bool((tales.get_node("Dot") as Control).visible).is_true() # شب اول خوانده نشده
+	assert_str(tales.status.text).is_equal(menu.tr("TALES_READY_SHORT"))
+	assert_bool((runner.find_child("MenuPath").get_node("Dot") as Control).visible).is_false()
 
 
 func test_android_back_closes_overlay_then_home_then_asks_to_quit() -> void:

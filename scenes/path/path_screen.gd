@@ -81,7 +81,10 @@ func _khan(khan: int, s: Dictionary) -> Control:
 	bar.custom_minimum_size = Vector2(0, 22)
 	bar.max_value = MonthPath.PER_KHAN * MonthPath.STEP
 	bar.value = inside
-	bar.add_theme_stylebox_override("background", _bar_style(TRACK))
+	var track: StyleBoxFlat = _bar_style(TRACK)
+	track.set_border_width_all(2)
+	track.border_color = LeagueCard.TRACK_EDGE # بی این لبه، انتهای نوار در زمینه گم می‌شد
+	bar.add_theme_stylebox_override("background", track)
 	bar.add_theme_stylebox_override("fill", _bar_style(FILL))
 	box.add_child(bar)
 	var row: HBoxContainer = HBoxContainer.new()

@@ -338,7 +338,6 @@ HOME_CHEST_LOCKED,قفل‌شده
 HOME_CHEST_READY,باز کن!
 HOME_REWARD_SKIP,برای رد کردن بزن
 HOME_MENU_TITLE,منو
-HOME_MENU_LEADERBOARD,لیگ و جدول برترین‌ها
 HOME_MENU_ABOUT,درباره‌ی بازی
 HOME_MENU_RESTORE,بازیابی خریدها
 HOME_QUIT_CONFIRM,از بازی خارج می‌شوی؟
@@ -542,3 +541,8 @@ DECK_CODE_BAD,کد دسته پیدا نشد. اول پیامی را که کد د
 RESULT_DECK_TEXT,از کارت‌های تازه‌ات دسته‌ی بهتری بچین؛ دسته‌ی قبلی هم می‌ماند.
 RESULT_DECK_BUTTON,با دسته‌ی تازه بجنگ
 COLLECTION_CHOOSE,برای انتخاب بزن
+HOME_MENU_LEAGUE,لیگ
+ODDS_TITLE,شانس کارت‌های هر بسته
+ODDS_EACH,هر کارت
+ODDS_LAST_FMT,کارت آخر %s
+ODDS_PERCENT_FMT,٪%s

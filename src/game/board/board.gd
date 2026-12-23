@@ -600,6 +600,7 @@ func _show_deck_left() -> void:
 		_end_turn_button.add_child(_deck_pile)
 		_deck_pile.position = Vector2(0.0, -_deck_pile.size.y - 6.0)
 	var remote: OnlineSession = session as OnlineSession # سرور فهرست دسته را نمی‌فرستد، فقط شمارش را
+	_deck_pile.visible = not session is PuzzleSession # معما یک نوبت است و دسته ندارد
 	_deck_pile.set_count(remote.deck_counts[0] if remote != null else session.state.players[0].deck.size())
 	if _opp_hand != null:
 		var online: OnlineSession = session as OnlineSession

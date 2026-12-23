@@ -9,8 +9,8 @@ const GEM_COLOR: Color = Color(0.45, 1.0, 0.65)
 const ICON_SIZE: Vector2 = Vector2(64, 64)
 const GOLD: Color = Color(1.0, 0.8, 0.36)
 const TEAL: Color = Color(0.4, 0.9, 0.8)
-const LATER_TEXT: Color = Color(0.66, 0.66, 0.72)
-const LATER_DIM: Color = Color(0.62, 0.62, 0.68)
+const LATER_TEXT: Color = Color(0.9, 0.9, 0.96)
+const LATER_DIM: Color = Color(0.8, 0.8, 0.86)
 const CLAIMED_DIM: Color = Color(0.6, 0.6, 0.66)
 const STAMP_RADIUS: float = 22.0
 

@@ -50,7 +50,12 @@ func _ready() -> void:
 	_wallet = WalletPill.wrap(_coins)
 	_gems = Label.new()
 	_gems.name = "GemsLabel"
-	_wallet.add_sibling(_gems)
+	var purse: HBoxContainer = HBoxContainer.new() # سکه و جم کنار هم، تا بالای صفحه جا نگیرند
+	purse.alignment = BoxContainer.ALIGNMENT_CENTER
+	purse.add_theme_constant_override("separation", 14)
+	_wallet.add_sibling(purse)
+	_wallet.reparent(purse, false)
+	purse.add_child(_gems)
 	WalletPill.wrap(_gems, RewardTile.gem())
 	_back.pressed.connect(go_back)
 	_restore.pressed.connect(store.restore)
@@ -75,6 +80,7 @@ func _build_cards() -> void:
 			pair.add_theme_constant_override("separation", 14)
 			_products.add_child(pair)
 		pair.add_child(_tile(sku))
+	_products.add_child(OddsCard.new())
 	_build_skies()
 
 
