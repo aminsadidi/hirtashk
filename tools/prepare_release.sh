@@ -2,7 +2,8 @@
 # Writes release values into the CI checkout only (never committed): Myket public key and server URL into
 # project.godot, version code/name into export_presets.cfg and application/config/version.
 # POSIX sh + awk only (the godot-ci image has no python).
-# Env: MYKET_PUBLIC_KEY, SERVER_URL, GITHUB_RUN_NUMBER (required), GITHUB_REF_NAME (tag like v0.2.0, optional).
+# Env: MYKET_PUBLIC_KEY, SERVER_URL, GITHUB_RUN_NUMBER (required), GITHUB_REF_NAME (tag like v0.2.0, optional;
+# without it the last number of version/name becomes the run number: 0.1.0 -> 0.1.7, so error reports tell builds apart).
 set -eu
 
 # set_key FILE KEY VALUE: replace the line KEY=... with KEY="VALUE" (value escaped for Godot strings); fail if absent.
@@ -27,8 +28,14 @@ case "${GITHUB_REF_NAME:-}" in
 		echo "$name" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || name=""
 		;;
 esac
-if [ -n "$name" ]; then
+if [ -z "$name" ]; then
+	name="$(sed -n 's/^version\/name="\([0-9]*\.[0-9]*\)\..*/\1/p' export_presets.cfg).$GITHUB_RUN_NUMBER"
+fi
+if echo "$name" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
 	sed -i "s/^version\/name=.*/version\/name=\"$name\"/" export_presets.cfg
 	set_key project.godot config/version "$name"
+else
+	echo "prepare_release: bad version name $name" >&2
+	exit 1
 fi
-echo "version code $code name ${name:-(unchanged)}"
+echo "version code $code name $name"
