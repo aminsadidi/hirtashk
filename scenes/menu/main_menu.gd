@@ -187,6 +187,7 @@ func _ready() -> void:
 		settings.save_to(settings_path)
 		_open.call_deferred(PROLOGUE_SCENE)
 		return
+	LaunchCurtain.open_once(get_tree())
 	ClockSync.synced.connect(_on_clock_synced)
 	if LightOffer.wanted(settings):
 		_light_offer = LightOffer.new()

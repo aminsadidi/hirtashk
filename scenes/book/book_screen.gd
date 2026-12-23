@@ -23,6 +23,7 @@ var _frames: Dictionary = {} # مسیر -> TextureRect منتظر
 
 
 func _ready() -> void:
+	TapScroll.pass_through(get_node("%Scroll") as ScrollContainer)
 	save = PlayerData.load(save_path)
 	_back.pressed.connect(go_back)
 	UiMotion.add_press_bounce(_back)

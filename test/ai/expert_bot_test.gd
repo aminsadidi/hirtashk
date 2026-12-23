@@ -93,6 +93,32 @@ func test_no_retreat_at_base_stake_and_no_rajaz_last_turn() -> void:
 			assert_bool(bot.wants_rajaz(s, 0)).is_false()
 
 
+## بات جلو یا برابر تسلیم نمی‌شود، نوبت آخر را هم همیشه رو می‌کند.
+func test_never_gives_up_while_ahead_or_on_the_last_turn() -> void:
+	for lvl: int in [1, 4, 10]:
+		for seed_value: int in 6:
+			for s: MatchState in _states(40 + seed_value):
+				s.stake = 4
+				for p: int in 2:
+					if _cat.make_bot(lvl, "balanced", seed_value).wants_retreat(s, p):
+						assert_int(s.turn).is_less(RulesEngine.LAST_TURN)
+						assert_int(ExpertBot._lead(s, p)).is_less_equal(-ExpertBot.RETREAT_BEHIND)
+
+
+func test_gives_up_when_every_lane_is_lost() -> void:
+	var s: MatchState = TestFixture.empty_board(5)
+	s.stake = 2
+	for loc: int in 3:
+		for c: CardInstance in s.players[1].deck.slice(0, 2):
+			s.players[1].deck.erase(c)
+			c.power_base = 12
+			s.locations[loc].cards[1].append(c)
+	assert_bool(_cat.make_bot(5, "balanced", 1).wants_retreat(s, 0)).is_true()
+	assert_bool(_cat.make_bot(5, "balanced", 1).wants_retreat(s, 1)).is_false()
+	s.turn = RulesEngine.LAST_TURN
+	assert_bool(_cat.make_bot(5, "balanced", 1).wants_retreat(s, 0)).is_false()
+
+
 func test_base_bot_rajaz_rule_unchanged() -> void:
 	var s: MatchState = TestFixture.empty_board(2)
 	TestFixture.to_board(s, 0, "dariush", 0)

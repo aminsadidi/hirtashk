@@ -44,10 +44,10 @@ func test_every_line_has_text_and_a_known_speaker_and_waits_inside_its_shot() ->
 
 func test_nothing_moves_on_until_the_player_taps() -> void:
 	var p: Prologue = _open()
-	for i: int in 200:
+	for i: int in 300:
 		p._process(0.1)
 	assert_int(p.line).is_equal(0)
-	assert_float(p.time).is_equal_approx(p.hold_time(), 0.001)
+	assert_float(p.time).is_equal_approx(p.hold_time(), 0.05) # نرم می‌ایستد
 
 
 func test_first_tap_completes_the_text_and_the_next_one_moves_on() -> void:
@@ -78,9 +78,23 @@ func test_goes_to_the_tutorial_first_and_back_to_the_map_on_replay() -> void:
 	assert_str(p.next_scene()).is_equal(Prologue.STORY_SCENE)
 
 
+func test_story_time_never_runs_past_its_line_and_never_goes_back() -> void:
+	var p: Prologue = _open()
+	for i: int in Prologue.LINES.size() - 1:
+		p._go_to(i)
+		var before: float = p.time
+		for k: int in 40:
+			p._process(0.05)
+			assert_float(p.time).is_greater_equal(before)
+			assert_float(p.time).is_less_equal(p.hold_time() + 0.001)
+			before = p.time
+
+
 func test_music_covers_every_shot() -> void:
 	var track: AudioStream = load(Music.path_for(Prologue.TRACK)) as AudioStream
-	assert_float(track.get_length()).is_greater_equal(PrologueStage.ENDS - 0.1)
+	for l: Array in Prologue.LINES: # موسیقی از خط زمان تصویر جداست؛ هر خط بخش خودش را دارد
+		assert_float(float(l[5])).is_less_equal(track.get_length() + 0.1)
+		assert_float(float(l[4])).is_less(float(l[5]))
 	assert_str(Music.track_for_scene("res://scenes/prologue/prologue.tscn")).is_empty()
 
 

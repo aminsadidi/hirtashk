@@ -1,6 +1,6 @@
 class_name Prologue
 extends Control
-## مقدمه‌ی داستان: هفت نما و بیست‌ویک خط کوتاه. هیچ‌چیز خودش عوض نمی‌شود؛ هر خط می‌ماند تا بازیکن لمس کند.
+## مقدمه‌ی داستان: نُه نما و بیست خط کوتاه. هیچ‌چیز خودش عوض نمی‌شود؛ هر خط می‌ماند تا بازیکن لمس کند.
 ## بار اول به آموزش می‌رود؛ اگر بازیکن آن را از نقشه‌ی داستان باز کرده باشد به همان‌جا برمی‌گردد.
 
 const TUTORIAL_SCENE: String = "res://scenes/tutorial/tutorial.tscn"
@@ -14,32 +14,36 @@ const LETTERS_PER_SECOND: float = 34.0
 const TITLE_AT: float = 0.35
 const BUTTON_AT: float = 1.2
 ## اوج هر نما برای لرزش گوشی (ثانیه).
-const HITS: Array[float] = [6.5, 8.5, 10.5, 14.0, 27.5, 33.5, 38.35]
-## هر خط: [نما، گوینده (خالی = راوی)، ثانیه‌ای از نما که با لمس به آن می‌پریم (۱- = پرش لازم نیست)، ثانیه‌ای که نما آنجا منتظر می‌ماند].
+const HITS: Array[float] = [18.0, 20.0, 22.0, 25.5, 40.1, 65.0, 74.0, 84.35]
+## هر خط: [نما، گوینده (خالی = راوی)، ثانیه‌ی آغاز و ثانیه‌ی آرام گرفتن در آن نما، آغاز و پایان موسیقی (۱- = ادامه‌ی همان)].
+## هر لمس باید تصویر را عوض کند؛ حرکت هر خط هم‌اندازه‌ی خواندنش است و نرم می‌ایستد، پس مکث شبیه گیر کردن بازی نیست.
 ## متن خط iام PROLOGUE_{i+1} است.
 const LINES: Array[Array] = [
-	[PrologueStage.Shot.BOOK, "", -1.0, 2.4],
-	[PrologueStage.Shot.BOOK, "", -1.0, 4.4],
-	[PrologueStage.Shot.BOOK, "", -1.0, 6.1],
-	[PrologueStage.Shot.HEROES, "", 0.0, 1.95],
-	[PrologueStage.Shot.HEROES, "", 2.0, 3.95],
-	[PrologueStage.Shot.HEROES, "", 4.0, 5.9],
-	[PrologueStage.Shot.THIEF, "", -1.0, 2.35],
-	[PrologueStage.Shot.THIEF, "thief", -1.0, 4.2],
-	[PrologueStage.Shot.THIEF, "thief", -1.0, 5.8],
-	[PrologueStage.Shot.THIEF, "", -1.0, 6.9],
-	[PrologueStage.Shot.FORGOTTEN, "rostam", -1.0, 1.6],
-	[PrologueStage.Shot.FORGOTTEN, "", -1.0, 3.6],
-	[PrologueStage.Shot.FORGOTTEN, "", -1.0, 5.2],
-	[PrologueStage.Shot.SIMORGH, "", -1.0, 1.6],
-	[PrologueStage.Shot.SIMORGH, "simorgh", -1.0, 2.4],
-	[PrologueStage.Shot.SIMORGH, "simorgh", 2.4, 5.8],
-	[PrologueStage.Shot.BORN, "", -1.0, 2.2],
-	[PrologueStage.Shot.BORN, "", -1.0, 3.6],
-	[PrologueStage.Shot.BORN, "hirtashk", -1.0, 4.8],
-	[PrologueStage.Shot.BORN, "", -1.0, 6.1],
-	[PrologueStage.Shot.TITLE, "", -1.0, 1000.0],
+	[PrologueStage.Shot.NEST, "", 0.0, 7.0, 0.0, 6.4],
+	[PrologueStage.Shot.CAVE, "", 0.0, 3.5, -1.0, 6.4],
+	[PrologueStage.Shot.CAVE, "", 3.6, 9.0, -1.0, 6.4],
+	[PrologueStage.Shot.HEROES, "", 0.0, 1.95, 6.5, 8.45],
+	[PrologueStage.Shot.HEROES, "", 2.0, 3.95, 8.5, 10.45],
+	[PrologueStage.Shot.HEROES, "", 4.0, 5.95, 10.5, 12.4],
+	[PrologueStage.Shot.THIEF, "", 0.0, 4.0, 12.5, 19.4],
+	[PrologueStage.Shot.THIEF, "thief", 4.0, 5.5, -1.0, 19.4],
+	[PrologueStage.Shot.THIEF, "", 5.6, 10.0, -1.0, 19.4],
+	[PrologueStage.Shot.THIEF, "", 10.2, 14.0, 16.0, 19.4],
+	[PrologueStage.Shot.DUEL, "", 0.0, 4.8, 14.0, 19.4],
+	[PrologueStage.Shot.DUEL, "", 5.0, 9.5, -1.0, 19.4],
+	[PrologueStage.Shot.FORGOTTEN, "rostam", 0.0, 2.9, 19.5, 24.9],
+	[PrologueStage.Shot.FORGOTTEN, "", 3.0, 7.5, -1.0, 24.9],
+	[PrologueStage.Shot.SIMORGH, "", 0.0, 2.9, 25.0, 27.4],
+	[PrologueStage.Shot.SIMORGH, "simorgh", 3.0, 8.5, 27.5, 31.4],
+	[PrologueStage.Shot.BORN, "", 0.0, 5.0, 31.5, 37.9],
+	[PrologueStage.Shot.BORN, "hirtashk", 5.2, 6.8, -1.0, 37.9],
+	[PrologueStage.Shot.BORN, "", 7.0, 11.0, -1.0, 37.9],
+	[PrologueStage.Shot.TITLE, "", 0.0, 1000.0, 38.0, 48.0],
 ]
+## حرکت در این چند ثانیه‌ی آخر نرم کند می‌شود تا بایستد.
+const EASE_SECONDS: float = 0.9
+## کسی که زودتر لمس کند باقی‌مانده‌ی حرکت را تند می‌بیند، نه بریده.
+const HURRY: float = 5.0
 
 var save_path: String = StoryRun.save_path
 ## ثانیه‌ی داستان (می‌ایستد تا لمس شود) و ساعت جنبش‌های محیطی (هیچ‌وقت نمی‌ایستد).
@@ -54,6 +58,7 @@ var _bed: AudioStreamPlayer
 var _calm: float = 0.0
 var _next_hit: int = 0
 var _typing: Tween
+var _art: Dictionary = {}
 
 @onready var _panel: PanelContainer = %Panel
 @onready var _name: Label = %SpeakerName
@@ -66,6 +71,7 @@ var _typing: Tween
 
 
 func _ready() -> void:
+	_warm()
 	_characters = StoryDialogue.table().get("characters", {})
 	stage = PrologueStage.new()
 	stage.light = SettingsStore.light()
@@ -84,6 +90,20 @@ func _ready() -> void:
 	_go_to(0)
 
 
+## نقاشی‌های نماهای بعد را روی نخ دیگر بار می‌کند و تا پایان مقدمه نگه می‌دارد.
+func _warm() -> void:
+	for path: String in PrologueStage.art_paths():
+		ResourceLoader.load_threaded_request(path)
+		_art[path] = null
+
+
+func _collect_art() -> void:
+	for path: String in _art:
+		if _art[path] == null and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_LOADED:
+			_art[path] = ResourceLoader.load_threaded_get(path)
+			return # هر فریم یکی
+
+
 func _track(id: String, db: float) -> AudioStreamPlayer:
 	var p: AudioStreamPlayer = AudioStreamPlayer.new()
 	p.bus = Music.BUS if AudioServer.get_bus_index(Music.BUS) >= 0 else &"Master"
@@ -98,8 +118,18 @@ func _process(delta: float) -> void:
 	if _leaving:
 		return
 	_clock += delta
-	_show(minf(time + delta, hold_time()))
+	_collect_art()
+	_show(next_time(delta))
+	_hint.self_modulate.a = 0.65 + 0.35 * sin(_clock * 3.2)
 	_mix(delta)
+
+
+## زمان بعدی صحنه: تا آغاز این خط تند، بعد با سرعت خودش، و پیش از ایستادن نرم.
+func next_time(delta: float) -> float:
+	var begin: float = PrologueStage.STARTS[LINES[line][0]] + float(LINES[line][2])
+	if time < begin:
+		return minf(time + delta * HURRY, begin)
+	return minf(time + delta * clampf((hold_time() - time) / EASE_SECONDS, 0.0, 1.0), hold_time())
 
 
 ## لحظه‌ای که خط کنونی آنجا منتظر لمس می‌ماند.
@@ -109,9 +139,7 @@ func hold_time() -> float:
 
 ## موسیقی نما تا پایان بخش خودش می‌زند؛ اگر بازیکن هنوز می‌خواند، آرام به آهنگ زمینه می‌رود.
 func _mix(delta: float) -> void:
-	var shot: int = LINES[line][0]
-	var section_end: float = PrologueStage.STARTS[shot + 1] if shot + 1 < PrologueStage.STARTS.size() else PrologueStage.ENDS
-	var over: bool = not _player.playing or _player.get_playback_position() > section_end - FADE_SECONDS
+	var over: bool = not _player.playing or _player.get_playback_position() > float(LINES[line][5]) - FADE_SECONDS * 0.5
 	_calm = move_toward(_calm, 1.0 if over else 0.0, delta / FADE_SECONDS)
 	_player.volume_db = linear_to_db(maxf(1.0 - _calm, 0.001))
 	_bed.volume_db = BED_DB + linear_to_db(maxf(_calm, 0.001))
@@ -125,12 +153,12 @@ func _go_to(i: int) -> void:
 	var from: float = PrologueStage.STARTS[shot]
 	if shot != before:
 		time = from
-	elif float(LINES[i][2]) >= 0.0:
-		time = maxf(time, from + float(LINES[i][2]))
-	if shot != before or _player.get_playback_position() < time - 0.3:
+	elif shot == PrologueStage.Shot.HEROES:
+		time = from + float(LINES[i][2]) # هر پهلوان با ضربه‌ی خودش می‌آید
+	if float(LINES[i][4]) >= 0.0:
 		if not _player.playing:
 			_player.play()
-		_player.seek(time)
+		_player.seek(float(LINES[i][4]))
 		_calm = 0.0
 	var who: String = LINES[i][1]
 	_name.visible = who != ""
@@ -214,13 +242,20 @@ func _notification(what: int) -> void:
 			p.stream_paused = what == NOTIFICATION_APPLICATION_PAUSED
 
 
-## یک خانه برای هر خط، از راست به چپ: بازیکن می‌بیند چقدر مانده.
+## یک خانه برای هر نما، از راست به چپ؛ خانه‌ی این نما خط به خط پر می‌شود.
 func _draw_bars() -> void:
-	var n: int = LINES.size() - 1
-	if line >= n:
+	var n: int = PrologueStage.Shot.TITLE
+	var shot: int = LINES[line][0]
+	if shot >= n:
 		return
-	var gap: float = 6.0
+	var first: int = line
+	while first > 0 and LINES[first - 1][0] == shot:
+		first -= 1
+	var count: int = LINES.filter(func(l: Array) -> bool: return l[0] == shot).size()
+	var gap: float = 8.0
 	var w: float = (_bars.size.x - gap * (n - 1)) / n
 	for i: int in n:
-		var x: float = _bars.size.x - (i + 1) * w - i * gap
-		_bars.draw_rect(Rect2(x, 0, w, 5), PrologueStage.GOLD if i <= line else Color(1, 1, 1, 0.28))
+		var full: float = 1.0 if i < shot else (float(line - first + 1) / count if i == shot else 0.0)
+		var right: float = _bars.size.x - i * (w + gap)
+		_bars.draw_rect(Rect2(right - w, 0, w, 5), Color(1, 1, 1, 0.28))
+		_bars.draw_rect(Rect2(right - w * full, 0, w * full, 5), PrologueStage.GOLD)

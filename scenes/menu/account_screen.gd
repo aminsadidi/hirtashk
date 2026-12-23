@@ -49,6 +49,7 @@ var _restore_blob: String = ""
 
 
 func _ready() -> void:
+	TapScroll.pass_through(get_node("Column/Scroll") as ScrollContainer)
 	_add_avatar()
 	_recovery_button.pressed.connect(_on_recovery_pressed)
 	_copy_button.pressed.connect(_copy_code)

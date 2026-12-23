@@ -28,6 +28,8 @@ const SQUASH: Array[int] = [500, 622, 731, 818, 881, 924, 953, 971, 982]
 ## حد عقب‌نشینی: برد کمتر از ۵٪.
 const RETREAT_WIN: int = 50
 const RETREAT_MIN_TURN: int = 4
+## دست‌کم این تعداد سنگر عقب (باخته منهای برده).
+const RETREAT_BEHIND: int = 2
 ## «کمی عقب» برای رجز بلوف: برد بین این دو مقدار.
 const BLUFF_MIN_WIN: int = 250
 const BLUFF_MAX_WIN: int = 480
@@ -73,11 +75,22 @@ func wants_rajaz(state: MatchState, p: int) -> bool:
 	return false
 
 
-## عقب‌نشینی فقط وقتی امیدی نیست، گرو قبلاً دو برابر شده و نوبت ≥ ۴ است.
+## عقب‌نشینی فقط وقتی گرو قبلاً دو برابر شده، نوبت ۴ یا ۵ است، بات همین حالا بیشتر سنگرها را باخته و حتی بهترین حرکتش
+## هم امیدی ندارد. نوبت آخر همیشه رو می‌شود: کسی که کارت آخرش را گذاشته باید نتیجه‌اش را ببیند.
 func wants_retreat(state: MatchState, p: int) -> bool:
-	if state.phase != MatchState.PHASE_ACTION or state.turn < RETREAT_MIN_TURN or state.stake <= 1:
+	if state.phase != MatchState.PHASE_ACTION or state.turn < RETREAT_MIN_TURN or state.turn >= RulesEngine.LAST_TURN or state.stake <= 1:
 		return false
-	return int(_get_plan(state, p)["win"]) <= RETREAT_WIN
+	if _lead(state, p) > -RETREAT_BEHIND:
+		return false
+	return int(_get_plan(state, p)["hope"]) <= RETREAT_WIN
+
+
+## سنگرهای برده منهای سنگرهای باخته، روی تخته‌ی کنونی.
+static func _lead(state: MatchState, p: int) -> int:
+	var lead: int = 0
+	for loc: int in state.locations.size():
+		lead += signi(RulesEngine.location_power(state, loc, p) - RulesEngine.location_power(state, loc, 1 - p))
+	return lead
 
 
 ## تقسیم صحیح با گرد به سمت صفر (مثل Math.trunc در TypeScript).
@@ -159,7 +172,10 @@ func _analyze(state: MatchState, p: int) -> Dictionary:
 	var pick: Dictionary = _pick(pool)
 	last_sims = _sims
 	total_sims += _sims
-	return {"actions": pick["acts"], "win": pick["win"]}
+	var hope: int = 0
+	for cand: Dictionary in pool:
+		hope = maxi(hope, int(cand["win"]))
+	return {"actions": pick["acts"], "win": pick["win"], "hope": hope}
 
 
 ## ساخت دنیاها: دست حریف از کارت‌های ندیده‌اش (دست + deck) نمونه‌گیری می‌شود و بقیه به deck برمی‌گردد.

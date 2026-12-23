@@ -5,82 +5,82 @@
 		{
 			"id": "khan_1",
 			"title_fa": "نبرد رخش با شیر",
-			"intro_fa": "رستم در چمنزار خوابیده است. ناگهان شیری به رخش حمله می‌کند. رخش باید خودش از جانش دفاع کند!",
+			"intro_fa": "رستم در نیزار خوابیده و شیری گرسنه نزدیک می‌شود. میانِ شیر و رستم، فقط رخش ایستاده است.",
 			"bot": "random",
 			"level": 1,
 			"commander": "hirtashk",
 			"deck": ["chapar", "ayyar", "alborz_archer", "parsi_archer", "jangali_fighter", "qaem_magham", "kaveh", "zurkhaneh_pahlavan", "mashruteh_fadai", "tahmineh", "takhti", "tangestani_rifleman"],
 			"locations": ["damavand", "takht_jamshid", "tange_pars", "bisotun"],
-			"win_fa": "رخش شیر را شکست داد و رستم از خواب بیدار شد."
+			"win_fa": "رخش شیر را از پا درآورد. رستم چشم باز کرد و دید جانش را به اسبش بدهکار است."
 		},
 		{
 			"id": "khan_2",
 			"title_fa": "بیابان بی‌آب",
-			"intro_fa": "آفتاب داغ است و آبی در دسترس نیست. با قدم‌های آهسته و دل گرم باید از کویر بگذری.",
+			"intro_fa": "آفتاب می‌سوزاند و مشک‌ها خالی است. اگر تا غروب به آب نرسی، قصه‌ی رستم همین‌جا تمام می‌شود.",
 			"bot": "random",
 			"level": 1,
 			"commander": "hirtashk",
 			"deck": ["chapar", "ayyar", "alborz_archer", "parsi_archer", "jangali_fighter", "qaem_magham", "kaveh", "tahmineh", "persepolis_architect", "amir_kabir", "mashruteh_fadai", "shapur"],
 			"locations": ["kavir_lut", "arg_bam", "persian_gulf", "gilan_forest"],
-			"win_fa": "قوچی راه را به چشمه نشان داد و رستم سیراب شد."
+			"win_fa": "قوچی از دلِ کویر پیدا شد. رستم ردِ پایش را گرفت و به چشمه رسید."
 		},
 		{
 			"id": "khan_3",
 			"title_fa": "اژدها",
-			"intro_fa": "شبانگاه اژدهایی بزرگ سر راه می‌آید. رخش رستم را بیدار می‌کند تا با هم بجنگند.",
+			"intro_fa": "نیمه‌شب، اژدها از تاریکی بیرون می‌خزد. رستم که بیدار می‌شود، پنهان می‌شود. رخش آرام نمی‌گیرد.",
 			"bot": "random",
 			"level": 1,
 			"commander": "gordafarid",
 			"deck": ["chapar", "ayyar", "alborz_archer", "parsi_archer", "jangali_fighter", "qaem_magham", "kaveh", "zurkhaneh_pahlavan", "mashruteh_fadai", "tahmineh", "javidan", "persepolis_architect"],
 			"locations": ["damavand", "tange_pars", "bisotun", "takht_jamshid"],
-			"win_fa": "رستم اژدها را از پا درآورد و راه باز شد."
+			"win_fa": "این بار اژدها دیر پنهان شد. رخش به او آویخت و رستم کارش را تمام کرد."
 		},
 		{
 			"id": "khan_4",
 			"title_fa": "زن جادو",
-			"intro_fa": "کنار سفره‌ای رنگین، زنی زیبا می‌نشیند اما در دلش فریب است. چشم‌هایت را باز نگه دار!",
+			"intro_fa": "کنارِ چشمه سفره‌ای رنگین پهن است و زنی زیبا رستم را می‌خواند. اما هیچ ردِ پایی به این سفره نمی‌رسد.",
 			"bot": "greedy",
 			"level": 2,
 			"commander": "artemisia",
 			"deck": ["chapar", "ayyar", "alborz_archer", "kaveh", "qaem_magham", "zurkhaneh_pahlavan", "mashruteh_fadai", "takhti", "javidan", "tangestani_rifleman", "bagher_khan", "sattar_khan"],
 			"locations": ["gilan_forest", "damavand", "tange_pars", "bisotun"],
-			"win_fa": "نام خدا که آمد، جادو از هم پاشید."
+			"win_fa": "رستم نامِ خدا را برد. چهره‌ی زن سیاه شد و جادو شکست."
 		},
 		{
 			"id": "khan_5",
 			"title_fa": "اولاد",
-			"intro_fa": "اولاد در کوهستان کمین کرده است. رستم باید راه گنج و راه رفتن را از او بپرسد.",
+			"intro_fa": "فقط اولاد راهِ غارِ دیو سپید را می‌داند، و با سوارانش در گردنه کمین کرده است.",
 			"bot": "greedy",
 			"level": 3,
 			"commander": "zal",
 			"deck": ["rakhsh", "esfandiyar", "shah_abbas", "nader_shah", "yaqub_leys", "divband", "sasanian_rider", "topchi", "amir_kabir", "bibi_maryam", "javidan", "sattar_khan"],
 			"locations": ["takht_jamshid", "bisotun", "tange_pars", "damavand"],
-			"win_fa": "اولاد به دام افتاد و راه ارژنگ دیو پیدا شد.",
-			"taunts": {"start": "راه گنج را از من نمی‌پرسی، رستم!", "losing": "دستم را خواندی، اما هنوز تمام نشده!", "winning": "حالا کجا فرار می‌کنی، پهلوان؟"}
+			"win_fa": "اولاد به بند افتاد و راهِ لشکرگاهِ ارژنگ دیو را نشان داد.",
+			"taunts": {"start": "راهِ غار را از من نمی‌شنوی، رستم!", "losing": "دستم را خواندی، اما هنوز تمام نشده!", "winning": "حالا کجا فرار می‌کنی، پهلوان؟"}
 		},
 		{
 			"id": "khan_6",
 			"title_fa": "ارژنگ دیو",
-			"intro_fa": "ارژنگ دیو سپاهی بزرگ دارد. رستم با دلاوری به میان آنها می‌تازد.",
+			"intro_fa": "ارژنگ، سالارِ دیوها، راهِ غار را بسته است. رستم با یک فریاد به قلبِ سپاهش می‌زند.",
 			"bot": "greedy",
 			"level": 4,
 			"commander": "pourya_vali",
 			"deck": ["rakhsh", "sattar_khan", "bagher_khan", "yaqub_leys", "divband", "sasanian_rider", "simorgh", "amir_kabir", "raisali_delvari", "anushirvan", "topchi", "javidan"],
 			"locations": ["arg_bam", "damavand", "kavir_lut", "bisotun"],
-			"win_fa": "ارژنگ دیو شکست خورد و سپاهش پراکنده شد.",
+			"win_fa": "ارژنگ افتاد و سپاهش گریخت. تا غارِ دیو سپید راهی نمانده است.",
 			"taunts": {"start": "سپاه من بی‌شمار است، تنها آمده‌ای؟", "losing": "ای سپاه، پایداری کنید!", "winning": "بگریز پهلوان، هنوز دیر نیست!"}
 		},
 		{
 			"id": "khan_7",
 			"title_fa": "دیو سپید",
-			"intro_fa": "به غار تاریک دیو سپید رسیده‌ای. این آخرین خوان است و سخت‌ترین. همه‌ی دلیری‌ات را جمع کن!",
+			"intro_fa": "ته این غار، دیو سپید منتظر است. هیچ‌کس از اینجا زنده برنگشته، جز رستم؛ و او یادش نیست چطور.",
 			"bot": "hard",
 			"level": 6,
 			"boss": true,
 			"commander": "hirtashk",
 			"deck": ["elephant_rider", "dariush", "fereydun", "sohrab", "esfandiyar", "kourosh", "nader_shah", "topchi", "simorgh", "shah_abbas", "yaqub_leys", "divband"],
 			"locations": ["white_div_cave", "arg_bam", "bisotun"],
-			"win_fa": "دیو سپید افتاد و هفت‌خوان به پایان رسید. آفرین، پهلوان!",
+			"win_fa": "دیو سپید افتاد. رستم گرزش را بلند کرد و این بار می‌دانست کیست.",
 			"taunts": {"start": "به غار من خوش آمدی، در تاریکی گم می‌شوی.", "losing": "نه! این دلاور از من قوی‌تر است...", "winning": "تاریکی تو را می‌بلعد، رستم!"}
 		}
 	]

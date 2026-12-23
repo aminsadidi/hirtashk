@@ -80,5 +80,5 @@
 - ضبط‌های Freesound «پیش‌نمایش hq» همان صفحه‌اند. لایسنس هرکدام از صفحه‌ی خودش خوانده شده است.
 - هر موسیقی یا صدای بیرونی دیگر باید لایسنس CC0 یا تجاری آزاد داشته باشد و اینجا ثبت شود (قرارداد مایکت، بند مالکیت معنوی).
 - خروجی پلن رایگان ElevenLabs مجوز تجاری روشن ندارد؛ در بازی نگذارید.
-- Game logo (`assets/brand/logo.webp`, outlines in `tools/brand/wordmark.json`): lettering shaped with Rubik Black, SIL OFL 1.1 (https://github.com/googlefonts/rubik). Launcher icon: our own Rostam painting; recipe in `tools/brand/`.
+- Game logo (`assets/brand/logo.webp`, outlines in `tools/brand/wordmark.json`): lettering shaped with Rubik Black, SIL OFL 1.1 (https://github.com/googlefonts/rubik). Launcher icon and launch screen pictures (`boot.png`, `splash_*.png`): our own Rostam painting; recipe in `tools/brand/`.
 - Shahnameh verses in `data/story/tales.json`: Ferdowsi (public domain), text as published by Ganjoor (https://ganjoor.net/ferdousi/shahname). The prose retelling is ours.

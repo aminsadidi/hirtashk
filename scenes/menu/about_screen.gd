@@ -15,6 +15,7 @@ var _fade: TextureRect
 
 
 func _ready() -> void:
+	TapScroll.pass_through(get_node("%Scroll") as ScrollContainer)
 	var version: String = str(ProjectSettings.get_setting("application/config/version", ""))
 	_version.text = tr("ABOUT_VERSION_FMT") % Fa.digits(version)
 	_licenses.text = licenses_text()

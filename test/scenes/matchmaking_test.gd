@@ -63,7 +63,7 @@ func test_queue_asks_for_server_bots() -> void:
 
 func test_local_bot_offer_is_gone() -> void:
 	_welcome()
-	_screen._process(25.0)
+	_screen._process(5.0)
 	assert_object(_screen.find_child("BotButton", true, false)).is_null()
 	assert_bool(_label("HintLabel").visible).is_false()
 
@@ -175,19 +175,39 @@ func test_leaving_with_open_room_cancels_it() -> void:
 	assert_str(_fake.last("cancel_room")["t"]).is_equal("cancel_room")
 
 
-func test_unreachable_server_shows_error_and_retry_reconnects() -> void:
+func test_unreachable_server_keeps_trying_and_then_starts_a_bot_battle() -> void:
 	_fake.state = WebSocketPeer.STATE_CLOSED
-	_client._process(0.1)
-	assert_int(_screen.state).is_equal(Matchmaking.State.ERROR)
-	var status: Label = _screen.find_child("StatusLabel", true, false)
-	assert_str(status.text).is_equal(tr("MM_ERR_UNREACHABLE"))
-	var back: Button = _screen.find_child("ErrorBackButton", true, false)
-	assert_bool(back.visible).is_true() # خطا بن‌بست نیست
 	var opens: int = _fake.opens
-	_screen._on_main_pressed()
+	_client._process(0.1)
 	assert_int(_screen.state).is_equal(Matchmaking.State.CONNECTING)
-	assert_bool(back.visible).is_false()
+	_screen._process(Matchmaking.RETRY_SECONDS + 0.1)
 	assert_int(_fake.opens).is_equal(opens + 1)
+	_screen._process(Matchmaking.BOT_SECONDS)
+	assert_int(_screen.state).is_equal(Matchmaking.State.BOT)
+	assert_str(_status()).is_equal(tr("MM_BOT_INSTEAD"))
+
+
+func test_silent_server_gives_a_bot_after_fifteen_seconds() -> void:
+	_welcome()
+	for i: int in 14:
+		_screen._process(1.0)
+	assert_int(_screen.state).is_equal(Matchmaking.State.SEARCHING)
+	_screen._process(1.1)
+	assert_int(_screen.state).is_equal(Matchmaking.State.BOT)
+	assert_str(_fake.last("cancel_queue")["t"]).is_equal("cancel_queue")
+
+
+func test_cancel_is_always_the_same_button_and_always_leaves() -> void:
+	var cancel: Button = _button("MainButton")
+	for state: Array in [[Matchmaking.State.CONNECTING, "MM_CONNECTING"], [Matchmaking.State.SEARCHING, "MM_SEARCHING"], [Matchmaking.State.ERROR, "MM_ERR_LOST"], [Matchmaking.State.BOT, "MM_BOT_INSTEAD"]]:
+		_screen._show(state[0], state[1], "MM_CANCEL")
+		_screen._leaving = false
+		_screen.embedded = true # خود رفتن به منو نه، فقط تصمیمش
+		cancel.pressed.emit()
+		assert_bool(_screen._leaving).is_true()
+	_screen._fail("MM_ERR_LOST")
+	assert_str(cancel.text).is_equal(tr("MM_CANCEL"))
+	assert_bool(_button("RetryButton").visible).is_true()
 
 
 func test_version_error() -> void:
@@ -257,60 +277,42 @@ func test_join_with_short_code_is_refused_locally() -> void:
 	assert_str(_status()).is_equal(tr("MM_ERR_ROOM_NOT_FOUND"))
 
 
-func test_connection_lost_while_searching_requeues_quietly_then_shows_error() -> void:
+func test_connection_lost_while_searching_requeues_without_restarting_the_wait() -> void:
+	_welcome()
+	_screen._process(6.0)
+	var opens: int = _fake.opens
+	_fake.state = WebSocketPeer.STATE_CLOSED # شبکه عوض شد / اپ از پس‌زمینه برگشت
+	_client._process(0.1)
+	assert_int(_screen.state).is_equal(Matchmaking.State.CONNECTING)
+	_screen._process(Matchmaking.RETRY_SECONDS + 0.1)
+	assert_int(_fake.opens).is_equal(opens + 1)
 	_welcome()
 	assert_int(_screen.state).is_equal(Matchmaking.State.SEARCHING)
-	var opens: int = _fake.opens
-	for attempt: int in Matchmaking.MAX_AUTO_RETRIES:
-		_fake.state = WebSocketPeer.STATE_CLOSED # شبکه عوض شد / اپ از پس‌زمینه برگشت
-		_client._process(0.1)
-		assert_int(_screen.state).is_equal(Matchmaking.State.CONNECTING)
-		assert_int(_fake.opens).is_equal(opens + attempt + 1)
-		_client._process(0.1)
-		_fake.inbox.append('{"t":"welcome","v":1}')
-		_client._process(0.1)
-		assert_int(_screen.state).is_equal(Matchmaking.State.SEARCHING)
-	_fake.state = WebSocketPeer.STATE_CLOSED
-	_client._process(0.1)
-	assert_int(_screen.state).is_equal(Matchmaking.State.ERROR)
-	assert_str(_status()).is_equal(tr("MM_ERR_LOST"))
+	assert_float(_screen.waited).is_greater(7.0)
 
 
 func test_server_busy_and_limit_errors_have_persian_messages() -> void:
 	_welcome()
 	_client.handle_text('{"t":"error","code":"queue_full","msg":"x"}')
 	assert_str(_status()).is_equal(tr("MM_ERR_QUEUE_FULL"))
-	_screen._on_main_pressed()
+	_button("RetryButton").pressed.emit()
 	_welcome()
 	_client.handle_text('{"t":"error","code":"rate_limited","msg":"x"}')
 	assert_str(_status()).is_equal(tr("MM_ERR_LIMIT"))
 
 
-func test_dead_socket_in_the_queue_is_noticed_within_ten_seconds() -> void:
+func test_dead_socket_in_the_queue_is_noticed_while_waiting() -> void:
 	_welcome()
 	var opens: int = _fake.opens
-	for i: int in 11: # سوکت باز است ولی سرور دیگر هیچ نمی‌گوید
+	for i: int in 13: # سوکت باز است ولی سرور دیگر هیچ نمی‌گوید
 		_client._process(1.0)
+		_screen._process(1.0)
 	assert_int(_fake.opens).is_greater(opens)
 
 
-func test_slow_connection_and_errors_offer_an_offline_battle() -> void:
-	var offline: Button = _button("OfflineButton")
-	assert_bool(offline.visible).is_false()
-	_screen._process(Matchmaking.SLOW_CONNECT_SECONDS + 0.1)
-	assert_bool(offline.visible).is_true()
-	_welcome()
-	assert_bool(offline.visible).is_false()
+func test_errors_offer_an_offline_battle() -> void:
+	assert_bool(_button("OfflineButton").visible).is_false()
 	_screen._fail("MM_ERR_LOST")
-	assert_bool(offline.visible).is_true()
-
-
-func test_match_that_never_comes_queues_again() -> void:
-	_welcome()
-	var opens: int = _fake.opens
-	_screen._process(Matchmaking.SEARCH_LIMIT + 0.1)
-	assert_int(_fake.opens).is_equal(opens + 1)
-	assert_int(_screen.state).is_equal(Matchmaking.State.CONNECTING)
 	assert_bool(_button("OfflineButton").visible).is_true()
 
 
