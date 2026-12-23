@@ -55,6 +55,11 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `signup` | `name: string`, `key: string` (64 hex) | make this guest an account |
 | `login` | `name`, `key` | take over an account on a new phone |
 | `set_password` | `key`, optional `old: string` | new password; `old` is not needed right after `recover` |
+| `friends` | – | my friends and waiting requests; answer `friends` |
+| `friend_add` | `name: string` | ask a player by name (both need a chosen name; 20 an hour). Answer `friend_added{result: sent/accepted/already, name}` + `friends`, or `error{no_player, need_name, friends_full, rate_limited}`. A refused player also gets `sent` |
+| `friend_answer` | `id`, `yes: bool` | accept or refuse a request; answer `friends` |
+| `friend_remove` | `id` | end the friendship on both sides; answer `friends` |
+| `friend_invite` | `id` | call a friend into my open room; answer `friend_invite_ok{online: bool}` or `error{room_not_found, no_player}` |
 | `report` | `version`, `os`, `model`, `items: [{msg, where, count}]` (max 20) | anonymous error report, only with the player's consent; answer `report_ok` |
 | `feedback` | `mood: 0..3` (1 unhappy, 3 happy), `text` (3..600 chars), `version`, `os`, `model` | anonymous note to the maker; answer `feedback_ok`, or `error{rate_limited}` |
 | `google_start` | – | begin "sign in with Google" for this profile |
@@ -84,6 +89,9 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `google_account` | `name`, `rating` | the Google account already has this other profile; ask the player, then `google_switch` → `recovered` |
 | `backup_ok` | `at` (unix seconds) | the save is stored |
 | `restore_data` | `blob: string \| null`, `at` (unix seconds, absent when `blob` is null) | answer to `restore` |
+| `friends` | `list: [{id, name, rating, state: online/playing/offline, code?}]`, `asks: [{id, name}]` | `id` is a one-way id, never the pid; `code` = that friend's open room that waits for me |
+| `friends_changed` | – | a request, an answer, a removal or a withdrawn call: ask `friends` again |
+| `friend_invited` | `id`, `name`, `code` | a friend calls you to a match (`join_room`) |
 | `leaderboard` | `week: "2026-W51"`, `top: [{rank, name, rating, wins}]` (up to 50), `me: {rank, rating, wins} \| null` | answer to `leaderboard` |
 | `purchase_verified` | `sku`, `token`, `valid: bool`, `purchaseTime` (when valid) or `reason` (when not) | answer to `verify_purchase`. `reason` is one of `not_configured`, `not_found`, `not_purchased`, `token_used`, `unavailable`, `bad_request`. The server binds a valid token to the first profile (`pid`) that verifies it |
 | `queued` | – | waiting for an opponent |

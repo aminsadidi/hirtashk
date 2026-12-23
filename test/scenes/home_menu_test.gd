@@ -221,7 +221,7 @@ func test_menu_panel_reaches_every_destination() -> void:
 		"MenuSettings": HomeMenu.SETTINGS_SCENE, "MenuAccount": HomeMenu.ACCOUNT_SCENE,
 		"MenuLeaderboard": HomeMenu.LEADERBOARD_SCENE, "MenuChests": HomeMenu.CHESTS_SCENE,
 		"MenuContact": HomeMenu.CONTACT_SCENE, "MenuAbout": HomeMenu.ABOUT_SCENE,
-		"MenuTales": TalesScreen.PATH, "MenuPath": PathScreen.PATH, "MenuBook": BookScreen.PATH}
+		"MenuTales": TalesScreen.PATH, "MenuPath": PathScreen.PATH, "MenuBook": BookScreen.PATH, "MenuFriends": FriendsScreen.PATH}
 	for button_name: String in expected:
 		_opened.clear()
 		(runner.find_child(button_name) as Button).pressed.emit()
@@ -247,7 +247,7 @@ func test_menu_tiles_show_their_pictures_and_what_is_new() -> void:
 	(runner.find_child("MenuButton") as Button).pressed.emit()
 	for i: int in 120:
 		await await_idle_frame()
-	for id: String in ["MenuTales", "MenuPath", "MenuBook", "MenuLeaderboard", "MenuChests"]:
+	for id: String in ["MenuTales", "MenuFriends", "MenuPath", "MenuBook", "MenuLeaderboard", "MenuChests"]:
 		var tile: MenuTile = runner.find_child(id)
 		assert_bool(ResourceLoader.exists(tile.art_path)).is_true()
 		assert_object((tile.get("_art") as TextureRect).texture).is_not_null()
@@ -456,3 +456,22 @@ func test_pack_can_be_skipped_at_any_moment() -> void:
 	(runner.find_child("PackSkip") as Button).pressed.emit()
 	assert_bool(opening.visible).is_false()
 	assert_bool((runner.find_child("RewardClose") as Button).is_visible_in_tree()).is_true()
+
+
+func test_friend_request_marks_the_menu_and_a_call_is_asked_once() -> void:
+	var menu: HomeMenu = _home()
+	scene_runner(menu)
+	FriendWatch.seen_codes.clear()
+	menu._on_friend_news({"list": [], "asks": [{"id": "a", "name": "کاوه"}]})
+	assert_bool((menu.find_child("MenuButton", true, false).get_node("Dot") as Control).visible).is_true()
+	var news: Dictionary = {"list": [{"id": "b", "name": "گردآفرید", "code": "ABC234"}], "asks": []}
+	menu._on_friend_news(news)
+	var ask: AskCard = menu.find_child("AskCard", true, false)
+	assert_object(ask).is_not_null()
+	ask.yes.pressed.emit()
+	assert_str(_opened[-1]).is_equal(HomeMenu.MATCHMAKING_SCENE)
+	assert_str(Matchmaking.answer_code).is_equal("ABC234")
+	Matchmaking.answer_code = ""
+	await await_idle_frame()
+	menu._on_friend_news(news)
+	assert_object(menu.find_child("AskCard", true, false)).is_null()

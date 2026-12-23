@@ -39,6 +39,14 @@ signal account_ready(code: String)
 ## گزارش خطا یا نظر بازیکن به سرور رسید.
 signal report_sent
 signal feedback_sent
+## فهرست دوستان و درخواست‌ها (پیام friends سرور).
+signal friends_received(msg: Dictionary)
+## فهرست کهنه شد: درخواست تازه، پذیرش، حذف یا دعوت به نبرد.
+signal friends_changed
+## نتیجه‌ی درخواست دوستی: sent، accepted یا already.
+signal friend_added(result: String, name: String)
+## دعوت رسید؛ online یعنی دوست همین حالا وصل است.
+signal friend_called(online: bool)
 ## نشانی صفحه‌ی گوگل که باید در مرورگر باز شود.
 signal google_url_received(url: String)
 ## حساب گوگل به این حساب وصل یا از آن جدا شد (account.profile["google"]).
@@ -339,6 +347,18 @@ func handle_text(text: String) -> void:
 		"report_ok":
 			_on_report_ok()
 			report_sent.emit()
+		"friends":
+			var has: bool = msg.get("list") is Array and not (msg["list"] as Array).is_empty()
+			if has != account.has_friends:
+				account.has_friends = has
+				account.save()
+			friends_received.emit(msg)
+		"friends_changed", "friend_invited":
+			friends_changed.emit()
+		"friend_added":
+			friend_added.emit(str(msg.get("result", "")), str(msg.get("name", "")).left(40))
+		"friend_invite_ok":
+			friend_called.emit(msg.get("online") == true)
 		"feedback_ok":
 			feedback_sent.emit()
 		"queued":

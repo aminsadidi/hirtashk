@@ -650,3 +650,35 @@ FEEDBACK_LIMIT,نظرهای زیادی فرستاده شده. کمی بعد دو
 VICTORYCARD_BUTTON,کارت پیروزی
 VICTORYCARD_HINT,عکس بردت را ذخیره کن و از گالری برای دوستانت بفرست.
 VICTORYCARD_SCORE_FMT,%s به %s
+FRIENDS_TITLE,دوستان
+FRIENDS_LOADING,در حال آوردن دوستانت...
+FRIENDS_NAME_HINT,نام بازی دوستت
+FRIENDS_ADD,بیفزا
+FRIENDS_NEED_NAME,اول برای خودت یک نام بگذار تا دوستانت تو را بشناسند.
+FRIENDS_NAME_BUTTON,نام می‌گذارم
+FRIENDS_NO_NET,دوستان فقط با اینترنت دیده می‌شوند.
+FRIENDS_EMPTY,هنوز دوستی اینجا نیست. نام بازی دوستت را بنویس و «بیفزا» را بزن.
+FRIENDS_ONLINE,آنلاین
+FRIENDS_PLAYING,در نبرد
+FRIENDS_OFFLINE,آفلاین
+FRIENDS_ROW_FMT,%s، امتیاز %s
+FRIENDS_ASKS,می‌خواهد دوستت باشد
+FRIENDS_ACCEPT,بپذیر
+FRIENDS_INVITE,دعوت
+FRIENDS_JOIN,بیا به نبرد!
+FRIENDS_CALLS_YOU,تو را به نبرد خوانده!
+FRIENDS_REMOVE,حذف
+FRIENDS_REMOVE_TITLE,حذف دوست
+FRIENDS_REMOVE_FMT,%s از دوستانت حذف شود؟
+FRIENDS_SENT_FMT,درخواست برای %s فرستاده شد.
+FRIENDS_ACCEPTED_FMT,تو و %s حالا دوست هستید!
+FRIENDS_ALREADY_FMT,%s از قبل دوست توست.
+FRIENDS_ERR_NONE,بازیکنی با این نام پیدا نشد.
+FRIENDS_ERR_FULL,فهرست دوستان پر است.
+FRIENDS_ERR_LIMIT,درخواست‌های زیادی فرستادی. کمی بعد دوباره امتحان کن.
+FRIENDS_WAIT_FMT,منتظر %s...
+FRIENDS_CALLED,دعوت به دستش رسید. همین‌جا بمان.
+FRIENDS_CALLED_OFFLINE,الان آنلاین نیست. کد بالا را برایش بفرست یا کمی صبر کن.
+FRIENDS_CALL_TITLE,دعوت به نبرد
+FRIENDS_CALL_FMT,%s تو را به نبرد خوانده است.
+FRIENDS_CALL_LATER,الان نه
