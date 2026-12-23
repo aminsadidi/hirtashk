@@ -41,6 +41,11 @@ func _ready() -> void:
 	settings.save_to(settings_path)
 
 
+## برگشت اندروید: همان «همین‌طور خوب است».
+func close() -> void:
+	_answer(false)
+
+
 func _answer(light: bool) -> void:
 	if light:
 		var settings: SettingsStore = SettingsStore.load_from(settings_path)

@@ -65,3 +65,14 @@ func test_survives_saving() -> void:
 	var q: Profile = Profile.from_dict(JSON.parse_string(JSON.stringify(p.to_dict())), null)
 	assert_int(q.card_until).is_equal(p.card_until)
 	assert_int(q.card_claimed).is_equal(p.card_claimed)
+
+
+func test_card_bought_with_a_clock_ahead_still_pays_every_day() -> void:
+	var p: Profile = Profile.new()
+	var today: int = 20000 * 86400
+	MonthCard.add(p, today + 300 * 86400)
+	assert_bool(MonthCard.sync_day(p, today)).is_true()
+	assert_bool(MonthCard.sync_day(p, today)).is_false()
+	for d: int in 40:
+		MonthCard.claim(p, today + d * 86400)
+	assert_int(p.gems).is_equal(MonthCard.DAYS * MonthCard.DAILY_GEMS)

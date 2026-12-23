@@ -17,6 +17,16 @@ static func add(p: Profile, now: int) -> void:
 	p.card_until += DAYS
 
 
+## کارتی که با ساعتِ جلو خریده شده به امروز می‌آید و شمار روزهای پرداخت‌شده‌اش عوض نمی‌شود. true = باید ذخیره شود.
+static func sync_day(p: Profile, now: int) -> bool:
+	var ahead: int = p.card_claimed - DayClock.day_of(now)
+	if ahead <= 0:
+		return false
+	p.card_claimed -= ahead
+	p.card_until -= ahead
+	return true
+
+
 ## روزهای باقی‌مانده با احتساب امروز.
 static func days_left(p: Profile, now: int) -> int:
 	return maxi(p.card_until - DayClock.day_of(now) + 1, 0)

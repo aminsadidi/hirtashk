@@ -60,3 +60,17 @@ func test_yes_turns_light_effects_on() -> void:
 	var offer: LightOffer = _menu().find_child("LightOffer", true, false)
 	offer.yes.pressed.emit()
 	assert_bool(SettingsStore.load_from(SETTINGS).light_effects).is_true()
+
+
+func test_back_button_closes_the_offer_not_the_game() -> void:
+	var data: SaveData = SaveData.new()
+	data.player = Profile.new_profile(1, PlayerData.content())
+	data.tutorial_done = true
+	PlayerData.save(data, SAVE)
+	FrameWatch.slow_seen = true
+	var menu: HomeMenu = _menu()
+	menu.handle_back()
+	await await_idle_frame()
+	assert_object(menu.find_child("LightOffer", true, false)).is_null()
+	assert_bool((menu.get("_quit_popup") as Control).visible).is_false()
+	assert_bool((menu.get("_daily_overlay") as Control).visible).is_true() # جایزه‌ی روزانه پس از آن می‌آید
