@@ -168,7 +168,7 @@ SHOP_TITLE,فروشگاه
 STORY_BATTLE,نبرد
 STORY_KHAN_FMT,خوان %s: %s
 STORY_CHAPTER_FMT,فصل %s از %s
-STORY_CHAPTER_LOCKED,قفل است؛ فصل قبل را تمام کن
+STORY_CHAPTER_LOCKED,قفل: اول فصل قبل
 STORY_CHAPTER_PREV,فصل قبل
 STORY_CHAPTER_NEXT,فصل بعد
 TUTORIAL_DONE,آموزش تمام شد
@@ -193,7 +193,7 @@ HIRTASHK_AGE_NEWBORN,نوزاد
 HIRTASHK_AGE_TEEN,نوجوان
 HIRTASHK_AGE_YOUNG,جوان
 HIRTASHK_AGE_SAGE,خردمند
-COMMANDER_DESC_HIRTASHK,"فرمانش به نامه‌ی مجهزش بستگی دارد (پایین عوضش کن). نامه‌ی مجهز تو: %s"
+COMMANDER_DESC_HIRTASHK,"فرمانش از نامه‌اش می‌آید (پایین عوضش کن). %s"
 COMMANDER_DESC_GORDAFARID,"یک کارت روی زمینِ حریف را انتخاب می‌کنی؛ همین نوبت و دو نوبت بعد از کار می‌افتد: قدرت و توانایی‌اش حساب نمی‌شود"
 COMMANDER_DESC_POURYA_VALI,"۱ قدرت دائمی به همه‌ی کارت‌های روی زمینِ تو با هزینه‌ی ۲ یا کمتر می‌دهد (کارت‌های توی دست حساب نمی‌شوند)"
 COMMANDER_DESC_ARTEMISIA,"یک کارت روی زمینِ خودت را انتخاب می‌کنی و به سنگر دیگری که جا دارد می‌بری (سنگر قفل‌شده نمی‌شود)"
@@ -512,8 +512,9 @@ LEAGUE_SIMORGH,رده‌ی سیمرغ
 LEAGUE_NAME_FMT,"%s، %s"
 LEAGUE_TOP,بالاترین رده‌ی لیگ
 LEAGUE_NEXT_FMT,%s امتیاز تا %s
-LEAGUE_GAMES_FMT,"%s نبرد دیگر برای جایزه‌ی فصل، %s روز مانده"
-LEAGUE_PRIZE_FMT,"جایزه‌ی فصل: %s، %s روز مانده"
+LEAGUE_GAMES_FMT,%s نبرد دیگر برای جایزه‌ی فصل
+LEAGUE_DAYS_FMT,%s روز تا پایان فصل
+LEAGUE_PRIZE_FMT,جایزه‌ی فصل: %s
 LEAGUE_COINS_FMT,%s سکه
 LEAGUE_BOTH_FMT,%s و %s جم
 LEAGUE_CLAIM_FMT,جایزه‌ی فصل %s: %s
@@ -540,3 +541,4 @@ DECK_CODE_MISSING,"%s کارت را هنوز نداری: %s"
 DECK_CODE_BAD,کد دسته پیدا نشد. اول پیامی را که کد در آن است کپی کن.
 RESULT_DECK_TEXT,از کارت‌های تازه‌ات دسته‌ی بهتری بچین؛ دسته‌ی قبلی هم می‌ماند.
 RESULT_DECK_BUTTON,با دسته‌ی تازه بجنگ
+COLLECTION_CHOOSE,برای انتخاب بزن

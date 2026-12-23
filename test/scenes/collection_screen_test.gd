@@ -107,10 +107,11 @@ func test_commander_tab_lists_five_with_lock_state() -> void:
 	assert_bool((buttons["hirtashk"] as Button).disabled).is_false()
 	assert_bool((buttons["gordafarid"] as Button).disabled).is_false()
 	assert_bool((buttons["pourya_vali"] as Button).disabled).is_true()
-	assert_str((buttons["pourya_vali"] as Button).text).contains("پس از خوان ۴")
-	assert_float((buttons["zal"] as Button).modulate.v).is_less(1.0) # قفل = تیره‌تر
-	assert_str((buttons["hirtashk"] as Button).text).contains("مجهز")
-	assert_str((buttons["gordafarid"] as Button).text).contains("گردآفرید")
+	assert_str((buttons["pourya_vali"] as ChoiceCard).summary()).contains("پس از خوان ۴")
+	assert_int((buttons["zal"] as Node).find_children("*", "PadlockIcon", true, false).size()).is_equal(1)
+	assert_int((buttons["gordafarid"] as Node).find_children("*", "PadlockIcon", true, false).size()).is_equal(0)
+	assert_str((buttons["hirtashk"] as ChoiceCard).summary()).contains("مجهز")
+	assert_str((buttons["gordafarid"] as ChoiceCard).summary()).contains("گردآفرید")
 	assert_bool((runner.find_child("CommanderScroll") as Control).visible).is_true()
 	assert_bool((runner.find_child("Scroll") as Control).visible).is_false()
 
@@ -130,10 +131,10 @@ func test_letters_shown_for_hirtashk_and_equip_persists() -> void:
 	assert_int(letters.size()).is_equal(3)
 	assert_bool((letters["kaveh_letter"] as Button).disabled).is_false()
 	assert_bool((letters["rostam_letter"] as Button).disabled).is_true()
-	assert_str((letters["rostam_letter"] as Button).text).contains("پس از خوان ۷")
+	assert_str((letters["rostam_letter"] as ChoiceCard).summary()).contains("پس از خوان ۷")
 	(letters["kaveh_letter"] as Button).pressed.emit()
 	assert_str(SaveStore.load_from(PATH).letter).is_equal("kaveh_letter")
-	assert_str((runner.scene().get("letter_buttons")["kaveh_letter"] as Button).text).contains("مجهز")
+	assert_str((runner.scene().get("letter_buttons")["kaveh_letter"] as ChoiceCard).summary()).contains("مجهز")
 
 
 func test_age_label_in_header() -> void:

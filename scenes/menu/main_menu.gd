@@ -76,6 +76,7 @@ const REVEAL_STEP: float = 0.4
 const COUNT_SECONDS: float = 0.8
 
 ## مسیرها و زمان (ثانیه‌ی یونیکس؛ منفی = ساعت سیستم)؛ تست‌ها عوض می‌کنند.
+var _light_offer: LightOffer
 var _book_button: Button
 var _puzzle_button: Button
 var _puzzle_label: Label
@@ -186,12 +187,13 @@ func _ready() -> void:
 		return
 	ClockSync.synced.connect(_on_clock_synced)
 	if LightOffer.wanted(settings):
-		var offer: LightOffer = LightOffer.new()
-		offer.settings_path = settings_path
-		offer.tree_exited.connect(func() -> void:
+		_light_offer = LightOffer.new()
+		_light_offer.settings_path = settings_path
+		_light_offer.tree_exited.connect(func() -> void:
+			_light_offer = null
 			if is_inside_tree():
-				_maybe_show_daily())
-		add_child(offer)
+				_on_clock_synced()) # ذخیره‌ی تازه و جایزه‌ی روزانه
+		add_child(_light_offer)
 		return
 	_maybe_show_daily()
 
@@ -1666,12 +1668,14 @@ func _open(scene_path: String) -> void:
 
 
 func _popup_open() -> bool:
-	return _menu_popup.visible or _quit_popup.visible or _missions_popup.visible or _chest_popup.visible or _skip.visible or _daily_overlay.visible
+	return _light_offer != null or _menu_popup.visible or _quit_popup.visible or _missions_popup.visible or _chest_popup.visible or _skip.visible or _daily_overlay.visible
 
 
 ## برگشت اندروید: پنجره‌ی باز را می‌بندد، وگرنه به خانه برمی‌گردد، وگرنه تأیید خروج.
 func handle_back() -> void:
-	if _quit_popup.visible:
+	if _light_offer != null:
+		_light_offer.close()
+	elif _quit_popup.visible:
 		_close_quit()
 	elif _chest_popup.visible:
 		_on_chest_dim()

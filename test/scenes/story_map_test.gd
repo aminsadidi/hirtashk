@@ -184,8 +184,10 @@ func _assert_layout_valid(runner: GdUnitSceneRunner) -> void:
 	var column: Control = row.get_parent()
 	assert_bool(screen.encloses(column.get_global_rect().grow(-1.0))).is_true()
 	assert_bool(column.get_global_rect().encloses(row.get_global_rect().grow(-1.0))).is_true()
-	for name: String in ["PrevButton", "ChapterLabel", "NextButton"]:
-		var c: Control = runner.find_child(name)
+	for name: String in ["PrevButton", "ReplayButton", "ChapterLabel", "NextButton"]:
+		var c: Control = runner.find_child(name, true, false)
+		if not c.visible: # در فصل اول «تماشای داستان» جای «فصل قبل» است
+			continue
 		assert_bool(row.get_global_rect().grow(1.0).encloses(c.get_global_rect())).is_true()
 	var prev_end: float = -1.0
 	var buttons: Array = runner.scene().get("khan_buttons")

@@ -7,6 +7,7 @@ const MEDAL: Vector2 = Vector2(176, 176)
 const GOLD: Color = Color(1.0, 0.84, 0.45)
 const SOFT: Color = Color(0.78, 0.8, 0.9)
 const TRACK: Color = Color(0.06, 0.07, 0.18, 0.95)
+const TRACK_EDGE: Color = Color(1.0, 0.8, 0.45, 0.55)
 const FILL: Color = Color(0.36, 0.8, 0.76)
 
 var claim_button: Button
@@ -43,7 +44,10 @@ func _init() -> void:
 	_bar = ProgressBar.new()
 	_bar.show_percentage = false
 	_bar.custom_minimum_size = Vector2(0, 20)
-	_bar.add_theme_stylebox_override("background", _box(TRACK))
+	var track: StyleBoxFlat = _box(TRACK)
+	track.set_border_width_all(2)
+	track.border_color = TRACK_EDGE
+	_bar.add_theme_stylebox_override("background", track)
 	_bar.add_theme_stylebox_override("fill", _box(FILL))
 	texts.add_child(_bar)
 	_next = _label(texts, 26, SOFT)
@@ -79,12 +83,12 @@ func show_profile(profile: Dictionary, missions: Dictionary, now: int) -> void:
 		_bar.value = float(rating)
 		_next.text = tr("LEAGUE_NEXT_FMT") % [Fa.digits(int(goal["min"]) - rating), tr("LEAGUE_%s" % String(goal["id"]).to_upper())]
 	var best: Dictionary = League.RANKS[League.index_of(maxi(int(profile.get("peak", 0)), rating))]
-	var days: String = Fa.digits(MonthPath.days_left(now))
 	var games_left: int = League.MIN_GAMES - int(profile.get("season_games", 0))
 	if games_left > 0:
-		_season.text = tr("LEAGUE_GAMES_FMT") % [Fa.digits(games_left), days]
+		_season.text = tr("LEAGUE_GAMES_FMT") % Fa.digits(games_left)
 	else:
-		_season.text = tr("LEAGUE_PRIZE_FMT") % [prize_text(best), days]
+		_season.text = tr("LEAGUE_PRIZE_FMT") % prize_text(best)
+	_season.text += "\n" + tr("LEAGUE_DAYS_FMT") % Fa.digits(MonthPath.days_left(now))
 	var due: Dictionary = League.due(profile, missions)
 	claim_button.visible = not due.is_empty()
 	if not due.is_empty():
