@@ -28,6 +28,8 @@ const MY_BUBBLE_LIFT: float = 110.0
 const OPP_MEDALLION: float = 58.0
 const OFFLINE_RETRY_SECONDS: float = 2.0
 const TICK_FROM_SECONDS: int = 5
+const REPLAY_LOOK_SECONDS: float = 1.1 # بازپخش: نگاه به دست پیش از حرکت، و به حرکت پیش از رو شدن
+const REPLAY_MOVE_SECONDS: float = 0.9
 
 @onready var card_manager: CardManager = %CardManager
 @onready var hand: PlayerHand = %Hand
@@ -48,6 +50,7 @@ var _result_screen: ResultScreen
 var _renderer: BoardRenderer
 var _farman: FarmanUi
 var _taunts: TauntTracker
+var _tape: ReplayTape = ReplayTape.new()
 var _deck_pile: DeckPile
 var _opp_hand: OpponentHandBadge
 var _emotes: EmoteBar
@@ -103,7 +106,9 @@ func _ready() -> void:
 	set_turn(1)
 	set_farr(0, 0)
 	await get_tree().process_frame # صبر برای چیدمان کامل ظرف‌ها
-	if session == null and PuzzleRun.active:
+	if session == null and not ReplaySession.next.is_empty():
+		_start_replay()
+	elif session == null and PuzzleRun.active:
 		_start_puzzle()
 	elif session == null:
 		var story_session: MatchSession = StoryRun.make_session()
@@ -119,6 +124,52 @@ func _start_puzzle() -> void:
 	attach(PuzzleRun.make_session())
 	if session != null:
 		_say(tr("PUZZLE_INTRO"))
+
+
+## بازپخش یک نبرد ضبط‌شده: تخته قفل است و نوبت‌ها خودشان پیش می‌روند.
+func _start_replay() -> void:
+	timed = false
+	var replay: ReplaySession = ReplaySession.open(ReplaySession.next)
+	if replay == null: # نبرد خیلی قدیمی با کارتی که دیگر نیست
+		_leave(ReplaySession.back_to)
+		return
+	_stake_bar.replay_mode(_leave)
+	attach(replay)
+	_add_speed()
+	_play_replay(replay)
+
+
+func _play_replay(replay: ReplaySession) -> void:
+	_set_busy(true)
+	_end_turn_button.text = tr("REPLAY_WATCHING")
+	while replay.has_turn():
+		await get_tree().create_timer(REPLAY_LOOK_SECONDS).timeout
+		if not _alive():
+			return
+		replay.show_moves()
+		if not replay.pending.is_empty():
+			Sfx.play("card_place")
+			_render()
+			await get_tree().create_timer(REPLAY_MOVE_SECONDS).timeout
+			if not _alive():
+				return
+		await _show_events(replay.end_turn())
+		if not _alive():
+			return
+		_render()
+	if replay.state.end_reason != "retreat":
+		await _play_verdicts()
+		if not _alive():
+			return
+	Sfx.play("win" if replay.state.winner == 0 else "lose")
+	var ask: AskCard = AskCard.make(ResultScreen.TITLES[ResultScreen.outcome(replay.state)], "REPLAY_DONE", "REPLAY_AGAIN", "COMMON_BACK", func(again: bool) -> void:
+		if again:
+			get_tree().reload_current_scene()
+		else:
+			_leave())
+	ask.z_index = 100 # روی کارت‌ها
+	ask.theme = preload("res://assets/theme/game_theme.tres")
+	add_child(ask)
 
 
 ## جلسه را وصل و وضعیتش را کامل نمایش می‌دهد؛ taunts (اختیاری) تیکه‌های حریف در بازی داستانی.
@@ -164,6 +215,8 @@ static func card_levels(collection: Collection) -> Dictionary:
 func _opponent_text() -> String:
 	if session is PuzzleSession:
 		return tr("PUZZLE_TITLE")
+	if session is ReplaySession and not String((session as ReplaySession).entry.get("opponent", "")).is_empty():
+		return (session as ReplaySession).entry["opponent"]
 	var online: OnlineSession = session as OnlineSession
 	if online == null and session != null and session.story and not StoryRun.opponent_title.is_empty():
 		return StoryRun.opponent_title
@@ -450,16 +503,13 @@ func _end_turn() -> void:
 	Sfx.play("end_turn")
 	if session.is_online():
 		_say(tr("BOARD_WAITING_OPPONENT"))
+	_tape.before(session)
 	@warning_ignore("redundant_await")
 	var events: Array[GameEvent] = await session.end_turn_async()
 	if not _alive():
 		return
-	_renderer.stage_opponent(session, events)
-	if _speed != null:
-		_speed.begin()
-	await EventAnimator.play(self, _renderer.cards, events, session.state.db)
-	if _speed != null and is_instance_valid(_speed):
-		_speed.finish()
+	_tape.after(events)
+	await _show_events(events)
 	if not _alive():
 		return
 	_render()
@@ -469,6 +519,15 @@ func _end_turn() -> void:
 	_last_tick = 0
 	if session.state.phase == MatchState.PHASE_ENDED:
 		_show_result()
+
+
+func _show_events(events: Array[GameEvent]) -> void:
+	_renderer.stage_opponent(session, events)
+	if _speed != null:
+		_speed.begin()
+	await EventAnimator.play(self, _renderer.cards, events, session.state.db)
+	if _speed != null and is_instance_valid(_speed):
+		_speed.finish()
 
 
 ## تغییر از سرور بیرون از نوبت خودمان (رجز حریف، پایان مسابقه با قطع یا عقب‌نشینی حریف).
@@ -525,12 +584,20 @@ func _on_retreat() -> void:
 ## مدال فرمانده‌ی بازیکن player؛ در داستان، حریف چهره‌ی خودش را دارد نه فرمانده‌ی دسته‌اش را.
 func medallion_for(player: int) -> CommanderMedallion:
 	var medal: CommanderMedallion = CommanderMedallion.make(VersusSplash.MEDAL)
-	var face: Texture2D = StoryRun.opponent_face() if player == 1 and session.story else null
+	var face: Texture2D = _opponent_face() if player == 1 else null
 	if face != null:
 		medal.set_portrait(face)
 	else:
 		medal.set_commander(session.state.players[player].commander_id)
 	return medal
+
+
+## چهره‌ی حریفِ داستان (در بازپخش هم)، وگرنه null.
+func _opponent_face() -> Texture2D:
+	if session is ReplaySession:
+		var path: String = String((session as ReplaySession).entry.get("face", ""))
+		return load(path) as Texture2D if not path.is_empty() and ResourceLoader.exists(path) else null
+	return StoryRun.opponent_face() if session.story else null
 
 
 ## مدال کوچک فرمانده‌ی حریف کنار نامش (یک بار)، تا بازیکن بداند با چه فرمانی روبه‌روست.
@@ -560,7 +627,7 @@ func _render() -> void:
 	_stake_bar.refresh(session, _busy)
 	_farman.refresh(session, _busy)
 	var opponent: PlayerState = session.state.players[1]
-	var face: Texture2D = StoryRun.opponent_face() if session.story else null
+	var face: Texture2D = _opponent_face()
 	if session is PuzzleSession:
 		face = PUZZLE_FACE
 	if face != null:
@@ -601,12 +668,10 @@ func _show_deck_left() -> void:
 		_deck_pile.name = "DeckPile"
 		_end_turn_button.add_child(_deck_pile)
 		_deck_pile.position = Vector2(0.0, -_deck_pile.size.y - 6.0)
-	var remote: OnlineSession = session as OnlineSession # سرور فهرست دسته را نمی‌فرستد، فقط شمارش را
 	_deck_pile.visible = not session is PuzzleSession # معما یک نوبت است و دسته ندارد
-	_deck_pile.set_count(remote.deck_counts[0] if remote != null else session.state.players[0].deck.size())
+	_deck_pile.set_count(session.deck_left())
 	if _opp_hand != null:
-		var online: OnlineSession = session as OnlineSession
-		_opp_hand.set_count(online.opponent_hand_count if online != null else session.state.players[1].hand.size()) # آنلاین دست حریف پنهان است، فقط شمارش می‌آید
+		_opp_hand.set_count(session.opponent_hand_left())
 
 
 func _show_result(verdicts: bool = true) -> void:
@@ -649,9 +714,27 @@ func _show_result(verdicts: bool = true) -> void:
 			_play_again())
 	if puzzle.is_empty():
 		screen.offer_card(session.state, String(AccountStore.load_from().profile.get("name", "")))
+		if continue_to.is_empty():
+			_offer_replay(screen)
 	screen.menu_pressed.connect(_leave.bind(continue_to))
 	screen.chest_pressed.connect(_leave.bind(CHESTS_SCENE))
 	match_finished.emit(session.state.winner)
+
+
+## نبرد ضبط‌شده ذخیره می‌شود و دکمه‌ی «بازپخش» می‌آید.
+func _offer_replay(screen: ResultScreen) -> void:
+	var online: OnlineSession = session as OnlineSession
+	var who: String = online.opponent_name if online != null else _opponent_text()
+	var face: Texture2D = _opponent_face()
+	var entry: Dictionary = _tape.finish(session, who, face.resource_path if face != null else "", GameClock.now())
+	if entry.is_empty():
+		return
+	ReplayStore.add(entry)
+	screen.offer_replay(func() -> void:
+		ReplaySession.next = entry
+		ReplaySession.back_to = StoryRun.MAP_SCENE if session.story else MENU_SCENE
+		session.close()
+		get_tree().reload_current_scene())
 
 
 ## امتیاز تازه شاید پیش از صفحه‌ی نتیجه رسیده باشد یا کمی بعد برسد.
@@ -691,6 +774,9 @@ func _leave(target: String = "") -> void:
 	_renderer.cancel_drags()
 	if session != null:
 		session.close()  # آنلاین: اگر مسابقه تمام نشده retreat می‌فرستد
+	if session is ReplaySession and target.is_empty():
+		target = ReplaySession.back_to
+	ReplaySession.next = {}
 	if target.is_empty():
 		target = StoryRun.MAP_SCENE if session != null and session.story else MENU_SCENE
 	ScreenTransition.go(get_tree(), target)
@@ -713,7 +799,7 @@ func _notification(what: int) -> void:
 		if _renderer.is_dragging():
 			_renderer.cancel_drags()
 		elif not _farman.cancel_targeting():
-			if session != null and not _left and session.state.phase != MatchState.PHASE_ENDED:
+			if session != null and not session is ReplaySession and not _left and session.state.phase != MatchState.PHASE_ENDED:
 				_stake_bar.toggle_retreat_dialog() # وسط بازی بازگشت یعنی «عقب‌نشینی؟»، نه باخت بی‌صدا
 			else:
 				_leave()

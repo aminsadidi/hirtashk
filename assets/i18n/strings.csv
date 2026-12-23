@@ -682,3 +682,7 @@ FRIENDS_CALLED_OFFLINE,الان آنلاین نیست. کد بالا را برا
 FRIENDS_CALL_TITLE,دعوت به نبرد
 FRIENDS_CALL_FMT,%s تو را به نبرد خوانده است.
 FRIENDS_CALL_LATER,الان نه
+REPLAY_BUTTON,بازپخش
+REPLAY_WATCHING,بازپخش نبرد
+REPLAY_DONE,بازپخش تمام شد.
+REPLAY_AGAIN,دوباره ببین
