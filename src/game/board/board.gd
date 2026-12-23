@@ -110,6 +110,9 @@ func _ready() -> void:
 		_start_replay()
 	elif session == null and PuzzleRun.active:
 		_start_puzzle()
+	elif session == null and not FestivalRun.active.is_empty():
+		attach(FestivalRun.make_session())
+		_say(tr("FESTIVAL_SHORT_" + FestivalRun.active.to_upper()))
 	elif session == null:
 		var story_session: MatchSession = StoryRun.make_session()
 		attach(story_session if story_session != null else MatchSession.start_default(), StoryRun.taunts if story_session != null else {})
@@ -682,6 +685,7 @@ func _show_result(verdicts: bool = true) -> void:
 	var gems: int = 0
 	if session.story:
 		gems = StoryRun.record(session.state.winner)
+	var feast: String = FestivalRun.record("", GameClock.now()) if not session.festival.is_empty() and session.state.winner == 0 else ""
 	if verdicts:
 		await _play_verdicts()
 		if not _alive():
@@ -695,6 +699,8 @@ func _show_result(verdicts: bool = true) -> void:
 		_show_rating(screen, session as OnlineSession)
 	if gems > 0:
 		Juice.toast(screen, tr("STORY_GEMS_FMT") % Fa.digits(gems), Color(0.45, 1.0, 0.65), 0.1)
+	if not feast.is_empty():
+		Juice.toast(screen, feast, Color(1.0, 0.84, 0.45), 0.1)
 	if Music.instance() != null:
 		Music.instance().finale()
 	Sfx.play("win" if session.state.winner == 0 else "lose")
@@ -771,6 +777,7 @@ func _leave(target: String = "") -> void:
 		return
 	_left = true
 	PuzzleRun.leave()
+	FestivalRun.leave()
 	_renderer.cancel_drags()
 	if session != null:
 		session.close()  # آنلاین: اگر مسابقه تمام نشده retreat می‌فرستد

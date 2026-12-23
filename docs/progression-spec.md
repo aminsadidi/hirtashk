@@ -65,6 +65,11 @@ Every reward is one thing: a pack gives only cards, a pouch gives only coins. A 
 - Wiring after a match: `PlayerData.record_missions(Missions.summarize(state, 0, rajaz_flag))`.
 - `SaveData.tutorial_done: bool` is the tutorial flag (lenient load).
 
+## Festivals (`Festival`, `src/core/progress/festival.gd`)
+- Nowruz (1 Farvardin, 13 days), Tirgan (10 Tir, 8 days), Mehregan (13 Mehr, 8 days), Yalda (27 Azar, 11 days), by the Jalali date in Tehran.
+- The «festival battle» (offline only, from the home banner) has one rule for both sides: Nowruz +1 farr every turn; Tirgan +3 farr on the last turn; Mehregan +1 power for myth cards; Yalda two more cards in the first hand. `Festival.bless` applies it after `begin_turn`; the engine, the golden tests and online matches do not know about it.
+- Prizes at 1, 3 and 7 wins: 40 coins, a small pack (40 coins if the slots are full), 5 gems. Once per festival and year. Finished festivals count for two titles in the hall.
+
 ## Weekly event (`WeeklyEvent`, `src/core/progress/weekly_event.gd`)
 
 - Week index = `(now / 86400 + 3) / 7`; event location = sorted non-story location ids (`story_only` true is skipped when the field exists) at `week % count`. `title_fa` = «هفته‌ی دماوند».

@@ -12,22 +12,26 @@ const ALL: Array[Dictionary] = [
 	{"id": "swift", "stat": "best", "need": 3, "art": "rakhsh"},
 	{"id": "brazen", "stat": "best", "need": 7, "art": "esfandiyar"},
 	{"id": "traveller", "stat": "khan", "need": 7, "art": "rostam"},
+	{"id": "arrow", "stat": "khan", "need": 14, "art": "arash"},
 	{"id": "guardian", "stat": "khan", "need": 28, "art": "simorgh"},
 	{"id": "reminder", "stat": "names", "need": 5, "art": "tahmineh"},
 	{"id": "keeper", "stat": "names", "need": 20, "art": "bibi_maryam"},
 	{"id": "solver", "stat": "puzzles", "need": 7, "art": "amir_kabir"},
 	{"id": "vizier", "stat": "puzzles", "need": 30, "art": "qaem_magham"},
+	{"id": "celebrant", "stat": "festivals", "need": 1, "art": "fereydun"},
+	{"id": "yearkeeper", "stat": "festivals", "need": 4, "art": "shah_abbas"},
 	{"id": "treasurer", "stat": "cards", "need": 30, "art": "kourosh"},
 ]
 
 
 static func stats(save: SaveData) -> Dictionary:
+	var feast: Dictionary = save.missions[Festival.KEY] if save.missions.get(Festival.KEY) is Dictionary else {}
 	var book: Dictionary = HeroBook.state(save.missions)
 	var names: int = 0
 	for id: String in book["wins"]:
 		names += 1 if HeroBook.alive(book, id) else 0
 	return {"won": book["won"], "best": book["best"], "khan": save.story_khan, "names": names,
-		"puzzles": save.puzzles_solved, "cards": save.player.collection.cards.size()}
+		"puzzles": save.puzzles_solved, "festivals": Lenient.int_or(feast.get("done"), 0), "cards": save.player.collection.cards.size()}
 
 
 static func by_id(id: String) -> Dictionary:

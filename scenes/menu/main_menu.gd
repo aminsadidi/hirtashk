@@ -1210,6 +1210,17 @@ func _refresh_info() -> void:
 		or MonthPath.ready_count(MonthPath.state(save.missions, save.player, _now())) > 0
 	_event_available = event_info(_now(), PlayerData.content()) != ""
 	var place: String = event_info(_now(), PlayerData.content())
+	var feast: Dictionary = Festival.today(_now())
+	if not feast.is_empty(): # جشن سال جای رویداد هفته را می‌گیرد (جایزه‌ی سنگر هفته سر جایش هست)
+		_event_available = true
+		_event_title.text = tr("FESTIVAL_LEFT_FMT") % Fa.digits(feast["left"])
+		_event_label.text = tr("FESTIVAL_" + String(feast["id"]).to_upper())
+		_event_sub.text = tr("FESTIVAL_TAP")
+		_event_title.visible = true
+		_event_sub.visible = true
+		_event_panel.modulate = Color.WHITE
+		_tab_dots[Page.HOME].visible = counts["claimable"] > 0 or _any_chest_ready()
+		return
 	_event_title.text = tr("HOME_EVENT_TITLE")
 	_event_label.text = place if _event_available else tr("HOME_EVENT_NONE")
 	_event_sub.text = tr("HOME_EVENT_BONUS_FMT") % Fa.digits(WeeklyEvent.BONUS_COINS)
@@ -1400,7 +1411,20 @@ func event_text() -> String:
 func _on_event_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		Sfx.play("button")
+		if _show_festival():
+			return
 		Juice.toast(self, event_text() if _event_available else tr("HOME_EVENT_NONE_HINT"), GOLD if _event_available else GREY)
+
+
+## پنجره‌ی جشن امروز؛ false اگر جشنی نیست.
+func _show_festival() -> bool:
+	var feast: Dictionary = Festival.today(_now())
+	if feast.is_empty() or _light_offer != null:
+		return not feast.is_empty()
+	_show_offer(FestivalCard.open(feast, int(Festival.state(save.missions, _now())["wins"]), func(fight: bool) -> void:
+		if fight and FestivalRun.begin(_now()):
+			_open(BOARD_SCENE)))
+	return true
 
 
 # ───────────────────────── نبرد و حالت ─────────────────────────

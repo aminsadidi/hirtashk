@@ -200,12 +200,15 @@ func test_save_data_fields_round_trip_and_lenient() -> void:
 
 func test_menu_missions_entry_and_event_banner() -> void:
 	var menu: Control = _menu()
+	var day: int = NOW + 86400 * 30 # روزی بی جشن؛ در جشن، بنر مال جشن است
+	assert_dict(Festival.today(day)).is_empty()
+	menu.set("now", day)
 	var runner: GdUnitSceneRunner = scene_runner(menu)
 	var b: Button = runner.find_child("MissionsButton")
 	assert_bool(b.disabled).is_false()
 	assert_int(b.pressed.get_connections().size()).is_equal(1)
 	var db: ContentDb = PlayerData.content()
-	var name_fa: String = db.locations[WeeklyEvent.location_for(NOW, db)].name_fa
+	var name_fa: String = db.locations[WeeklyEvent.location_for(day, db)].name_fa
 	assert_str((runner.find_child("EventLabel") as Label).text).is_equal(name_fa)
 	assert_str((menu.get("_event_title") as Label).text).is_equal("رویداد هفته")
 	assert_str((menu.get("_event_sub") as Label).text).contains("۲۰ سکه")
