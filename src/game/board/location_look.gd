@@ -17,6 +17,9 @@ const LOOKS: Dictionary = {
 	"persian_gulf": [3, Color(0.1, 0.2, 0.5), Color(1.0, 0.7, 0.45), Color(0.05, 0.07, 0.18)],
 	"kavir_lut": [4, Color(0.55, 0.2, 0.1), Color(1.0, 0.78, 0.45), Color(0.35, 0.14, 0.06)],
 	"arg_bam": [4, Color(0.3, 0.12, 0.25), Color(1.0, 0.66, 0.4), Color(0.4, 0.16, 0.08)],
+	"ivan_madain": [1, Color(0.16, 0.14, 0.42), Color(1.0, 0.72, 0.38), Color(0.16, 0.1, 0.14)],
+	"tabriz": [0, Color(0.24, 0.08, 0.16), Color(1.0, 0.68, 0.34), Color(0.26, 0.12, 0.08)],
+	"zurkhaneh": [5, Color(0.05, 0.12, 0.24), Color(0.85, 0.55, 0.3), Color(0.22, 0.08, 0.06)],
 	"white_div_cave": [5, Color(0.12, 0.14, 0.3), Color(0.55, 0.65, 0.85), Color(0.06, 0.06, 0.14)],
 }
 

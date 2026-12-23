@@ -1,0 +1,16 @@
+{
+	"id": "zurkhaneh",
+	"name_fa": "زورخانه",
+	"text_fa": "سربازها اینجا +۲",
+	"slots": 4,
+	"tags": [],
+	"rule": {
+		"trigger": "ongoing",
+		"effect": "add_power",
+		"target": "all_cards_this_location",
+		"amount": 2,
+		"condition": {
+			"kind": "soldier"
+		}
+	}
+}

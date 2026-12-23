@@ -51,6 +51,7 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `resume` | `token: string` | after reconnecting |
 | `get_recovery` | – | ask for this profile's recovery code |
 | `recover` | `code: string` (with or without dashes, any case) | take over a profile on a new device |
+| `set_name` | `name: string` | choose the display name (3-16 letters/digits, unique; once a day after the first choice) |
 | `backup` | `blob: string` (the save, at most 64 KiB = 65,536 bytes UTF-8) | store the save in the cloud |
 | `restore` | – | fetch the stored save |
 | `leaderboard` | – | this week's ranking |
@@ -63,10 +64,11 @@ read the player's own hand, the board and farr, so they keep working on a view.
 
 | t | fields | meaning |
 |---|--------|---------|
-| `welcome` | `v: 1`, `profile: {pid, name, rating, wins, losses, draws, season, peak, season_games, last_season}`, `secret` (only when the profile was just created) | hello accepted |
+| `welcome` | `v: 1`, `profile: {pid, name, named, rating, wins, losses, draws, season, peak, season_games, last_season}`, `secret` (only when the profile was just created) | hello accepted |
 | `profile` | `profile` (as in `welcome`) | sent right after `match_end` of a rated match. Additive: old clients ignore it |
 | `recovery` | `code` (`XXXX-XXXX-XXXX`) | answer to `get_recovery` |
 | `recovered` | `pid`, `secret` (new), `profile` (as in `welcome`) | answer to `recover`; this connection now is that profile |
+| `name_ok` | `profile` (as in `welcome`) | the name is set. Errors: `bad_name`, `name_taken`, `name_wait` |
 | `backup_ok` | `at` (unix seconds) | the save is stored |
 | `restore_data` | `blob: string \| null`, `at` (unix seconds, absent when `blob` is null) | answer to `restore` |
 | `leaderboard` | `week: "2026-W51"`, `top: [{rank, name, rating, wins}]` (up to 50), `me: {rank, rating, wins} \| null` | answer to `leaderboard` |
@@ -130,7 +132,7 @@ by the next `begin_turn` events. `match_start`/`turn` repeat for every turn; `ra
   `pid` = 12 chars `[a-z0-9]`, `secret` = 32 hex chars, `name` = `"پهلوان "` + 4 Persian digits (۰-۹), rating 1000. The server
   stores only a SHA-256 of the secret. `welcome.secret` is sent **only** for a newly created profile: the client must save
   `pid` and `secret` (a wrong secret silently yields a new profile, so the client sees a different `pid` and a `secret`).
-  A new profile is kept in server memory only until it matters (first `get_recovery`, `backup`, or finished rated/bot match); a guest that never does any of these is forgotten, and a later `hello` with its pid gets a fresh profile. If an IP already stored 30 new profiles in the last hour, further ones are never stored: `get_recovery`/`backup` then answer `rate_limited`. `recover` is also limited to 10 attempts per IP per 10 minutes. The name is generated, never typed. No real name, e-mail, phone, IP or device id is stored in the profile.
+  A new profile is kept in server memory only until it matters (first `get_recovery`, `backup`, or finished rated/bot match); a guest that never does any of these is forgotten, and a later `hello` with its pid gets a fresh profile. If an IP already stored 30 new profiles in the last hour, further ones are never stored: `get_recovery`/`backup` then answer `rate_limited`. `recover` is also limited to 10 attempts per IP per 10 minutes. The name is generated; the player may replace it with `set_name` (`named: true`). No real name, e-mail, phone, IP or device id is stored in the profile.
   Messages sent right after `hello` are handled after `welcome`.
 - **Rating.** Elo, K = 32, start 1000, for matches found by `queue`, against a human or a server bot (rated at its own Elo). Winner by the match result
   (a `retreat`, disconnect past the reconnect window or two missed turns is a loss for that player; a draw is a draw).

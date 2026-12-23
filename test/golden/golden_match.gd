@@ -2,6 +2,9 @@ class_name GoldenMatch
 extends RefCounted
 ## پخش یک مسابقه‌ی ضبط‌شده (test/golden/matches/*.json). قالب: docs/engine-spec.md بخش Golden matches.
 
+## سنگرهایی که هنگام ضبط این مسابقه‌ها در بازی بود؛ سنگر تازه قرعه‌ی سنگرهای ضبط‌شده را عوض نمی‌کند.
+const RECORDED_LOCATIONS: Array[String] = ["arg_bam", "bisotun", "damavand", "gilan_forest", "kavir_lut", "persian_gulf", "takht_jamshid", "tange_pars"]
+
 static var _db: ContentDb
 
 
@@ -15,6 +18,7 @@ static func db() -> ContentDb:
 static func config(rec: Dictionary) -> MatchConfig:
 	var c: MatchConfig = MatchConfig.new()
 	c.db = db()
+	c.location_pool = RECORDED_LOCATIONS
 	c.decks = [_strings(rec["decks"][0]), _strings(rec["decks"][1])]
 	c.commanders.assign(_strings(rec["commanders"]))
 	if rec.has("letters"):

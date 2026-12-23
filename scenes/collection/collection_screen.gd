@@ -620,7 +620,7 @@ func _refresh_detail() -> void:
 	_ability.visible = not def.text_fa.is_empty()
 	_name.text = (tr("COLLECTION_NAME_FMT") % [def.name_fa, Fa.digits(lv)]) if owned else tr("COLLECTION_LOCKED_NAME_FMT") % def.name_fa
 	_name.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
-	_info.text = tr("COLLECTION_INFO_FMT") % [tr(RARITY_NAMES[def.rarity]), tr(ERA_NAMES[def.era])] # هزینه و قدرت روی خود کارت پیداست
+	_info.text = tr("COLLECTION_INFO_FMT") % [tr(ERA_NAMES[def.era]), tr(CardLook.KIND_KEYS[def.kind])] # هزینه و قدرت روی خود کارت پیداست
 	_level_up.visible = owned
 	if not owned:
 		_progress.text = how_to_get(def)

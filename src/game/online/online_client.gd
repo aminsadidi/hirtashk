@@ -30,6 +30,8 @@ signal recovery_received(code: String)
 signal recovered
 ## backup ذخیره شد؛ at = ثانیه‌ی یونیکس.
 signal backup_saved(at: int)
+## نام تازه پذیرفته شد (همان account.profile).
+signal name_changed
 ## پاسخ restore؛ blob = null یعنی پشتیبانی نیست.
 signal restore_received(blob: Variant, at: int)
 signal leaderboard_received(msg: Dictionary)
@@ -82,6 +84,7 @@ var waiting: bool = false:
 ## توکن resume مسابقه‌ی جاری؛ خالی = بیرون از مسابقه.
 var token: String = ""
 
+var _backup_hash: String = "" # پشتیبانی که فرستاده شده و منتظر تأیید است
 var _elapsed: float = 0.0 # از شروع اتصال یا قطعی
 var _attempt: float = 0.0 # از آخرین open
 var _ping_in: float = PING_SECONDS
@@ -144,6 +147,12 @@ func disconnect_from_server() -> void:
 	_welcomed = false
 	_retry_in = 0.0
 	_report_sent = []
+
+
+## پیشرفت را به ابر می‌فرستد؛ پاسخ backup_saved است.
+func back_up(blob: String) -> bool:
+	_backup_hash = blob.md5_text()
+	return send({"t": "backup", "blob": blob})
 
 
 func _open_attempt() -> void:
@@ -277,10 +286,16 @@ func handle_text(text: String) -> void:
 			_on_recovered(msg)
 		"backup_ok":
 			account.backup_at = int(msg.get("at", 0))
+			account.auto_backup = true
+			account.restore_pending = false
+			account.backup_hash = _backup_hash
 			account.save()
 			backup_saved.emit(account.backup_at)
 		"restore_data":
 			restore_received.emit(msg.get("blob") if msg.get("blob") is String else null, int(msg.get("at", 0)))
+		"name_ok":
+			_store_profile(msg)
+			name_changed.emit()
 		"leaderboard":
 			leaderboard_received.emit(msg)
 		"purchase_verified":
@@ -393,6 +408,8 @@ func _on_recovered(msg: Dictionary) -> void:
 	if not (msg.get("pid") is String and msg.get("secret") is String):
 		return
 	account.set_credentials(msg["pid"], msg["secret"])
+	account.auto_backup = true
+	account.restore_pending = true
 	account.profile = AccountStore.clean_profile(msg.get("profile"))
 	account.save()
 	profile_updated.emit()

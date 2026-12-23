@@ -1,7 +1,7 @@
 class_name AccountStore
 extends RefCounted
 ## حساب مهمان سرور روی دستگاه (user://account.json): pid و secret برای hello، آخرین پروفایل برای نمایش آفلاین و زمان آخرین پشتیبان ابری.
-## هیچ داده‌ی شخصی ندارد؛ نام را سرور می‌سازد.
+## نام را سرور می‌سازد، مگر اینکه بازیکن خودش نامی انتخاب کند.
 
 const DEFAULT_PATH: String = "user://account.json"
 const PROFILE_KEYS: Array[String] = ["name", "rating", "wins", "losses", "draws"]
@@ -13,6 +13,12 @@ var secret: String = ""
 var profile: Dictionary = {}
 ## زمان (ثانیه‌ی یونیکس) آخرین پشتیبان ابری موفق؛ ۰ = هیچ‌وقت.
 var backup_at: int = 0
+## پیشرفت از این پس خودش در ابر ذخیره شود (بازیکن کد بازیابی گرفته یا با کد وارد شده).
+var auto_backup: bool = false
+## md5 آخرین پشتیبانی که سرور تأییدش کرد.
+var backup_hash: String = ""
+## با کد وارد شده ولی پیشرفتش هنوز روی این دستگاه ننشسته (مثلاً اینترنت وسط کار قطع شد).
+var restore_pending: bool = false
 ## اعتبارنامه‌ی پروفایلی که سرور دیگر نشناخت و با پروفایل تازه عوض شد؛ برای دیدن/بازگرداندن دستی، نه ورود خودکار.
 var prev_pid: String = ""
 var prev_secret: String = ""
@@ -37,6 +43,9 @@ static func load_from(file_path: String = DEFAULT_PATH) -> AccountStore:
 	account.profile = clean_profile(data.get("profile"))
 	var at: Variant = data.get("backup_at")
 	account.backup_at = int(at) if at is float or at is int else 0
+	account.auto_backup = data.get("auto_backup") is bool and data["auto_backup"]
+	account.restore_pending = data.get("restore_pending") is bool and data["restore_pending"]
+	account.backup_hash = data["backup_hash"] if data.get("backup_hash") is String else ""
 	return account
 
 
@@ -54,6 +63,7 @@ static func clean_profile(raw: Variant) -> Dictionary:
 			out[key] = String(value).substr(0, 40)
 		else:
 			out[key] = int(value) if value is float or value is int else 0
+	out["named"] = src.get("named") is bool and src["named"]
 	# لیگ فصلی (سرور قدیمی نمی‌فرستد)
 	out["season_games"] = Lenient.int_or(src.get("season_games"), 0)
 	out["peak"] = Lenient.int_or(src.get("peak"), out["rating"])
@@ -76,6 +86,9 @@ func set_credentials(new_pid: String, new_secret: String) -> void:
 			prev_pid = pid
 			prev_secret = secret
 		backup_at = 0
+		auto_backup = false
+		backup_hash = ""
+		restore_pending = false
 		profile = {}
 	pid = new_pid
 	secret = new_secret
@@ -83,7 +96,7 @@ func set_credentials(new_pid: String, new_secret: String) -> void:
 
 ## اول در فایل موقت می‌نویسد و بعد جایگزین می‌کند؛ قطع برق/بستن اپ وسط نوشتن secret را از بین نمی‌برد.
 func save() -> Error:
-	var text: String = JSON.stringify({"pid": pid, "secret": secret, "profile": profile, "backup_at": backup_at, "prev_pid": prev_pid, "prev_secret": prev_secret})
+	var text: String = JSON.stringify({"pid": pid, "secret": secret, "profile": profile, "backup_at": backup_at, "auto_backup": auto_backup, "backup_hash": backup_hash, "restore_pending": restore_pending, "prev_pid": prev_pid, "prev_secret": prev_secret})
 	var tmp: String = path + ".tmp"
 	var f: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:

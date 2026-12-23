@@ -1,0 +1,16 @@
+{
+	"id": "tabriz",
+	"name_fa": "تبریز",
+	"text_fa": "کارت‌های معاصر اینجا +۲",
+	"slots": 4,
+	"tags": [],
+	"rule": {
+		"trigger": "ongoing",
+		"effect": "add_power",
+		"target": "all_cards_this_location",
+		"amount": 2,
+		"condition": {
+			"era": "modern"
+		}
+	}
+}

@@ -36,7 +36,14 @@ const ERA_SCENERY: Dictionary = {
 }
 const ERA_KEYS: Dictionary = {"myth": "CARD_ERA_MYTH", "kings": "CARD_ERA_KINGS", "modern": "CARD_ERA_MODERN"}
 const KIND_KEYS: Dictionary = {"hero": "CARD_KIND_HERO", "soldier": "CARD_KIND_SOLDIER"}
+const HOME_KEYS: Dictionary = {"myth": "CARD_HOME_MYTH", "kings": "CARD_HOME_KINGS", "modern": "CARD_HOME_MODERN"}
 const RARITY_KEYS: Dictionary = {"common": "CARD_RARITY_COMMON", "rare": "CARD_RARITY_RARE", "epic": "CARD_RARITY_EPIC", "legendary": "CARD_RARITY_LEGENDARY"}
+
+
+## دوره‌ی کارت (و سرباز بودنش) در بازی به چه کار می‌آید: سنگر خانگی و پیوند سه‌تایی. کمیابی اینجا نیست، چون در نبرد اثری ندارد.
+static func home_text(def: CardDef) -> String:
+	var text: String = TranslationServer.translate(HOME_KEYS.get(def.era, ""))
+	return text + "\n" + TranslationServer.translate("CARD_HOME_SOLDIER") if def.kind == "soldier" else text
 
 
 ## نسخه‌ای از قاب پایه با رنگ لبه‌ی کمیابی (قاب پایه دست نمی‌خورد).

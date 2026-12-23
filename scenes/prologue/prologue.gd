@@ -1,6 +1,6 @@
 class_name Prologue
 extends Control
-## مقدمه‌ی داستان: نُه نما و بیست خط کوتاه. هیچ‌چیز خودش عوض نمی‌شود؛ هر خط می‌ماند تا بازیکن لمس کند.
+## مقدمه‌ی داستان: سیمرغ برای هیرتاشک (خودِ بازیکن) تعریف می‌کند چه شد و او کیست؛ یازده نما. هیچ‌چیز خودش عوض نمی‌شود؛ هر خط می‌ماند تا بازیکن لمس کند.
 ## بار اول به آموزش می‌رود؛ اگر بازیکن آن را از نقشه‌ی داستان باز کرده باشد به همان‌جا برمی‌گردد.
 
 const TUTORIAL_SCENE: String = "res://scenes/tutorial/tutorial.tscn"
@@ -14,31 +14,35 @@ const LETTERS_PER_SECOND: float = 34.0
 const TITLE_AT: float = 0.35
 const BUTTON_AT: float = 1.2
 ## اوج هر نما برای لرزش گوشی (ثانیه).
-const HITS: Array[float] = [18.0, 20.0, 22.0, 25.5, 40.1, 65.0, 74.0, 84.35]
+const HITS: Array[float] = [10.1, 16.0, 18.0, 20.0, 33.5, 93.5, 102.0, 112.35]
 ## هر خط: [نما، گوینده (خالی = راوی)، ثانیه‌ی آغاز و ثانیه‌ی آرام گرفتن در آن نما، آغاز و پایان موسیقی (۱- = ادامه‌ی همان)].
 ## هر لمس باید تصویر را عوض کند؛ حرکت هر خط هم‌اندازه‌ی خواندنش است و نرم می‌ایستد، پس مکث شبیه گیر کردن بازی نیست.
 ## متن خط iام PROLOGUE_{i+1} است.
 const LINES: Array[Array] = [
-	[PrologueStage.Shot.NEST, "", 0.0, 7.0, 0.0, 6.4],
-	[PrologueStage.Shot.CAVE, "", 0.0, 3.5, -1.0, 6.4],
-	[PrologueStage.Shot.CAVE, "", 3.6, 9.0, -1.0, 6.4],
-	[PrologueStage.Shot.HEROES, "", 0.0, 1.95, 6.5, 8.45],
-	[PrologueStage.Shot.HEROES, "", 2.0, 3.95, 8.5, 10.45],
-	[PrologueStage.Shot.HEROES, "", 4.0, 5.95, 10.5, 12.4],
-	[PrologueStage.Shot.THIEF, "", 0.0, 4.0, 12.5, 19.4],
+	[PrologueStage.Shot.WAKE, "simorgh", 0.0, 4.6, 0.0, 6.4],
+	[PrologueStage.Shot.WAKE, "simorgh", 5.0, 9.0, -1.0, 6.4],
+	[PrologueStage.Shot.SIMORGH, "simorgh", 0.0, 4.5, 4.0, 6.4],
+	[PrologueStage.Shot.HEROES, "simorgh", 0.0, 1.95, 6.5, 8.45],
+	[PrologueStage.Shot.HEROES, "simorgh", 2.0, 3.95, 8.5, 10.45],
+	[PrologueStage.Shot.HEROES, "simorgh", 4.0, 5.95, 10.5, 12.4],
+	[PrologueStage.Shot.CAVE, "simorgh", 0.0, 3.5, 0.0, 6.4],
+	[PrologueStage.Shot.CAVE, "simorgh", 3.6, 9.0, -1.0, 6.4],
+	[PrologueStage.Shot.THIEF, "simorgh", 0.0, 4.0, 12.5, 19.4],
 	[PrologueStage.Shot.THIEF, "thief", 4.0, 5.5, -1.0, 19.4],
-	[PrologueStage.Shot.THIEF, "", 5.6, 10.0, -1.0, 19.4],
-	[PrologueStage.Shot.THIEF, "", 10.2, 14.0, 16.0, 19.4],
-	[PrologueStage.Shot.DUEL, "", 0.0, 4.8, 14.0, 19.4],
-	[PrologueStage.Shot.DUEL, "", 5.0, 9.5, -1.0, 19.4],
-	[PrologueStage.Shot.FORGOTTEN, "rostam", 0.0, 2.9, 19.5, 24.9],
-	[PrologueStage.Shot.FORGOTTEN, "", 3.0, 7.5, -1.0, 24.9],
-	[PrologueStage.Shot.SIMORGH, "", 0.0, 2.9, 25.0, 27.4],
-	[PrologueStage.Shot.SIMORGH, "simorgh", 3.0, 8.5, 27.5, 31.4],
-	[PrologueStage.Shot.BORN, "", 0.0, 5.0, 31.5, 37.9],
+	[PrologueStage.Shot.THIEF, "simorgh", 5.6, 9.6, -1.0, 19.4],
+	[PrologueStage.Shot.THIEF, "simorgh", 10.2, 14.0, 16.0, 19.4],
+	[PrologueStage.Shot.GRIEF, "simorgh", 0.0, 3.8, 19.5, 24.9],
+	[PrologueStage.Shot.GRIEF, "simorgh", 4.0, 8.6, -1.0, 24.9],
+	[PrologueStage.Shot.GRIEF, "thief", 9.0, 12.6, -1.0, 24.9],
+	[PrologueStage.Shot.GRIEF, "simorgh", 13.0, 17.0, -1.0, 24.9],
+	[PrologueStage.Shot.FORGOTTEN, "simorgh", 0.0, 6.0, 19.5, 24.9],
+	[PrologueStage.Shot.TAKEN, "simorgh", 0.0, 6.0, 14.0, 19.4],
+	[PrologueStage.Shot.FEATHER, "simorgh", 0.0, 5.0, 25.0, 27.4],
+	[PrologueStage.Shot.FEATHER, "simorgh", 5.5, 9.6, 27.5, 31.4],
+	[PrologueStage.Shot.BORN, "simorgh", 0.0, 5.0, 31.5, 37.9],
 	[PrologueStage.Shot.BORN, "hirtashk", 5.2, 6.8, -1.0, 37.9],
-	[PrologueStage.Shot.BORN, "", 7.0, 11.0, -1.0, 37.9],
-	[PrologueStage.Shot.TITLE, "", 0.0, 1000.0, 38.0, 48.0],
+	[PrologueStage.Shot.BORN, "simorgh", 7.0, 11.0, -1.0, 37.9],
+	[PrologueStage.Shot.TITLE, "simorgh", 0.0, 1000.0, 38.0, 48.0],
 ]
 ## حرکت در این چند ثانیه‌ی آخر نرم کند می‌شود تا بایستد.
 const EASE_SECONDS: float = 0.9

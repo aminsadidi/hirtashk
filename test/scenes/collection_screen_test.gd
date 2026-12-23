@@ -314,7 +314,7 @@ func test_locked_cards_are_shown_dimmed_with_how_to_get_and_stay_last() -> void:
 	assert_float(cell.modulate.r).is_less(0.7) # کدر
 	cell.pressed.emit() # جزئیات قفل‌شده
 	assert_bool((runner.find_child("Overlay") as Control).visible).is_true()
-	assert_str((runner.find_child("CardProgress") as Label).text).contains("بسته‌های کارت").contains("افسانه‌ای")
+	assert_str((runner.find_child("CardProgress") as Label).text).contains("بسته‌های کارت").contains("بی‌همتا")
 	assert_bool((runner.find_child("LevelUpButton") as Button).visible).is_false()
 
 
