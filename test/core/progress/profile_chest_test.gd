@@ -165,3 +165,27 @@ func test_open_ready() -> void:
 	assert_int(r["cards"].size()).is_equal(3)
 	assert_bool(p.chests.slots[0] == null).is_true()
 	assert_int(p.collection.coins).is_equal(r["coins"])
+
+
+## جدول شانسی که فروشگاه نشان می‌دهد همان چیزی است که واقعاً از بسته درمی‌آید.
+func test_shown_odds_match_what_packs_really_give() -> void:
+	var db: ContentDb = TestFixture.db()
+	for type: String in ChestRoll.PACKS:
+		var seen: Array[Dictionary] = [{}, {}]
+		var picks: int = ChestRoll.PACKS[type]["picks"]
+		var rounds: int = 3000
+		for i: int in rounds:
+			var p: Profile = Profile.new_profile(i + 1, db)
+			var cards: Array = ChestRoll.open(p, type, p.rng)["cards"]
+			for k: int in [0, picks - 1]:
+				var rarity: String = db.cards[cards[k]["id"]].rarity
+				var bucket: Dictionary = seen[0 if k == 0 else 1]
+				bucket[rarity] = int(bucket.get(rarity, 0)) + 1
+		for last: int in 2:
+			var shown: Dictionary = ChestRoll.odds_of(type, last == 1)
+			var sum: int = 0
+			for rarity: String in ChestRoll.RARITIES:
+				sum += int(shown.get(rarity, 0))
+				var real: float = float(seen[last].get(rarity, 0)) / rounds * 1000.0
+				assert_float(real).is_between(int(shown.get(rarity, 0)) - 35.0, int(shown.get(rarity, 0)) + 35.0)
+			assert_int(sum).is_equal(1000)

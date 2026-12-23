@@ -542,3 +542,7 @@ RESULT_DECK_TEXT,از کارت‌های تازه‌ات دسته‌ی بهتری
 RESULT_DECK_BUTTON,با دسته‌ی تازه بجنگ
 COLLECTION_CHOOSE,برای انتخاب بزن
 HOME_MENU_LEAGUE,لیگ
+ODDS_TITLE,شانس کارت‌های هر بسته
+ODDS_EACH,هر کارت
+ODDS_LAST_FMT,کارت آخر %s
+ODDS_PERCENT_FMT,٪%s

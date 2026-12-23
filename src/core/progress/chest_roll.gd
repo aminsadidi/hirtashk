@@ -33,6 +33,16 @@ static func _roll_rarity(rng: Pcg32) -> String:
 	return "common"
 
 
+## شانس هر رده در هزار برای یک کارت بسته (بی‌حساب تضمین PITY)؛ کارت آخر رده‌های پایین‌تر از floor را به floor می‌دهد.
+static func odds_of(type: String, last_card: bool) -> Dictionary:
+	var lowest: int = RARITIES.find(PACKS[type]["floor"]) if last_card else 0
+	var out: Dictionary = {}
+	for o: Array in ODDS:
+		var rarity: String = RARITIES[maxi(RARITIES.find(o[0]), lowest)]
+		out[rarity] = int(out.get(rarity, 0)) + int(o[1])
+	return out
+
+
 static func _ids_of(db: ContentDb, rarity: String) -> Array[String]:
 	var out: Array[String] = []
 	for id: String in db.cards:
