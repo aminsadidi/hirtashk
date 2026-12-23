@@ -138,6 +138,8 @@ var _timer: Timer
 var _claimed: bool = false
 var _grand_prize: Control
 var _menu_popup: Control
+var _menu_tiles: Dictionary = {}
+var _menu_art: ArtWarmup
 var _quit_popup: Control
 var _missions_popup: Control
 var _missions_holder: Control
@@ -598,20 +600,19 @@ func _build_popups() -> void:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	_menu_popup.get_node("Center/Panel").add_child(box)
-	var heading: Label = _label(tr("HOME_MENU_TITLE"), 44, GOLD)
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(heading)
+	box.add_child(_popup_heading("HOME_MENU_TITLE"))
+	_build_menu_tiles(box)
+	var small: GridContainer = GridContainer.new()
+	small.columns = 2
+	small.add_theme_constant_override("h_separation", 12)
+	small.add_theme_constant_override("v_separation", 10)
+	box.add_child(small)
 	var items: Array = [
 		["MenuSettings", "MENU_SETTINGS", "settings", _open.bind(SETTINGS_SCENE)],
 		["MenuAccount", "MENU_ACCOUNT", "account", _open.bind(ACCOUNT_SCENE)],
-		["MenuBook", "BOOK_TITLE", "missions", _open.bind(BookScreen.PATH)],
-		["MenuPath", "PATH_TITLE", "missions", _open.bind(PathScreen.PATH)],
-		["MenuTales", "TALES_TITLE", "missions", _open.bind(TalesScreen.PATH)],
-		["MenuLeaderboard", "HOME_MENU_LEADERBOARD", "missions", _open.bind(LEADERBOARD_SCENE)],
-		["MenuChests", "MENU_CHESTS", "chests", _open.bind(CHESTS_SCENE)],
-		["MenuRestore", "HOME_MENU_RESTORE", "shop", _restore_purchases],
 		["MenuContact", "MENU_CONTACT", "mail", _open.bind(CONTACT_SCENE)],
 		["MenuAbout", "HOME_MENU_ABOUT", "tutorial", _open.bind(ABOUT_SCENE)],
+		["MenuRestore", "HOME_MENU_RESTORE", "shop", _restore_purchases],
 		["MenuQuit", "MENU_QUIT", "quit", _show_quit],
 	]
 	for item: Array in items:
@@ -619,13 +620,14 @@ func _build_popups() -> void:
 		button.name = item[0]
 		button.text = item[1]
 		button.icon = load(NAV_ICON_DIR + String(item[2]) + ".png")
-		button.add_theme_constant_override("icon_max_width", 38)
-		button.add_theme_constant_override("h_separation", 12)
+		button.add_theme_constant_override("icon_max_width", 34)
+		button.add_theme_constant_override("h_separation", 6)
 		button.custom_minimum_size = Vector2(0, 74)
-		button.add_theme_font_size_override("font_size", 30)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 26)
 		button.pressed.connect(item[3])
 		UiMotion.add_press_bounce(button)
-		box.add_child(button)
+		small.add_child(button)
 	_quit_popup = _popup("QuitPopup", _close_quit)
 	var qbox: VBoxContainer = VBoxContainer.new()
 	qbox.add_theme_constant_override("separation", 18)
@@ -655,9 +657,7 @@ func _build_popups() -> void:
 	var mbox: VBoxContainer = VBoxContainer.new()
 	mbox.add_theme_constant_override("separation", 8)
 	_missions_popup.get_node("Center/Panel").add_child(mbox)
-	var mheading: Label = _label(tr("HOME_MISSIONS_TITLE"), 44, GOLD)
-	mheading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mbox.add_child(mheading)
+	mbox.add_child(_popup_heading("HOME_MISSIONS_TITLE"))
 	_missions_holder = Control.new()
 	_missions_holder.name = "MissionsHolder"
 	_missions_holder.custom_minimum_size = Vector2(0, 1010)
@@ -677,6 +677,38 @@ func _build_popups() -> void:
 	_skip.accepted.connect(_on_skip)
 	_skip.shop_wanted.connect(func() -> void: go_to_page(Page.SHOP))
 	move_child(_daily_overlay, get_child_count() - 1)
+
+
+func _popup_heading(key: String) -> Label:
+	var heading: Label = _label(tr(key), 48, GOLD)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_override("font", TITLE_FONT)
+	return heading
+
+
+## کاشی‌های نقاشی‌دار منو: قصه‌ها سراسری، بقیه دو به دو.
+func _build_menu_tiles(box: VBoxContainer) -> void:
+	var tales: MenuTile = _menu_tile("MenuTales", "TALES_TITLE", "locations/tange_pars.jpg", TalesScreen.PATH, 170.0)
+	box.add_child(tales)
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	box.add_child(grid)
+	grid.add_child(_menu_tile("MenuPath", "PATH_TITLE", "story/c1_khan_2.jpg", PathScreen.PATH, 190.0))
+	grid.add_child(_menu_tile("MenuBook", "BOOK_TITLE", "prologue/book.webp", BookScreen.PATH, 190.0))
+	grid.add_child(_menu_tile("MenuLeaderboard", "HOME_MENU_LEAGUE", "locations/takht_jamshid.jpg", LEADERBOARD_SCENE, 190.0, LeagueCard.medal_art("clay")))
+	grid.add_child(_menu_tile("MenuChests", "MENU_CHESTS", "locations/persian_gulf.jpg", CHESTS_SCENE, 190.0, load(NAV_ICON_DIR + "chests.png")))
+
+
+func _menu_tile(id: String, title: String, art: String, target: String, height: float, figure: Texture2D = null) -> MenuTile:
+	var tile: MenuTile = MenuTile.new(TaleReader.ART_DIR + art, title, height, figure)
+	tile.name = id
+	tile.pressed.connect(_open.bind(target))
+	UiMotion.add_press_bounce(tile)
+	_dot(tile)
+	_menu_tiles[id] = tile
+	return tile
 
 
 ## پنجره‌ی شناور: پس‌زمینه‌ی تیره‌ی نیمه‌شفاف (لمسش می‌بندد) و قاب وسط؛ هرگز تمام‌صفحه نیست.
@@ -1631,7 +1663,33 @@ func _close_missions() -> void:
 # ───────────────────────── منو و خروج ─────────────────────────
 
 func _show_menu() -> void:
+	_refresh_menu_tiles()
 	_menu_popup.show()
+	if _menu_art == null: # نقاشی‌ها بار اول در پس‌زمینه خوانده می‌شوند، نه با هر بار ورود به خانه
+		_menu_art = MenuTile.warm(self, _menu_tiles.values())
+
+
+## وضعیت هر کاشی: قصه‌ی نخوانده، جایزه‌ی آماده‌ی راه، دفتر یاد و بسته‌ها.
+func _refresh_menu_tiles() -> void:
+	var unread: bool = Tales.has_unread(save.missions, TaleBook.total())
+	var walk: Dictionary = MonthPath.state(save.missions, save.player, _now())
+	var gifts: int = HeroBook.ready_count(HeroBook.state(save.missions), BookScreen.heroes())
+	var news: Dictionary = {
+		"MenuTales": [unread, tr("TALES_READY_SHORT") if unread else TalesScreen.unlock_text(save.missions)],
+		"MenuPath": [MonthPath.ready_count(walk) > 0, PathScreen.subtitle(walk)],
+		"MenuBook": [gifts > 0, tr("PATH_READY_FMT") % Fa.digits(gifts) if gifts > 0 else ""],
+		"MenuChests": [_any_chest_ready(), tr("CHESTS_READY") if _any_chest_ready() else ""],
+	}
+	var profile: Dictionary = AccountStore.load_from(account_path).profile
+	if not profile.is_empty():
+		var rank: String = League.RANKS[League.index_of(int(profile["rating"]))]["id"]
+		(_menu_tiles["MenuLeaderboard"] as MenuTile).set_figure(LeagueCard.medal_art(rank))
+		(_menu_tiles["MenuLeaderboard"] as MenuTile).set_status(tr("LEAGUE_" + rank.to_upper()))
+	for id: String in news:
+		var tile: MenuTile = _menu_tiles[id]
+		tile.set_ready(news[id][0])
+		tile.set_status(news[id][1])
+		(tile.get_node("Dot") as Control).visible = news[id][0]
 
 
 func _close_menu() -> void:
