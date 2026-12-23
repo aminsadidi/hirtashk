@@ -218,6 +218,8 @@ func _show_hero(state: MatchState) -> void:
 	line.theme_type_variation = &"AccentLabel"
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.add_theme_font_size_override("font_size", 38)
+	line.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.12, 0.95)) # روی نقاشی شلوغ هم خوانا
+	line.add_theme_constant_override("outline_size", 12)
 	line.text = tr("RESULT_HERO_FMT") % [(state.db.cards[hero.def_id] as CardDef).name_fa, Fa.digits(hero.power())]
 	_reason.add_sibling(line)
 
