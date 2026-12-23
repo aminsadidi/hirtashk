@@ -26,7 +26,6 @@ const TIER_LOCKED: Color = Color(0.42, 0.42, 0.55)
 const TIER_NOW: Color = Color(1.0, 0.82, 0.36)
 const COPIES_FILL: Color = Color(0.25, 0.8, 0.7)
 const COPIES_READY: Color = Color(1.0, 0.8, 0.35)
-const ROW_MEDALLION: float = 88.0
 ## دسته: ۱۲ کارت کوچک در ۶ ستون (دو ردیف).
 const DECK_COLUMNS: int = 6
 const DECK_CARD_SCALE: float = 0.98
@@ -765,10 +764,8 @@ func _build_commanders() -> void:
 	for row: Array in Unlocks.COMMANDERS:
 		var id: String = row[0]
 		var def: CommanderDef = db.commanders[id]
-		var b: Button = _choice_button(def.name_fa, CommanderText.describe(id, save), row[1], id == chosen)
-		b.disabled = not Unlocks.commander_unlocked(id, save.story_khan)
+		var b: ChoiceCard = _choice_card(def.name_fa, CommanderText.describe(id, save), row[1], id == chosen, load(CommanderMedallion.PORTRAIT_DIR + id + ".webp"))
 		b.pressed.connect(_pick_commander.bind(id))
-		_add_medallion(b, id, id == chosen, b.disabled)
 		commander_buttons[id] = b
 	if chosen != "hirtashk":
 		return
@@ -777,8 +774,7 @@ func _build_commanders() -> void:
 	for row: Array in Unlocks.LETTERS:
 		var id: String = row[0]
 		var def: LetterDef = db.letters[id]
-		var b: Button = _choice_button(def.name_fa, tr("LETTER_DESC_" + id.to_upper()), row[1], id == equipped)
-		b.disabled = not Unlocks.letter_unlocked(id, save.story_khan)
+		var b: ChoiceCard = _choice_card(def.name_fa, tr("LETTER_DESC_" + id.to_upper()), row[1], id == equipped)
 		b.pressed.connect(_pick_letter.bind(id))
 		letter_buttons[id] = b
 
@@ -802,35 +798,15 @@ func _add_head(key: String) -> void:
 	_commander_box.add_child(l)
 
 
-## دکمه‌ی یک گزینه: نام، توضیح فرمان، و «پس از خوان N» اگر قفل است. قفل‌شده کم‌رنگ می‌شود.
-func _choice_button(title: String, desc: String, need_khan: int, equipped: bool) -> Button:
-	var b: Button = Button.new()
-	var unlocked: bool = save.story_khan >= need_khan
-	var tag: String = tr("COLLECTION_EQUIPPED") if equipped else ("" if unlocked else tr("COLLECTION_LOCKED_FMT") % Fa.digits(need_khan))
-	b.text = "%s%s\n%s" % [title, "  ·  " + tag if tag != "" else "", desc]
-	b.custom_minimum_size = Vector2(0, 104)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.add_theme_font_size_override("font_size", 28)
-	b.add_theme_font_override("font", get_theme_default_font())
-	b.theme_type_variation = &"PrimaryButton" if equipped else &""
-	b.modulate = Color.WHITE if unlocked else DIM
-	TapScroll.ignore_touch(b)
-	_commander_box.add_child(b)
-	return b
-
-
-## مدال فرمانده در ابتدای ردیف (سمت راست)؛ جایش با حاشیه‌ی متن خالی می‌ماند.
-func _add_medallion(b: Button, id: String, equipped: bool, locked: bool) -> void:
-	var m: CommanderMedallion = CommanderMedallion.make(ROW_MEDALLION)
-	m.set_commander(id)
-	m.set_state(equipped, locked)
-	b.add_child(m)
-	b.resized.connect(func() -> void: m.position = Vector2(b.size.x - ROW_MEDALLION - 10.0, (b.size.y - ROW_MEDALLION) * 0.5))
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-		var style: StyleBox = b.get_theme_stylebox(state).duplicate()
-		style.content_margin_right = ROW_MEDALLION + 16.0
-		b.add_theme_stylebox_override(state, style)
+## ردیف یک گزینه؛ قفل‌شده می‌گوید پس از کدام خوان باز می‌شود.
+func _choice_card(title: String, desc: String, need_khan: int, equipped: bool, art: Texture2D = null) -> ChoiceCard:
+	var locked: bool = save.story_khan < need_khan
+	var tag: String = tr("COLLECTION_EQUIPPED") if equipped else (tr("COLLECTION_LOCKED_FMT") % Fa.digits(need_khan) if locked else tr("COLLECTION_CHOOSE"))
+	var c: ChoiceCard = ChoiceCard.make(title, desc, tag, equipped, locked, art)
+	TapScroll.ignore_touch(c)
+	UiMotion.add_press_bounce(c)
+	_commander_box.add_child(c)
+	return c
 
 
 func _pick_commander(id: String) -> void:
