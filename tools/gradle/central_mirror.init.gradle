@@ -1,0 +1,10 @@
+// CI only: ask Google's official mirror of Maven Central first. GitHub's shared runners are sometimes refused by
+// the other repositories, and Gradle then reports only "could not resolve plugin artifact".
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+beforeSettings { settings ->
+	settings.pluginManagement.repositories { maven { name = 'CentralMirror'; url = uri(mirror) } }
+}
+allprojects {
+	buildscript.repositories { maven { name = 'CentralMirror'; url = uri(mirror) } }
+	repositories { maven { name = 'CentralMirror'; url = uri(mirror) } }
+}
