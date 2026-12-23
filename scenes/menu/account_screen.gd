@@ -1,17 +1,17 @@
 class_name AccountScreen
 extends SubScreen
-## «حساب من»: پروفایل مهمان سرور، کد بازیابی، ورود با کد، پشتیبان ابری و بازیابی آن. بدون اینترنت فقط پروفایل ذخیره‌شده را نشان می‌دهد و بازی آفلاین کار می‌کند.
+## «حساب من»: نام کاربری، کد بازیابی، ورود با کد (که همه‌ی پیشرفت را هم برمی‌گرداند) و ذخیره‌ی ابری. بدون اینترنت فقط پروفایل ذخیره‌شده را نشان می‌دهد و بازی آفلاین کار می‌کند.
 
 const LEADERBOARD_SCENE: String = "res://scenes/menu/leaderboard_screen.tscn"
 const CODE_LENGTH: int = 12
 const AVATAR_SIDE: float = 104.0
 const AVATAR_COMMANDER: String = "hirtashk"
 const NAME_FONT: int = 32
-## سقف پشتیبان (بایت UTF-8) طبق docs/online-protocol.md.
-const MAX_BLOB_BYTES: int = 65536
+const NAME_MAX: int = 16
 const ERROR_KEYS: Dictionary = {
 	"bad_code": "ACCOUNT_ERR_BAD_CODE", "rate_limited": "ACCOUNT_ERR_LIMIT", "too_large": "ACCOUNT_ERR_TOO_BIG",
 	"bad_version": "ACCOUNT_ERR_VERSION", "too_many_connections": "ACCOUNT_ERR_LIMIT", "server_full": "ACCOUNT_ERR_FULL",
+	"bad_name": "ACCOUNT_ERR_BAD_NAME", "name_taken": "ACCOUNT_ERR_NAME_TAKEN", "name_wait": "ACCOUNT_ERR_NAME_WAIT",
 }
 
 ## تست‌ها قبل از add_child یک کلاینت با انتقال جعلی می‌دهند.
@@ -24,6 +24,15 @@ var online: bool = false
 
 var _confirm_action: Callable
 var _restore_blob: String = ""
+## پیشرفتِ حسابی که تازه با کد وارد شده، بی پرسش دوباره می‌نشیند.
+var _restoring: bool = false
+## پشتیبان خودکار پیام نمی‌دهد.
+var _silent_backup: bool = false
+var _name_button: Button
+var _name_panel: PanelContainer
+var _name_edit: LineEdit
+var _name_enter: Button
+var _mail_button: Button
 
 @onready var _name: Label = %NameLabel
 @onready var _rating: Label = %RatingLabel
@@ -51,6 +60,8 @@ var _restore_blob: String = ""
 func _ready() -> void:
 	TapScroll.pass_through(get_node("Column/Scroll") as ScrollContainer)
 	_add_avatar()
+	_add_name_form()
+	_add_mail_button()
 	_recovery_button.pressed.connect(_on_recovery_pressed)
 	_copy_button.pressed.connect(_copy_code)
 	_recover_button.pressed.connect(_toggle_recover)
@@ -61,7 +72,7 @@ func _ready() -> void:
 	_back_button.pressed.connect(go_back)
 	_confirm_yes.pressed.connect(_on_confirm_yes)
 	_confirm_no.pressed.connect(_overlay.hide)
-	for button: Button in [_recovery_button, _copy_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _back_button, _confirm_yes, _confirm_no]:
+	for button: Button in [_recovery_button, _copy_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _back_button, _confirm_yes, _confirm_no, _name_button, _name_enter, _mail_button]:
 		UiMotion.add_press_bounce(button)
 	if client == null:
 		client = OnlineClient.new()
@@ -69,6 +80,7 @@ func _ready() -> void:
 	client.load_account()
 	client.welcomed.connect(_on_welcomed)
 	client.profile_updated.connect(_show_profile)
+	client.name_changed.connect(_on_name_changed)
 	client.recovery_received.connect(_on_recovery)
 	client.recovered.connect(_on_recovered)
 	client.backup_saved.connect(_on_backup_saved)
@@ -107,9 +119,86 @@ func _add_avatar() -> void:
 	row.add_child(box)
 
 
+## نام کاربری: دکمه و فرم کوچکش زیر کارت هویت.
+func _add_name_form() -> void:
+	var body: Control = _recovery_button.get_parent()
+	_name_button = Button.new()
+	_name_button.name = "NameButton"
+	_name_button.text = tr("ACCOUNT_NAME_PICK")
+	_name_button.custom_minimum_size = _recovery_button.custom_minimum_size
+	_name_button.theme_type_variation = _recovery_button.theme_type_variation
+	_name_button.pressed.connect(_toggle_name)
+	_name_panel = PanelContainer.new()
+	_name_panel.name = "NamePanel"
+	_name_panel.visible = false
+	_name_panel.add_theme_stylebox_override("panel", _recover_panel.get_theme_stylebox("panel"))
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	_name_panel.add_child(box)
+	var hint: Label = Label.new()
+	hint.text = tr("ACCOUNT_NAME_HINT")
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(hint)
+	_name_edit = LineEdit.new()
+	_name_edit.name = "NameEdit"
+	_name_edit.max_length = NAME_MAX
+	_name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name_edit.custom_minimum_size = _recover_edit.custom_minimum_size
+	_name_edit.text_submitted.connect(func(_t: String) -> void: _on_name_enter())
+	box.add_child(_name_edit)
+	_name_enter = Button.new()
+	_name_enter.name = "NameEnterButton"
+	_name_enter.text = tr("ACCOUNT_NAME_SAVE")
+	_name_enter.custom_minimum_size = _recover_enter.custom_minimum_size
+	_name_enter.pressed.connect(_on_name_enter)
+	box.add_child(_name_enter)
+	body.add_child(_name_button)
+	body.add_child(_name_panel)
+	var at: int = _status.get_index()
+	body.move_child(_name_button, at)
+	body.move_child(_name_panel, at + 1)
+
+
+func _toggle_name() -> void:
+	_name_panel.visible = not _name_panel.visible
+	if _name_panel.visible:
+		_name_edit.text = String(client.account.profile.get("name", "")) if client.account.profile.get("named", false) else ""
+		_name_edit.grab_focus()
+
+
+func _on_name_enter() -> void:
+	var wanted: String = _name_edit.text.strip_edges()
+	if wanted.length() < 3:
+		_status.text = tr("ACCOUNT_ERR_BAD_NAME")
+		return
+	client.send({"t": "set_name", "name": wanted})
+
+
+func _on_name_changed() -> void:
+	_name_panel.hide()
+	_show_profile()
+	_status.text = tr("ACCOUNT_NAME_DONE" if client.account.auto_backup else "ACCOUNT_NAME_DONE_GET_CODE")
+
+
+## کد را در برنامه‌ی ایمیلِ خود گوشی باز می‌کند تا بازیکن برای خودش بفرستد؛ ایمیلش به سرور بازی نمی‌رسد.
+func _add_mail_button() -> void:
+	_mail_button = Button.new()
+	_mail_button.name = "MailButton"
+	_mail_button.text = tr("ACCOUNT_MAIL")
+	_mail_button.custom_minimum_size = _copy_button.custom_minimum_size
+	_mail_button.theme_type_variation = _copy_button.theme_type_variation
+	_mail_button.pressed.connect(func() -> void: OS.shell_open(mail_link(_code_edit.text)))
+	_copy_button.add_sibling(_mail_button)
+
+
+static func mail_link(code: String) -> String:
+	return "mailto:?subject=%s&body=%s" % [TranslationServer.translate("ACCOUNT_MAIL_SUBJECT").uri_encode(), (TranslationServer.translate("ACCOUNT_MAIL_BODY_FMT") % code).uri_encode()]
+
+
 func _set_online(value: bool) -> void:
 	online = value
-	for button: Button in [_recovery_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button]:
+	for button: Button in [_recovery_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _name_button, _name_enter]:
 		button.disabled = not value
 
 
@@ -123,6 +212,10 @@ func _on_welcomed() -> void:
 	_set_online(true)
 	_status.text = ""
 	_show_profile()
+	if client.account.restore_pending:
+		_bring_progress() # بار قبل وسط کار قطع شده بود
+	else:
+		_auto_backup()
 
 
 ## پروفایل ذخیره‌شده (آفلاین هم کار می‌کند).
@@ -135,6 +228,7 @@ func _show_profile() -> void:
 	else:
 		_name.text = tr("ACCOUNT_NAME_FMT") % p["name"]
 		_rating.text = tr("ACCOUNT_RATING_FMT") % Fa.digits(p["rating"])
+		_name_button.text = tr("ACCOUNT_NAME_CHANGE" if p.get("named", false) else "ACCOUNT_NAME_PICK")
 		_record.text = tr("ACCOUNT_RECORD_FMT") % [Fa.digits(p["wins"]), Fa.digits(p["losses"]), Fa.digits(p["draws"])]
 	_rating.visible = not p.is_empty()
 	_record.visible = not p.is_empty()
@@ -152,6 +246,9 @@ static func format_time(unix: int) -> String:
 
 
 func _on_error(code: String, _text: String) -> void:
+	if _silent_backup and code in ["rate_limited", "too_large"]:
+		_silent_backup = false
+		return # کار پس‌زمینه بود؛ بار بعد دوباره
 	_status.text = tr(ERROR_KEYS.get(code, "ACCOUNT_ERR_GENERIC"))
 	if code == "bad_version" or code == "server_full" or code == "too_many_connections":
 		_set_online(false) # سرور اتصال را می‌بندد؛ پیام علت نباید با «آفلاین» جایگزین شود
@@ -166,7 +263,10 @@ func _on_recovery_pressed() -> void:
 func _on_recovery(code: String) -> void:
 	_code_edit.text = code
 	_recovery_panel.show()
-	_status.text = ""
+	_status.text = tr("ACCOUNT_AUTO_ON")
+	client.account.auto_backup = true # کدی که پیشرفت را برنگرداند به درد نمی‌خورد
+	client.account.save()
+	_auto_backup()
 
 
 func _copy_code() -> void:
@@ -204,29 +304,41 @@ func _on_recovered() -> void:
 	_recover_edit.text = ""
 	_recovery_panel.hide()
 	_code_edit.text = ""
-	_status.text = tr("ACCOUNT_RECOVERED")
 	_show_backup_time()
+	_bring_progress()
+
+
+## حساب عوض شده؛ حالا کارت‌ها، صندوق‌ها و بقیه‌ی پیشرفتش هم می‌آید.
+func _bring_progress() -> void:
+	_status.text = tr("ACCOUNT_BRINGING")
+	_restoring = client.send({"t": "restore"})
 
 
 # --- پشتیبان ابری ---
 
-## متن کامل فایل ذخیره‌ی فعلی (همان چیزی که SaveStore می‌نویسد).
-func current_blob() -> String:
-	var data: SaveData = PlayerData.load(save_path)
-	data.profile = data.player.to_dict()
-	return JSON.stringify(data.to_dict())
+## اگر پیشرفت عوض شده، بی‌صدا در ابر ذخیره می‌شود.
+func _auto_backup() -> void:
+	var blob: String = CloudSave.blob(save_path)
+	if CloudSave.due(client.account, blob):
+		_silent_backup = client.back_up(blob)
 
 
 func _on_backup_pressed() -> void:
-	var blob: String = current_blob()
-	if blob.to_utf8_buffer().size() > MAX_BLOB_BYTES:
+	var blob: String = CloudSave.blob(save_path)
+	if client.account.backup_hash == blob.md5_text():
+		_status.text = tr("ACCOUNT_BACKUP_DONE") # همین الان هم در ابر است
+		return
+	if blob.to_utf8_buffer().size() > CloudSave.MAX_BYTES:
 		_status.text = tr("ACCOUNT_ERR_TOO_BIG")
 		return
-	client.send({"t": "backup", "blob": blob})
+	_silent_backup = false
+	client.back_up(blob)
 
 
 func _on_backup_saved(_at: int) -> void:
-	_status.text = tr("ACCOUNT_BACKUP_DONE")
+	if not _silent_backup:
+		_status.text = tr("ACCOUNT_BACKUP_DONE")
+	_silent_backup = false
 	_show_backup_time()
 
 
@@ -235,6 +347,10 @@ func _on_restore_pressed() -> void:
 
 
 func _on_restore(blob: Variant, at: int) -> void:
+	if _restoring:
+		_restoring = false
+		_on_progress(blob)
+		return
 	if not blob is String:
 		_status.text = tr("ACCOUNT_NO_BACKUP")
 		return
@@ -242,30 +358,44 @@ func _on_restore(blob: Variant, at: int) -> void:
 	_ask(tr("ACCOUNT_RESTORE_CONFIRM_FMT") % format_time(at), _apply_restore)
 
 
-## متن پشتیبان را با همان مهاجرت و اعتبارسنجی SaveStore/PlayerData می‌خواند؛ null اگر معتبر نباشد.
-static func parse_backup(blob: String) -> SaveData:
-	var d: Variant = JSON.parse_string(blob)
-	if not d is Dictionary:
-		return null
-	var migrated: Dictionary = SaveStore.migrate(d)
-	if migrated.is_empty():
-		return null
-	var data: SaveData = SaveData.from_dict(migrated)
-	return data if PlayerData.profile_ok(data.profile) else null
-
-
-## فقط پشتیبان معتبر نوشته می‌شود؛ SaveStore.save نسخه‌ی فعلی را به «.bak» می‌برد.
-func _apply_restore() -> void:
-	var data: SaveData = parse_backup(_restore_blob)
-	if data == null:
-		_status.text = tr("ACCOUNT_ERR_RESTORE_BAD")
+## پیشرفتِ حسابِ بازیابی‌شده. اگر در ابر چیزی نباشد راستش را می‌گوییم و پیشرفت همین دستگاه از این پس مال این حساب است.
+func _on_progress(blob: Variant) -> void:
+	if not blob is String:
+		client.account.restore_pending = false
+		client.account.save()
+		_status.text = tr("ACCOUNT_RECOVERED_EMPTY")
+		_auto_backup()
 		return
-	if SaveStore.save(data, save_path) != OK:
-		_status.text = tr("ACCOUNT_ERR_RESTORE_WRITE")
+	_restore_blob = blob
+	var data: SaveData = _write_restore() # پشتیبانِ ناخوانا (نسخه‌ی تازه‌تر بازی) در ابر دست‌نخورده می‌ماند
+	if data == null:
+		return
+	var player: Profile = PlayerData.load(save_path).player
+	var chests: int = player.chests.slots.filter(func(c: Variant) -> bool: return c != null).size()
+	_status.text = tr("ACCOUNT_RECOVERED_FMT") % [Fa.digits(player.collection.cards.size()), Fa.digits(chests), Fa.digits(player.collection.coins)]
+
+
+func _apply_restore() -> void:
+	if _write_restore() == null:
 		return
 	_status.text = tr("ACCOUNT_RESTORE_DONE")
 	if leave_after_restore:
 		go_back()
+
+
+## فقط پشتیبان معتبر نوشته می‌شود؛ SaveStore.save نسخه‌ی فعلی را به «.bak» می‌برد. null = نشد (پیامش روی صفحه است).
+func _write_restore() -> SaveData:
+	var data: SaveData = CloudSave.parse(_restore_blob)
+	if data == null:
+		_status.text = tr("ACCOUNT_ERR_RESTORE_BAD")
+		return null
+	if SaveStore.save(data, save_path) != OK:
+		_status.text = tr("ACCOUNT_ERR_RESTORE_WRITE")
+		return null
+	client.account.restore_pending = false
+	client.account.backup_hash = CloudSave.blob(save_path).md5_text()
+	client.account.save()
+	return data
 
 
 # --- تأیید ---

@@ -11,6 +11,7 @@ uniform vec4 lift : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float sway = 0.0;
 uniform float clock = 0.0;
 uniform float fade_bottom = 0.0; // پایین لایه نرم محو می‌شود (نقاشی نیم‌تنه بی‌لبه‌ی بریده)
+uniform float halo = 0.0; // لبه‌ها گرد و نرم محو می‌شوند (یاد و خیال، نه عکسِ قاب‌دار)
 
 void fragment() {
 	vec2 uv = UV;
@@ -32,5 +33,6 @@ void fragment() {
 	c.rgb = c.rgb * grade.rgb + lift.rgb;
 	c.rgb = mix(c.rgb, ember.rgb * (0.9 + edge * 1.6), smoothstep(0.1, 0.9, edge));
 	c.a *= keep * (1.0 - fade_bottom * smoothstep(0.72, 1.0, UV.y));
+	c.a *= 1.0 - halo * smoothstep(0.5, 0.98, length((UV - 0.5) * 2.0));
 	COLOR = c * vec4(1.0, 1.0, 1.0, COLOR.a);
 }

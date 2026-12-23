@@ -38,7 +38,7 @@ func test_shipped_data_loads_without_errors() -> void:
 	var errs: Array[String] = db.load_all()
 	assert_array(errs).is_empty()
 	assert_int(db.cards.size()).is_equal(39)
-	assert_int(db.locations.size()).is_equal(9)
+	assert_int(db.locations.size()).is_equal(12)
 	assert_int(db.commanders.size()).is_equal(5)
 
 

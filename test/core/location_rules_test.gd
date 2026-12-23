@@ -137,7 +137,7 @@ func test_story_only_location_needs_explicit_pool() -> void:
 	cfg.db.load_all()
 	assert_bool((cfg.db.locations["white_div_cave"] as LocationDef).story_only).is_true()
 	assert_bool(RulesEngine._location_candidates(cfg).has("white_div_cave")).is_false()
-	assert_int(RulesEngine._location_candidates(cfg).size()).is_equal(8)
+	assert_int(RulesEngine._location_candidates(cfg).size()).is_equal(11)
 	cfg.location_pool = ["white_div_cave", "damavand", "arg_bam"]
 	assert_bool(RulesEngine._location_candidates(cfg).has("white_div_cave")).is_true()
 	cfg.decks = [BotSim.DECK.duplicate(), BotSim.DECK.duplicate()]

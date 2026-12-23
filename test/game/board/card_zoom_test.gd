@@ -18,7 +18,7 @@ func test_zoom_fills_fields_from_def() -> void:
 	zoom.show_def(def)
 	var panel: Node = zoom.get_node("Stack/Panel") # کارت درشت بالای پنل هم برچسب‌های هم‌نام دارد
 	assert_str((panel.find_child("NameLabel") as Label).text).is_equal("سهراب")
-	assert_str((panel.find_child("MetaLabel") as Label).text).is_equal("اسطوره · قهرمان · حماسی")
+	assert_str((panel.find_child("MetaLabel") as Label).text).is_equal("اسطوره · قهرمان\nدر دماوند +۲ · سه اسطوره در یک سنگر +۳")
 	assert_str((panel.find_child("CostLabel") as Label).text).is_equal("فرّ: ۴")
 	assert_str((panel.find_child("PowerLabel") as Label).text).is_equal("قدرت: ۷")
 	assert_str((panel.find_child("TextLabel") as Label).text).is_equal("متن کامل توانایی")

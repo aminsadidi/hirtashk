@@ -111,7 +111,7 @@ func test_bot_calls_rajaz_when_far_ahead() -> void:
 
 
 func test_preview_returns_three_pairs_and_reflects_pending() -> void:
-	var s: MatchSession = _session()
+	var s: MatchSession = _session(8) # سنگر اول این بذر به قدرتِ کارت دست نمی‌زند
 	var initial: Array = s.preview()
 	assert_int(initial.size()).is_equal(3)
 	assert_int(initial[0][0]).is_equal(0)

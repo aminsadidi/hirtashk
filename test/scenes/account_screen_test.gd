@@ -105,7 +105,7 @@ func test_recover_confirms_then_replaces_account() -> void:
 	_recv('{"t":"recovered","pid":"zzz999yyy888","secret":"11112222111122221111222211112222","profile":{"name":"پهلوان ۹۹۹۹","rating":1234,"wins":5,"losses":2,"draws":1}}')
 	assert_str(_label("NameLabel").text).contains("پهلوان ۹۹۹۹")
 	assert_str(_label("RatingLabel").text).contains("۱۲۳۴")
-	assert_str(_status()).is_equal(tr("ACCOUNT_RECOVERED"))
+	assert_str(_status()).is_equal(tr("ACCOUNT_BRINGING"))
 	assert_str(AccountStore.load_from(OnlineHelper.ACCOUNT_PATH).pid).is_equal("zzz999yyy888")
 
 
@@ -137,7 +137,7 @@ func test_backup_sends_full_save_and_shows_time() -> void:
 	var parsed: Variant = JSON.parse_string(msg["blob"])
 	assert_bool(parsed is Dictionary).is_true()
 	assert_int(int(parsed["version"])).is_equal(SaveData.VERSION)
-	assert_bool(AccountScreen.parse_backup(msg["blob"]) != null).is_true()
+	assert_bool(CloudSave.parse(msg["blob"]) != null).is_true()
 	_recv('{"t":"backup_ok","at":1700000000}')
 	assert_str(_status()).is_equal(tr("ACCOUNT_BACKUP_DONE"))
 	assert_str(_label("BackupLabel").text).contains("۲۰۲۳-۱۱-۱۵ ۰۱:۴۳")
@@ -217,3 +217,115 @@ func test_old_version_message_is_not_replaced_by_offline() -> void:
 	_client._process(1.0)
 	assert_str(_status()).is_equal(tr("ACCOUNT_ERR_VERSION"))
 	assert_bool(_screen.online).is_false()
+
+
+const RECOVERED: String = '{"t":"recovered","pid":"zzz999yyy888","secret":"11112222111122221111222211112222","profile":{"name":"کاوه","named":true,"rating":1234,"wins":5,"losses":2,"draws":1}}'
+
+
+func _recover() -> void:
+	(_screen.find_child("RecoverEdit", true, false) as LineEdit).text = "ABCD-EFGH-JKMN"
+	_button("RecoverEnterButton").pressed.emit()
+	_confirm_yes()
+	_recv(RECOVERED)
+
+
+func test_recovering_brings_chests_and_cards_back_without_another_question() -> void:
+	_open()
+	var old: SaveData = PlayerData.load(SAVE)
+	old.player.collection.coins = 4321
+	old.player.chests.slots[1] = {"type": "pack_s", "state": "locked", "ready_at": 0}
+	old.player.chests.slots[2] = {"type": "pack_s", "state": "locked", "ready_at": 0}
+	old.story_khan = 9
+	old.profile = old.player.to_dict()
+	_recover()
+	assert_str(_fake.last("restore")["t"]).is_equal("restore")
+	assert_dict(_fake.last("backup")).is_empty() # تا پیشرفت نیامده چیزی روی پشتیبان نوشته نمی‌شود
+	_recv(JSON.stringify({"t": "restore_data", "blob": JSON.stringify(old.to_dict()), "at": 1700000000}))
+	assert_bool((_screen.find_child("ConfirmOverlay", true, false) as Control).visible).is_false()
+	var now: SaveData = PlayerData.load(SAVE)
+	assert_int(now.player.collection.coins).is_equal(4321)
+	assert_str(now.player.chests.slots[2]["type"]).is_equal("pack_s")
+	assert_int(now.story_khan).is_equal(9)
+	assert_str(_status()).contains("۴۳۲۱")
+	assert_bool(AccountStore.load_from(OnlineHelper.ACCOUNT_PATH).restore_pending).is_false()
+
+
+func test_recovering_an_account_without_cloud_save_says_so_and_starts_saving() -> void:
+	_open()
+	_recover()
+	_recv('{"t":"restore_data","blob":null}')
+	assert_str(_status()).is_equal(tr("ACCOUNT_RECOVERED_EMPTY"))
+	assert_dict(_fake.last("backup")).is_not_empty()
+
+
+func test_interrupted_recovery_continues_next_time_and_never_overwrites_the_cloud() -> void:
+	OnlineHelper.set_account({"pid": "abc123def456", "secret": "aa", "auto_backup": true, "restore_pending": true})
+	_open()
+	assert_dict(_fake.last("backup")).is_empty()
+	assert_str(_fake.last("restore")["t"]).is_equal("restore")
+	_recv(JSON.stringify({"t": "restore_data", "blob": '{"version":99,"profile":{}}', "at": 5})) # از نسخه‌ی تازه‌تر بازی
+	assert_str(_status()).is_equal(tr("ACCOUNT_ERR_RESTORE_BAD"))
+	assert_dict(_fake.last("backup")).is_empty()
+	assert_bool(AccountStore.load_from(OnlineHelper.ACCOUNT_PATH).restore_pending).is_true()
+
+
+func test_getting_the_code_saves_progress_at_once() -> void:
+	OnlineHelper.set_account({"pid": "abc123def456", "secret": "aa"})
+	_open()
+	assert_dict(_fake.last("backup")).is_empty()
+	_button("RecoveryButton").pressed.emit()
+	_recv('{"t":"recovery","code":"ABCD-EFGH-JKMN"}')
+	assert_object(CloudSave.parse(_fake.last("backup")["blob"])).is_not_null()
+	_recv('{"t":"backup_ok","at":1700000000}')
+	assert_str(_status()).is_equal(tr("ACCOUNT_AUTO_ON"))
+	var stored: AccountStore = AccountStore.load_from(OnlineHelper.ACCOUNT_PATH)
+	assert_bool(CloudSave.due(stored, CloudSave.blob(SAVE))).is_false() # همان پیشرفت دوباره فرستاده نمی‌شود
+	var data: SaveData = PlayerData.load(SAVE)
+	data.player.collection.coins += 1
+	PlayerData.save(data, SAVE)
+	assert_bool(CloudSave.due(stored, CloudSave.blob(SAVE))).is_true()
+
+
+func test_choosing_a_name() -> void:
+	_open()
+	assert_str(_button("NameButton").text).is_equal(tr("ACCOUNT_NAME_PICK"))
+	_button("NameButton").pressed.emit()
+	var edit: LineEdit = _screen.find_child("NameEdit", true, false)
+	edit.text = " آ "
+	_button("NameEnterButton").pressed.emit()
+	assert_dict(_fake.last("set_name")).is_empty()
+	assert_str(_status()).is_equal(tr("ACCOUNT_ERR_BAD_NAME"))
+	edit.text = "کاوه"
+	_button("NameEnterButton").pressed.emit()
+	assert_str(_fake.last("set_name")["name"]).is_equal("کاوه")
+	_recv('{"t":"error","code":"name_taken","msg":"x"}')
+	assert_str(_status()).is_equal(tr("ACCOUNT_ERR_NAME_TAKEN"))
+	_recv('{"t":"name_ok","profile":{"pid":"abc123def456","name":"کاوه","named":true,"rating":1040,"wins":3,"losses":2,"draws":1}}')
+	assert_str(_label("NameLabel").text).contains("کاوه")
+	assert_str(_button("NameButton").text).is_equal(tr("ACCOUNT_NAME_CHANGE"))
+	assert_str(_status()).is_equal(tr("ACCOUNT_NAME_DONE_GET_CODE"))
+
+
+func test_mail_link_carries_the_code_and_no_address() -> void:
+	var link: String = AccountScreen.mail_link("ABCD-EFGH-JKMN")
+	assert_str(link).starts_with("mailto:?subject=").contains("ABCD-EFGH-JKMN")
+
+
+func test_quiet_cloud_save_sends_once_and_goes_away() -> void:
+	OnlineHelper.set_account({"pid": "abc123def456", "secret": "aa", "auto_backup": true})
+	PlayerData.save(PlayerData.load(SAVE), SAVE)
+	_client = OnlineClient.new()
+	_client.transport = _fake
+	_client.url = "ws://test"
+	_client.device_path = "user://online_test_device"
+	_client.account_path = OnlineHelper.ACCOUNT_PATH
+	var sync: CloudSave = CloudSave.new()
+	sync.client = _client
+	sync.save_path = SAVE
+	add_child(sync)
+	_client._process(0.1)
+	_recv(WELCOME)
+	assert_object(CloudSave.parse(_fake.last("backup")["blob"])).is_not_null()
+	_recv('{"t":"backup_ok","at":1700000000}')
+	assert_bool(sync.is_queued_for_deletion()).is_true()
+	assert_bool(CloudSave.due(AccountStore.load_from(OnlineHelper.ACCOUNT_PATH), CloudSave.blob(SAVE))).is_false()

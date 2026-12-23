@@ -53,8 +53,7 @@ func _ready() -> void:
 ## فیلدها را از تعریف کارت پر می‌کند.
 func show_def(def: CardDef, level: int = 1) -> void:
 	_name_label.text = def.name_fa
-	_meta_label.text = " · ".join([
-		tr(CardLook.ERA_KEYS.get(def.era, "")), tr(CardLook.KIND_KEYS.get(def.kind, "")), tr(CardLook.RARITY_KEYS.get(def.rarity, ""))])
+	_meta_label.text = "%s · %s\n%s" % [tr(CardLook.ERA_KEYS.get(def.era, "")), tr(CardLook.KIND_KEYS.get(def.kind, "")), CardLook.home_text(def)]
 	_cost_label.text = tr("BOARD_FARR_ONE") % Fa.digits(def.cost)
 	_power_label.text = tr("CARD_POWER_FMT") % Fa.digits(def.power)
 	AbilityTag.show(AbilityTag.make_before(_text_label), _text_label, def.text_fa)
