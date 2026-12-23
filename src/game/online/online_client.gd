@@ -34,6 +34,8 @@ signal backup_saved(at: int)
 signal name_changed
 ## پاسخ restore؛ blob = null یعنی پشتیبانی نیست.
 signal restore_received(blob: Variant, at: int)
+## حساب با نام و رمز ساخته شد یا رمزش عوض شد؛ code کد تازه‌ی «عکس کلید» است.
+signal account_ready(code: String)
 ## نشانی صفحه‌ی گوگل که باید در مرورگر باز شود.
 signal google_url_received(url: String)
 ## حساب گوگل به این حساب وصل یا از آن جدا شد (account.profile["google"]).
@@ -189,10 +191,21 @@ func _process(delta: float) -> void:
 		WebSocketPeer.STATE_OPEN:
 			_on_open(delta)
 		WebSocketPeer.STATE_CLOSED:
-			_dropped()
+			_read_last()
+			if phase != Phase.IDLE:
+				_dropped()
 		_:
 			if _attempt > CONNECT_SECONDS:
 				_dropped()
+
+
+## سرور گاهی علت را می‌گوید و همان‌جا قطع می‌کند (مثلاً signed_out)؛ آن پیام هنوز در صف است.
+func _read_last() -> void:
+	for _i: int in MAX_PER_FRAME:
+		var text: Variant = transport.next_text()
+		if text == null or phase == Phase.IDLE:
+			return
+		handle_text(String(text))
 
 
 func _on_open(delta: float) -> void:
@@ -304,6 +317,11 @@ func handle_text(text: String) -> void:
 		"name_ok":
 			_store_profile(msg)
 			name_changed.emit()
+		"account_ok":
+			_store_profile(msg) # با رمز تازه، secret تازه هم می‌آید
+			account.auto_backup = true
+			account.save()
+			account_ready.emit(str(msg.get("code", "")))
 		"google_url":
 			google_url_received.emit(str(msg.get("url", "")))
 		"google_ok":

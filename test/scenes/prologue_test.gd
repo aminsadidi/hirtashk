@@ -112,3 +112,17 @@ func test_light_effects_have_no_particles_or_shake() -> void:
 func test_every_commander_has_a_portrait() -> void:
 	for id: String in PlayerData.content().commanders:
 		assert_bool(ResourceLoader.exists(CommanderMedallion.PORTRAIT_DIR + id + ".webp")).is_true()
+
+
+## کسی که بازی را دوباره نصب کرده، همان اول راه ورود دارد؛ بعد از چند خط جایش خالی می‌شود.
+func test_have_account_button_only_at_the_start_of_a_first_run() -> void:
+	var path: String = "user://prologue_account_test.json"
+	DirAccess.remove_absolute(path)
+	var p: Control = auto_free((load("res://scenes/prologue/prologue.tscn") as PackedScene).instantiate())
+	p.set("save_path", path)
+	add_child(p)
+	var b: Button = p.find_child("HaveAccountButton", true, false)
+	assert_bool(b.visible).is_true()
+	p.call("_go_to", p.get("ACCOUNT_LINES"))
+	p.call("_show", p.get("time"))
+	assert_bool(b.visible).is_false()

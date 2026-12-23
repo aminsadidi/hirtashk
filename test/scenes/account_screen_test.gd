@@ -412,3 +412,97 @@ func test_google_return_reads_only_our_link() -> void:
 
 func test_android_manifest_has_the_way_back() -> void:
 	assert_str(AndroidReturnExport.ALIAS).contains('android:scheme="hirtashk"').contains("com.godot.game.GodotApp")
+
+
+const ACCOUNT_OK: String = '{"t":"account_ok","code":"ABCD-EFGH-JKMN","profile":{"pid":"abc123def456","name":"کاوه","named":true,"account":true,"rating":1040,"wins":3,"losses":2,"draws":1}}'
+
+
+func _edit(n: String) -> LineEdit:
+	return _screen.find_child(n, true, false) as LineEdit
+
+
+func _fill(first: String, password: String) -> void:
+	_edit("AccountFirstEdit").text = first
+	_edit("AccountPassEdit").text = password
+	_button("AccountFormEnter").pressed.emit()
+
+
+func test_signup_sends_a_key_never_the_password_and_gives_the_picture() -> void:
+	OnlineHelper.set_account({"pid": "abc123def456", "secret": "aa"})
+	_open()
+	_button("SignupButton").pressed.emit()
+	assert_bool(_edit("AccountPassEdit").secret).is_true()
+	_fill("کاوه", "12345678")
+	assert_str(_status()).is_equal(tr("ACCOUNT_ERR_PASS_MIX"))
+	assert_dict(_fake.last("signup")).is_empty()
+	_fill("کاوه", "blue-horse-7")
+	await await_millis(1500)
+	assert_str(_fake.last("signup")["key"]).is_equal(PassKey.make("blue-horse-7"))
+	assert_str(JSON.stringify(_fake.last("signup"))).not_contains("blue-horse-7")
+	_recv(ACCOUNT_OK)
+	var card: KeyCard = _screen.find_child("KeyCard", true, false)
+	assert_object(card).is_not_null()
+	assert_object(CloudSave.parse(_fake.last("backup")["blob"])).is_not_null()
+	assert_str(_edit("AccountPassEdit").text).is_empty()
+	assert_bool(_button("SignupButton").visible).is_false()
+	assert_bool(_button("KeyButton").visible).is_true()
+	_screen.go_back() # برگشت اندروید اول عکس را می‌بندد
+	assert_bool(card.is_queued_for_deletion()).is_true()
+	assert_bool(FileAccess.get_file_as_string(OnlineHelper.ACCOUNT_PATH).contains("blue-horse-7")).is_false()
+
+
+func test_login_asks_then_brings_progress() -> void:
+	OnlineHelper.set_account({"pid": "abc123def456", "secret": "aa"})
+	_open()
+	_button("LoginButton").pressed.emit()
+	_fill("کاوه", "blue-horse-7")
+	assert_dict(_fake.last("login")).is_empty()
+	_confirm_yes()
+	await await_millis(1500)
+	assert_str(_fake.last("login")["name"]).is_equal("کاوه")
+	_recv('{"t":"error","code":"bad_login","msg":"x"}')
+	assert_str(_status()).is_equal(tr("ACCOUNT_ERR_LOGIN"))
+	assert_bool(_button("AccountFormEnter").disabled).is_false()
+	_recv(RECOVERED)
+	assert_str(_fake.last("restore")["t"]).is_equal("restore")
+
+
+func test_forgotten_password_code_then_new_password_without_the_old_one() -> void:
+	_open()
+	_button("LoginButton").pressed.emit()
+	_button("ForgotButton").pressed.emit()
+	assert_bool((_screen.find_child("RecoverPanel", true, false) as Control).visible).is_true()
+	_edit("RecoverEdit").text = "ABCD-EFGH-JKMN"
+	_button("RecoverEnterButton").pressed.emit()
+	_confirm_yes()
+	_recv(RECOVERED.replace('"named":true', '"named":true,"account":true'))
+	_recv(JSON.stringify({"t": "restore_data", "blob": CloudSave.blob(SAVE), "at": 5}))
+	assert_bool(_edit("AccountPassEdit").is_visible_in_tree()).is_true()
+	assert_bool(_edit("AccountFirstEdit").visible).is_false()
+	_fill("", "green-river-8")
+	await await_millis(1500)
+	assert_bool(_fake.last("set_password").has("old")).is_false()
+	assert_str(_fake.last("set_password")["key"]).has_length(64)
+
+
+func test_opened_elsewhere_is_said_plainly() -> void:
+	_open()
+	_recv('{"t":"error","code":"signed_out","msg":"x"}')
+	_screen._go_offline()
+	assert_str(_status()).is_equal(tr("ACCOUNT_ERR_SIGNED_OUT"))
+
+
+func test_account_offer_comes_after_wins_and_not_every_day() -> void:
+	if OnlineClient.server_url().is_empty():
+		return
+	var settings: SettingsStore = SettingsStore.new()
+	var account: AccountStore = AccountStore.new()
+	var data: SaveData = SaveData.new()
+	assert_bool(AccountOffer.due(settings, account, data, 100)).is_false()
+	data.wins = AccountOffer.WINS
+	assert_bool(AccountOffer.due(settings, account, data, 100)).is_true()
+	settings.account_asked_day = 100
+	assert_bool(AccountOffer.due(settings, account, data, 101)).is_false()
+	assert_bool(AccountOffer.due(settings, account, data, 103)).is_true()
+	account.profile = {"account": true}
+	assert_bool(AccountOffer.due(settings, account, data, 103)).is_false()

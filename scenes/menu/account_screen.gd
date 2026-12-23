@@ -11,6 +11,7 @@ const NAME_MAX: int = 16
 const ERROR_KEYS: Dictionary = {
 	"bad_code": "ACCOUNT_ERR_BAD_CODE", "rate_limited": "ACCOUNT_ERR_LIMIT", "too_large": "ACCOUNT_ERR_TOO_BIG",
 	"bad_version": "ACCOUNT_ERR_VERSION", "too_many_connections": "ACCOUNT_ERR_LIMIT", "server_full": "ACCOUNT_ERR_FULL",
+	"bad_login": "ACCOUNT_ERR_LOGIN", "login_wait": "ACCOUNT_ERR_LOGIN_WAIT", "has_password": "ACCOUNT_ERR_HAS_PASSWORD", "signed_out": "ACCOUNT_ERR_SIGNED_OUT",
 	"bad_google_code": "ACCOUNT_ERR_GOOGLE_CODE", "google_off": "ACCOUNT_ERR_GOOGLE_OFF", "google_other": "ACCOUNT_ERR_GOOGLE_OTHER",
 	"bad_name": "ACCOUNT_ERR_BAD_NAME", "name_taken": "ACCOUNT_ERR_NAME_TAKEN", "name_wait": "ACCOUNT_ERR_NAME_WAIT",
 }
@@ -34,6 +35,24 @@ var _name_panel: PanelContainer
 var _name_edit: LineEdit
 var _name_enter: Button
 var _mail_button: Button
+## ساخت حساب و ورود با نام و رمز، یا عوض کردن رمز، همه در یک فرم کوچک.
+enum Form { NONE, SIGNUP, LOGIN, CHANGE }
+var _form: Form = Form.NONE
+var _signup_button: Button
+var _login_button: Button
+var _key_button: Button
+var _change_button: Button
+var _more_button: Button
+var _form_panel: PanelContainer
+var _form_hint: Label
+var _form_first: LineEdit
+var _form_pass: LineEdit
+var _form_enter: Button
+var _form_forgot: Button
+var _more: Array[Control] = []
+var _key_card: KeyCard
+## همین حالا با کد وارد شده؛ برای گذاشتن رمز تازه، رمز قبلی لازم نیست.
+var _by_code: bool = false
 var _google_button: Button
 var _google_panel: PanelContainer
 var _google_edit: LineEdit
@@ -72,6 +91,7 @@ func _ready() -> void:
 	_add_name_form()
 	_add_mail_button()
 	_add_google_form()
+	_add_account_form()
 	_recovery_button.pressed.connect(_on_recovery_pressed)
 	_copy_button.pressed.connect(_copy_code)
 	_recover_button.pressed.connect(_toggle_recover)
@@ -82,7 +102,7 @@ func _ready() -> void:
 	_back_button.pressed.connect(go_back)
 	_confirm_yes.pressed.connect(_on_confirm_yes)
 	_confirm_no.pressed.connect(_overlay.hide)
-	for button: Button in [_recovery_button, _copy_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _back_button, _confirm_yes, _confirm_no, _name_button, _name_enter, _mail_button, _google_button, _google_enter]:
+	for button: Button in [_recovery_button, _copy_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _back_button, _confirm_yes, _confirm_no, _name_button, _name_enter, _mail_button, _google_button, _google_enter, _signup_button, _login_button, _key_button, _change_button, _more_button, _form_enter, _form_forgot]:
 		UiMotion.add_press_bounce(button)
 	if client == null:
 		client = OnlineClient.new()
@@ -91,6 +111,7 @@ func _ready() -> void:
 	client.welcomed.connect(_on_welcomed)
 	client.profile_updated.connect(_show_profile)
 	client.name_changed.connect(_on_name_changed)
+	client.account_ready.connect(_show_key_card)
 	client.google_url_received.connect(_on_google_url)
 	client.google_changed.connect(_on_google_changed)
 	client.google_account_found.connect(_on_google_account)
@@ -214,13 +235,13 @@ static func mail_link(code: String) -> String:
 
 func _set_online(value: bool) -> void:
 	online = value
-	for button: Button in [_recovery_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _name_button, _name_enter, _google_button, _google_enter]:
+	for button: Button in [_recovery_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _name_button, _name_enter, _google_button, _google_enter, _signup_button, _login_button, _key_button, _change_button, _form_enter]:
 		button.disabled = not value
 
 
 func _go_offline() -> void:
 	_set_online(false)
-	if _status.text not in [tr("ACCOUNT_ERR_VERSION"), tr("ACCOUNT_ERR_FULL")]:
+	if _status.text not in [tr("ACCOUNT_ERR_VERSION"), tr("ACCOUNT_ERR_FULL"), tr("ACCOUNT_ERR_SIGNED_OUT")]:
 		_status.text = tr("ACCOUNT_OFFLINE")
 
 
@@ -250,6 +271,12 @@ func _show_profile() -> void:
 		_google_button.text = tr("ACCOUNT_GOOGLE_ON" if p.get("google", false) else "ACCOUNT_GOOGLE")
 		_name_button.text = tr("ACCOUNT_NAME_CHANGE" if p.get("named", false) else "ACCOUNT_NAME_PICK")
 		_record.text = tr("ACCOUNT_RECORD_FMT") % [Fa.digits(p["wins"]), Fa.digits(p["losses"]), Fa.digits(p["draws"])]
+	var mine: bool = p.get("account", false)
+	_signup_button.visible = not mine
+	_login_button.visible = not mine
+	_key_button.visible = mine
+	_change_button.visible = mine
+	_name_button.visible = mine
 	_rating.visible = not p.is_empty()
 	_record.visible = not p.is_empty()
 
@@ -266,12 +293,181 @@ static func format_time(unix: int) -> String:
 
 
 func _on_error(code: String, _text: String) -> void:
+	_form_enter.disabled = not online
+	if code == "bad_code":
+		_by_code = false
 	if _silent_backup and code in ["rate_limited", "too_large"]:
 		_silent_backup = false
 		return # کار پس‌زمینه بود؛ بار بعد دوباره
 	_status.text = tr(ERROR_KEYS.get(code, "ACCOUNT_ERR_GENERIC"))
-	if code == "bad_version" or code == "server_full" or code == "too_many_connections":
+	if code == "signed_out" or code == "bad_version" or code == "server_full" or code == "too_many_connections":
 		_set_online(false) # سرور اتصال را می‌بندد؛ پیام علت نباید با «آفلاین» جایگزین شود
+
+
+# --- نام کاربری و رمز عبور ---
+
+func _add_account_form() -> void:
+	_signup_button = _row_button("SignupButton", "ACCOUNT_SIGNUP", _open_form.bind(Form.SIGNUP))
+	_signup_button.theme_type_variation = &"PrimaryButton"
+	_login_button = _row_button("LoginButton", "ACCOUNT_LOGIN", _open_form.bind(Form.LOGIN))
+	_key_button = _row_button("KeyButton", "ACCOUNT_KEY_PICTURE", _on_recovery_pressed)
+	_change_button = _row_button("ChangePassButton", "ACCOUNT_CHANGE_PASS", _open_form.bind(Form.CHANGE))
+	_form_panel = PanelContainer.new()
+	_form_panel.name = "AccountForm"
+	_form_panel.visible = false
+	_form_panel.add_theme_stylebox_override("panel", _recover_panel.get_theme_stylebox("panel"))
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	_form_panel.add_child(box)
+	_form_hint = Label.new()
+	_form_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_form_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_form_hint.add_theme_font_size_override("font_size", 26)
+	box.add_child(_form_hint)
+	_form_first = _form_edit("AccountFirstEdit", box)
+	_form_pass = _form_edit("AccountPassEdit", box)
+	_form_pass.text_submitted.connect(func(_t: String) -> void: _on_form_enter())
+	var peek: Button = Button.new()
+	peek.name = "PeekPass"
+	peek.toggle_mode = true
+	peek.theme_type_variation = &"SmallButton"
+	peek.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	peek.custom_minimum_size = Vector2(280, 56)
+	peek.add_theme_font_size_override("font_size", 26)
+	peek.text = "ACCOUNT_PASS_PEEK"
+	peek.toggled.connect(func(on: bool) -> void:
+		peek.text = "ACCOUNT_PASS_HIDE" if on else "ACCOUNT_PASS_PEEK"
+		_form_pass.secret = not on
+		_form_first.secret = _form == Form.CHANGE and not on)
+	box.add_child(peek)
+	_form_enter = Button.new()
+	_form_enter.name = "AccountFormEnter"
+	_form_enter.theme_type_variation = &"PrimaryButton"
+	_form_enter.custom_minimum_size = _recover_enter.custom_minimum_size
+	_form_enter.pressed.connect(_on_form_enter)
+	box.add_child(_form_enter)
+	_form_forgot = Button.new()
+	_form_forgot.name = "ForgotButton"
+	_form_forgot.text = "ACCOUNT_FORGOT"
+	_form_forgot.theme_type_variation = &"GhostButton"
+	_form_forgot.pressed.connect(func() -> void:
+		_open_form(Form.NONE)
+		_recover_panel.show()
+		_recover_edit.grab_focus())
+	box.add_child(_form_forgot)
+	_more_button = _row_button("MoreButton", "ACCOUNT_MORE", _toggle_more)
+	_more_button.theme_type_variation = &"GhostButton"
+	var body: Control = _recovery_button.get_parent()
+	body.add_child(_form_panel)
+	var at: int = _status.get_index() + 1
+	for node: Control in [_signup_button, _login_button, _form_panel, _recover_panel, _google_button, _google_panel, _key_button, _change_button, _leaderboard_button, _more_button]:
+		body.move_child(node, at if node.get_index() >= at else at - 1)
+		at = node.get_index() + 1
+	_more = [_recovery_button, _recover_button, _backup_button, _backup_label, _restore_button]
+	for node: Control in _more:
+		node.visible = false
+
+
+func _row_button(node_name: String, key: String, action: Callable) -> Button:
+	var b: Button = Button.new()
+	b.name = node_name
+	b.text = key
+	b.custom_minimum_size = _recovery_button.custom_minimum_size
+	b.add_theme_font_size_override("font_size", _recovery_button.get_theme_font_size("font_size"))
+	b.pressed.connect(action)
+	_recovery_button.get_parent().add_child(b)
+	return b
+
+
+func _form_edit(node_name: String, box: VBoxContainer) -> LineEdit:
+	var e: LineEdit = LineEdit.new()
+	e.name = node_name
+	e.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	e.custom_minimum_size = _recover_edit.custom_minimum_size
+	e.max_length = PassKey.MAX_LENGTH
+	box.add_child(e)
+	return e
+
+
+func _toggle_more() -> void:
+	var on: bool = not _more[0].visible
+	for node: Control in _more:
+		node.visible = on
+
+
+## همان فرم دوباره = بسته شود.
+func _open_form(which: Form) -> void:
+	if which == _form:
+		which = Form.NONE
+	_form = which
+	_form_panel.visible = which != Form.NONE
+	_form_first.text = ""
+	_form_pass.text = ""
+	if which == Form.NONE:
+		return
+	_recover_panel.hide()
+	var change: bool = which == Form.CHANGE
+	(_form_panel.find_child("PeekPass", true, false) as Button).button_pressed = false
+	_form_first.secret = change
+	_form_first.max_length = PassKey.MAX_LENGTH if change else NAME_MAX
+	_form_first.visible = not (change and _by_code)
+	_form_pass.secret = true
+	_form_first.placeholder_text = tr("ACCOUNT_OLD_PASS" if change else "ACCOUNT_USERNAME")
+	_form_pass.placeholder_text = tr("ACCOUNT_NEW_PASS" if change else "ACCOUNT_PASSWORD")
+	_form_hint.text = tr({Form.SIGNUP: "ACCOUNT_SIGNUP_HINT", Form.LOGIN: "ACCOUNT_LOGIN_HINT", Form.CHANGE: "ACCOUNT_CHANGE_HINT"}[which])
+	_form_enter.text = tr({Form.SIGNUP: "ACCOUNT_SIGNUP", Form.LOGIN: "ACCOUNT_RECOVER_ENTER", Form.CHANGE: "ACCOUNT_CHANGE_PASS"}[which])
+	_form_forgot.visible = which == Form.LOGIN
+	if which == Form.SIGNUP and client.account.profile.get("named", false):
+		_form_first.text = client.account.profile["name"]
+
+
+func _on_form_enter() -> void:
+	var first: String = _form_first.text.strip_edges()
+	var password: String = _form_pass.text
+	if _form != Form.CHANGE and first.length() < 3:
+		_status.text = tr("ACCOUNT_ERR_BAD_NAME")
+		return
+	if _form == Form.LOGIN:
+		if PassKey.clean(password).length() < PassKey.MIN_LENGTH:
+			_status.text = tr("ACCOUNT_ERR_LOGIN")
+			return
+		_ask(tr("ACCOUNT_RECOVER_CONFIRM"), func() -> void: _send_key({"t": "login", "name": first}, password))
+		return
+	var weak: String = PassKey.weakness(password, first if _form == Form.SIGNUP else String(client.account.profile.get("name", "")))
+	if not weak.is_empty():
+		_status.text = tr(weak)
+		return
+	if _form == Form.SIGNUP:
+		_send_key({"t": "signup", "name": first}, password)
+	else:
+		_send_key({"t": "set_password"}, password, first)
+
+
+## ساختن کلید کمی طول می‌کشد؛ اول پیام دیده می‌شود.
+func _send_key(msg: Dictionary, password: String, old: String = "") -> void:
+	_status.text = tr("ACCOUNT_WORKING")
+	_form_enter.disabled = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	msg["key"] = PassKey.make(password)
+	if not old.is_empty():
+		msg["old"] = PassKey.make(old)
+	if not client.send(msg):
+		_go_offline()
+
+
+## حساب آماده است: عکس کلید برای نگه‌داشتن در گالری، و ذخیره‌ی فوری پیشرفت.
+func _show_key_card(code: String) -> void:
+	_by_code = false
+	_form_enter.disabled = not online
+	_open_form(Form.NONE)
+	_show_profile()
+	_status.text = tr("ACCOUNT_SAFE")
+	_auto_backup()
+	if is_instance_valid(_key_card):
+		_key_card.queue_free()
+	_key_card = KeyCard.make(String(client.account.profile.get("name", "")), code)
+	add_child(_key_card)
 
 
 # --- ورود با گوگل ---
@@ -394,6 +590,9 @@ func _on_recovery_pressed() -> void:
 
 
 func _on_recovery(code: String) -> void:
+	if client.account.profile.get("account", false):
+		_show_key_card(code)
+		return
 	_code_edit.text = code
 	_recovery_panel.show()
 	_status.text = tr("ACCOUNT_AUTO_ON")
@@ -429,11 +628,14 @@ func _on_recover_enter() -> void:
 	if code.length() != CODE_LENGTH:
 		_status.text = tr("ACCOUNT_ERR_BAD_CODE")
 		return
-	_ask(tr("ACCOUNT_RECOVER_CONFIRM"), func() -> void: client.send({"t": "recover", "code": code}))
+	_ask(tr("ACCOUNT_RECOVER_CONFIRM"), func() -> void:
+		_by_code = true
+		client.send({"t": "recover", "code": code}))
 
 
 func _on_recovered() -> void:
 	_recover_panel.hide()
+	_open_form(Form.NONE)
 	_recover_edit.text = ""
 	_recovery_panel.hide()
 	_code_edit.text = ""
@@ -506,6 +708,9 @@ func _on_progress(blob: Variant) -> void:
 	var player: Profile = PlayerData.load(save_path).player
 	var chests: int = player.chests.slots.filter(func(c: Variant) -> bool: return c != null).size()
 	_status.text = tr("ACCOUNT_RECOVERED_FMT") % [Fa.digits(player.collection.cards.size()), Fa.digits(chests), Fa.digits(player.collection.coins)]
+	if _by_code and client.account.profile.get("account", false):
+		_open_form(Form.CHANGE)
+		_form_hint.text = tr("ACCOUNT_NEW_PASS_HINT")
 
 
 func _apply_restore() -> void:
@@ -558,5 +763,8 @@ func _leave() -> void:
 
 
 func go_back() -> void:
+	if is_instance_valid(_key_card) and not _key_card.is_queued_for_deletion():
+		_key_card.close()
+		return
 	_leave()
 	super.go_back()

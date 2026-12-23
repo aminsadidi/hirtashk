@@ -281,7 +281,7 @@ ACCOUNT_RECOVERY_WARNING,هر کسی این کد را داشته باشد صاح
 ACCOUNT_COPY,کپی
 ACCOUNT_COPIED,کد کپی شد
 ACCOUNT_RECOVER_BUTTON,بازگرداندن حساب با کد
-ACCOUNT_RECOVER_HINT,کد بازیابی را وارد کن (خط تیره و حروف کوچک اشکالی ندارد)
+ACCOUNT_RECOVER_HINT,کد روی عکس کلید یا کد بازیابی را بنویس
 ACCOUNT_RECOVER_ENTER,ورود
 ACCOUNT_RECOVER_CONFIRM,نام، کارت‌ها، صندوق‌ها و سکه‌های آن حساب جای پیشرفتِ این دستگاه می‌نشیند. ادامه می‌دهی؟
 ACCOUNT_BRINGING,حساب پیدا شد؛ در حال آوردن کارت‌ها و صندوق‌ها…
@@ -300,6 +300,45 @@ ACCOUNT_ERR_NAME_WAIT,نام را روزی یک بار می‌شود عوض کر
 ACCOUNT_MAIL,فرستادن کد به ایمیل خودم
 ACCOUNT_MAIL_SUBJECT,کد بازیابی هیرتاشک
 ACCOUNT_MAIL_BODY_FMT,کد بازیابی حساب من در بازی هیرتاشک: %s
+ACCOUNT_SIGNUP,ساختن حساب کاربری
+ACCOUNT_LOGIN,ورود به حساب
+ACCOUNT_KEY_PICTURE,عکس کلید حساب
+ACCOUNT_CHANGE_PASS,تغییر رمز عبور
+ACCOUNT_MORE,گزینه‌های بیشتر
+ACCOUNT_USERNAME,نام کاربری
+ACCOUNT_PASSWORD,رمز عبور
+ACCOUNT_OLD_PASS,رمز فعلی
+ACCOUNT_NEW_PASS,رمز تازه
+ACCOUNT_PASS_PEEK,رمز را نشان بده
+ACCOUNT_PASS_HIDE,رمز را پنهان کن
+ACCOUNT_FORGOT,رمزم یادم نیست؛ عکس کلید دارم
+ACCOUNT_SIGNUP_HINT,نام کاربری را همه می‌بینند. رمز: دست‌کم ۸ نویسه، حرف و عدد با هم. رمز ایمیل یا بانکت را اینجا نزن.
+ACCOUNT_LOGIN_HINT,نام کاربری و رمزت را بنویس تا کارت‌ها، سکه‌ها و گوهرهایت برگردد.
+ACCOUNT_CHANGE_HINT,با رمز تازه، گوشی‌های دیگر از حساب بیرون می‌روند و عکس کلید تازه می‌گیری.
+ACCOUNT_NEW_PASS_HINT,حسابت برگشت. حالا یک رمز تازه بگذار.
+ACCOUNT_WORKING,یک لحظه…
+ACCOUNT_SAFE,حسابت امن است؛ پیشرفتت خودش ذخیره می‌شود
+ACCOUNT_ERR_PASS_SHORT,رمز باید ۸ نویسه یا بیشتر باشد
+ACCOUNT_ERR_PASS_MIX,در رمز، حرف و عدد را با هم به کار ببر
+ACCOUNT_ERR_PASS_EASY,این رمز را راحت می‌شود حدس زد؛ یکی دیگر بنویس
+ACCOUNT_ERR_LOGIN,نام کاربری یا رمز درست نیست
+ACCOUNT_ERR_LOGIN_WAIT,چند بار رمز اشتباه زده شد. کمی بعد دوباره امتحان کن یا با عکس کلید وارد شو.
+ACCOUNT_ERR_HAS_PASSWORD,این حساب از قبل رمز دارد
+ACCOUNT_ERR_SIGNED_OUT,این حساب روی گوشی دیگری باز شد
+KEYCARD_TITLE,کلید حساب هیرتاشک
+KEYCARD_CODE,کد ورود بدون رمز
+KEYCARD_WARNING,این عکس را به هیچ‌کس نده
+KEYCARD_HINT,این عکس را نگه دار. اگر رمزت یادت رفت، با کد روی آن وارد حسابت می‌شوی.
+KEYCARD_SAVE,ذخیره‌ی عکس در گوشی
+KEYCARD_LATER,بعدا
+KEYCARD_DONE,تمام
+KEYCARD_SAVED,عکس در پوشه‌ی عکس‌های گوشی ذخیره شد
+KEYCARD_SHOT,گوشی اجازه‌ی ذخیره نداد؛ از همین صفحه اسکرین‌شات بگیر
+ACCOUNT_OFFER_TITLE,گنج‌هایت را به نامت ثبت کن
+ACCOUNT_OFFER_TEXT,کارت‌ها، سکه‌ها و گوهرهایت فقط روی همین گوشی‌اند. با یک نام و رمز، همه‌جا برمی‌گردند.
+ACCOUNT_OFFER_YES,ساختن حساب
+ACCOUNT_OFFER_NO,بعدا
+PROLOGUE_HAVE_ACCOUNT,حساب دارم
 ACCOUNT_GOOGLE,ورود با گوگل
 ACCOUNT_GOOGLE_ON,حساب گوگل وصل است
 ACCOUNT_GOOGLE_HINT,بعد از ورود در مرورگر، بازی خودش باز می‌شود. اگر نشد، کد شش‌رقمیِ صفحه‌ی مرورگر را اینجا بنویس.
@@ -319,7 +358,7 @@ ACCOUNT_ERR_FULL,سرور شلوغ است؛ کمی بعد دوباره تلاش 
 ACCOUNT_BACKUP_BUTTON,ذخیره‌ی ابری، همین حالا
 ACCOUNT_BACKUP_DONE,پیشرفتت در ابر ذخیره است
 ACCOUNT_BACKUP_AT_FMT,آخرین ذخیره‌ی ابری: %s
-ACCOUNT_BACKUP_NONE,پیشرفتت هنوز فقط روی همین گوشی است. با گوگل وارد شو یا کد بازیابی بگیر تا خودش در ابر ذخیره شود.
+ACCOUNT_BACKUP_NONE,پیشرفتت هنوز فقط روی همین گوشی است. حساب بساز تا خودش ذخیره شود.
 ACCOUNT_ERR_TOO_BIG,ذخیره‌ی بازی بیش از حد بزرگ است و پشتیبان‌گیری نشد
 ACCOUNT_RESTORE_BUTTON,برگرداندن آخرین ذخیره
 ACCOUNT_NO_BACKUP,پشتیبانی پیدا نشد

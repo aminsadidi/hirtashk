@@ -52,6 +52,9 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `get_recovery` | – | ask for this profile's recovery code |
 | `recover` | `code: string` (with or without dashes, any case) | take over a profile on a new device |
 | `set_name` | `name: string` | choose the display name (3-16 letters/digits, unique; once a day after the first choice) |
+| `signup` | `name: string`, `key: string` (64 hex) | make this guest an account |
+| `login` | `name`, `key` | take over an account on a new phone |
+| `set_password` | `key`, optional `old: string` | new password; `old` is not needed right after `recover` |
 | `google_start` | – | begin "sign in with Google" for this profile |
 | `google_code` | `code: string` (6 digits from the browser page) | finish it on the phone that started it |
 | `google_switch` | – | after `google_account`: continue as that profile |
@@ -73,6 +76,7 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `recovery` | `code` (`XXXX-XXXX-XXXX`) | answer to `get_recovery` |
 | `recovered` | `pid`, `secret` (new), `profile` (as in `welcome`) | answer to `recover`; this connection now is that profile |
 | `name_ok` | `profile` (as in `welcome`) | the name is set. Errors: `bad_name`, `name_taken`, `name_wait` |
+| `account_ok` | `profile` (with `account: true`), `code` (new recovery code), `secret` (after `set_password`) | account made or password changed |
 | `google_url` | `url` | open it in the phone's browser |
 | `google_ok` | `profile` (as in `welcome`, plus `google: true` while linked) | linked or detached |
 | `google_account` | `name`, `rating` | the Google account already has this other profile; ask the player, then `google_switch` → `recovered` |
@@ -158,6 +162,11 @@ by the next `begin_turn` events. `match_start`/`turn` repeat for every turn; `ra
   `recovered{pid, secret, profile}` with a **new** secret: the old secret (and so the old device) no longer logs in, and
   the connection continues as that profile. Unknown code → `error{bad_code}`. More than 5 `recover` attempts per
   connection per minute → `error{rate_limited}` (the socket stays open).
+- **Name + password.** The password never leaves the phone: `key` = PBKDF2-HMAC-SHA256 (50,000 rounds, fixed salt, `pass_key.gd`), hashed again on
+  the server with a random salt. `signup` → `account_ok`; `login` → `recovered`, or `error{bad_login}` for a wrong name, a wrong password and an account
+  without one alike. Wrong tries are counted before the password is looked at: 5 per address and account in 15 min, 20 per address in 10 min, 30 per
+  account per hour and 100 per day from everywhere → `error{login_wait}`; the recovery code still works then. A login or a new password ends every other
+  open connection with `error{signed_out}`; a new password also replaces the recovery code.
 - **Sign in with Google.** Offered only when `welcome` has `google_login: true`. `google_start` → `google_url`; the browser signs in and Google
   returns to `GET /google`, which shows 6 digits and opens `hirtashk://google/<digits>`. The game reconnects and sends `google_code`: new Google
   account → `google_ok`; known one → `google_account`. The digits work only for the profile that started, within 15 minutes, five tries
