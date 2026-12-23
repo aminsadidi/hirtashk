@@ -17,9 +17,14 @@ repo_status() {
 	pom=org/jetbrains/kotlin/android/org.jetbrains.kotlin.android.gradle.plugin/2.1.21/org.jetbrains.kotlin.android.gradle.plugin-2.1.21.pom
 	for repo in https://dl.google.com/dl/android/maven2 https://repo.maven.apache.org/maven2 https://plugins.gradle.org/m2 \
 		https://central.sonatype.com/repository/maven-snapshots https://maven-central.storage-download.googleapis.com/maven2; do
-		echo "repo $(curl -sL -o /dev/null -m 20 -w '%{http_code} in %{time_total}s' "$repo/$pom" || true) $repo"
+		echo "repo $repo: $(wget -S --spider -T 20 -t 1 "$repo/$pom" 2>&1 | grep -E 'HTTP/|failed|unable|timed out' | tr -s ' \n' ' ' || true)"
 	done
 }
+
+if [ -n "${CI:-}" ]; then
+	mkdir -p /root/.gradle/init.d
+	cp tools/gradle/central_mirror.init.gradle /root/.gradle/init.d/
+fi
 
 for target in "$@"; do
 	case "$target" in

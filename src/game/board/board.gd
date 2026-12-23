@@ -13,6 +13,7 @@ const TURN_SECONDS: float = 30.0
 const PUZZLE_FACE: Texture2D = preload("res://assets/art/prologue/simorgh_face.webp")
 const TALL_TILE_SHARE: float = 0.3 # سهم کاشی سنگرها از جای خالی، برای خط درشت‌تر قانون
 const TALL_TOP_SHARE: float = 1.0 / 3.0
+const HAND_SHIFT: float = 14.0 # کارت‌ها از گوشه‌ی چپشان چیده می‌شوند
 const MATCHMAKING_SCENE: String = "res://scenes/online/matchmaking.tscn"
 const MENU_SCENE: String = "res://scenes/menu/main_menu.tscn"
 const CHESTS_SCENE: String = "res://scenes/chests/chests_screen.tscn"
@@ -325,7 +326,7 @@ func _fit_tall_screen() -> void:
 		var top: float = floorf(maxf(extra, 0.0) * TALL_TOP_SHARE)
 		spacer.custom_minimum_size.y = top
 		spacer.visible = top > 0.0
-		hand.position.y = hand_area.size.y - gap_below)
+		hand.position = Vector2(hand_area.size.x * 0.5 - HAND_SHIFT, hand_area.size.y - gap_below)) # روی تبلت پهن هم وسط
 
 
 ## هنگام کشیدن کارت، لاین‌هایی که آن را می‌پذیرند روشن می‌شوند.
