@@ -23,6 +23,35 @@ static func attach(scroll: ScrollContainer, buttons: Callable) -> TapScroll:
 	return t
 
 
+## کشیدن انگشت از روی هر چیزی داخل scroll آن را بلغزاند: کادر و دکمه‌ای که لمس را نگه می‌داشت، آن را بالا هم می‌فرستد.
+## خود دکمه‌ها کار می‌کنند و با آغاز لغزش از حالت فشرده بیرون می‌آیند. چیزهایی که بعداً ساخته می‌شوند هم همین می‌شوند.
+static func pass_through(scroll: ScrollContainer) -> void:
+	_pass_down(scroll)
+	var tree: SceneTree = scroll.get_tree()
+	var added: Callable = func(node: Node) -> void:
+		if node is Control and scroll.is_ancestor_of(node):
+			_pass_later.call_deferred(node)
+	tree.node_added.connect(added)
+	scroll.tree_exiting.connect(func() -> void: tree.node_added.disconnect(added), CONNECT_ONE_SHOT)
+
+
+static func _pass_later(node: Variant) -> void:
+	if is_instance_valid(node):
+		_pass(node as Control)
+
+
+static func _pass_down(node: Node) -> void:
+	for c: Node in node.get_children():
+		if c is Control:
+			_pass(c as Control)
+		_pass_down(c)
+
+
+static func _pass(c: Control) -> void:
+	if c.mouse_filter == Control.MOUSE_FILTER_STOP and not (c is Slider or c is ScrollBar or c is LineEdit):
+		c.mouse_filter = Control.MOUSE_FILTER_PASS
+
+
 ## دکمه‌ای که از دید تک‌لمس باید به آن برسد.
 static func ignore_touch(button: Button) -> void:
 	button.mouse_filter = Control.MOUSE_FILTER_IGNORE

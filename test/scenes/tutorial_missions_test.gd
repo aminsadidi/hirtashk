@@ -81,6 +81,18 @@ func test_tutorial_coach_is_hirtashk_and_text_types_in() -> void:
 	assert_bool(medals.any(func(m: Node) -> bool: return (runner.find_child("Coach") as Node).is_ancestor_of(m))).is_true()
 
 
+func test_first_tutorial_leads_to_the_story_and_a_replay_leads_home() -> void:
+	var first: Control = _tutorial()
+	add_child(first)
+	assert_str((first.get("board") as Board).continue_to).is_equal(StoryRun.MAP_SCENE)
+	var data: SaveData = SaveStore.load_from(PATH)
+	data.tutorial_done = true
+	_save(data)
+	var again: Control = _tutorial()
+	add_child(again)
+	assert_str((again.get("board") as Board).continue_to).is_equal("res://scenes/menu/main_menu.tscn")
+
+
 func test_tutorial_skip_marks_done() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(_tutorial())
 	await await_millis(200)

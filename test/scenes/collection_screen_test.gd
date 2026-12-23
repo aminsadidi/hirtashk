@@ -100,41 +100,48 @@ func _commander_screen(khan: int) -> GdUnitSceneRunner:
 	return runner
 
 
+func _room(runner: GdUnitSceneRunner) -> CommanderRoom:
+	return runner.scene().get("room")
+
+
 func test_commander_tab_lists_five_with_lock_state() -> void:
 	var runner: GdUnitSceneRunner = _commander_screen(2)
-	var buttons: Dictionary = runner.scene().get("commander_buttons")
-	assert_int(buttons.size()).is_equal(5)
-	assert_bool((buttons["hirtashk"] as Button).disabled).is_false()
-	assert_bool((buttons["gordafarid"] as Button).disabled).is_false()
-	assert_bool((buttons["pourya_vali"] as Button).disabled).is_true()
-	assert_str((buttons["pourya_vali"] as ChoiceCard).summary()).contains("پس از خوان ۴")
-	assert_int((buttons["zal"] as Node).find_children("*", "PadlockIcon", true, false).size()).is_equal(1)
-	assert_int((buttons["gordafarid"] as Node).find_children("*", "PadlockIcon", true, false).size()).is_equal(0)
-	assert_str((buttons["hirtashk"] as ChoiceCard).summary()).contains("مجهز")
-	assert_str((buttons["gordafarid"] as ChoiceCard).summary()).contains("گردآفرید")
+	var room: CommanderRoom = _room(runner)
+	assert_int(room.faces.size()).is_equal(5)
+	assert_int((room.faces["zal"] as Node).find_children("*", "PadlockIcon", true, false).size()).is_equal(1)
+	assert_int((room.faces["gordafarid"] as Node).find_children("*", "PadlockIcon", true, false).size()).is_equal(0)
+	assert_str(room.seen).is_equal("hirtashk")
+	assert_str(room._state.text).is_equal(tr("COMMANDER_MINE"))
+	(room.faces["pourya_vali"] as Button).pressed.emit()
+	assert_str(room._name.text).is_equal("پوریای ولی")
+	assert_str(room._state.text).contains("پس از خوان ۴")
+	assert_bool(room.choose.visible).is_false()
 	assert_bool((runner.find_child("CommanderScroll") as Control).visible).is_true()
 	assert_bool((runner.find_child("Scroll") as Control).visible).is_false()
 
 
 func test_commander_selection_persists() -> void:
 	var runner: GdUnitSceneRunner = _commander_screen(2)
-	(runner.scene().get("commander_buttons")["gordafarid"] as Button).pressed.emit()
+	(_room(runner).faces["gordafarid"] as Button).pressed.emit()
+	assert_str(SaveStore.load_from(PATH).commander).is_not_equal("gordafarid") # دیدن هنوز انتخاب نیست
+	_room(runner).choose.pressed.emit()
 	assert_str(SaveStore.load_from(PATH).commander).is_equal("gordafarid")
-	assert_dict(runner.scene().get("letter_buttons")).is_empty() # نامه فقط برای هیرتاشک
+	assert_str(_room(runner).seen).is_equal("gordafarid")
+	assert_bool(_room(runner)._letters_box.visible).is_false() # نامه فقط برای هیرتاشک
 	runner.scene().call("_pick_commander", "zal") # قفل است
 	assert_str(SaveStore.load_from(PATH).commander).is_equal("gordafarid")
 
 
 func test_letters_shown_for_hirtashk_and_equip_persists() -> void:
 	var runner: GdUnitSceneRunner = _commander_screen(3)
-	var letters: Dictionary = runner.scene().get("letter_buttons")
-	assert_int(letters.size()).is_equal(3)
-	assert_bool((letters["kaveh_letter"] as Button).disabled).is_false()
-	assert_bool((letters["rostam_letter"] as Button).disabled).is_true()
-	assert_str((letters["rostam_letter"] as ChoiceCard).summary()).contains("پس از خوان ۷")
-	(letters["kaveh_letter"] as Button).pressed.emit()
+	assert_int(_room(runner).letters.size()).is_equal(3)
+	(_room(runner).letters["rostam_letter"] as Button).pressed.emit() # بسته: فقط توضیح می‌دهد
+	assert_str(_room(runner)._letter_note.text).contains("پس از خوان ۷")
+	assert_str(SaveStore.load_from(PATH).letter).is_not_equal("rostam_letter")
+	(_room(runner).letters["kaveh_letter"] as Button).pressed.emit()
 	assert_str(SaveStore.load_from(PATH).letter).is_equal("kaveh_letter")
-	assert_str((runner.scene().get("letter_buttons")["kaveh_letter"] as ChoiceCard).summary()).contains("مجهز")
+	assert_str(((_room(runner).letters["kaveh_letter"] as Node).find_child("Tag", true, false) as Label).text).is_equal(tr("COLLECTION_EQUIPPED"))
+	assert_str(_room(runner)._power.text).is_equal(tr("LETTER_SHORT_KAVEH_LETTER"))
 
 
 func test_age_label_in_header() -> void:

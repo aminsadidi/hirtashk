@@ -19,6 +19,7 @@ var reader: TaleReader
 
 
 func _ready() -> void:
+	TapScroll.pass_through(get_node("%Scroll") as ScrollContainer)
 	_reload()
 	_back.pressed.connect(go_back)
 	UiMotion.add_press_bounce(_back)

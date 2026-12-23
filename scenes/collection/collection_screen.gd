@@ -60,6 +60,7 @@ var _commander_mode: bool = false
 ## تب «فرمانده»: id -> Button (فرمانده‌ها و نامه‌ها، با آخرین ساخت).
 var commander_buttons: Dictionary = {}
 var letter_buttons: Dictionary = {}
+var room: CommanderRoom
 var _selected: String = ""
 var _era_buttons: Array[Button] = []
 ## ترتیب فهرست: کلید «level» یا «cost» و جهت؛ پیش‌فرض سطح بالا اول.
@@ -144,7 +145,7 @@ func _ready() -> void:
 	_build_sort_row()
 	_build_cells()
 	_taps.append(TapScroll.attach(_scroll, func() -> Array: return cells.values()))
-	_taps.append(TapScroll.attach(_commander_scroll, func() -> Array: return commander_buttons.values() + letter_buttons.values()))
+	TapScroll.pass_through(_commander_scroll)
 	_cards_tab.pressed.connect(_set_mode.bind(false))
 	_deck_tab.pressed.connect(_set_mode.bind(true))
 	_commander_tab.pressed.connect(_set_commander_mode)
@@ -751,32 +752,19 @@ func _fill_cell_bar(bar: ProgressBar, col: Collection, id: String, lv: int) -> v
 	bar.add_theme_stylebox_override("fill", _round_style(COPIES_READY if ready else COPIES_FILL))
 
 
-## فهرست فرمانده‌ها و (برای هیرتاشک) نامه‌ها را از نو می‌سازد.
+## تالار فرمانده را با وضعیت تازه از نو می‌سازد؛ فرمانده‌ای که دیده می‌شد همان می‌ماند.
 func _build_commanders() -> void:
+	var looked: String = room.seen if room != null else ""
 	for child: Node in _commander_box.get_children():
 		_commander_box.remove_child(child)
 		child.queue_free()
-	commander_buttons.clear()
-	letter_buttons.clear()
-	_add_head("COLLECTION_COMMANDERS_HEAD")
-	_add_note(tr("FARMAN_WHEN"))
-	var chosen: String = Unlocks.effective_commander(save)
-	for row: Array in Unlocks.COMMANDERS:
-		var id: String = row[0]
-		var def: CommanderDef = db.commanders[id]
-		var b: ChoiceCard = _choice_card(def.name_fa, CommanderText.describe(id, save), row[1], id == chosen, load(CommanderMedallion.PORTRAIT_DIR + id + ".webp"))
-		b.pressed.connect(_pick_commander.bind(id))
-		commander_buttons[id] = b
-	if chosen != "hirtashk":
-		return
-	_add_head("COLLECTION_LETTERS_HEAD")
-	var equipped: String = Unlocks.effective_letter(save)
-	for row: Array in Unlocks.LETTERS:
-		var id: String = row[0]
-		var def: LetterDef = db.letters[id]
-		var b: ChoiceCard = _choice_card(def.name_fa, tr("LETTER_DESC_" + id.to_upper()), row[1], id == equipped)
-		b.pressed.connect(_pick_letter.bind(id))
-		letter_buttons[id] = b
+	room = CommanderRoom.make(save, db, looked)
+	room.commander_chosen.connect(_pick_commander)
+	room.letter_chosen.connect(_pick_letter)
+	_commander_box.add_child(room)
+	commander_buttons = room.faces
+	letter_buttons = room.letters
+	_add_note(tr("FARMAN_NOTE"))
 
 
 func _add_note(text: String) -> void:
@@ -784,29 +772,9 @@ func _add_note(text: String) -> void:
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 26)
+	l.add_theme_font_size_override("font_size", 25)
 	l.add_theme_color_override("font_color", ABILITY_COLOR)
 	_commander_box.add_child(l)
-
-
-func _add_head(key: String) -> void:
-	var l: Label = Label.new()
-	l.text = tr(key)
-	l.theme_type_variation = &"AccentLabel"
-	l.add_theme_font_size_override("font_size", 36)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_commander_box.add_child(l)
-
-
-## ردیف یک گزینه؛ قفل‌شده می‌گوید پس از کدام خوان باز می‌شود.
-func _choice_card(title: String, desc: String, need_khan: int, equipped: bool, art: Texture2D = null) -> ChoiceCard:
-	var locked: bool = save.story_khan < need_khan
-	var tag: String = tr("COLLECTION_EQUIPPED") if equipped else (tr("COLLECTION_LOCKED_FMT") % Fa.digits(need_khan) if locked else tr("COLLECTION_CHOOSE"))
-	var c: ChoiceCard = ChoiceCard.make(title, desc, tag, equipped, locked, art)
-	TapScroll.ignore_touch(c)
-	UiMotion.add_press_bounce(c)
-	_commander_box.add_child(c)
-	return c
 
 
 func _pick_commander(id: String) -> void:

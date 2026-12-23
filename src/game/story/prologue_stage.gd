@@ -1,12 +1,12 @@
 class_name PrologueStage
 extends Control
-## هفت نمای مقدمه‌ی داستان. هر نما فقط تابعی از زمان خودش است (show_at)، پس می‌شود به هر لحظه پرید و موسیقی را هم‌زمان نگه داشت.
+## نُه نمای مقدمه‌ی داستان. هر نما فقط تابعی از زمان خودش است (show_at)، پس می‌شود به هر لحظه پرید و موسیقی را هم‌زمان نگه داشت.
 
-enum Shot { BOOK, HEROES, THIEF, FORGOTTEN, SIMORGH, BORN, TITLE }
+enum Shot { NEST, CAVE, HEROES, THIEF, DUEL, FORGOTTEN, SIMORGH, BORN, TITLE }
 
-## آغاز هر نما در موسیقی (ثانیه). آهنگ prologue.ogg با همین زمان‌ها ساخته شده است (tools/audio/songs.py).
-const STARTS: Array[float] = [0.0, 6.5, 12.5, 19.5, 25.0, 31.5, 38.0]
-const ENDS: float = 48.0
+## آغاز هر نما روی خط زمان داستان (ثانیه)؛ جای موسیقی هر خط در prologue.gd است.
+const STARTS: Array[float] = [0.0, 8.0, 18.0, 24.0, 40.0, 52.0, 62.0, 72.0, 84.0]
+const ENDS: float = 94.0
 const CUTS: Array[String] = ["rostam", "arash", "kourosh"]
 const CUT_SECONDS: float = 2.0
 const PAGES: Array[String] = ["rostam", "arash", "kourosh", "amir_kabir", "sohrab", "mirza_kuchak_khan", "tahmineh", "bibi_maryam"]
@@ -15,7 +15,9 @@ const PAGE_SPOTS: Array[Vector4] = [Vector4(0.5, 0.2, 0.3, 0.9), Vector4(0.2, 0.
 ## نقش پایانی: همه‌ی پهلوانان گرد هم (نام، مرکز، پهنا، عمق) از دور به نزدیک.
 const GROUP: Array[Array] = [["tahmineh", Vector2(0.17, 0.42), 0.62, 0.3], ["mirza_kuchak_khan", Vector2(0.86, 0.43), 0.6, 0.3], ["amir_kabir", Vector2(0.13, 0.53), 0.66, 0.5], ["kourosh", Vector2(0.88, 0.54), 0.68, 0.5], ["arash", Vector2(0.27, 0.6), 0.72, 0.7], ["sohrab", Vector2(0.76, 0.61), 0.7, 0.7], ["rostam", Vector2(0.52, 0.47), 0.9, 0.6], ["hirtashk", Vector2(0.5, 0.63), 0.84, 0.95]]
 ## چند لایه‌ی اول هر نما پشت پرتوهای نورند.
-const BACK_LAYERS: Array[int] = [1, 3, 3, 1, 1, 2, 2]
+const BACK_LAYERS: Array[int] = [1, 1, 3, 3, 1, 1, 1, 2, 2]
+## هر کاشی از نبرد رستم و دزد این‌قدر طول می‌کشد (ثانیه)؛ تا لمس بعدی تکرار می‌شود.
+const CLASH_SECONDS: float = 1.5
 ## سهم کمی از نور که از روی پیکره‌ها هم رد می‌شود.
 const FRONT_LIGHT: float = 0.16
 const NAME_SIZE: int = 150
@@ -61,9 +63,11 @@ func show_at(story: float, ambient: float = -1.0) -> void:
 	_rays_mat.set_shader_parameter("clock", time)
 	_air_mat.set_shader_parameter("flash", Color(0, 0, 0, 0))
 	match shot:
-		Shot.BOOK: _book(t, time)
+		Shot.NEST: _nest(t, time)
+		Shot.CAVE: _cave(t, time)
 		Shot.HEROES: _heroes(t, time)
 		Shot.THIEF: _thief(t, time)
+		Shot.DUEL: _duel(t, time)
 		Shot.FORGOTTEN: _forgotten(t, time)
 		Shot.SIMORGH: _simorgh(t, time)
 		Shot.BORN: _born(t, time)
@@ -86,10 +90,14 @@ func _build(next: int) -> void:
 	add_child(ground)
 	ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	match shot:
-		Shot.BOOK:
-			_add("sky", _location("damavand", ".jpg"), 0.1).fx("grade", Color(0.16, 0.17, 0.4))
+		Shot.NEST:
+			_add("tree", _card("simorgh", "_bg.jpg"), 1.0)
+			_particles(GOLD, 36, Vector2(-1, 0.3), 90.0, Vector2(0.5, 0.35))
+		Shot.CAVE:
+			_add("cave", _location("white_div_cave", ".jpg"), 0.3, Vector2(0.5, 0.57))
 			for i: int in range(PAGES.size() - 1, -1, -1):
 				_add("page%d" % i, _page(PAGES[i]), PAGE_SPOTS[i].w, Vector2(0.5, 0.62), PAGE_SPOTS[i].z)
+			_add("near", _location("white_div_cave", "_near.webp"), 0.5, Vector2(0.5, 0.72), 2.4)
 			_add("book", _prologue("book.webp"), 0.8, Vector2(0.5, 0.63), 0.98)
 			_particles(GOLD, 46, Vector2(0, -1), 60.0, Vector2(0.5, 0.62))
 		Shot.HEROES:
@@ -108,6 +116,15 @@ func _build(next: int) -> void:
 				_add("page%d" % i, _page(PAGES[i]), 1.0, Vector2(0.5, 0.75), 0.24)
 			_add("near", _location("white_div_cave", "_near.webp"), 1.0, Vector2(0.5, 0.66), 2.4).fx("grade", Color(0.2, 0.16, 0.36))
 			_particles(Color(0.62, 0.42, 1.0), 40, Vector2(-1, -0.4), 220.0, Vector2(0.5, 0.6))
+		Shot.DUEL:
+			_add("bg", _location("tange_pars", ".jpg"), 0.2)
+			_add("thief", _prologue("farr_thief_fg.webp"), 0.7, Vector2(0.24, 0.4), 1.0).fx("sway", 0.008)
+			_add("rostam", _card("rostam", "_fg.webp"), 0.8, Vector2(0.74, 0.46), 1.15).fx("sway", 0.004)
+			for key: String in ["thief", "rostam"]:
+				(_layers[key] as CinemaLayer).fx("fade_bottom", 1.0)
+			_add("near", _location("tange_pars", "_near.webp"), 1.0, Vector2(0.5, 0.68), 2.4).fx("grade", Color(0.3, 0.2, 0.3))
+			_add("page", _page("rostam"), 1.0, Vector2(0.3, 0.5), 0.4)
+			_particles(Color(1.0, 0.55, 0.25), 60, Vector2(1, -0.6), 260.0, Vector2(0.5, 0.6))
 		Shot.FORGOTTEN:
 			_add("bg", _card("rostam", "_bg.jpg"), 0.25)
 			_add("fg", _card("rostam", "_fg.webp"), 0.9, Vector2(0.5, 0.52), 1.4).fx("ember", Color(0.42, 0.48, 0.68))
@@ -120,6 +137,7 @@ func _build(next: int) -> void:
 		Shot.BORN:
 			_add("sky", _location("damavand", ".jpg"), 0.2)
 			_ghost(_add("wings", _card("simorgh", "_fg.webp"), 0.35, Vector2(0.5, 0.34), 1.2))
+			_add("rostam", _card("rostam", "_fg.webp"), 0.4, Vector2(0.5, 0.31), 1.0).fx("fade_bottom", 1.0)
 			_add("near", _location("damavand", "_near.webp"), 0.8, Vector2(0.5, 0.66), 2.5).fx("grade", Color(0.3, 0.24, 0.42))
 			_add("child", _prologue("hirtashk_fg.webp"), 0.9, Vector2(0.52, 0.5), 1.22).fx("sway", 0.012)
 			(_layers["child"] as CinemaLayer).fx("fade_bottom", 1.0)
@@ -215,6 +233,23 @@ func _particles(color: Color, amount: int, direction: Vector2, speed: float, fro
 	add_child(_dust)
 
 
+## همه‌ی نقاشی‌های مقدمه؛ پیش از آمدن هر نما در پس‌زمینه بار می‌شوند تا لمس مکث نیندازد.
+static func art_paths() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in ["simorgh", "rostam", "arash", "kourosh"]:
+		out.append_array([ART + "cards/" + id + "_bg.jpg", ART + "cards/" + id + "_fg.webp"])
+	for g: Array in GROUP:
+		if g[0] != "hirtashk" and not out.has(ART + "cards/" + g[0] + "_fg.webp"):
+			out.append(ART + "cards/" + g[0] + "_fg.webp")
+	for id: String in ["white_div_cave", "tange_pars", "damavand"]:
+		out.append_array([ART + "locations/" + id + ".jpg", ART + "locations/" + id + "_near.webp"])
+	for file: String in ["book.webp", "farr_thief_bg.jpg", "farr_thief_fg.webp", "white_div_fg.webp", "zahhak_fg.webp", "hirtashk_fg.webp"]:
+		out.append(ART + "prologue/" + file)
+	for id: String in PAGES:
+		out.append(ART + "prologue/page_%s.webp" % id)
+	return out
+
+
 static func _card(id: String, part: String) -> Texture2D:
 	return load(ART + "cards/" + id + part) as Texture2D
 
@@ -233,22 +268,35 @@ static func _page(id: String) -> Texture2D:
 
 # ───────────────────────── نماها ─────────────────────────
 
-func _book(t: float, time: float) -> void:
-	_camera(Vector2(0, lerpf(0.05, -0.01, _soft(t / 6.5))), lerpf(1.3, 1.0, _soft(t / 6.0)), time)
+## درختِ آشیانه‌ی سیمرغ بالای ابرها؛ دوربین تا ریشه‌هایش پایین می‌رود، جایی که غار پنهان است.
+func _nest(t: float, time: float) -> void:
+	var down: float = _soft(t / 7.0)
+	_camera(Vector2(-0.05 * down, lerpf(-0.03, 0.17, down)), lerpf(1.0, 1.65, down), time)
+	(_layers["tree"] as CinemaLayer).fx("grade", Color(1.0, 0.98, 0.95).lerp(Color(0.62, 0.6, 0.85), down))
+	_air_set(Vector2(0.95, 0.4), Color(1.0, 0.82, 0.5), 0.5, Color(0.6, 0.65, 1.0), 0.3, 0.65)
+	_flash(INK, 1.0 - t / 1.4)
+
+
+## غارِ تاریک؛ اول فقط دفتر در نور پیدا می‌شود، بعد (از ۳٫۶) برگ‌ها از آن برمی‌خیزند.
+func _cave(t: float, time: float) -> void:
+	var glow: float = smoothstep(0.5, 2.6, t)
+	var rise: float = t - 3.6
+	_camera(Vector2(0, lerpf(0.05, -0.01, _soft(t / 5.0))), lerpf(1.35, 1.0, _soft(t / 5.0)), time)
+	(_layers["cave"] as CinemaLayer).fx("grade", Color(0.25, 0.25, 0.4).lerp(Color(0.8, 0.8, 1.0), glow))
+	(_layers["near"] as CinemaLayer).fx("grade", Color(0.1, 0.1, 0.2).lerp(Color(0.5, 0.45, 0.6), glow))
+	(_layers["book"] as CinemaLayer).fx("grade", Color(0.12, 0.12, 0.25).lerp(Color.WHITE, glow))
 	for i: int in PAGES.size():
 		var l: CinemaLayer = _layers["page%d" % i]
 		var spot: Vector4 = PAGE_SPOTS[i]
-		var k: float = _out((t - 1.5 - i * 0.24) / 2.2)
+		var k: float = _out((rise - i * 0.24) / 2.2)
 		var swing: float = (1.0 - k) * 5.0
 		l.at = Vector2(0.5, 0.6).lerp(Vector2(spot.x, spot.y + 0.05), k) + Vector2(sin(swing) * 0.16 * (1.0 - k), sin(time * 0.9 + i) * 0.006)
 		l.zoom = lerpf(0.15, 1.0, k)
 		l.spin = (1.0 - k) * 9.0 + sin(time * 0.7 + i * 1.9) * 0.35
 		l.rotation = sin(time * 0.6 + i * 2.1) * 0.07
 		l.modulate.a = clampf(k * 4.0, 0.0, 1.0)
-	_air_set(Vector2(0.5, 0.58), GOLD, smoothstep(0.6, 3.0, t) * 1.15, Color(0.3, 0.36, 0.8), 0.35, 0.7)
-	_flash(INK, 1.0 - t / 1.2)
-	if t > 6.2:
-		_flash(Color(1.0, 0.93, 0.75), (t - 6.2) / 0.3 * 0.8)
+	_air_set(Vector2(0.5, 0.58), GOLD, glow * 0.6 + 0.55 * _soft(rise / 1.5), Color(0.3, 0.36, 0.8), 0.45, 0.75)
+	_flash(INK, 1.0 - t / 0.9)
 
 
 func _heroes(t: float, time: float) -> void:
@@ -273,28 +321,31 @@ func _thief(t: float, time: float) -> void:
 	var lit: float = 0.0 if hit < 0.0 else _out(hit / 0.6)
 	var thief: CinemaLayer = _layers["thief"]
 	thief.at = Vector2(0.5, lerpf(0.62, 0.44, rise) + sin(time * 1.3) * 0.005)
-	var apart: float = _soft((t - 3.4) / 1.2) # جا برای یارانش باز می‌شود
+	var apart: float = _soft((t - 10.2) / 1.2) # جا برای یارانش باز می‌شود
 	thief.zoom = lerpf(0.82, 1.0, rise) * lerpf(1.0, 0.8, apart)
 	thief.at.y += apart * 0.09
 	thief.modulate.a = clampf(t / 0.7, 0.0, 1.0)
 	thief.fx("grade", Color(0.05, 0.04, 0.12).lerp(Color(1.05, 1.0, 1.1), lit)) # تا ضربه فقط سایه است
 	# یارانش یکی‌یکی از تاریکی پیدا می‌شوند
-	for helper: Array in [["white_div", 3.6, -1.0], ["zahhak", 4.4, 1.0]]:
+	for helper: Array in [["white_div", 10.4, -1.0], ["zahhak", 11.6, 1.0]]:
 		var l: CinemaLayer = _layers[helper[0]]
 		var k: float = _soft((t - float(helper[1])) / 0.9)
 		l.modulate.a = k
 		l.zoom = lerpf(0.88, 1.0, k)
 		l.fx("grade", Color(0.72, 0.6, 1.0))
-	_camera(_shake(hit, 0.7, 0.022) + Vector2(sin(time * 0.5) * 0.012, 0), 1.0 + maxf(0.0, hit) * 0.018, time)
+	_camera(_shake(hit, 0.7, 0.022) + Vector2(sin(time * 0.5) * 0.012, 0), 1.0 + minf(maxf(0.0, hit) * 0.018, 0.12), time)
+	# برگ‌ها پیوسته از دفتر کنده می‌شوند و تا نما هست می‌آیند (با ساعت محیطی، نه زمان داستان)
+	var stream: float = _soft((t - 5.6) / 0.8) * (1.0 - 0.65 * _soft((t - 10.2) / 1.0))
 	for i: int in PAGES.size():
 		var l: CinemaLayer = _layers["page%d" % i]
-		var k: float = (t - 2.4 - i * 0.36) / 2.1
-		l.visible = k > 0.0 and k < 1.0
+		var k: float = fposmod(time / 3.4 + float(i) / PAGES.size(), 1.0)
 		var way: float = -1.0 if i % 2 == 0 else 1.0
 		l.at = Vector2(0.5 + way * (0.1 + k * k * 0.7 + sin(k * 6.0 + i) * 0.06), lerpf(0.9, 0.0 + (i % 3) * 0.18, _out(k)))
 		l.zoom = lerpf(0.5, 1.35, k)
 		l.spin = k * 8.0 + i
 		l.rotation = way * k * 1.7
+		l.modulate.a = stream * minf(1.0, minf(k, 1.0 - k) * 8.0)
+		l.visible = l.modulate.a > 0.01
 		l.fx("grey", clampf(k * 1.4, 0.0, 1.0))
 	_air_set(Vector2(0.31, 0.27), Color(1.0, 0.72, 0.3), 0.75 * lit, Color(0.3, 0.2, 0.62), 0.75, 0.8)
 	if hit > 0.0:
@@ -306,37 +357,70 @@ func _thief(t: float, time: float) -> void:
 		_flash(INK, 1.0 - t / 0.5)
 
 
+## نبرد رستم و دزد: ضربه پشتِ ضربه و شب و روزی که می‌گذرد، تا لمس بعدی. از ۵ دزد به زانو می‌افتد و برگ رستم را بالا می‌گیرد.
+func _duel(t: float, time: float) -> void:
+	var enter: float = _out(t / 0.5)
+	var fall: float = _soft((t - 5.0) / 1.0)
+	var beat: float = fposmod(time, CLASH_SECONDS)
+	var strike: float = exp(-beat * 5.0) * (1.0 - fall) * enter
+	var night: float = (0.5 - 0.5 * cos(time * 1.15)) * (1.0 - fall)
+	(_layers["bg"] as CinemaLayer).fx("grade", Color(1.15, 0.72, 0.6).lerp(Color(0.3, 0.34, 0.75), night).lerp(Color(1.0, 0.75, 0.72), fall))
+	var rostam: CinemaLayer = _layers["rostam"]
+	rostam.at = Vector2(lerpf(1.5, 0.74, enter) - strike * 0.09, 0.46)
+	rostam.zoom = 1.0 + strike * 0.05
+	rostam.fx("grey", 0.75 * _soft((t - 7.4) / 1.4))
+	var thief: CinemaLayer = _layers["thief"]
+	thief.at = Vector2(lerpf(-0.5, 0.24, enter) - strike * 0.05, 0.4 + fall * 0.17)
+	thief.zoom = lerpf(1.0, 0.86, fall)
+	thief.fx("grade", Color(1.0, 0.95, 1.05).lerp(Color(0.62, 0.52, 0.85), fall))
+	var page: CinemaLayer = _layers["page"]
+	var up: float = _out((t - 5.8) / 1.2)
+	page.modulate.a = clampf(up * 2.0, 0.0, 1.0)
+	page.at = Vector2(0.32, lerpf(0.6, 0.27, up) + sin(time * 1.1) * 0.006)
+	page.rotation = -0.08 + sin(time * 0.8) * 0.04
+	page.fx("grey", _soft((t - 7.2) / 1.2))
+	_camera(_shake(beat, 0.35, 0.014 * (1.0 - fall)), 1.05 + strike * 0.04, time)
+	_air_set(Vector2(0.48, 0.42), Color(1.0, 0.75, 0.45).lerp(Color(0.7, 0.5, 1.0), fall), 0.35 + strike * 0.8 + fall * 0.4, Color(0.8, 0.45, 0.4), 0.45, 0.75)
+	if t < 0.6:
+		_flash(Color(1.0, 0.9, 0.75), 0.9 - t / 0.35)
+
+
 func _forgotten(t: float, time: float) -> void:
 	var grey: float = _soft(t / 2.0)
+	var gone: float = _soft((t - 3.0) / 3.5)
 	(_layers["bg"] as CinemaLayer).fx("grey", grey)
 	(_layers["bg"] as CinemaLayer).fx("grade", Color.WHITE.lerp(Color(0.5, 0.54, 0.72), grey))
 	var fg: CinemaLayer = _layers["fg"]
 	fg.fx("grey", grey)
-	fg.fx("burn", clampf((t - 1.5) / 3.7, 0.0, 1.0))
-	_camera(Vector2(lerpf(0.0, 0.04, t / 5.5), 0.0), 1.0 + t * 0.025, time)
+	fg.fx("burn", _smoulder(gone * 0.5, time))
+	_camera(Vector2(lerpf(0.0, 0.04, _soft(t / 7.0)), 0.0), 1.0 + minf(t, 8.0) * 0.02, time)
 	if _dust != null:
 		_dust.modulate.a = _soft((t - 1.2) / 0.8)
 	_air_set(Vector2(0.75, 0.2), Color(0.6, 0.68, 0.95), 0.22, Color(0.5, 0.55, 0.72), 0.55 * grey, 0.8)
 	_flash(INK, 1.0 - t / 0.5)
 
 
+## سوختن تا اندازه‌ی amount که همان‌جا نفس می‌کشد، نه اینکه لبه‌ی آتش یخ بزند.
+static func _smoulder(amount: float, time: float) -> float:
+	return clampf(amount + sin(time * 1.4) * 0.018 * minf(amount * 6.0, 1.0), 0.0, 1.0)
+
+
+## سیمرغ می‌رسد؛ آتش از ۳ درمی‌گیرد.
 func _simorgh(t: float, time: float) -> void:
-	var fire: float = t - 2.5
+	var fire: float = t - 3.0
 	var hot: float = _soft(fire / 1.2)
 	var fg: CinemaLayer = _layers["fg"]
 	fg.at = Vector2(0.5, lerpf(0.52, 0.43, _soft(t / 5.0)) + sin(time * 1.8) * 0.008)
-	fg.fx("lift", Color(0.42, 0.16, 0.02) * hot)
-	fg.fx("burn", clampf((fire - 0.5) / 3.6, 0.0, 1.0) * 0.98)
+	fg.fx("lift", Color(0.42, 0.16, 0.02) * hot * (0.9 + 0.1 * sin(time * 5.0)))
+	fg.fx("burn", _smoulder(_soft((fire - 0.5) / 4.5) * 0.5, time))
 	(_layers["bg"] as CinemaLayer).fx("grade", Color(0.85, 0.9, 1.0).lerp(Color(1.05, 0.62, 0.42), hot))
-	_camera(_shake(fire, 0.5, 0.012), lerpf(1.12, 1.0, _soft(t / 3.0)) + maxf(0.0, fire) * 0.02, time)
+	_camera(_shake(fire, 0.5, 0.012), lerpf(1.12, 1.0, _soft(t / 3.0)) + minf(maxf(0.0, fire), 6.0) * 0.02, time)
 	if _dust != null:
 		_dust.modulate.a = 0.15 + 0.85 * hot
 	_air_set(Vector2(0.5, 0.5), Color(1.0, 0.55, 0.18), 0.3 + hot * 0.9, Color(1.0, 0.5, 0.2), 0.25 + 0.3 * hot, 0.7)
 	_flash(INK, 1.0 - t / 0.5)
 	if fire > 0.0 and fire < 0.4:
 		_flash(Color(1.0, 0.75, 0.4), 0.7 - fire / 0.35)
-	if t > 6.0:
-		_flash(INK, (t - 6.0) / 0.5)
 
 
 func _born(t: float, time: float) -> void:
@@ -344,14 +428,21 @@ func _born(t: float, time: float) -> void:
 	var day: float = _out(burst / 1.4) if burst > 0.0 else 0.0
 	(_layers["sky"] as CinemaLayer).fx("grade", Color(0.05, 0.05, 0.14).lerp(Color(1.05, 0.95, 0.9), day))
 	var wings: CinemaLayer = _layers["wings"]
-	wings.modulate.a = day * 0.5
+	wings.modulate.a = day * 0.5 * (1.0 - far_off(t))
 	wings.zoom = lerpf(0.6, 1.0, day) + sin(time * 1.6) * 0.01
 	(_layers["near"] as CinemaLayer).fx("grade", Color(0.03, 0.03, 0.09).lerp(Color(0.34, 0.26, 0.42), day))
 	var child: CinemaLayer = _layers["child"]
 	child.modulate.a = clampf(burst / 0.25, 0.0, 1.0)
-	child.at = Vector2(0.52, lerpf(0.6, 0.5, day))
+	var call_out: float = _out((t - 5.2) / 0.5) * (1.0 - _soft((t - 5.7) / 0.8))
+	var far: float = _soft((t - 7.0) / 1.6) # آن سرِ ایران، رستم در آسمان پیدا می‌شود
+	child.at = Vector2(0.52, lerpf(0.6, 0.5, day) + far * 0.17)
+	child.zoom = lerpf(1.0, 0.8, far) + call_out * 0.07
+	var rostam: CinemaLayer = _layers["rostam"]
+	rostam.modulate.a = far
+	rostam.fx("grey", 1.0 - 0.75 * _soft((t - 8.6) / 2.0))
+	rostam.at.y = lerpf(0.36, 0.31, far)
 	child.fx("lift", Color(1.0, 0.8, 0.45) * (1.0 - day))
-	_camera(_shake(burst, 0.6, 0.014), lerpf(1.3, 1.0, day) + maxf(0.0, burst) * 0.012, time)
+	_camera(_shake(burst, 0.6, 0.014), lerpf(1.3, 1.0, day) + minf(maxf(0.0, burst), 8.0) * 0.012, time)
 	# پیش از انفجار فقط یک اخگر پایین می‌آید و جمع می‌شود
 	var spark: Vector2 = Vector2(0.5 + sin(t * 2.2) * 0.05 * (1.0 - t / 2.0), lerpf(0.2, 0.5, _soft(t / 1.9))) if burst < 0.0 else Vector2(0.5, 0.47)
 	_air_set(spark, Color(1.0, 0.76, 0.36), (0.55 + 0.25 * sin(time * 11.0) * 0.4) if burst < 0.0 else 1.2 + 0.8 * exp(-burst * 2.0), Color(1.0, 0.72, 0.45), 0.3 * day, 0.75)
@@ -359,8 +450,12 @@ func _born(t: float, time: float) -> void:
 		_dust.modulate.a = 0.35 + 0.65 * day
 	if burst > 0.0:
 		_flash(Color(1.0, 0.96, 0.84), 1.0 - burst / 0.7)
-	if t > 6.25:
-		_flash(Color(1.0, 0.95, 0.8), (t - 6.25) / 0.25)
+	if t > 5.2 and t < 5.6:
+		_flash(Color(1.0, 0.9, 0.65), 0.45 - (t - 5.2) / 0.5) # نام را که گفت
+
+
+static func far_off(t: float) -> float:
+	return _soft((t - 7.0) / 1.0)
 
 
 func _title(t: float, time: float) -> void:

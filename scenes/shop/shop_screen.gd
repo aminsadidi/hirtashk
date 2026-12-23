@@ -44,6 +44,7 @@ var _gems: Label
 
 
 func _ready() -> void:
+	TapScroll.pass_through(get_node("Column/Scroll") as ScrollContainer)
 	if store == null:
 		store = Store.new(null, save_path)
 	_build_cards()

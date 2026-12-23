@@ -23,6 +23,7 @@ var tiles: Array[PanelContainer] = []
 
 
 func _ready() -> void:
+	TapScroll.pass_through(get_node("%Scroll") as ScrollContainer)
 	save = PlayerData.load(save_path)
 	_state()
 	PlayerData.save(save, save_path) # جایزه‌های ماه پیش اگر داده شده‌اند

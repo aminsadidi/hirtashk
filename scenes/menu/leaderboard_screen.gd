@@ -25,6 +25,7 @@ var _retry: Button
 
 
 func _ready() -> void:
+	TapScroll.pass_through(get_node("Column/Scroll") as ScrollContainer)
 	_back_button.pressed.connect(go_back)
 	UiMotion.add_press_bounce(_back_button)
 	_podium = PodiumEmblem.new()
