@@ -13,6 +13,7 @@ const ART_TEXT: Dictionary = {"locked": Color(0.72, 0.74, 0.85), "current": Colo
 ## جای افقی هر خوان روی مسیر مارپیچ (از ۱ تا ۶).
 const ZIGZAG: Array[int] = [Control.SIZE_SHRINK_CENTER, Control.SIZE_SHRINK_END, Control.SIZE_SHRINK_BEGIN, Control.SIZE_SHRINK_END, Control.SIZE_SHRINK_BEGIN, Control.SIZE_SHRINK_CENTER]
 const NODE_WIDTH: float = 300.0
+const ROOMY: float = 1.42
 const BADGE: float = 62.0
 const BADGE_BOSS: float = 96.0
 const INTRO_BADGE: float = 110.0
@@ -63,7 +64,7 @@ func _ready() -> void:
 	add_child(_trail)
 	move_child(_trail, 1)
 	_trail.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_path.add_theme_constant_override("separation", 20)
+	_path.add_theme_constant_override("separation", roundi(remap(_roomy(), 1.0, ROOMY, 11.0, 20.0)))
 	_add_replay()
 	_show_chapter(chapter)
 	_back.pressed.connect(go_back)
@@ -83,22 +84,23 @@ func _ready() -> void:
 		_talk.call_deferred(won, StoryDialogue.AFTER)
 
 
-## «تماشای داستان»: مقدمه را دوباره پخش می‌کند؛ کنار سن هیرتاشک، فقط در فصل اول.
+## «تماشای داستان»: مقدمه را دوباره پخش می‌کند؛ در فصل اول جای «فصل قبل» می‌نشیند تا ردیف قرینه بماند.
 func _add_replay() -> void:
 	_replay = Button.new()
 	_replay.name = "ReplayButton"
 	_replay.text = "PROLOGUE_REPLAY"
-	_replay.theme_type_variation = &"GhostButton"
-	_replay.custom_minimum_size = Vector2(210, 56)
-	_replay.add_theme_font_size_override("font_size", 28)
 	_replay.pressed.connect(func() -> void: ScreenTransition.go(get_tree(), PROLOGUE_SCENE))
 	UiMotion.add_press_bounce(_replay)
-	var row: HBoxContainer = HBoxContainer.new() # هم‌ردیف سن، تا روی صفحه‌ی کوتاه جا کم نیاید
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 24)
-	_age.add_sibling(row)
-	_age.reparent(row, false)
-	row.add_child(_replay)
+	_prev.add_sibling(_replay)
+	for b: Button in [_prev, _replay, _next]:
+		b.custom_minimum_size = Vector2(176, 76)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b.add_theme_font_size_override("font_size", 28)
+
+
+## روی گوشی بلند پلاک‌ها بزرگ‌تر می‌شوند تا نقاشی خوان‌ها دیده شود و جای خالی نماند.
+func _roomy() -> float:
+	return clampf(remap(size.y, 1280.0, 1600.0, 1.0, ROOMY), 1.0, ROOMY)
 
 
 func _chapter_count() -> int:
@@ -118,6 +120,7 @@ func _show_chapter(index: int, relative: bool = false) -> void:
 	if not open:
 		_chapter_label.text = tr("STORY_CHAPTER_LOCKED")
 	_prev.disabled = chapter <= 0
+	_prev.visible = not _replay.visible
 	_next.disabled = chapter >= _chapter_count() - 1
 	for b: Button in [_prev, _next]:
 		b.modulate.a = 0.0 if b.disabled else 1.0 # دکمه‌ی خاکستری بی‌کار شکسته به نظر می‌آمد؛ جایش می‌ماند تا برچسب فصل نلغزد
@@ -132,10 +135,10 @@ func _build_path() -> void:
 	for n: int in range(BOSS, 0, -1):
 		var b: Button = Button.new()
 		b.name = "Khan%d" % n
-		b.custom_minimum_size = Vector2(0, 132 if n == BOSS else 84)
+		b.custom_minimum_size = Vector2(0, roundf((132.0 if n == BOSS else 84.0) * _roomy()))
 		b.size_flags_horizontal = ZIGZAG[n - 1] if n != BOSS else Control.SIZE_FILL
 		if n != BOSS:
-			b.custom_minimum_size.x = NODE_WIDTH
+			b.custom_minimum_size.x = roundf(NODE_WIDTH * (1.0 + (_roomy() - 1.0) * 0.8))
 			b.add_theme_font_size_override("font_size", 34)
 		else:
 			b.theme_type_variation = &"BossButton"
@@ -164,7 +167,7 @@ func _style(b: Button, n: int) -> void:
 	b.disabled = not StoryData.is_unlocked(g, save)
 	var state: String = "locked"
 	if g <= save.story_khan:
-		b.modulate = TEAL
+		b.modulate = TEAL.lerp(Color.WHITE, 0.5)
 		state = "done"
 	elif g == save.story_khan + 1:
 		b.theme_type_variation = &"PrimaryButton"

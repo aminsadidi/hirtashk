@@ -168,7 +168,7 @@ SHOP_TITLE,فروشگاه
 STORY_BATTLE,نبرد
 STORY_KHAN_FMT,خوان %s: %s
 STORY_CHAPTER_FMT,فصل %s از %s
-STORY_CHAPTER_LOCKED,قفل است؛ فصل قبل را تمام کن
+STORY_CHAPTER_LOCKED,قفل: اول فصل قبل
 STORY_CHAPTER_PREV,فصل قبل
 STORY_CHAPTER_NEXT,فصل بعد
 TUTORIAL_DONE,آموزش تمام شد
