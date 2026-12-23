@@ -30,6 +30,12 @@ const ROOM_ERROR_KEYS: Dictionary = {
 const PERSIAN_DIGITS: String = "۰۱۲۳۴۵۶۷۸۹"
 const ARABIC_DIGITS: String = "٠١٢٣٤٥٦٧٨٩"
 
+const FRIENDS_SCENE: String = "res://scenes/menu/friends_screen.tscn"
+
+## صفحه‌ی دوستان پیش از باز کردن این‌ها را پر می‌کند: دوستی که باید دعوت شود {id, name}، یا کد اتاق دوستی که تو را خوانده.
+static var call_friend: Dictionary = {}
+static var answer_code: String = ""
+
 @onready var _status: Label = %StatusLabel
 @onready var _timer_label: Label = %TimerLabel
 @onready var _hint: Label = %HintLabel
@@ -54,9 +60,17 @@ var _retry_in: float = 0.0
 var _bot_in: float = 0.0
 var _diagnosed: bool = false
 var _leaving: bool = false
+var _friend: Dictionary = {}
+var _code: String = ""
+var _from_friends: bool = false
 
 
 func _ready() -> void:
+	_friend = call_friend
+	_code = answer_code
+	_from_friends = not _friend.is_empty() or not _code.is_empty()
+	call_friend = {}
+	answer_code = ""
 	_main_button.pressed.connect(_on_main_pressed)
 	_friend_button.pressed.connect(_show_friend)
 	_create_button.pressed.connect(_create_room)
@@ -78,6 +92,7 @@ func _ready() -> void:
 	client.welcomed.connect(_on_welcomed)
 	client.match_started.connect(_on_match)
 	client.room_created.connect(_on_room_created)
+	client.friend_called.connect(_on_friend_called)
 	client.connection_failed.connect(_on_lost.bind("MM_ERR_UNREACHABLE"))
 	client.connection_lost.connect(_on_lost)
 	client.error_received.connect(_on_error)
@@ -147,6 +162,15 @@ func _on_lost(key: String = "MM_ERR_LOST") -> void:
 
 
 func _on_welcomed() -> void:
+	if not _friend.is_empty():
+		_create_room()
+		return
+	if not _code.is_empty():
+		_show(State.JOIN, "MM_ROOM_JOINING", "MM_CANCEL")
+		_join_edit.text = _code
+		_code = ""
+		_join_room()
+		return
 	var q: Dictionary = _loadout("queue")
 	q["bots"] = true
 	client.send(q)
@@ -169,6 +193,15 @@ func _on_room_created(code: String) -> void:
 		return
 	_show(State.ROOM, "MM_ROOM_CODE_HINT", "MM_ROOM_CANCEL")
 	_code_edit.text = code
+	if not _friend.is_empty():
+		_status.text = tr("FRIENDS_WAIT_FMT") % String(_friend["name"])
+		client.send({"t": "friend_invite", "id": _friend["id"]})
+
+
+## دوستِ آفلاین تا ده دقیقه دعوت را هنگام باز کردن بازی می‌بیند؛ کد هم برای فرستادن هست.
+func _on_friend_called(online: bool) -> void:
+	if state == State.ROOM:
+		_hint.text = tr("FRIENDS_CALLED" if online else "FRIENDS_CALLED_OFFLINE")
 
 
 func _copy_code() -> void:
@@ -372,4 +405,8 @@ func _leave_queue() -> void:
 func go_back() -> void:
 	_leaving = true
 	_leave_queue()
+	if _from_friends:
+		Sfx.play("back")
+		ScreenTransition.go(get_tree(), FRIENDS_SCENE)
+		return
 	super.go_back()

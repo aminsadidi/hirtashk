@@ -24,6 +24,8 @@ var google_started: int = 0
 ## اعتبارنامه‌ی پروفایلی که سرور دیگر نشناخت و با پروفایل تازه عوض شد؛ برای دیدن/بازگرداندن دستی، نه ورود خودکار.
 var prev_pid: String = ""
 var prev_secret: String = ""
+## دست‌کم یک دوست دارد؛ خانه بیشتر سر می‌زند تا دعوت به نبرد را ببیند.
+var has_friends: bool = false
 
 
 ## فایل را می‌خواند؛ ناموجود یا خراب = حساب خالی (هیچ‌وقت خطا نمی‌دهد).
@@ -45,6 +47,7 @@ static func load_from(file_path: String = DEFAULT_PATH) -> AccountStore:
 	account.profile = clean_profile(data.get("profile"))
 	var at: Variant = data.get("backup_at")
 	account.backup_at = int(at) if at is float or at is int else 0
+	account.has_friends = data.get("has_friends") is bool and data["has_friends"]
 	account.google_started = Lenient.int_or(data.get("google_started"), 0)
 	account.auto_backup = data.get("auto_backup") is bool and data["auto_backup"]
 	account.restore_pending = data.get("restore_pending") is bool and data["restore_pending"]
@@ -95,13 +98,14 @@ func set_credentials(new_pid: String, new_secret: String) -> void:
 		backup_hash = ""
 		restore_pending = false
 		profile = {}
+		has_friends = false
 	pid = new_pid
 	secret = new_secret
 
 
 ## اول در فایل موقت می‌نویسد و بعد جایگزین می‌کند؛ قطع برق/بستن اپ وسط نوشتن secret را از بین نمی‌برد.
 func save() -> Error:
-	var text: String = JSON.stringify({"pid": pid, "secret": secret, "profile": profile, "backup_at": backup_at, "auto_backup": auto_backup, "backup_hash": backup_hash, "restore_pending": restore_pending, "google_started": google_started, "prev_pid": prev_pid, "prev_secret": prev_secret})
+	var text: String = JSON.stringify({"pid": pid, "secret": secret, "profile": profile, "backup_at": backup_at, "auto_backup": auto_backup, "backup_hash": backup_hash, "restore_pending": restore_pending, "google_started": google_started, "has_friends": has_friends, "prev_pid": prev_pid, "prev_secret": prev_secret})
 	var tmp: String = path + ".tmp"
 	var f: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:

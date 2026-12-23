@@ -191,6 +191,7 @@ func _ready() -> void:
 	LaunchCurtain.open_once(get_tree())
 	CloudSave.watch(self, save_path)
 	ReportSender.watch(self, settings_path)
+	FriendWatch.watch(self, account_path, _on_friend_news)
 	if GoogleReturn.reopened(account_path):
 		_open.call_deferred(ACCOUNT_SCENE)
 	ClockSync.synced.connect(_on_clock_synced)
@@ -217,6 +218,23 @@ func _show_offer(offer: LightOffer) -> void:
 		if is_inside_tree():
 			_on_clock_synced())
 	add_child(offer)
+
+
+## درخواست دوستی: نقطه روی منو و کاشی دوستان. دعوت به نبرد: پرسش، اگر پنجره‌ی دیگری باز نیست.
+func _on_friend_news(msg: Dictionary) -> void:
+	var asks: int = FriendsScreen.entries(msg, "asks").size()
+	(_menu_tiles["MenuFriends"] as MenuTile).get_node("Dot").visible = asks > 0
+	_menu_button.get_node("Dot").visible = asks > 0
+	if _popup_open():
+		return
+	var friend_call: Dictionary = FriendWatch.fresh_call(msg)
+	if friend_call.is_empty():
+		return
+	Sfx.play("select")
+	_show_offer(AskCard.make("FRIENDS_CALL_TITLE", tr("FRIENDS_CALL_FMT") % String(friend_call["name"]), "FRIENDS_JOIN", "FRIENDS_CALL_LATER", func(yes: bool) -> void:
+		if yes:
+			Matchmaking.answer_code = friend_call["code"]
+			_open(MATCHMAKING_SCENE)))
 
 
 ## ساعت واقعی رسید: شمارش‌ها درست می‌شوند و اگر روز تازه است جایزه‌ی روزانه پیشنهاد می‌شود.
@@ -299,6 +317,7 @@ func _build_top_bar() -> Control:
 	_button_content(_menu_button, [_menu_glyph()])
 	UiMotion.add_press_bounce(_menu_button)
 	bar.add_child(_menu_button)
+	_dot(_menu_button)
 	_wallet_label = Label.new()
 	_wallet_label.name = "WalletLabel"
 	_wallet_pill = WalletPill.wrap(_wallet_label)
@@ -714,6 +733,7 @@ func _build_menu_tiles(box: VBoxContainer) -> void:
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	box.add_child(grid)
+	grid.add_child(_menu_tile("MenuFriends", "FRIENDS_TITLE", "locations/zurkhaneh.jpg", FriendsScreen.PATH, 190.0))
 	grid.add_child(_menu_tile("MenuPath", "PATH_TITLE", "story/c1_khan_2.jpg", PathScreen.PATH, 190.0))
 	grid.add_child(_menu_tile("MenuBook", "BOOK_TITLE", "prologue/book.webp", BookScreen.PATH, 190.0))
 	grid.add_child(_menu_tile("MenuLeaderboard", "HOME_MENU_LEAGUE", "locations/takht_jamshid.jpg", LEADERBOARD_SCENE, 190.0, LeagueCard.medal_art("clay")))
