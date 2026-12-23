@@ -259,3 +259,13 @@ func test_end_turn_pulses_when_no_hand_card_is_affordable() -> void:
 	assert_bool(button.has_meta("nudge_tween")).is_true() # فرّ مانده ولی هیچ کارتی جا نمی‌شود
 	board.set_farr(0, 3)
 	assert_bool(button.has_meta("nudge_tween")).is_true()
+
+
+## دست وسط صفحه است، چه روی گوشی چه روی تبلت پهن.
+func test_hand_is_centred_at_any_width() -> void:
+	var board: Board = _board_in(1280)
+	await await_millis(200)
+	var area: Control = board.hand.get_parent()
+	for width: float in [696.0, 936.0]:
+		area.size.x = width
+		assert_float(board.hand.position.x).is_equal_approx(width * 0.5 - 14.0, 0.01)
