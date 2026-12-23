@@ -201,6 +201,17 @@ func _ready() -> void:
 				_on_clock_synced()) # ذخیره‌ی تازه و جایزه‌ی روزانه
 		add_child(_light_offer)
 		return
+	if AccountOffer.due(settings, AccountStore.load_from(account_path), save, DayClock.day_of(_now())):
+		var offer: AccountOffer = AccountOffer.new()
+		_light_offer = offer
+		offer.settings_path = settings_path
+		offer.open_account = _open.bind(ACCOUNT_SCENE)
+		offer.tree_exited.connect(func() -> void:
+			_light_offer = null
+			if is_inside_tree():
+				_on_clock_synced())
+		add_child(offer)
+		return
 	_maybe_show_daily()
 
 

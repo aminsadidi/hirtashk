@@ -23,7 +23,7 @@ func send_text(text: String) -> void:
 
 
 func next_text() -> Variant:
-	if _peer.get_ready_state() != WebSocketPeer.STATE_OPEN or _peer.get_available_packet_count() == 0:
+	if _peer.get_available_packet_count() == 0: # بعد از قطع هم، پیام آخر سرور خوانده می‌شود
 		return null
 	return _peer.get_packet().get_string_from_utf8()
 

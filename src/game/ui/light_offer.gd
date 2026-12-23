@@ -29,16 +29,26 @@ func _ready() -> void:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 18)
 	panel.add_child(box)
-	_label("LIGHT_OFFER_TITLE", 40, box)
-	_label("LIGHT_OFFER_TEXT", 28, box)
-	yes = _button("LIGHT_OFFER_YES", box)
+	var keys: Array[String] = _keys()
+	_label(keys[0], 40, box)
+	_label(keys[1], 28, box)
+	yes = _button(keys[2], box)
 	yes.theme_type_variation = &"PrimaryButton"
 	yes.pressed.connect(_answer.bind(true))
-	no = _button("LIGHT_OFFER_NO", box)
+	no = _button(keys[3], box)
 	no.pressed.connect(_answer.bind(false))
 	var settings: SettingsStore = SettingsStore.load_from(settings_path)
-	settings.light_offered = true
+	_remember(settings)
 	settings.save_to(settings_path)
+
+
+## عنوان، متن، بله، نه.
+func _keys() -> Array[String]:
+	return ["LIGHT_OFFER_TITLE", "LIGHT_OFFER_TEXT", "LIGHT_OFFER_YES", "LIGHT_OFFER_NO"]
+
+
+func _remember(settings: SettingsStore) -> void:
+	settings.light_offered = true
 
 
 ## برگشت اندروید: همان «همین‌طور خوب است».

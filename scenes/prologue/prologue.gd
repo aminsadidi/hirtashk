@@ -15,6 +15,8 @@ const TITLE_AT: float = 0.35
 const BUTTON_AT: float = 1.2
 ## اوج هر نما برای لرزش گوشی (ثانیه).
 const HITS: Array[float] = [10.1, 16.0, 18.0, 20.0, 33.5, 93.5, 102.0, 112.35]
+const ACCOUNT_SCENE: String = "res://scenes/menu/account_screen.tscn"
+const ACCOUNT_LINES: int = 3
 ## هر خط: [نما، گوینده (خالی = راوی)، ثانیه‌ی آغاز و ثانیه‌ی آرام گرفتن در آن نما، آغاز و پایان موسیقی (۱- = ادامه‌ی همان)].
 ## هر لمس باید تصویر را عوض کند؛ حرکت هر خط هم‌اندازه‌ی خواندنش است و نرم می‌ایستد، پس مکث شبیه گیر کردن بازی نیست.
 ## متن خط iام PROLOGUE_{i+1} است.
@@ -50,6 +52,7 @@ const EASE_SECONDS: float = 0.9
 const HURRY: float = 5.0
 
 var save_path: String = StoryRun.save_path
+var settings_path: String = SettingsStore.DEFAULT_PATH
 ## ثانیه‌ی داستان (می‌ایستد تا لمس شود) و ساعت جنبش‌های محیطی (هیچ‌وقت نمی‌ایستد).
 var time: float = 0.0
 var stage: PrologueStage
@@ -62,6 +65,8 @@ var _bed: AudioStreamPlayer
 var _calm: float = 0.0
 var _next_hit: int = 0
 var _typing: Tween
+## «حساب دارم»: کسی که بازی را دوباره نصب کرده همان اول واردش می‌شود. فقط روی خط‌های اول.
+var _have_account: Button
 var _art: Dictionary = {}
 
 @onready var _panel: PanelContainer = %Panel
@@ -87,7 +92,8 @@ func _ready() -> void:
 	_bars.draw.connect(_draw_bars)
 	_skip.pressed.connect(leave)
 	_start.pressed.connect(leave)
-	for b: Button in [_skip, _start]:
+	_add_account_button()
+	for b: Button in [_skip, _start, _have_account]:
 		UiMotion.add_press_bounce(b)
 	_player = _track(TRACK, 0.0)
 	_bed = _track(BED, Music.SILENT_DB)
@@ -192,6 +198,8 @@ func _show(to: float) -> void:
 	_title.visible = last
 	_start.visible = last and t > BUTTON_AT
 	_skip.visible = not last
+	if line >= ACCOUNT_LINES:
+		_have_account.visible = false
 	if last:
 		var pop: float = 1.0 - pow(1.0 - clampf((t - TITLE_AT + 0.2) / 0.35, 0.0, 1.0), 3.0)
 		_title.pivot_offset = _title.size * 0.5
@@ -219,13 +227,37 @@ func advance() -> void:
 		_go_to(line + 1)
 
 
-func leave() -> void:
+func _add_account_button() -> void:
+	_have_account = Button.new()
+	_have_account.name = "HaveAccountButton"
+	_have_account.text = "PROLOGUE_HAVE_ACCOUNT"
+	_have_account.theme_type_variation = &"GhostButton"
+	_have_account.add_theme_font_size_override("font_size", 28)
+	add_child(_have_account)
+	_have_account.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_have_account.offset_left = -244.0
+	_have_account.offset_right = -24.0
+	_have_account.offset_top = 62.0
+	_have_account.offset_bottom = 122.0
+	_have_account.visible = not SaveStore.load_from(save_path).tutorial_done
+	_have_account.pressed.connect(_open_account)
+
+
+## اگر بدون ورود برگردد، مقدمه دوباره از اول می‌آید؛ با ورود، پیشرفتش می‌گوید آموزش را دیده است.
+func _open_account() -> void:
+	var settings: SettingsStore = SettingsStore.load_from(settings_path)
+	settings.tutorial_offered = false
+	settings.save_to(settings_path)
+	leave(ACCOUNT_SCENE)
+
+
+func leave(to: String = "") -> void:
 	if _leaving:
 		return
 	_leaving = true
 	for p: AudioStreamPlayer in [_player, _bed]:
 		create_tween().tween_property(p, "volume_db", Music.SILENT_DB, 0.5)
-	ScreenTransition.go(get_tree(), next_scene())
+	ScreenTransition.go(get_tree(), to if not to.is_empty() else next_scene())
 
 
 func next_scene() -> String:

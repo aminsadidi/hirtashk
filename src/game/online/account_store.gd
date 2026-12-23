@@ -66,6 +66,7 @@ static func clean_profile(raw: Variant) -> Dictionary:
 			out[key] = String(value).substr(0, 40)
 		else:
 			out[key] = int(value) if value is float or value is int else 0
+	out["account"] = src.get("account") is bool and src["account"]
 	out["google"] = src.get("google") is bool and src["google"]
 	out["named"] = src.get("named") is bool and src["named"]
 	# لیگ فصلی (سرور قدیمی نمی‌فرستد)
