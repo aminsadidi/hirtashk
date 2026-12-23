@@ -57,6 +57,7 @@ var _tip: PanelContainer
 var _tip_text: Label
 var _hero: CinemaLayer
 var _tall_spacer: Control
+var _card: VictoryCard
 
 @onready var _title: Label = %TitleLabel
 @onready var _reason: Label = %ReasonLabel
@@ -163,6 +164,44 @@ func offer_story_next(label_key: String = "RESULT_STORY_NEXT") -> void:
 	_menu.pressed.disconnect(menu_pressed.emit)
 	_again.pressed.connect(menu_pressed.emit)
 	_menu.pressed.connect(again_pressed.emit)
+
+
+## پس از برد: دکمه‌ی «کارت پیروزی» کنار دکمه‌ی دوم می‌نشیند، پس صفحه‌ی کوتاه هم جا کم نمی‌آورد.
+func offer_card(state: MatchState, player: String) -> void:
+	if not VictoryCard.possible(state):
+		return
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = "SecondRow"
+	row.add_theme_constant_override("separation", 14)
+	_menu.add_sibling(row)
+	_menu.reparent(row, false)
+	_menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var b: Button = Button.new()
+	b.name = "CardButton"
+	b.text = "VICTORYCARD_BUTTON"
+	b.custom_minimum_size = _menu.custom_minimum_size
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(_open_card.bind(state, player))
+	UiMotion.add_press_bounce(b)
+	row.add_child(b)
+	UiMotion.play_intro([b])
+
+
+func _open_card(state: MatchState, player: String) -> void:
+	if is_instance_valid(_card):
+		return
+	Sfx.play("select")
+	_card = VictoryCard.make(state, player)
+	_card.z_index = 20 # روی کاغذرنگی و جرقه‌ها
+	add_child(_card)
+
+
+## برگشت گوشی اول کارت را می‌بندد؛ true یعنی چیزی بسته شد.
+func close_card() -> bool:
+	if not is_instance_valid(_card) or _card.is_queued_for_deletion():
+		return false
+	_card.close()
+	return true
 
 
 ## پس از باخت با دسته‌ی شروع: جای نکته‌ی تصادفی، دسته‌ی بهتری از کارت‌های خود بازیکن پیشنهاد می‌شود.

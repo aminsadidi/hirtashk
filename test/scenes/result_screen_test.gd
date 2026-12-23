@@ -191,3 +191,45 @@ func test_deck_offer_fits_the_shortest_screen() -> void:
 	await await_idle_frame()
 	await await_idle_frame()
 	assert_float((screen.find_child("MenuButton") as Control).get_global_rect().end.y).is_less_equal(1280.0)
+
+
+func _won_with(card_id: String) -> MatchState:
+	var s: MatchState = _state(0, "locations")
+	var hero: CardInstance = CardInstance.new()
+	hero.def_id = card_id
+	hero.power_base = 9
+	s.locations[0].cards[0].append(hero)
+	return s
+
+
+func test_victory_card_only_for_a_win_with_a_painted_hero() -> void:
+	assert_bool(VictoryCard.possible(_won_with("kaveh"))).is_true()
+	assert_bool(VictoryCard.possible(_state(0, "retreat"))).is_false()
+	var lost: MatchState = _won_with("kaveh")
+	lost.winner = 1
+	assert_bool(VictoryCard.possible(lost)).is_false()
+	var screen: ResultScreen = _show(1, "total")
+	screen.offer_card(lost, "کاوه")
+	assert_object(screen.find_child("CardButton", true, false)).is_null()
+
+
+func test_victory_card_opens_once_shows_the_name_and_back_closes_it() -> void:
+	var state: MatchState = _won_with("kaveh")
+	var screen: ResultScreen = auto_free(load(SCREEN).instantiate()) as ResultScreen
+	add_child(screen)
+	screen.show_result(state)
+	screen.offer_card(state, "پهلوان کوهستان")
+	var menu: Array[int] = [0]
+	screen.menu_pressed.connect(func() -> void: menu[0] += 1)
+	(screen.find_child("MenuButton", true, false) as Button).pressed.emit()
+	assert_int(menu[0]).is_equal(1)
+	assert_bool(screen.close_card()).is_false()
+	var b: Button = screen.find_child("CardButton", true, false)
+	b.pressed.emit()
+	b.pressed.emit()
+	var cards: Array[Node] = screen.find_children("*", "VictoryCard", true, false)
+	assert_int(cards.size()).is_equal(1)
+	var texts: Array = cards[0].find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert_array(texts).contains(["پهلوان کوهستان"])
+	assert_bool(screen.close_card()).is_true()
+	assert_bool(cards[0].is_queued_for_deletion()).is_true()

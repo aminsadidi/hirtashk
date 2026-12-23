@@ -647,3 +647,6 @@ FEEDBACK_EMPTY,اول چند کلمه بنویس
 FEEDBACK_THANKS,رسید! ممنون که کمک کردی بازی بهتر شود.
 FEEDBACK_FAILED,نرسید. اینترنت را ببین و دوباره بفرست؛ نوشته‌ات همین‌جاست.
 FEEDBACK_LIMIT,نظرهای زیادی فرستاده شده. کمی بعد دوباره بفرست.
+VICTORYCARD_BUTTON,کارت پیروزی
+VICTORYCARD_HINT,عکس بردت را ذخیره کن و از گالری برای دوستانت بفرست.
+VICTORYCARD_SCORE_FMT,%s به %s

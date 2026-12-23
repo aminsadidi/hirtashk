@@ -44,6 +44,7 @@ const TICK_FROM_SECONDS: int = 5
 @onready var _opponent_label: Label = %OpponentLabel
 
 var session: MatchSession
+var _result_screen: ResultScreen
 var _renderer: BoardRenderer
 var _farman: FarmanUi
 var _taunts: TauntTracker
@@ -621,6 +622,7 @@ func _show_result(verdicts: bool = true) -> void:
 		if not _alive():
 			return
 	var screen: ResultScreen = RESULT_SCENE.instantiate() as ResultScreen
+	_result_screen = screen
 	add_child(screen)
 	screen.show_result(session.state)
 	screen.show_chest(chest)
@@ -645,6 +647,8 @@ func _show_result(verdicts: bool = true) -> void:
 		screen.offer_deck(func() -> void:
 			StrongerDeck.take()
 			_play_again())
+	if puzzle.is_empty():
+		screen.offer_card(session.state, String(AccountStore.load_from().profile.get("name", "")))
 	screen.menu_pressed.connect(_leave.bind(continue_to))
 	screen.chest_pressed.connect(_leave.bind(CHESTS_SCENE))
 	match_finished.emit(session.state.winner)
@@ -704,7 +708,7 @@ func _play_again() -> void:
 ## وسط بازی پنجره‌ی عقب‌نشینی باز/بسته می‌شود؛ بعد از پایان بازی خروج.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if CardZoom.close_open(get_tree()) or LocationZoom.close_open(get_tree()):
+		if CardZoom.close_open(get_tree()) or LocationZoom.close_open(get_tree()) or (is_instance_valid(_result_screen) and _result_screen.close_card()):
 			return
 		if _renderer.is_dragging():
 			_renderer.cancel_drags()
