@@ -224,7 +224,7 @@ static func _art_rect(art: Texture2D, box: Vector2) -> Vector4:
 
 ## نقاشی خوان پشت دکمه (بسته: سنگی تیره، جاری: برق طلایی، گذشته: فیروزه‌ای).
 func _add_art(b: Button, n: int, state: String) -> void:
-	if not _is_live(b) or story.khans.size() < n or SettingsStore.light():
+	if not _is_live(b) or story.khans.size() < n:
 		return
 	var art: Texture2D = khan_art(n)
 	if art == null:
@@ -235,6 +235,7 @@ func _add_art(b: Button, n: int, state: String) -> void:
 	rect.show_behind_parent = false
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = KHAN_ART
+	mat.set_shader_parameter("still", SettingsStore.light())
 	mat.set_shader_parameter("art", art)
 	mat.set_shader_parameter("state", ["locked", "current", "done"].find(state))
 	rect.material = mat
@@ -320,13 +321,13 @@ func _style_boss_intro(boss: bool) -> void:
 
 
 ## نقاشی خوان بالای پنجره‌ی معرفی (بسته: تیره و سنگی، باز: روشن با برق طلایی) و ستاره‌ی شماره روی لبه‌ی پایینش؛
-## بی‌نقاشی یا با جلوه‌ی سبک، هیچ.
+## بی‌نقاشی، هیچ.
 func _show_intro_art(n: int) -> void:
 	if _intro_art != null:
 		_intro_art.queue_free()
 		_intro_art = null
 	var art: Texture2D = khan_art(n)
-	if art == null or SettingsStore.light():
+	if art == null:
 		return
 	var side: float = INTRO_BADGE * (1.25 if n == BOSS else 1.0)
 	_intro_art = Control.new() # جای نقاشی و نیمه‌ی بیرونی ستاره، تا ستاره روی عنوان نیفتد
@@ -337,6 +338,7 @@ func _show_intro_art(n: int) -> void:
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = KHAN_ART
+	mat.set_shader_parameter("still", SettingsStore.light())
 	mat.set_shader_parameter("art", art)
 	mat.set_shader_parameter("skew", 0.0)
 	mat.set_shader_parameter("radius", 18.0)

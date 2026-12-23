@@ -8,6 +8,7 @@ uniform vec2 box = vec2(400.0, 84.0);
 uniform float skew = 0.0;
 uniform float radius = 14.0;
 uniform int state = 0;
+uniform bool still = false; // جلوه‌های سبک: نقاشی می‌ماند، برق متحرک نه
 
 float sd_round_box(vec2 p, vec2 b, float r) {
 	vec2 q = abs(p) - b + r;
@@ -28,9 +29,11 @@ void fragment() {
 		col = mix(col, vec3(0.3, 0.9, 0.85) * grey * 1.5, 0.22) * 0.98;
 	} else {
 		col *= 0.95;
-		float band = fract(TIME * 0.35) * 2.6 - 0.8;
-		float sweep = exp(-pow((UV.x + UV.y * 0.3 - band) * 9.0, 2.0));
-		col += vec3(1.0, 0.85, 0.5) * sweep * 0.35;
+		if (!still) {
+			float band = fract(TIME * 0.35) * 2.6 - 0.8;
+			float sweep = exp(-pow((UV.x + UV.y * 0.3 - band) * 9.0, 2.0));
+			col += vec3(1.0, 0.85, 0.5) * sweep * 0.35;
+		}
 	}
 	// تیرگی وسط برای خوانایی متن
 	col *= 1.0 - 0.35 * exp(-pow((UV.x - 0.5) * 2.2, 2.0));
