@@ -734,6 +734,7 @@ func _build_menu_tiles(box: VBoxContainer) -> void:
 	grid.add_theme_constant_override("v_separation", 12)
 	box.add_child(grid)
 	grid.add_child(_menu_tile("MenuFriends", "FRIENDS_TITLE", "locations/zurkhaneh.jpg", FriendsScreen.PATH, 190.0))
+	grid.add_child(_menu_tile("MenuHall", "HALL_TITLE", "locations/ivan_madain.jpg", HallScreen.PATH, 190.0))
 	grid.add_child(_menu_tile("MenuPath", "PATH_TITLE", "story/c1_khan_2.jpg", PathScreen.PATH, 190.0))
 	grid.add_child(_menu_tile("MenuBook", "BOOK_TITLE", "prologue/book.webp", BookScreen.PATH, 190.0))
 	grid.add_child(_menu_tile("MenuLeaderboard", "HOME_MENU_LEAGUE", "locations/takht_jamshid.jpg", LEADERBOARD_SCENE, 190.0, LeagueCard.medal_art("clay")))

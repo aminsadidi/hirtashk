@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## در صفحه‌های پیمایشی هیچ دکمه یا قابی نباید کشیدن انگشت را بگیرد؛ وگرنه روی گوشی صفحه پایین نمی‌آید.
 
-const SCREENS: Array[String] = ["shop/shop_screen", "book/book_screen", "path/path_screen", "menu/about_screen", "menu/account_screen", "menu/leaderboard_screen", "story/tales_screen"]
+const SCREENS: Array[String] = ["shop/shop_screen", "book/book_screen", "path/path_screen", "menu/about_screen", "menu/account_screen", "menu/leaderboard_screen", "story/tales_screen", "menu/friends_screen", "hall/hall_screen"]
 
 
 func test_nothing_inside_a_scroll_swallows_the_drag() -> void:

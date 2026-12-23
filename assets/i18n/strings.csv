@@ -686,3 +686,39 @@ REPLAY_BUTTON,بازپخش
 REPLAY_WATCHING,بازپخش نبرد
 REPLAY_DONE,بازپخش تمام شد.
 REPLAY_AGAIN,دوباره ببین
+HALL_TITLE,تالار پهلوان
+HALL_GUEST,پهلوان
+HALL_NO_TITLE,هنوز لقبی نداری
+HALL_WITH_FMT,همراه %s
+HALL_STAT_BATTLES,نبرد
+HALL_STAT_WON,برد
+HALL_STAT_BEST,برد پشت سر هم
+HALL_HONOURS,لقب‌ها
+HALL_EARNED,به دست آمد
+HALL_PROGRESS_FMT,%s از %s
+HALL_BEST,بهترین بردها
+HALL_RECENT,نبردهای آخر
+HALL_NO_BATTLES,هنوز نبردی ضبط نشده. یک نبرد بازی کن تا اینجا بیاید.
+HALL_WON_FMT,پیروزی برابر %s
+HALL_LOST_FMT,شکست برابر %s
+HALL_DRAW_FMT,مساوی با %s
+HALL_HERO_FMT,پهلوان نبرد: %s
+HALL_NO_HERO,بی پهلوان
+HALL_TITLE_NOVICE,نوچه
+HALL_TITLE_PAHLAVAN,پهلوان
+HALL_TITLE_WORLD,جهان‌پهلوان
+HALL_TITLE_SWIFT,پیش‌تاز
+HALL_TITLE_BRAZEN,روئین‌تن
+HALL_TITLE_TRAVELLER,رهرو هفت‌خوان
+HALL_TITLE_GUARDIAN,نگهبان فرّ
+HALL_TITLE_REMINDER,یادآور
+HALL_TITLE_KEEPER,نگهدار نام‌ها
+HALL_TITLE_SOLVER,چاره‌جو
+HALL_TITLE_VIZIER,وزیر
+HALL_TITLE_TREASURER,گنجور
+HALL_HOW_WON,با %s برد به دست می‌آید.
+HALL_HOW_BEST,با %s برد پشت سر هم به دست می‌آید.
+HALL_HOW_KHAN,با گذشتن از %s خوان داستان به دست می‌آید.
+HALL_HOW_NAMES,با زنده کردن %s نام در دفتر یاد به دست می‌آید.
+HALL_HOW_PUZZLES,با حل %s معمای روز به دست می‌آید.
+HALL_HOW_CARDS,با داشتن %s کارت به دست می‌آید.
