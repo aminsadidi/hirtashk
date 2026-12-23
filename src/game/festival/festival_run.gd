@@ -1,0 +1,47 @@
+class_name FestivalRun
+extends RefCounted
+## نبرد جشن: تخته‌ی بعدی با قانون جشن شروع می‌شود؛ «دوباره» هم در جشن می‌ماند تا بازیکن از تخته برود.
+
+const PICTURES: Dictionary = {
+	"nowruz": "res://assets/art/locations/gilan_forest.jpg", "tirgan": "res://assets/art/locations/damavand.jpg",
+	"mehregan": "res://assets/art/locations/takht_jamshid.jpg", "yalda": "res://assets/art/prologue/book.webp",
+}
+
+static var active: String = ""
+
+
+static func begin(now: int) -> bool:
+	StoryRun.reset()
+	active = String(Festival.today(now).get("id", ""))
+	return not active.is_empty()
+
+
+static func leave() -> void:
+	active = ""
+
+
+static func make_session() -> MatchSession:
+	var session: MatchSession = MatchSession.start_default()
+	if session != null:
+		session.join_festival(active)
+	return session
+
+
+## پس از برد در نبرد جشن: جایزه‌ی پله را می‌دهد و خبرش را برمی‌گرداند.
+static func record(path: String, now: int) -> String:
+	var data: SaveData = PlayerData.load(path)
+	var got: Dictionary = Festival.win(data.missions, data.player, now)
+	PlayerData.save(data, path)
+	return tr_key("FESTIVAL_GOT_FMT") % reward_text(got) if not got.is_empty() else ""
+
+
+static func reward_text(r: Dictionary) -> String:
+	if r.has("pack"):
+		return tr_key("FESTIVAL_PACK")
+	if r.has("gems"):
+		return tr_key("FESTIVAL_GEMS_FMT") % Fa.digits(r["gems"])
+	return tr_key("FESTIVAL_COINS_FMT") % Fa.digits(r["coins"])
+
+
+static func tr_key(key: String) -> String:
+	return String(TranslationServer.translate(key))

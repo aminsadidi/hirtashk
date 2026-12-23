@@ -722,3 +722,29 @@ HALL_HOW_KHAN,با گذشتن از %s خوان داستان به دست می‌�
 HALL_HOW_NAMES,با زنده کردن %s نام در دفتر یاد به دست می‌آید.
 HALL_HOW_PUZZLES,با حل %s معمای روز به دست می‌آید.
 HALL_HOW_CARDS,با داشتن %s کارت به دست می‌آید.
+HALL_TITLE_ARROW,تیر آرش
+HALL_TITLE_CELEBRANT,جشن‌دار
+HALL_TITLE_YEARKEEPER,نگهبان سال
+HALL_HOW_FESTIVALS,با گرفتن همه‌ی جایزه‌های %s جشن به دست می‌آید.
+FESTIVAL_NOWRUZ,جشن نوروز
+FESTIVAL_TIRGAN,جشن تیرگان
+FESTIVAL_MEHREGAN,جشن مهرگان
+FESTIVAL_YALDA,جشن یلدا
+FESTIVAL_RULE_NOWRUZ,"سال نو شده و فرّ تازه می‌رسد: هر نوبت، هر دو طرف یک فرّ بیشتر دارند."
+FESTIVAL_RULE_TIRGAN,"به یاد تیر آرش: در نوبت آخر، هر دو طرف سه فرّ بیشتر دارند."
+FESTIVAL_RULE_MEHREGAN,"به یاد کاوه و فریدون: کارت‌های اسطوره‌ی هر دو طرف یک قدرت بیشتر دارند."
+FESTIVAL_RULE_YALDA,"بلندترین شب سال و همه دور هم: هر دو طرف با دو کارت بیشتر شروع می‌کنند."
+FESTIVAL_FIGHT,نبرد جشن
+FESTIVAL_TAP,جایزه‌ها را ببین
+FESTIVAL_LEFT_FMT,%s روز مانده
+FESTIVAL_STATUS_FMT,%s برد تا حالا، %s روز مانده
+FESTIVAL_STEP_FMT,%s برد
+FESTIVAL_TAKEN,گرفتی
+FESTIVAL_PACK,یک بسته‌ی کوچک
+FESTIVAL_GEMS_FMT,%s جم
+FESTIVAL_COINS_FMT,%s سکه
+FESTIVAL_GOT_FMT,جایزه‌ی جشن: %s
+FESTIVAL_SHORT_NOWRUZ,نوروز: هر نوبت یک فرّ بیشتر
+FESTIVAL_SHORT_TIRGAN,تیرگان: نوبت آخر سه فرّ بیشتر
+FESTIVAL_SHORT_MEHREGAN,مهرگان: اسطوره‌ها یک قدرت بیشتر
+FESTIVAL_SHORT_YALDA,یلدا: شروع با دو کارت بیشتر

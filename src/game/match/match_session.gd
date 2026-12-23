@@ -10,6 +10,8 @@ var pending: Array[PlayAction] = []
 var rajaz_called: bool = false
 ## فقط جلسه‌ی ساخته‌شده از StoryRun.make_session داستانی است (نتیجه‌اش ثبت می‌شود و تخته به نقشه برمی‌گردد).
 var story: bool = false
+## شناسه‌ی جشن (Festival) اگر این نبرد قانون جشن دارد.
+var festival: String = ""
 
 ## وضعیت از بیرون عوض شد (فقط آنلاین)؛ تخته دوباره نمایش می‌دهد.
 @warning_ignore("unused_signal")
@@ -44,6 +46,13 @@ static func start(seed_value: int, deck: Array[String], bot_deck: Array[String],
 	session.state = b.state
 	session.bot = opponent if opponent != null else GreedyBot.new()
 	return session
+
+
+## جلسه‌ی تازه (نوبت ۱) را به نبرد جشن تبدیل می‌کند.
+func join_festival(id: String) -> void:
+	festival = id
+	var extra: Array[GameEvent] = []
+	Festival.bless(state, id, extra)
 
 
 ## بازی پیش‌فرض: دسته‌ی ذخیره‌شده‌ی بازیکن (یا دسته‌ی شروع) در برابر GreedyBot با بذر تصادفی.
@@ -385,4 +394,6 @@ func _apply_decision(decision: Dictionary) -> Array[GameEvent]:
 		if b.ok():
 			state = b.state
 			events.append_array(b.events)
+			if not festival.is_empty():
+				Festival.bless(state, festival, events)
 	return events
