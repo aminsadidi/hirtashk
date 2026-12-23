@@ -50,12 +50,13 @@ jobs:
       - name: Install Android SDK parts the Gradle build needs
         run: yes | sdkmanager --licenses > /dev/null; sdkmanager "platforms;android-36" "build-tools;36.1.0" > /dev/null
       # کش Gradle: ساخت سریع‌تر و کمتر وابسته به دانلود پلاگین‌ها (خطای گاه‌به‌گاه Kotlin plugin not found).
+      # مسیر /root است نه ~: در کانتینر HOME پوشه‌ی دیگری است ولی جاوا خانه‌ی کاربر را /root می‌بیند.
       - name: Cache Gradle
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
+            /root/.gradle/caches
+            /root/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-${{ hashFiles('export_presets.cfg') }}
           restore-keys: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-
       # تصاویر فقط در همین نسخه‌ی CI به WebP فشرده تبدیل می‌شوند (حجم APK چند برابر کمتر).
