@@ -22,10 +22,10 @@ for target in "$@"; do
 	sed -e "s/^architectures\/armeabi-v7a=.*/architectures\/armeabi-v7a=$v7/" \
 		-e "s/^architectures\/arm64-v8a=.*/architectures\/arm64-v8a=$v8/" \
 		-e "s/^version\/code=.*/version\/code=$((code + add))/" "$cfg.orig" > "$cfg"
-	# one retry for a passing network error while Gradle downloads its dependencies
-	for attempt in 1 2; do
+	# two retries for a passing network error while Gradle downloads its dependencies
+	for attempt in 1 2 3; do
 		godot --headless --install-android-build-template --export-release "Android" "$out" && break
-		echo "export of $target failed (attempt $attempt)"; sleep 20
+		echo "export of $target failed (attempt $attempt)"; sleep $((attempt * 30))
 	done
 	test -s "$out"
 	libs="$(unzip -l "$out" | grep -o 'lib/[^/]*/libgodot_android.so' | sort | tr '\n' ' ')"

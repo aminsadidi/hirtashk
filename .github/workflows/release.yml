@@ -45,8 +45,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
+            /root/.gradle/caches
+            /root/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-${{ hashFiles('export_presets.cfg') }}
           restore-keys: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-
       # کلید عمومی مایکت و آدرس سرور فقط در نسخه‌ی موقت CI در project.godot نوشته می‌شوند (در ریپو خالی‌اند).
