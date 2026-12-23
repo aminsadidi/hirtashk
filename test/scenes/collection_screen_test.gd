@@ -444,3 +444,38 @@ func test_suggest_fills_a_valid_deck_from_owned_cards() -> void:
 	assert_bool(PlayerData.deck_valid(deck, (screen.get("save") as SaveData).player.collection)).is_true()
 	assert_bool(deck.has("shapur")).is_true()
 	assert_bool((runner.find_child("SaveButton") as Button).disabled).is_false()
+
+
+func test_deck_code_goes_from_one_player_to_another() -> void:
+	var box: Array[String] = [""]
+	var first: Node = _screen().scene()
+	first.set("clipboard_write", func(text: String) -> void: box[0] = text)
+	first.call("_set_mode", true)
+	(first.get("copy_button") as Button).pressed.emit()
+	assert_str(box[0]).contains("HT-")
+	var second: Node = _screen().scene()
+	second.set("clipboard_read", func() -> String: return box[0])
+	second.call("_set_mode", true)
+	(second.get("deck_cells")[0] as Button).pressed.emit()
+	(second.get("paste_button") as Button).pressed.emit()
+	assert_array(second.get("deck")).contains_exactly_in_any_order(Profile.STARTER)
+
+
+func test_pasted_deck_leaves_out_cards_the_player_does_not_own() -> void:
+	var ids: Array = Profile.STARTER.slice(0, 11) + ["simorgh"]
+	var runner: GdUnitSceneRunner = _screen()
+	var screen: Node = runner.scene()
+	screen.set("clipboard_read", func() -> String: return DeckCode.encode(ids))
+	screen.call("_set_mode", true)
+	(screen.get("paste_button") as Button).pressed.emit()
+	assert_array(screen.get("deck")).has_size(11).not_contains(["simorgh"])
+	assert_str((screen.get("_hint") as Label).text).contains("سیمرغ")
+	assert_bool((runner.find_child("SaveButton") as Button).disabled).is_true()
+
+
+func test_wrong_clipboard_text_keeps_the_deck() -> void:
+	var screen: Node = _screen().scene()
+	screen.set("clipboard_read", func() -> String: return "سلام")
+	screen.call("_set_mode", true)
+	(screen.get("paste_button") as Button).pressed.emit()
+	assert_array(screen.get("deck")).has_size(12)

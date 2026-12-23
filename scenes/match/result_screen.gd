@@ -165,6 +165,22 @@ func offer_story_next(label_key: String = "RESULT_STORY_NEXT") -> void:
 	_menu.pressed.connect(again_pressed.emit)
 
 
+## پس از باخت با دسته‌ی شروع: جای نکته‌ی تصادفی، دسته‌ی بهتری از کارت‌های خود بازیکن پیشنهاد می‌شود.
+func offer_deck(on_accept: Callable) -> void:
+	_tip_text.text = tr("RESULT_DECK_TEXT")
+	var b: Button = Button.new()
+	b.name = "DeckButton"
+	b.text = tr("RESULT_DECK_BUTTON")
+	b.custom_minimum_size = Vector2(0, 84)
+	b.add_theme_font_size_override("font_size", 30)
+	b.pressed.connect(func() -> void:
+		b.disabled = true
+		on_accept.call())
+	UiMotion.add_press_bounce(b)
+	_tip_text.add_sibling(b)
+	_tip.show()
+
+
 ## قوی‌ترین کارت روی زمین بازیکن player؛ null اگر کارتی نباشد.
 static func battle_hero(state: MatchState, player: int = 0) -> CardInstance:
 	var best: CardInstance = null

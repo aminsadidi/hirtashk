@@ -122,17 +122,9 @@ func _on_welcomed() -> void:
 	client.send({"t": "leaderboard"})
 
 
-## «هفته‌ی ۵۱ سال ۲۰۲۶» از «2026-W51»؛ قالب ناشناخته همان‌طور با رقم فارسی نشان داده می‌شود.
-func week_text(week: String) -> String:
-	var parts: PackedStringArray = week.split("-W")
-	if parts.size() == 2 and parts[0].is_valid_int() and parts[1].is_valid_int():
-		return tr("LB_WEEK_FMT") % [Fa.digits(int(parts[1])), Fa.digits(int(parts[0]))]
-	return Fa.digits(week)
-
-
 ## پیام leaderboard سرور را نشان می‌دهد.
 func show_board(msg: Dictionary) -> void:
-	_week.text = week_text(str(msg.get("week", "")))
+	_week.text = tr("LB_WEEK")
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()

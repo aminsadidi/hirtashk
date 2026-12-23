@@ -68,10 +68,16 @@ var _sort_key: String = "level"
 var _sort_desc: bool = true
 var sort_buttons: Dictionary = {}  # کلید -> Button
 var _sort_row: HBoxContainer
+var _sort_caption: Label
 var _taps: Array[TapScroll] = [] # نگه‌داشتن مرجع؛ وگرنه اتصال سیگنال با آزاد شدن شیء می‌میرد
 var _hint: Label
 var slot_buttons: Array[Button] = []
 var suggest_button: Button
+var copy_button: Button
+var paste_button: Button
+## در تست‌ها جایگزین حافظه‌ی گوشی می‌شوند.
+var clipboard_write: Callable = DisplayServer.clipboard_set
+var clipboard_read: Callable = DisplayServer.clipboard_get
 ## id -> BoardCard درون هر خانه
 var cell_cards: Dictionary = {}
 var cell_locks: Dictionary = {}  # id -> PadlockIcon روی کارت‌های به‌دست‌نیامده
@@ -167,6 +173,34 @@ func _build_slots() -> void:
 	suggest_button.pressed.connect(_suggest_deck)
 	_deck_box.add_child(row)
 	_deck_box.move_child(row, 0)
+
+
+func _copy_deck_code() -> void:
+	clipboard_write.call(tr("DECK_CODE_MESSAGE") % DeckCode.encode(deck))
+	Sfx.play("toggle")
+	_hint.text = tr("DECK_CODE_COPIED")
+
+
+## دسته‌ی دوست روی صفحه می‌آید؛ کارت‌هایی که بازیکن ندارد خالی می‌مانند و نامشان گفته می‌شود.
+func _paste_deck_code() -> void:
+	var ids: Array[String] = DeckCode.decode(str(clipboard_read.call()))
+	if ids.is_empty():
+		Sfx.play("error")
+		_hint.text = tr("DECK_CODE_BAD")
+		return
+	var missing: PackedStringArray = []
+	deck = []
+	for id: String in ids:
+		if save.player.collection.cards.has(id):
+			deck.append(id)
+		else:
+			missing.append((db.cards[id] as CardDef).name_fa)
+	Sfx.play("card_place")
+	_refresh()
+	if missing.is_empty():
+		_hint.text = tr("DECK_CODE_PASTED")
+	else:
+		_hint.text = tr("DECK_CODE_MISSING") % [Fa.digits(missing.size()), "، ".join(missing.slice(0, 3)) + ("..." if missing.size() > 3 else "")]
 
 
 func _slot_button(text: String, row: HBoxContainer) -> Button:
@@ -320,6 +354,7 @@ func _build_sort_row() -> void:
 	caption.add_theme_font_size_override("font_size", 28)
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_sort_row.add_child(caption)
+	_sort_caption = caption
 	for key: String in ["level", "cost"]:
 		var b: Button = Button.new()
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -328,6 +363,11 @@ func _build_sort_row() -> void:
 		UiMotion.add_press_bounce(b)
 		_sort_row.add_child(b)
 		sort_buttons[key] = b
+	# در حالت دسته، کد دسته کنار مرتب‌سازی می‌نشیند تا فهرست کارت‌ها کوچک نشود
+	copy_button = _slot_button(tr("DECK_CODE_COPY"), _sort_row)
+	copy_button.pressed.connect(_copy_deck_code)
+	paste_button = _slot_button(tr("DECK_CODE_PASTE"), _sort_row)
+	paste_button.pressed.connect(_paste_deck_code)
 
 
 func _set_sort(key: String) -> void:
@@ -631,6 +671,10 @@ func _refresh() -> void:
 	_deck_box.visible = _deck_mode
 	_era_row.visible = not _commander_mode and not _deck_mode
 	_sort_row.visible = not _commander_mode
+	_sort_caption.visible = not _deck_mode
+	copy_button.visible = _deck_mode
+	paste_button.visible = _deck_mode
+	copy_button.disabled = deck.size() != SaveData.DECK_SIZE
 	_title_label.visible = not _deck_mode # در حالت دسته جا برای شبکه‌ی کارت‌ها
 	_wallet.visible = not _deck_mode
 	_age.visible = not _deck_mode

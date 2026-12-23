@@ -62,7 +62,7 @@ func test_renders_top_and_highlights_me() -> void:
 	assert_bool(mine.has_theme_color_override("font_color")).is_true()
 	assert_bool(other.has_theme_color_override("font_color")).is_false()
 	assert_str((_screen.find_child("MeLabel", true, false) as Label).text).is_equal("رتبه‌ی تو: ۲، امتیاز ۱۱۰۰، ۴ برد")
-	assert_str((_screen.find_child("WeekLabel", true, false) as Label).text).is_equal("جدول هفته‌ی ۵۱ سال ۲۰۲۶")
+	assert_str((_screen.find_child("WeekLabel", true, false) as Label).text).is_equal("جدول این هفته")
 	assert_bool((_screen.get("_podium") as Control).visible).is_false()
 
 

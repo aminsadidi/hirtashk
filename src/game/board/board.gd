@@ -639,6 +639,10 @@ func _show_result(verdicts: bool = true) -> void:
 		screen.offer_story_next("RESULT_STORY_START")
 	elif not puzzle.is_empty():
 		_show_puzzle_result(screen, puzzle)
+	if puzzle.is_empty() and session.state.winner == 1 and chest.is_empty() and not session.is_online() and StrongerDeck.available():
+		screen.offer_deck(func() -> void:
+			StrongerDeck.take()
+			_play_again())
 	screen.menu_pressed.connect(_leave.bind(continue_to))
 	screen.chest_pressed.connect(_leave.bind(CHESTS_SCENE))
 	match_finished.emit(session.state.winner)

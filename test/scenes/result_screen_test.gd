@@ -171,3 +171,23 @@ func test_story_win_puts_the_story_on_the_big_button() -> void:
 	assert_array(counts).is_equal([0, 1])
 	(screen.find_child("MenuButton") as Button).pressed.emit()
 	assert_array(counts).is_equal([1, 1])
+
+
+func test_deck_offer_replaces_the_tip_and_answers_once() -> void:
+	var screen: ResultScreen = _show(1, "locations")
+	var taken: Array[int] = [0]
+	screen.offer_deck(func() -> void: taken[0] += 1)
+	var b: Button = screen.find_child("DeckButton", true, false)
+	assert_bool(b.is_visible_in_tree()).is_true()
+	b.pressed.emit()
+	assert_int(taken[0]).is_equal(1)
+	assert_bool(b.disabled).is_true()
+
+
+func test_deck_offer_fits_the_shortest_screen() -> void:
+	var screen: ResultScreen = _show(1, "locations")
+	screen.size = Vector2(720, 1280)
+	screen.offer_deck(func() -> void: pass)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_float((screen.find_child("MenuButton") as Control).get_global_rect().end.y).is_less_equal(1280.0)

@@ -288,7 +288,7 @@ ACCOUNT_YES,بله، ادامه
 ACCOUNT_NO,نه، لغو
 ACCOUNT_LEADERBOARD_BUTTON,لیگ و جدول هفته
 LB_TITLE,لیگ
-LB_WEEK_FMT,جدول هفته‌ی %s سال %s
+LB_WEEK,جدول این هفته
 LB_HEADER_RANK,رتبه
 LB_HEADER_NAME,نام
 LB_HEADER_RATING,امتیاز
@@ -364,7 +364,7 @@ HOME_EVENT_BONUS_FMT,هر برد %s سکه جایزه
 HOME_BATTLE_SUB_FMT,فصل %s، خوان %s
 HOME_BATTLE_SUB_DONE,همه‌ی خوان‌ها را فتح کردی
 HOME_BATTLE_SUB_OFFLINE,بدون اینترنت، هر وقت خواستی
-HOME_BATTLE_SUB_ONLINE,رقابت با بازیکن‌های واقعی
+HOME_BATTLE_SUB_ONLINE,نبرد امتیازی، لیگ هر ماه
 REWARD_PACK_S,بسته‌ی فیروزه
 REWARD_PACK_M,بسته‌ی لاجورد
 REWARD_PACK_L,بسته‌ی یاقوت
@@ -531,3 +531,12 @@ LIGHT_OFFER_TITLE,بازی روی گوشی‌ات کند است؟
 LIGHT_OFFER_TEXT,نبرد قبلی روان نبود. «جلوه‌های سبک» برق‌ها و لرزش‌ها را کم می‌کند تا بازی روان‌تر شود و باتری کمتر مصرف شود. هر وقت خواستی از تنظیمات برش گردان.
 LIGHT_OFFER_YES,روشنش کن
 LIGHT_OFFER_NO,همین‌طور خوب است
+DECK_CODE_COPY,کپی کد
+DECK_CODE_PASTE,چیدن از کد
+DECK_CODE_MESSAGE,دسته‌ی من در هیرتاشک: %s
+DECK_CODE_COPIED,کد کپی شد. برای دوستت بفرست تا همین دسته را بچیند.
+DECK_CODE_PASTED,دسته چیده شد. برای نگه داشتنش «ذخیره» را بزن.
+DECK_CODE_MISSING,"%s کارت را هنوز نداری: %s"
+DECK_CODE_BAD,کد دسته پیدا نشد. اول پیامی را که کد در آن است کپی کن.
+RESULT_DECK_TEXT,از کارت‌های تازه‌ات دسته‌ی بهتری بچین؛ دسته‌ی قبلی هم می‌ماند.
+RESULT_DECK_BUTTON,با دسته‌ی تازه بجنگ
