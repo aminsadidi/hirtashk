@@ -231,3 +231,16 @@ func test_quick_chapter_switching_does_not_decorate_removed_buttons() -> void:
 	for b: Button in runner.scene().get("khan_buttons"):
 		assert_int(b.find_children("KhanArt", "", true, false).size()).is_less_equal(1)
 		assert_int(b.get_children().filter(func(c: Node) -> bool: return c is KhanBadge).size()).is_equal(1)
+
+
+## جلوه‌های سبک نقاشی خوان‌ها را نگه می‌دارد و فقط برق متحرک را خاموش می‌کند.
+func test_light_effects_keep_the_khan_pictures() -> void:
+	SettingsStore._light_cache = 1
+	var runner: GdUnitSceneRunner = _map(3)
+	await await_idle_frame()
+	await await_idle_frame()
+	for b: Button in runner.scene().get("khan_buttons"):
+		var art: ColorRect = b.get_node_or_null("KhanArt")
+		assert_object(art).is_not_null()
+		assert_bool((art.material as ShaderMaterial).get_shader_parameter("still")).is_true()
+	SettingsStore._light_cache = -1
