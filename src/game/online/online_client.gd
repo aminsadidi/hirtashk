@@ -36,6 +36,9 @@ signal name_changed
 signal restore_received(blob: Variant, at: int)
 ## حساب با نام و رمز ساخته شد یا رمزش عوض شد؛ code کد تازه‌ی «عکس کلید» است.
 signal account_ready(code: String)
+## گزارش خطا یا نظر بازیکن به سرور رسید.
+signal report_sent
+signal feedback_sent
 ## نشانی صفحه‌ی گوگل که باید در مرورگر باز شود.
 signal google_url_received(url: String)
 ## حساب گوگل به این حساب وصل یا از آن جدا شد (account.profile["google"]).
@@ -335,6 +338,9 @@ func handle_text(text: String) -> void:
 			purchase_verified.emit(msg)
 		"report_ok":
 			_on_report_ok()
+			report_sent.emit()
+		"feedback_ok":
+			feedback_sent.emit()
 		"queued":
 			queued.emit()
 		"room_created":
