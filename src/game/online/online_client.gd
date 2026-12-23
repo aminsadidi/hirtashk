@@ -34,6 +34,12 @@ signal backup_saved(at: int)
 signal name_changed
 ## پاسخ restore؛ blob = null یعنی پشتیبانی نیست.
 signal restore_received(blob: Variant, at: int)
+## نشانی صفحه‌ی گوگل که باید در مرورگر باز شود.
+signal google_url_received(url: String)
+## حساب گوگل به این حساب وصل یا از آن جدا شد (account.profile["google"]).
+signal google_changed
+## این حساب گوگل از قبل حساب دیگری در بازی دارد؛ google_switch به آن می‌رود.
+signal google_account_found(player: String, rating: int)
 signal leaderboard_received(msg: Dictionary)
 ## پاسخ verify_purchase (docs/online-protocol.md).
 signal purchase_verified(msg: Dictionary)
@@ -83,6 +89,8 @@ var waiting: bool = false:
 		_ping_in = _ping_every()
 ## توکن resume مسابقه‌ی جاری؛ خالی = بیرون از مسابقه.
 var token: String = ""
+## سرور «ورود با گوگل» دارد (در welcome می‌گوید).
+var google_login: bool = false
 
 var _backup_hash: String = "" # پشتیبانی که فرستاده شده و منتظر تأیید است
 var _elapsed: float = 0.0 # از شروع اتصال یا قطعی
@@ -296,6 +304,13 @@ func handle_text(text: String) -> void:
 		"name_ok":
 			_store_profile(msg)
 			name_changed.emit()
+		"google_url":
+			google_url_received.emit(str(msg.get("url", "")))
+		"google_ok":
+			_store_profile(msg)
+			google_changed.emit()
+		"google_account":
+			google_account_found.emit(str(msg.get("name", "")).substr(0, 40), Lenient.int_or(msg.get("rating"), 0))
 		"leaderboard":
 			leaderboard_received.emit(msg)
 		"purchase_verified":
@@ -330,6 +345,7 @@ func handle_text(text: String) -> void:
 
 
 func _on_welcome(msg: Dictionary) -> void:
+	google_login = msg.get("google_login") is bool and msg["google_login"]
 	_store_profile(msg)
 	_welcomed = true
 	if phase == Phase.RECONNECTING and not token.is_empty():

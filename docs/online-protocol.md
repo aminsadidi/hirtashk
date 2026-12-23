@@ -52,6 +52,10 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `get_recovery` | – | ask for this profile's recovery code |
 | `recover` | `code: string` (with or without dashes, any case) | take over a profile on a new device |
 | `set_name` | `name: string` | choose the display name (3-16 letters/digits, unique; once a day after the first choice) |
+| `google_start` | – | begin "sign in with Google" for this profile |
+| `google_code` | `code: string` (6 digits from the browser page) | finish it on the phone that started it |
+| `google_switch` | – | after `google_account`: continue as that profile |
+| `google_unlink` | – | detach the Google account (answer `google_ok`) |
 | `backup` | `blob: string` (the save, at most 64 KiB = 65,536 bytes UTF-8) | store the save in the cloud |
 | `restore` | – | fetch the stored save |
 | `leaderboard` | – | this week's ranking |
@@ -69,6 +73,9 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `recovery` | `code` (`XXXX-XXXX-XXXX`) | answer to `get_recovery` |
 | `recovered` | `pid`, `secret` (new), `profile` (as in `welcome`) | answer to `recover`; this connection now is that profile |
 | `name_ok` | `profile` (as in `welcome`) | the name is set. Errors: `bad_name`, `name_taken`, `name_wait` |
+| `google_url` | `url` | open it in the phone's browser |
+| `google_ok` | `profile` (as in `welcome`, plus `google: true` while linked) | linked or detached |
+| `google_account` | `name`, `rating` | the Google account already has this other profile; ask the player, then `google_switch` → `recovered` |
 | `backup_ok` | `at` (unix seconds) | the save is stored |
 | `restore_data` | `blob: string \| null`, `at` (unix seconds, absent when `blob` is null) | answer to `restore` |
 | `leaderboard` | `week: "2026-W51"`, `top: [{rank, name, rating, wins}]` (up to 50), `me: {rank, rating, wins} \| null` | answer to `leaderboard` |
@@ -151,6 +158,11 @@ by the next `begin_turn` events. `match_start`/`turn` repeat for every turn; `ra
   `recovered{pid, secret, profile}` with a **new** secret: the old secret (and so the old device) no longer logs in, and
   the connection continues as that profile. Unknown code → `error{bad_code}`. More than 5 `recover` attempts per
   connection per minute → `error{rate_limited}` (the socket stays open).
+- **Sign in with Google.** Offered only when `welcome` has `google_login: true`. `google_start` → `google_url`; the browser signs in and Google
+  returns to `GET /google`, which shows 6 digits and opens `hirtashk://google/<digits>`. The game reconnects and sends `google_code`: new Google
+  account → `google_ok`; known one → `google_account`. The digits work only for the profile that started, within 15 minutes, five tries
+  (`error{bad_google_code}`), so a start link sent to somebody else is useless. A profile holds one Google account (`error{google_other}`).
+  Only a one-way hash of the Google id is stored. Not set up → `error{google_off}`.
 - **Backup.** `backup{blob}` stores the string for the connection's profile (replacing the previous one) and answers
   `backup_ok{at}`; a blob over 65,536 bytes gets `too_large`, a non-string `bad_message`. `restore` → `restore_data{blob, at}`
   or `restore_data{blob: null}`. A `backup` frame may be up to 256 KB on the wire; every other message is still limited to 16 KB.

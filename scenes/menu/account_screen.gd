@@ -11,6 +11,7 @@ const NAME_MAX: int = 16
 const ERROR_KEYS: Dictionary = {
 	"bad_code": "ACCOUNT_ERR_BAD_CODE", "rate_limited": "ACCOUNT_ERR_LIMIT", "too_large": "ACCOUNT_ERR_TOO_BIG",
 	"bad_version": "ACCOUNT_ERR_VERSION", "too_many_connections": "ACCOUNT_ERR_LIMIT", "server_full": "ACCOUNT_ERR_FULL",
+	"bad_google_code": "ACCOUNT_ERR_GOOGLE_CODE", "google_off": "ACCOUNT_ERR_GOOGLE_OFF", "google_other": "ACCOUNT_ERR_GOOGLE_OTHER",
 	"bad_name": "ACCOUNT_ERR_BAD_NAME", "name_taken": "ACCOUNT_ERR_NAME_TAKEN", "name_wait": "ACCOUNT_ERR_NAME_WAIT",
 }
 
@@ -33,6 +34,14 @@ var _name_panel: PanelContainer
 var _name_edit: LineEdit
 var _name_enter: Button
 var _mail_button: Button
+var _google_button: Button
+var _google_panel: PanelContainer
+var _google_edit: LineEdit
+var _google_enter: Button
+## کدی که مرورگر آورده و بعد از وصل شدن به سرور فرستاده می‌شود.
+var _google_code: String = ""
+## تست‌ها به‌جای مرورگر نشانی را اینجا می‌گیرند.
+var open_url: Callable = OS.shell_open
 
 @onready var _name: Label = %NameLabel
 @onready var _rating: Label = %RatingLabel
@@ -62,6 +71,7 @@ func _ready() -> void:
 	_add_avatar()
 	_add_name_form()
 	_add_mail_button()
+	_add_google_form()
 	_recovery_button.pressed.connect(_on_recovery_pressed)
 	_copy_button.pressed.connect(_copy_code)
 	_recover_button.pressed.connect(_toggle_recover)
@@ -72,7 +82,7 @@ func _ready() -> void:
 	_back_button.pressed.connect(go_back)
 	_confirm_yes.pressed.connect(_on_confirm_yes)
 	_confirm_no.pressed.connect(_overlay.hide)
-	for button: Button in [_recovery_button, _copy_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _back_button, _confirm_yes, _confirm_no, _name_button, _name_enter, _mail_button]:
+	for button: Button in [_recovery_button, _copy_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _back_button, _confirm_yes, _confirm_no, _name_button, _name_enter, _mail_button, _google_button, _google_enter]:
 		UiMotion.add_press_bounce(button)
 	if client == null:
 		client = OnlineClient.new()
@@ -81,6 +91,9 @@ func _ready() -> void:
 	client.welcomed.connect(_on_welcomed)
 	client.profile_updated.connect(_show_profile)
 	client.name_changed.connect(_on_name_changed)
+	client.google_url_received.connect(_on_google_url)
+	client.google_changed.connect(_on_google_changed)
+	client.google_account_found.connect(_on_google_account)
 	client.recovery_received.connect(_on_recovery)
 	client.recovered.connect(_on_recovered)
 	client.backup_saved.connect(_on_backup_saved)
@@ -90,6 +103,9 @@ func _ready() -> void:
 	client.connection_lost.connect(_go_offline)
 	_show_profile()
 	_show_backup_time()
+	if GoogleReturn.waiting(client.account):
+		_google_code = GoogleReturn.take()
+		_google_panel.show()
 	if client.url.is_empty():
 		_go_offline()
 	else:
@@ -198,7 +214,7 @@ static func mail_link(code: String) -> String:
 
 func _set_online(value: bool) -> void:
 	online = value
-	for button: Button in [_recovery_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _name_button, _name_enter]:
+	for button: Button in [_recovery_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _name_button, _name_enter, _google_button, _google_enter]:
 		button.disabled = not value
 
 
@@ -212,6 +228,9 @@ func _on_welcomed() -> void:
 	_set_online(true)
 	_status.text = ""
 	_show_profile()
+	_google_button.visible = client.google_login
+	if not _google_code.is_empty():
+		_send_google_code(_google_code)
 	if client.account.restore_pending:
 		_bring_progress() # بار قبل وسط کار قطع شده بود
 	else:
@@ -228,6 +247,7 @@ func _show_profile() -> void:
 	else:
 		_name.text = tr("ACCOUNT_NAME_FMT") % p["name"]
 		_rating.text = tr("ACCOUNT_RATING_FMT") % Fa.digits(p["rating"])
+		_google_button.text = tr("ACCOUNT_GOOGLE_ON" if p.get("google", false) else "ACCOUNT_GOOGLE")
 		_name_button.text = tr("ACCOUNT_NAME_CHANGE" if p.get("named", false) else "ACCOUNT_NAME_PICK")
 		_record.text = tr("ACCOUNT_RECORD_FMT") % [Fa.digits(p["wins"]), Fa.digits(p["losses"]), Fa.digits(p["draws"])]
 	_rating.visible = not p.is_empty()
@@ -252,6 +272,119 @@ func _on_error(code: String, _text: String) -> void:
 	_status.text = tr(ERROR_KEYS.get(code, "ACCOUNT_ERR_GENERIC"))
 	if code == "bad_version" or code == "server_full" or code == "too_many_connections":
 		_set_online(false) # سرور اتصال را می‌بندد؛ پیام علت نباید با «آفلاین» جایگزین شود
+
+
+# --- ورود با گوگل ---
+
+## دکمه فقط وقتی دیده می‌شود که سرور این ورود را داشته باشد. فرمِ زیرش برای وقتی است که مرورگر نتواند بازی را خودش باز کند.
+func _add_google_form() -> void:
+	var body: Control = _recovery_button.get_parent()
+	_google_button = Button.new()
+	_google_button.name = "GoogleButton"
+	_google_button.text = tr("ACCOUNT_GOOGLE")
+	_google_button.visible = false
+	_google_button.custom_minimum_size = _recovery_button.custom_minimum_size
+	_google_button.add_theme_font_size_override("font_size", _recovery_button.get_theme_font_size("font_size"))
+	_google_button.pressed.connect(_on_google_pressed)
+	_google_panel = PanelContainer.new()
+	_google_panel.name = "GooglePanel"
+	_google_panel.visible = false
+	_google_panel.add_theme_stylebox_override("panel", _recover_panel.get_theme_stylebox("panel"))
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	_google_panel.add_child(box)
+	var hint: Label = Label.new()
+	hint.text = tr("ACCOUNT_GOOGLE_HINT")
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(hint)
+	_google_edit = LineEdit.new()
+	_google_edit.name = "GoogleEdit"
+	_google_edit.max_length = GoogleReturn.CODE_LENGTH
+	_google_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_google_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	_google_edit.custom_minimum_size = _recover_edit.custom_minimum_size
+	_google_edit.text_submitted.connect(func(_t: String) -> void: _on_google_enter())
+	box.add_child(_google_edit)
+	_google_enter = Button.new()
+	_google_enter.name = "GoogleEnterButton"
+	_google_enter.text = tr("ACCOUNT_RECOVER_ENTER")
+	_google_enter.custom_minimum_size = _recover_enter.custom_minimum_size
+	_google_enter.pressed.connect(_on_google_enter)
+	box.add_child(_google_enter)
+	body.add_child(_google_button)
+	body.add_child(_google_panel)
+	var at: int = _recovery_button.get_index()
+	body.move_child(_google_button, at)
+	body.move_child(_google_panel, at + 1)
+
+
+func _on_google_pressed() -> void:
+	if client.account.profile.get("google", false):
+		_ask(tr("ACCOUNT_GOOGLE_OFF_CONFIRM"), func() -> void: client.send({"t": "google_unlink"}))
+	else:
+		client.send({"t": "google_start"})
+
+
+func _on_google_url(url: String) -> void:
+	if not url.begins_with("https://"):
+		return
+	client.account.google_started = int(Time.get_unix_time_from_system())
+	client.account.save()
+	_google_edit.text = ""
+	_google_panel.show()
+	_status.text = tr("ACCOUNT_GOOGLE_OPENED")
+	open_url.call(url)
+
+
+## برگشت از مرورگر. اتصالِ پیش از رفتن معمولاً مرده است، پس از نو وصل می‌شود و بعد کد را می‌فرستد.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_APPLICATION_RESUMED or not is_node_ready() or not GoogleReturn.waiting(client.account):
+		return
+	var code: String = GoogleReturn.take()
+	if code.is_empty() and online:
+		return
+	_google_code = code
+	client.disconnect_from_server()
+	_set_online(false)
+	_status.text = tr("ACCOUNT_CONNECTING")
+	client.connect_to_server()
+
+
+func _on_google_enter() -> void:
+	var code: String = GoogleReturn.digits(_google_edit.text)
+	if code.is_empty():
+		_status.text = tr("ACCOUNT_ERR_GOOGLE_CODE")
+	else:
+		_send_google_code(code)
+
+
+func _send_google_code(code: String) -> void:
+	_google_code = ""
+	client.send({"t": "google_code", "code": code})
+
+
+func _google_done() -> void:
+	_google_panel.hide()
+	client.account.google_started = 0
+	client.account.save()
+
+
+func _on_google_changed() -> void:
+	_google_done()
+	_show_profile()
+	if not client.account.profile.get("google", false):
+		_status.text = tr("ACCOUNT_GOOGLE_REMOVED")
+		return
+	_status.text = tr("ACCOUNT_GOOGLE_DONE")
+	client.account.auto_backup = true # ورودی که پیشرفت را برنگرداند به درد نمی‌خورد
+	client.account.save()
+	_auto_backup()
+
+
+func _on_google_account(player: String, rating: int) -> void:
+	_google_done()
+	_ask(tr("ACCOUNT_GOOGLE_SWITCH_FMT") % [player, Fa.digits(rating)], func() -> void: client.send({"t": "google_switch"}))
 
 
 # --- کد بازیابی ---
