@@ -329,3 +329,86 @@ func test_quiet_cloud_save_sends_once_and_goes_away() -> void:
 	_recv('{"t":"backup_ok","at":1700000000}')
 	assert_bool(sync.is_queued_for_deletion()).is_true()
 	assert_bool(CloudSave.due(AccountStore.load_from(OnlineHelper.ACCOUNT_PATH), CloudSave.blob(SAVE))).is_false()
+
+
+const WELCOME_GOOGLE: String = '{"t":"welcome","v":1,"google_login":true,"profile":{"pid":"abc123def456","name":"پهلوان ۱۲۳۴","rating":1040,"wins":3,"losses":2,"draws":1}}'
+
+
+func _start_google() -> Array[String]:
+	var opened: Array[String] = []
+	_screen.open_url = func(url: String) -> void: opened.append(url)
+	_button("GoogleButton").pressed.emit()
+	assert_str(_fake.last("google_start")["t"]).is_equal("google_start")
+	_recv('{"t":"google_url","url":"https://accounts.google.com/x"}')
+	return opened
+
+
+func test_google_button_is_only_there_when_the_server_has_it() -> void:
+	_open()
+	assert_bool(_button("GoogleButton").visible).is_false()
+
+
+func test_google_link_comes_back_by_itself_and_starts_cloud_save() -> void:
+	OnlineHelper.set_account({"pid": "abc123def456", "secret": "aa"})
+	var link: Array[String] = [""]
+	GoogleReturn.source = func() -> String: return link[0]
+	_open(WELCOME_GOOGLE)
+	assert_bool(_button("GoogleButton").visible).is_true()
+	assert_array(_start_google()).is_equal(["https://accounts.google.com/x"])
+	link[0] = "hirtashk://google/048213"
+	assert_bool(GoogleReturn.reopened(OnlineHelper.ACCOUNT_PATH)).is_true() # اگر اندروید بازی را بسته بود، خانه به این صفحه می‌آید
+	_screen.notification(NOTIFICATION_APPLICATION_RESUMED)
+	assert_bool(_screen.online).is_false() # از نو وصل می‌شود
+	_client._process(0.1)
+	_recv(WELCOME_GOOGLE)
+	assert_str(_fake.last("google_code")["code"]).is_equal("048213")
+	_recv('{"t":"google_ok","profile":{"pid":"abc123def456","name":"پهلوان ۱۲۳۴","google":true,"rating":1040,"wins":3,"losses":2,"draws":1}}')
+	assert_str(_status()).is_equal(tr("ACCOUNT_GOOGLE_DONE"))
+	assert_str(_button("GoogleButton").text).is_equal(tr("ACCOUNT_GOOGLE_ON"))
+	assert_object(CloudSave.parse(_fake.last("backup")["blob"])).is_not_null()
+	assert_bool(GoogleReturn.reopened(OnlineHelper.ACCOUNT_PATH)).is_false()
+	GoogleReturn.source = Callable()
+
+
+func test_google_account_with_a_profile_asks_before_switching() -> void:
+	OnlineHelper.set_account({"pid": "abc123def456", "secret": "aa"})
+	_open(WELCOME_GOOGLE)
+	_start_google()
+	(_screen.find_child("GoogleEdit", true, false) as LineEdit).text = "۱۲۳"
+	_button("GoogleEnterButton").pressed.emit()
+	assert_dict(_fake.last("google_code")).is_empty()
+	(_screen.find_child("GoogleEdit", true, false) as LineEdit).text = "۱۲۳۴۵۶"
+	_button("GoogleEnterButton").pressed.emit()
+	assert_str(_fake.last("google_code")["code"]).is_equal("123456")
+	_recv('{"t":"google_account","name":"کاوه","rating":1234}')
+	assert_dict(_fake.last("google_switch")).is_empty()
+	_confirm_yes()
+	assert_str(_fake.last("google_switch")["t"]).is_equal("google_switch")
+	_recv(RECOVERED)
+	assert_str(_fake.last("restore")["t"]).is_equal("restore")
+
+
+func test_google_can_be_detached() -> void:
+	_open(WELCOME_GOOGLE.replace('"rating"', '"google":true,"rating"'))
+	_button("GoogleButton").pressed.emit()
+	assert_dict(_fake.last("google_unlink")).is_empty()
+	_confirm_yes()
+	assert_str(_fake.last("google_unlink")["t"]).is_equal("google_unlink")
+	_recv(WELCOME_GOOGLE.replace("welcome", "google_ok"))
+	assert_str(_status()).is_equal(tr("ACCOUNT_GOOGLE_REMOVED"))
+	assert_str(_button("GoogleButton").text).is_equal(tr("ACCOUNT_GOOGLE"))
+
+
+func test_google_return_reads_only_our_link() -> void:
+	assert_str(GoogleReturn.digits("12a4567")).is_equal("124567")
+	assert_str(GoogleReturn.digits("12345")).is_empty()
+	GoogleReturn.source = func() -> String: return "https://evil/123456"
+	assert_str(GoogleReturn.take()).is_empty()
+	GoogleReturn.source = func() -> String: return "hirtashk://google/123456"
+	assert_str(GoogleReturn.take()).is_equal("123456")
+	assert_str(GoogleReturn.take()).is_empty() # هر نشانی یک بار
+	GoogleReturn.source = Callable()
+
+
+func test_android_manifest_has_the_way_back() -> void:
+	assert_str(AndroidReturnExport.ALIAS).contains('android:scheme="hirtashk"').contains("com.godot.game.GodotApp")

@@ -83,6 +83,8 @@ jobs:
           ls -la build
       - name: Check APK has no AD_ID permission
         run: for f in build/*.apk; do bash tools/check_no_ad_id.sh "$f"; done
+      - name: Check the browser can return to the game
+        run: for f in build/*.apk; do bash tools/check_google_return.sh "$f"; done
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
