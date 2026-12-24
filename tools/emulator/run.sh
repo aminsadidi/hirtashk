@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Boots an Android emulator, installs the APK and plays it with real touches.
+# Usage: tools/emulator/run.sh API APK OUT_DIR   (needs KVM and the Android SDK in $ANDROID_HOME)
+# google_apis images can run arm64 apps, so the APK is the one players get.
+set -u
+api="$1"; apk="$2"; out="$3"
+pkg=ir.hirtashk.game
+mkdir -p "$out"
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+image="system-images;android-$api;google_apis;x86_64"
+yes | sdkmanager --licenses > /dev/null 2>&1
+sdkmanager "$image" emulator platform-tools > /dev/null
+echo no | avdmanager create avd -f -n phone -k "$image" -d pixel_4 > /dev/null
+emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > "$out/emulator.txt" 2>&1 &
+adb wait-for-device
+timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { echo "::error::no boot"; exit 1; }
+adb shell getprop ro.product.cpu.abilist
+adb shell wm size 1080x2400
+adb shell wm density 420
+adb shell settings put global window_animation_scale 0
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb logcat -c; adb logcat -v time > "$out/logcat.txt" &
+
+n=0
+shot() { n=$((n + 1)); adb exec-out screencap -p > "$out/$(printf %02d $n)_$1.png"; echo "shot $n $1 pid=$(adb shell pidof $pkg | tr -d '\r')"; }
+# the game is designed at 720x1600; the emulated screen is 1.5 times that
+tap() { adb shell input tap $(($1 * 3 / 2)) $(($2 * 3 / 2)); }
+drag() { adb shell input swipe $(($1 * 3 / 2)) $(($2 * 3 / 2)) $(($3 * 3 / 2)) $(($4 * 3 / 2)) "${5:-500}"; }
+start() { adb shell am start -W -n "$pkg/com.godot.game.GodotApp" 2>&1 | grep -E "TotalTime|Error" ; }
+fail=0
+
+adb install "$apk" || { echo "::error::install failed"; exit 1; }
+# shellcheck source=/dev/null
+. tools/emulator/scenario.sh
+
+adb shell dumpsys meminfo $pkg | grep -E "TOTAL|Graphics|Native Heap" | head -4
+if grep -E "FATAL EXCEPTION|Fatal signal|ANR in $pkg|SCRIPT ERROR" "$out/logcat.txt"; then echo "::error::the game crashed or logged a script error"; fail=1; fi
+[ -n "$(adb shell pidof $pkg)" ] || { echo "::error::the game is not running at the end"; fail=1; }
+grep -E "godot|Godot" "$out/logcat.txt" | tail -40
+adb emu kill > /dev/null 2>&1
+exit $fail

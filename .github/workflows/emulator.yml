@@ -1,0 +1,49 @@
+name: Emulator
+
+# همان APK امضاشده‌ی «Release» را روی اندروید شبیه‌سازی‌شده نصب و با لمس واقعی بازی می‌کند (tools/emulator/run.sh).
+# عکس‌ها و لاگ گوشی در artifact می‌مانند. فقط دستی، یا با push روی شاخه‌ی task/emulator-test.
+on:
+  workflow_dispatch:
+    inputs:
+      release_run:
+        description: "شماره‌ی اجرای Release (خالی = آخرین اجرای موفق)"
+        default: ""
+  push:
+    branches: ["task/emulator-test"]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  play:
+    name: "اندروید ${{ matrix.api }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 34]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Get the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.release_run }}
+        run: |
+          [ -n "$RUN" ] || RUN=$(gh run list -w release.yml -s success -L 1 --json databaseId -q '.[0].databaseId')
+          gh run download "$RUN" -n hirtashk-release-apk -D apk
+          ls -la apk
+      - name: Play
+        run: bash tools/emulator/run.sh ${{ matrix.api }} apk/hirtashk-arm64.apk out
+      - name: Upload pictures and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-${{ matrix.api }}
+          path: out
