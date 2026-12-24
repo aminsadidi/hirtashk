@@ -95,7 +95,7 @@ jobs:
           - { scenario: interrupted, android: "10", api: 29, phone: معمولی, size: 1080x2340, density: 420, ram: 3072, cores: 4, gpu: swangle_indirect }
           - { scenario: interrupted, android: "15", api: 35, phone: صفحه‌ی حافظه‌ی ۱۶ کیلوبایتی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect, image: google_apis_ps16k }
           - { scenario: days, android: "13", api: 33, phone: معمولی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
-          - { scenario: monkey, android: "8.1", api: 27, phone: ضعیف, size: 720x1440, density: 320, ram: 2048, cores: 2, gpu: swangle_indirect }
+          - { scenario: monkey, android: "8.1", api: 27, phone: ضعیف, size: 720x1440, density: 320, ram: 2048, cores: 2, gpu: swangle_indirect, image: default }
           - { scenario: monkey, android: "13", api: 33, phone: معمولی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
     steps:
       - name: Wanted?

@@ -114,6 +114,8 @@ func _ready() -> void:
 	set_turn(1)
 	set_farr(0, 0)
 	await get_tree().process_frame # صبر برای چیدمان کامل ظرف‌ها
+	if not _alive(): # همان لحظه صفحه عوض شد؛ ساختن کارت بیرون از درخت در نسخه‌ی انتشار بازی را می‌بندد
+		return
 	if session == null and not ReplaySession.next.is_empty():
 		_start_replay()
 	elif session == null and PuzzleRun.active:

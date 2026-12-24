@@ -308,6 +308,10 @@ func _on_match(msg: Dictionary) -> void:
 	tree.root.remove_child(self)
 	await tree.process_frame
 	await tree.process_frame
+	if not is_instance_valid(board) or not board.is_inside_tree(): # همان لحظه برگشت؛ نبرد را رها می‌کنیم تا حریف منتظر نماند
+		session.close()
+		queue_free()
+		return
 	board.attach(session)
 	var them: String = session.opponent_name if session.opponent_name != "" else tr("BOARD_OPPONENT")
 	VersusSplash.play(board, tr("RESULT_YOU"), them, board.medallion_for(0), board.medallion_for(1))

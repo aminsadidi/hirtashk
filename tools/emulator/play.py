@@ -25,8 +25,11 @@ class Phone:
 	def back(self): self.sh("input", "keyevent", "KEYCODE_BACK")
 	def alive(self): return self.sh("pidof", PKG).strip()
 	def stop(self): self.sh("am", "force-stop", PKG)
+	def crashed(self): return PKG in self.sh("logcat", "-b", "crash", "-d")
 
 	def start(self):
+		if not self.alive():
+			self.sh("rm", "-f", f"/data/data/{PKG}/files/probe.json")  # the last report of the closed game must not be believed
 		self.sh("monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
 
 	def front(self):
@@ -82,6 +85,7 @@ class Desktop(Phone):
 	def back(self): open(os.path.join(self.files(), "probe_back"), "w").close()
 	def alive(self): return "1" if self.proc and self.proc.poll() is None else ""
 	def front(self): return bool(self.alive())
+	def crashed(self): return self.proc.poll() not in (None, 0)
 	def net(self, on): pass
 	def memory(self): return 0
 	def picture(self, path): subprocess.run(["import", "-window", "root", path], capture_output=True)
@@ -93,6 +97,8 @@ class Desktop(Phone):
 
 	def start(self):
 		if not self.alive():
+			if os.path.exists(old := os.path.join(self.files(), "probe.json")):
+				os.remove(old)
 			log = open(os.path.join(self.folder, "log.txt"), "a")
 			self.proc = subprocess.Popen(["./game", "--rendering-driver", "opengl3", "--resolution", os.environ.get("SIZE", "720x1600"), "--position", "0,0"],
 				cwd=self.folder, env={**os.environ, "XDG_DATA_HOME": self.home}, stdout=log, stderr=log)
@@ -180,8 +186,6 @@ class Game:
 
 	def restart(self):
 		self.p.stop()
-		if isinstance(self.p, Phone) and not isinstance(self.p, Desktop):
-			self.p.sh("rm", "-f", f"/data/data/{PKG}/files/probe.json")
 		time.sleep(1)
 		return self.start()
 
@@ -200,7 +204,9 @@ class Game:
 		end, idle = time.time() + secs * SLOW, 0
 		while time.time() < end:
 			s = self.state()
-			if s["scene"] == "MainMenu":
+			if not self.p.alive() and not self.p.crashed():
+				self.start()  # one "back" too many closed it
+			elif s["scene"] == "MainMenu":
 				if self.find(s, "ClaimButton"):
 					self.press("ClaimButton", 5, False)
 				elif self.find(s, "BattleButton"):
@@ -522,7 +528,7 @@ def interrupted(g):
 
 
 def days(g):
-	"""The phone's date is moved forward and backward (no internet, so the game trusts the phone)."""
+	"""The phone's date is moved forward and backward without internet. The game keeps its own clock: no extra gifts, nothing lost."""
 	g.p.net(False)
 	g.p.sh("settings", "put", "global", "auto_time", "0")
 	g.start()
@@ -531,8 +537,7 @@ def days(g):
 	first = g.state()["save"]
 	g.check(first.get("login", -1) >= 0, "the first daily gift is taken")
 	now = int(g.p.sh("date", "+%s").strip() or time.time())
-
-	def move(days_on, name):
+	for days_on, name in ((1, "one_day_forward"), (-3, "three_days_back"), (40, "forty_days_forward"), (0, "date_is_right_again")):
 		g.p.stop()
 		g.p.sh("date", "@" + str(now + days_on * 86400))
 		g.p.sh("am", "broadcast", "-a", "android.intent.action.TIME_SET")
@@ -540,17 +545,12 @@ def days(g):
 		g.home()
 		time.sleep(1)
 		g.look(name)
-		return g.state()["save"]
-	next_day = move(1, "next_day")
-	g.check(next_day.get("login", 0) == first.get("login", 0) + 1 and next_day["coins"] > first["coins"], "a new day brings the next gift")
-	again = move(1, "same_day_again")
-	g.check(again["coins"] == next_day["coins"], "the same day gives nothing twice")
-	behind = move(-3, "clock_moved_back")
-	g.check(behind.get("cards", 0) >= first["cards"] and behind["coins"] >= next_day["coins"], "moving the clock back loses nothing")
-	month = move(40, "forty_days_later")
-	g.check(month["coins"] >= behind["coins"], "a player who returns after forty days finds everything")
-	g.p.sh("date", "@" + str(now))
+		save = g.state()["save"]
+		g.check(all(save.get(k) == first.get(k) for k in ("coins", "gems", "cards", "login")), f"{name}: no free gift and nothing lost")
 	g.p.net(True)
+	time.sleep(15)
+	g.home()
+	g.check(g.state()["save"].get("coins", 0) >= first.get("coins", 0), "internet is back: nothing lost")
 
 
 SKIP = re.compile(r"Quit|Restore|Mail|Email|Phone|Call|Site|Link|Privacy|Google|Buy|Sku|Rate|Share|Copy|Delete|Send")
@@ -573,8 +573,13 @@ def monkey(g):
 		if s["n"] != last_n:
 			last_n, moved = s["n"], time.time()
 		if not g.p.alive():
-			g.fail(f"the game died after: {trail[-6:]}")
-			return
+			if g.p.crashed() or trail and trail[-1] == "reopened":
+				g.fail(f"the game died after: {trail[-6:]}")
+				return
+			trail.append("reopened")  # the random finger said yes to "leave the game?"
+			g.start()
+			moved = time.time()
+			continue
 		if time.time() - moved > 25 * SLOW and g.p.front():
 			g.fail(f"the game froze on {s['scene']} after: {trail[-6:]}")
 			return

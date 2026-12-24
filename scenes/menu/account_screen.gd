@@ -451,8 +451,10 @@ func _on_form_enter() -> void:
 func _send_key(msg: Dictionary, password: String, old: String = "") -> void:
 	_status.text = tr("ACCOUNT_WORKING")
 	_form_enter.disabled = true
-	await get_tree().process_frame
-	await get_tree().process_frame
+	for i: int in 2:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	msg["key"] = PassKey.make(password)
 	if not old.is_empty():
 		msg["old"] = PassKey.make(old)
