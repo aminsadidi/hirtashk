@@ -11,41 +11,43 @@ turns() {
 	for t in $(seq 1 "$1"); do
 		drag 131 1310 130 780 400; sleep 1; drag 283 1290 360 780 400; sleep 1
 		drag 435 1290 590 780 400; sleep 1; drag 588 1300 130 780 400; sleep 1
-		shot "$2_turn$t"; tap 127 1500; sleep "${3:-11}"
+		shot "$2_turn$t"; tap 127 1500; sleep "${3:-13}"
 	done
 }
-skip_intro() { sleep 12; shot intro; back 6; shot tutorial; back 6; shot home; tap 360 1400; sleep 3; back 3; }
+# first gift, then whatever cards it opens
+claim() { tap 360 1165; sleep 8; shot gift; for i in 1 2 3 4 5 6; do tap 360 900; sleep 2; done; back 4; }
+skip_intro() { sleep 25; shot intro; back 14; shot tutorial; back 18; shot home; claim; }
 
 echo "## first start"; start; skip_intro; shot home_free; note first
 
 echo "## pages"
-tap 120 1538; sleep 4; shot cards; tap 357 328; sleep 3; shot deck; tap 137 328; sleep 3; shot commander; back 3
-tap 600 1538; sleep 4; shot shop; back 3; tap 360 1538; sleep 2
-tap 571 150; sleep 4; shot missions; back 3; tap 92 615; sleep 4; shot puzzle; back 3; shot home_again
+tap 120 1538; sleep 8; shot cards; tap 357 328; sleep 5; shot deck; tap 137 328; sleep 5; shot commander; back 6
+tap 600 1538; sleep 8; shot shop; back 6; tap 360 1538; sleep 2
+tap 571 150; sleep 8; shot missions; back 6; tap 92 615; sleep 9; shot puzzle; back 6; shot home_again
 
 echo "## match against the phone"
-tap 360 1224; sleep 1; tap 360 1102; sleep 9; shot offline; turns 2 offline
+tap 360 1224; sleep 1; tap 360 1102; sleep 16; shot offline; turns 2 offline
 echo "home button, screen lock and a phone call in the middle of the match"
 adb shell input keyevent KEYCODE_HOME; sleep 6; start; sleep 4; shot after_home
 adb shell input keyevent KEYCODE_SLEEP; sleep 5; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 4; shot after_lock
 adb emu gsm call 5551234 > /dev/null; sleep 5; adb emu gsm cancel 5551234 > /dev/null; sleep 3; shot after_call
-turns 4 offline2; sleep 6; shot offline_result; note match; tap 360 1500; sleep 4; shot after_result
+turns 4 offline2; sleep 10; shot offline_result; note match; back 10; shot after_result
 
 echo "## killed and opened again"
-adb shell am force-stop $pkg; sleep 2; start; sleep 12; shot reopened; note reopened
-tap 360 1400; sleep 3; back 3
+adb shell am force-stop $pkg; sleep 2; start; sleep 25; shot reopened; note reopened
+claim
 
 echo "## online, with the network cut for 8 seconds"
-tap 136 1224; sleep 1; tap 360 1102; sleep 5; shot searching; sleep 20; shot online; turns 1 online
+tap 136 1224; sleep 1; tap 360 1102; sleep 5; shot searching; sleep 22; shot online; turns 1 online
 adb shell svc wifi disable; adb shell svc data disable; sleep 8; shot cut; adb shell svc wifi enable; adb shell svc data enable; sleep 12; shot reconnected
 turns 5 online2 14; sleep 5; shot online_result; note online
 
 echo "## small phone"
-adb shell am force-stop $pkg; adb shell wm size 720x1280; adb shell wm density 320; start; sleep 14; shot small_phone
+adb shell am force-stop $pkg; adb shell wm size 720x1280; adb shell wm density 320; start; sleep 25; shot small_phone
 adb shell wm size 1080x2400; adb shell wm density 420
 
 if [ -f "${OLD_APK:-}" ]; then
 	echo "## update over the last version"
 	adb uninstall $pkg; command adb install "$OLD_APK"; start; skip_intro; note old
-	command adb install -r "$apk"; start; sleep 12; shot updated; note updated
+	command adb install -r "$apk"; start; sleep 25; shot updated; note updated
 fi

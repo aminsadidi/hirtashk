@@ -19,15 +19,15 @@ jobs:
   play:
     name: "اندروید ${{ matrix.api }} ${{ matrix.gpu }}"
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
+        # گرافیک قدیمی swiftshader_indirect افکت‌های بازی را نمی‌کشد، و اندروید ۱۱ شبیه‌ساز کد arm64 موتور را اجرا نمی‌کند
         include:
-          - { api: 30, gpu: swiftshader_indirect }
-          - { api: 34, gpu: swiftshader_indirect }
-          - { api: 34, gpu: swangle_indirect }
+          - { api: 33, gpu: swangle_indirect }
           - { api: 34, gpu: lavapipe }
+          - { api: 35, gpu: swangle_indirect }
     steps:
       - uses: actions/checkout@v4
       - name: Allow the emulator to use KVM
@@ -47,10 +47,9 @@ jobs:
           [ -z "$OLD" ] || gh run download "$OLD" -n hirtashk-release-apk -D old || true
           ls -la apk old
       - name: Play
-        timeout-minutes: 22
+        timeout-minutes: 27
         env:
           GPU: ${{ matrix.gpu }}
-          SCENARIO: look
           OLD_APK: old/hirtashk-arm64.apk
         run: bash tools/emulator/run.sh ${{ matrix.api }} apk/hirtashk-arm64.apk out
       - name: Upload pictures and log
