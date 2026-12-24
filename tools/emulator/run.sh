@@ -9,6 +9,8 @@ api="$1"; apk="$2"; out="$3"
 pkg=ir.hirtashk.game
 mkdir -p "$out"
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 image="system-images;android-$api;google_apis;x86_64"
 yes | sdkmanager --licenses > /dev/null 2>&1
 sdkmanager "$image" emulator platform-tools > /dev/null
@@ -16,6 +18,7 @@ echo no | avdmanager create avd -f -n phone -k "$image" -d pixel_4 > /dev/null
 emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > "$out/emulator.txt" 2>&1 &
 for i in $(seq 1 100); do
 	[ "$(timeout 5 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break
+	pgrep -f qemu-system > /dev/null || [ "$i" -lt 5 ] || { echo "::error::the emulator stopped"; tail -30 "$out/emulator.txt"; exit 1; }
 	sleep 3
 done
 [ "$i" -lt 100 ] || { echo "::error::no boot"; tail -30 "$out/emulator.txt"; exit 1; }
