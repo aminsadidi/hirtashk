@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 # Exports one APK per target; the engine is ~25 MB per CPU type and a phone needs only one of them.
-# Usage: tools/export_apks.sh OUT_PREFIX TARGET...   TARGET = arm64 | armv7 | all
+# Usage: tools/export_apks.sh OUT_PREFIX TARGET...   TARGET = arm64 | armv7 | all | x86_64 (emulator only, never for players)
 # Writes OUT_PREFIX-arm64.apk and so on; "all" is OUT_PREFIX.apk (every phone, bigger).
 # Version codes: all = code, armv7 = code+1, arm64 = code+2, so a store can offer the best match and updates still grow
 # (prepare_release.sh leaves a gap of 10 between runs). Changes export_presets.cfg only while it runs.
@@ -31,9 +31,12 @@ for target in "$@"; do
 		all) v7=true; v8=true; add=0; out="$prefix.apk" ;;
 		armv7) v7=true; v8=false; add=1; out="$prefix-armv7.apk" ;;
 		arm64) v7=false; v8=true; add=2; out="$prefix-arm64.apk" ;;
+		x86_64) v7=false; v8=false; add=3; out="$prefix-x86_64.apk" ;;
 		*) echo "export_apks: unknown target $target" >&2; exit 2 ;;
 	esac
-	sed -e "s/^architectures\/armeabi-v7a=.*/architectures\/armeabi-v7a=$v7/" \
+	x64=false; [ "$target" = x86_64 ] && x64=true
+	sed -e "s/^architectures\/x86_64=.*/architectures\/x86_64=$x64/" \
+		-e "s/^architectures\/armeabi-v7a=.*/architectures\/armeabi-v7a=$v7/" \
 		-e "s/^architectures\/arm64-v8a=.*/architectures\/arm64-v8a=$v8/" \
 		-e "s/^version\/code=.*/version\/code=$((code + add))/" "$cfg.orig" > "$cfg"
 	# two retries for a passing network error while Gradle downloads its dependencies
@@ -54,6 +57,7 @@ for target in "$@"; do
 		all) want="lib/arm64-v8a/libgodot_android.so lib/armeabi-v7a/libgodot_android.so " ;;
 		armv7) want="lib/armeabi-v7a/libgodot_android.so " ;;
 		arm64) want="lib/arm64-v8a/libgodot_android.so " ;;
+		x86_64) want="lib/x86_64/libgodot_android.so " ;;
 	esac
 	[ "$libs" = "$want" ] || { echo "::error::$out has the wrong engine files: $libs"; exit 1; }
 	echo "export_apks: $out $(wc -c < "$out") bytes, code $((code + add))"

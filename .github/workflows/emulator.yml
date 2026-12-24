@@ -1,57 +1,159 @@
 name: Emulator
 
-# همان APK امضاشده‌ی «Release» را روی اندروید شبیه‌سازی‌شده نصب و با لمس واقعی بازی می‌کند (tools/emulator/run.sh).
-# عکس‌ها و لاگ گوشی در artifact می‌مانند. فقط دستی اجرا می‌شود.
+# بازی را روی اندرویدهای شبیه‌سازی‌شده با لمس واقعی بازی می‌کند (docs/emulator.md).
+# signed = همان APK امضاشده‌ی بازیکن‌ها؛ بقیه = نسخه‌ی آزمایشی x86_64 که جای دکمه‌ها را گزارش می‌دهد (tools/emulator/probe.gd)،
+# پس روی همه‌ی نسخه‌های اندروید و هر اندازه‌ی صفحه اجرا می‌شود. عکس‌ها و لاگ گوشی در artifact می‌مانند.
 on:
   workflow_dispatch:
     inputs:
       release_run:
-        description: "شماره‌ی اجرای Release (خالی = آخرین اجرای موفق)"
+        description: "شماره‌ی اجرای Release برای signed (خالی = آخرین اجرای موفق)"
         default: ""
+      only:
+        description: "فقط سناریوهایی که این متن در نامشان هست (خالی = همه)"
+        default: ""
+  push:
+    branches: ["task/emulator-more"]
 
 permissions:
   contents: read
   actions: read
 
+env:
+  GODOT_VERSION: "4.8"
+
 jobs:
-  play:
-    name: "اندروید ${{ matrix.api }} ${{ matrix.gpu }}"
+  build:
+    name: نسخه‌ی آزمایشی شبیه‌ساز
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    container:
+      image: barichello/godot-ci:4.8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Godot paths
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/ ~/.config/
+          [ -d ~/.config/godot ] || mv /root/.config/godot ~/.config/godot
+          [ -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable ] || \
+            mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+      - name: Install Android SDK parts the Gradle build needs
+        run: yes | sdkmanager --licenses > /dev/null; sdkmanager "platforms;android-36" "build-tools;36.1.0" > /dev/null
+      - name: Cache Gradle
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            /root/.gradle/caches
+            /root/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-${{ hashFiles('export_presets.cfg') }}
+          restore-keys: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-
+      - name: Compress textures
+        run: sh tools/compress_textures.sh
+      - name: Server URL and probe, only in this checkout
+        env:
+          SERVER_URL: ${{ vars.SERVER_URL || 'wss://play.botikamin.ir' }}
+        run: |
+          sed -i "s|^server_url=\"\"|server_url=\"$SERVER_URL\"|" project.godot
+          sh tools/emulator/add_probe.sh
+      - name: Import project
+        run: godot --headless --import || true
+      - name: Throwaway signing key
+        run: keytool -genkeypair -keystore "$RUNNER_TEMP/test.keystore" -storepass testpass -keypass testpass -alias test -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Hirtashk test" >/dev/null
+      - name: Export
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/test.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: test
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: testpass
+        run: sh tools/export_apks.sh build/hirtashk-probe x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe-apk
+          path: build/hirtashk-probe-x86_64.apk
+          retention-days: 3
+          if-no-files-found: error
+
+  play:
+    name: "${{ matrix.scenario }}، اندروید ${{ matrix.android }}، ${{ matrix.phone }}"
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        # گرافیک قدیمی swiftshader_indirect افکت‌های بازی را نمی‌کشد، و اندرویدهای ۱۱ و ۱۳ شبیه‌ساز کد arm64 موتور را اجرا نمی‌کند
+        # گرافیک swiftshader_indirect افکت‌های بازی را نمی‌کشد؛ swangle و lavapipe می‌کشند.
+        # signed فقط روی ۳۴ و ۳۵: شبیه‌ساز ۳۰ و ۳۳ کد arm64 موتور را اجرا نمی‌کند.
         include:
-          - { api: 34, gpu: lavapipe }
-          - { api: 35, gpu: swangle_indirect }
+          - { scenario: signed, android: "14", api: 34, phone: معمولی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: lavapipe }
+          - { scenario: signed, android: "15", api: 35, phone: معمولی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
+          - { scenario: first_steps, android: "7", api: 24, phone: قدیمی و کوچک, size: 720x1280, density: 320, ram: 2048, cores: 2, gpu: swangle_indirect }
+          - { scenario: first_steps, android: "16", api: 36, phone: بلند, size: 1080x2520, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
+          - { scenario: pages, android: "8", api: 26, phone: خیلی کوچک, size: 480x854, density: 240, ram: 2048, cores: 4, gpu: swangle_indirect }
+          - { scenario: pages, android: "12", api: 31, phone: تبلت, size: 1600x2560, density: 320, ram: 4096, cores: 4, gpu: swangle_indirect }
+          - { scenario: pages, android: "14", api: 34, phone: تاشوی باز, size: 1812x2176, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
+          - { scenario: offline, android: "9", api: 28, phone: معمولی, size: 1080x2160, density: 420, ram: 3072, cores: 4, gpu: swangle_indirect }
+          - { scenario: online, android: "11", api: 30, phone: معمولی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
+          - { scenario: interrupted, android: "10", api: 29, phone: معمولی, size: 1080x2340, density: 420, ram: 3072, cores: 4, gpu: swangle_indirect }
+          - { scenario: interrupted, android: "15", api: 35, phone: صفحه‌ی حافظه‌ی ۱۶ کیلوبایتی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect, image: google_apis_ps16k }
+          - { scenario: days, android: "13", api: 33, phone: معمولی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
+          - { scenario: monkey, android: "8.1", api: 27, phone: ضعیف, size: 720x1440, density: 320, ram: 2048, cores: 2, gpu: swangle_indirect }
+          - { scenario: monkey, android: "13", api: 33, phone: معمولی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
     steps:
+      - name: Wanted?
+        id: wanted
+        env:
+          ONLY: ${{ inputs.only }}
+          NAME: ${{ matrix.scenario }}
+        run: case "$NAME" in *"$ONLY"*) echo "yes=1" >> "$GITHUB_OUTPUT" ;; esac
       - uses: actions/checkout@v4
+        if: steps.wanted.outputs.yes
       - name: Allow the emulator to use KVM
+        if: steps.wanted.outputs.yes
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Get the signed APK
+        if: steps.wanted.outputs.yes && matrix.scenario == 'signed'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.release_run }}
         run: |
           [ -n "$RUN" ] || RUN=$(gh run list -w release.yml -s success -L 1 --json databaseId -q '.[0].databaseId')
           gh run download "$RUN" -n hirtashk-release-apk -D apk
+          mv apk/hirtashk-arm64.apk apk/game.apk
           # نسخه‌ی قبلی، برای آزمایش به‌روزرسانی روی بازیِ نصب‌شده
           OLD=$(gh run list -w release.yml -s success -L 20 --json databaseId -q "[.[].databaseId | select(. < $RUN)][0]")
           [ -z "$OLD" ] || gh run download "$OLD" -n hirtashk-release-apk -D old || true
-          ls -la apk old
+      - name: Get the probe APK
+        if: steps.wanted.outputs.yes && matrix.scenario != 'signed'
+        uses: actions/download-artifact@v4
+        with:
+          name: probe-apk
+          path: apk
       - name: Play
-        timeout-minutes: 27
+        if: steps.wanted.outputs.yes
+        timeout-minutes: 35
         env:
+          SCENARIO: ${{ matrix.scenario != 'signed' && matrix.scenario || '' }}
+          LABEL: "${{ matrix.android }}، ${{ matrix.phone }}"
+          IMAGE: ${{ matrix.image }}
           GPU: ${{ matrix.gpu }}
+          SIZE: ${{ matrix.size }}
+          DENSITY: ${{ matrix.density }}
+          RAM: ${{ matrix.ram }}
+          CORES: ${{ matrix.cores }}
+          SEED: ${{ github.run_number }}
+          SLOW: "2"
           OLD_APK: old/hirtashk-arm64.apk
-        run: bash tools/emulator/run.sh ${{ matrix.api }} apk/hirtashk-arm64.apk out
+        run: |
+          [ -f apk/game.apk ] || mv apk/*.apk apk/game.apk
+          code=0; bash tools/emulator/run.sh ${{ matrix.api }} apk/game.apk out || code=$?
+          [ ! -f out/summary.md ] || cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit $code
       - name: Upload pictures and log
-        if: always()
+        if: always() && steps.wanted.outputs.yes
         uses: actions/upload-artifact@v4
         with:
-          name: emulator-${{ matrix.api }}-${{ matrix.gpu }}
+          name: emulator-${{ matrix.scenario }}-${{ matrix.api }}-${{ matrix.size }}
           path: out
+          retention-days: 14
