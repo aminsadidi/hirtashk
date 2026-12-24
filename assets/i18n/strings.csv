@@ -256,8 +256,8 @@ MM_ERR_GENERIC,خطایی رخ داد؛ دوباره تلاش کن
 MM_ERR_QUEUE_FULL,صف بازی پر است؛ کمی بعد دوباره تلاش کن
 MM_ERR_LIMIT,درخواست‌های زیادی فرستاده شد؛ کمی صبر کن و دوباره تلاش کن
 MM_FRIEND_UNRATED,بازی دوستانه امتیازی ندارد
-BOARD_OPPONENT_DOWN_FMT,حریف قطع شد؛ منتظر برگشتنش… (%s ثانیه)
-BOARD_OPPONENT_DOWN,حریف قطع شد؛ منتظر برگشتنش…
+BOARD_OPPONENT_DOWN_FMT,حریف قطع شد (%s)
+BOARD_OPPONENT_DOWN,حریف قطع شد…
 BOARD_OPPONENT_BACK,حریف برگشت
 BOARD_RECONNECTING,اتصال قطع است؛ چند لحظه صبر کن…
 BOARD_DROP_FARR,فرّ این نوبتت برای این کارت کافی نیست.
