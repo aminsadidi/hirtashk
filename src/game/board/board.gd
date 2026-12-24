@@ -66,6 +66,8 @@ var _time_left: float = TURN_SECONDS
 var _last_tick: int = 0
 ## false = نوبت زمان ندارد (آموزش: بازیکن تازه‌کار باید وقت خواندن داشته باشد، نه اینکه نوبتش خودکار تمام شود).
 var timed: bool = true
+## true = تخته درون صحنه‌ی دیگری است (آموزش) که خودش با «بازگشت» بیرون می‌رود؛ تخته فقط بزرگ‌نما و کشیدن را می‌بندد.
+var hosted: bool = false
 var _shown_turn: int = 0
 var _turn_pips: TurnPips
 ## اگر پر باشد (آموزش)، دکمه‌ی بزرگ نتیجه به این صحنه می‌رود، نه به بازی دوباره.
@@ -834,7 +836,7 @@ func _notification(what: int) -> void:
 			return
 		if _renderer.is_dragging():
 			_renderer.cancel_drags()
-		elif not _farman.cancel_targeting():
+		elif not _farman.cancel_targeting() and not hosted:
 			if session != null and not session is ReplaySession and not _left and session.state.phase != MatchState.PHASE_ENDED:
 				_stake_bar.toggle_retreat_dialog() # وسط بازی بازگشت یعنی «عقب‌نشینی؟»، نه باخت بی‌صدا
 			else:

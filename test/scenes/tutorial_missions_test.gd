@@ -227,3 +227,13 @@ func test_story_button_opens_tutorial_until_done() -> void:
 	SaveStore.save(d, PATH)
 	assert_str(menu.call("_story_target")).is_equal(menu.get("STORY_SCENE"))
 	assert_object(runner).is_not_null()
+
+
+## بازگشت در آموزش فقط بیرون می‌رود؛ پنجره‌ی «عقب‌نشینی؟» تخته نباید روی آن باز شود.
+func test_back_key_in_the_tutorial_does_not_ask_to_retreat() -> void:
+	var tutorial: Control = _tutorial()
+	tutorial.set("_leaving", true) # خودِ رفتن به خانه اینجا آزمایش نمی‌شود
+	var runner: GdUnitSceneRunner = scene_runner(tutorial)
+	await await_millis(300)
+	tutorial.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_bool((runner.find_child("RetreatDialog") as Window).visible).is_false()
