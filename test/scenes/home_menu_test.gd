@@ -555,3 +555,27 @@ func test_a_call_waits_for_an_open_window() -> void:
 	menu.call("_tick")
 	assert_object(menu.get("_light_offer")).is_not_null()
 	FriendWatch.seen_codes.clear()
+
+
+## پنجره‌ای که وسط ورق زدن باز می‌شود (جایزه‌ی روزانه، دعوت دوست، خروج) نباید خانه را بین دو صفحه نگه دارد.
+func test_popup_during_a_swipe_does_not_leave_the_page_half_way() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	await runner.simulate_frames(3)
+	var at: Vector2 = menu.get_viewport_rect().size * 0.5
+	var press: InputEventMouseButton = InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.global_position = at
+	menu._input(press)
+	var move: InputEventMouseMotion = InputEventMouseMotion.new()
+	move.global_position = at + Vector2(menu.size.x * 0.4, 0.0)
+	menu._input(move)
+	assert_float(menu._pos).is_not_equal(1.0)
+	menu.handle_back() # «خارج می‌شوی؟»
+	var release: InputEventMouseButton = press.duplicate() as InputEventMouseButton
+	release.pressed = false
+	release.global_position = move.global_position
+	menu._input(release)
+	await runner.simulate_frames(60, 16)
+	assert_float(menu._pos).is_equal_approx(1.0, 0.001)

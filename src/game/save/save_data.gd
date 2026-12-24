@@ -99,6 +99,7 @@ static func from_dict(d: Dictionary) -> SaveData:
 	s.tutorial_done = d.get("tutorial_done") is bool and d["tutorial_done"]
 	if d.get("missions") is Dictionary:
 		s.missions = (d["missions"] as Dictionary).duplicate(true)
+	s.tutorial_done = s.tutorial_done or _has_played(s)
 	if d.get("commander") is String and d["commander"] != "":
 		s.commander = d["commander"]
 	if d.get("letter") is String and d["letter"] != "":
@@ -125,6 +126,13 @@ func add_granted(token: String) -> void:
 	granted_tokens.append(token)
 	if granted_tokens.size() > MAX_GRANTED_TOKENS:
 		granted_tokens = granted_tokens.slice(granted_tokens.size() - MAX_GRANTED_TOKENS)
+
+
+## نسخه‌های ۰.۱.۴ و پیش از آن روی گوشی گاهی پایان آموزش را ذخیره نمی‌کردند؛ کسی که نبرد کرده آموزش را پشت سر گذاشته،
+## وگرنه جایزه‌ی روزانه و معما برایش پنهان می‌ماند.
+static func _has_played(s: SaveData) -> bool:
+	var book: Variant = s.missions.get("book")
+	return s.story_khan > 0 or s.wins + s.losses > 0 or (book is Dictionary and _int_or((book as Dictionary).get("battles"), 0) > 0)
 
 
 ## دسته‌ی نامعتبر (نه آرایه‌ی ۱۲ رشته‌ای) به دسته‌ی شروع برمی‌گردد.

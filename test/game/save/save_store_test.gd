@@ -142,3 +142,12 @@ func test_unreadable_main_does_not_replace_good_backup() -> void:
 	_write(PATH, "garbage")
 	assert_int(SaveStore.save(_make(5, 0, 0), PATH)).is_equal(OK)
 	assert_int(SaveStore.load_file(PATH + ".bak").story_khan).is_equal(4)
+
+
+## نسخه‌ی خراب گوشی پایان آموزش را ننوشته بود: بازیکنی که نبرد کرده نباید از جایزه‌ی روزانه و معما محروم بماند.
+func test_a_player_who_has_fought_counts_as_past_the_tutorial() -> void:
+	assert_bool(SaveData.from_dict({"tutorial_done": false}).tutorial_done).is_false()
+	assert_bool(SaveData.from_dict({"story_khan": 1.0}).tutorial_done).is_true()
+	assert_bool(SaveData.from_dict({"losses": 1.0}).tutorial_done).is_true()
+	assert_bool(SaveData.from_dict({"missions": {"book": {"battles": 2.0}}}).tutorial_done).is_true()
+	assert_bool(SaveData.from_dict({"missions": {"book": "junk"}}).tutorial_done).is_false()
