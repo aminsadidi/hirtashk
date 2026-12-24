@@ -406,7 +406,7 @@ def offline(g):
 	g.check(g.skip_intro(), "the game starts without internet")
 	g.look("home")
 	g.open_battle("Online")
-	g.scene("Matchmaking", secs=20)
+	g.check(g.scene("Matchmaking", secs=20), "online play opens without internet")
 	time.sleep(14 * SLOW)
 	g.look("online_without_net")
 	g.back(1.5)
@@ -565,22 +565,23 @@ def monkey(g):
 	g.p.net(False)  # no random matches and accounts on the real server
 	g.start()
 	g.skip_intro()
-	start_mb, end, seen, i, last_n, frozen = g.p.memory(), time.time() + secs, {}, 0, -1, 0
+	start_mb, end, seen, i, last_n, moved = g.p.memory(), time.time() + secs, {}, 0, -1, time.time()
 	trail = []
 	while time.time() < end:
 		i += 1
 		s = g.state()
-		frozen = frozen + 1 if s["n"] == last_n else 0
-		last_n = s["n"]
+		if s["n"] != last_n:
+			last_n, moved = s["n"], time.time()
 		if not g.p.alive():
 			g.fail(f"the game died after: {trail[-6:]}")
 			return
-		if frozen > 25:
+		if time.time() - moved > 25 * SLOW and g.p.front():
 			g.fail(f"the game froze on {s['scene']} after: {trail[-6:]}")
 			return
 		if not g.p.front():
 			g.p.start()
 			time.sleep(2)
+			moved = time.time()
 			continue
 		w, h = s["size"]
 		if not w:

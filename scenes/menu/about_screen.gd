@@ -1,10 +1,13 @@
+class_name AboutScreen
 extends SubScreen
 ## صفحه‌ی «درباره‌ی بازی»: نسخه، خلاصه‌ی حریم خصوصی و لایسنس ابزارها و فونت‌ها (MIT و OFL می‌خواهند متنشان همراه برنامه باشد).
 
-const CONTACT_SCENE: String = "res://scenes/menu/contact_screen.tscn"
 const LICENSES_PATH: String = "res://assets/legal/third_party_licenses.txt"
 const FADE_HEIGHT: float = 90.0
 const FADE_COLOR: Color = Color(0.05, 0.07, 0.18, 0.95) # رنگ قاب تم
+
+## صفحه‌ای که این صفحه از آن باز شد؛ بازگشت همان‌جا می‌رود. «تماس با ما» پیش از باز کردن پرش می‌کند، منوی خانه نه.
+static var back_scene: String = MAIN_MENU_SCENE
 
 @onready var _version: Label = %Version
 @onready var _licenses: Label = %Licenses
@@ -52,9 +55,11 @@ func _update_fade() -> void:
 	_fade.visible = bar.value + bar.page < bar.max_value - 2.0
 
 
-## برگشت به «تماس با ما» که این صفحه از آنجا باز می‌شود.
+## برگشت به همان صفحه‌ای که این از آن باز شد.
 func go_back() -> void:
-	ScreenTransition.go(get_tree(), CONTACT_SCENE)
+	Sfx.play("back")
+	ScreenTransition.go(get_tree(), back_scene)
+	back_scene = MAIN_MENU_SCENE
 
 
 ## متن لایسنس گودو و همه‌ی افزونه‌ها و فونت‌ها، به انگلیسی و بدون ترجمه.
