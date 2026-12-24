@@ -1,0 +1,57 @@
+name: Emulator
+
+# همان APK امضاشده‌ی «Release» را روی اندروید شبیه‌سازی‌شده نصب و با لمس واقعی بازی می‌کند (tools/emulator/run.sh).
+# عکس‌ها و لاگ گوشی در artifact می‌مانند. فقط دستی اجرا می‌شود.
+on:
+  workflow_dispatch:
+    inputs:
+      release_run:
+        description: "شماره‌ی اجرای Release (خالی = آخرین اجرای موفق)"
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  play:
+    name: "اندروید ${{ matrix.api }} ${{ matrix.gpu }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # گرافیک قدیمی swiftshader_indirect افکت‌های بازی را نمی‌کشد، و اندرویدهای ۱۱ و ۱۳ شبیه‌ساز کد arm64 موتور را اجرا نمی‌کند
+        include:
+          - { api: 34, gpu: lavapipe }
+          - { api: 35, gpu: swangle_indirect }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Get the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.release_run }}
+        run: |
+          [ -n "$RUN" ] || RUN=$(gh run list -w release.yml -s success -L 1 --json databaseId -q '.[0].databaseId')
+          gh run download "$RUN" -n hirtashk-release-apk -D apk
+          # نسخه‌ی قبلی، برای آزمایش به‌روزرسانی روی بازیِ نصب‌شده
+          OLD=$(gh run list -w release.yml -s success -L 20 --json databaseId -q "[.[].databaseId | select(. < $RUN)][0]")
+          [ -z "$OLD" ] || gh run download "$OLD" -n hirtashk-release-apk -D old || true
+          ls -la apk old
+      - name: Play
+        timeout-minutes: 27
+        env:
+          GPU: ${{ matrix.gpu }}
+          OLD_APK: old/hirtashk-arm64.apk
+        run: bash tools/emulator/run.sh ${{ matrix.api }} apk/hirtashk-arm64.apk out
+      - name: Upload pictures and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-${{ matrix.api }}-${{ matrix.gpu }}
+          path: out
