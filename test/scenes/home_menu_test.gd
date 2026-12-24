@@ -535,6 +535,12 @@ func test_a_changed_deck_is_kept_when_leaving_the_cards_page() -> void:
 	_collection(menu).set("deck", deck)
 	menu.go_to_page(HomeMenu.Page.HOME, false)
 	assert_array(PlayerData.load(SAVE).deck).contains(["arash"])
+	menu.go_to_page(HomeMenu.Page.CARDS, false)
+	deck[1] = "arash"
+	deck[0] = Profile.STARTER[0]
+	_collection(menu).set("deck", deck)
+	menu.propagate_notification(NOTIFICATION_APPLICATION_PAUSED) # گوشی شاید بازی را ببندد
+	assert_str(PlayerData.load(SAVE).deck[1]).is_equal("arash")
 
 
 ## دعوتی که وقتی پنجره‌ای باز است می‌رسد، با بسته شدن آن پرسیده می‌شود.

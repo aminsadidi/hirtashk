@@ -193,6 +193,12 @@ func keep_deck() -> void:
 		_save_deck()
 
 
+## رفتن به برنامه‌ی دیگر: گوشی شاید بازی را همان‌جا ببندد.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED and is_node_ready():
+		keep_deck()
+
+
 ## سه جای دسته و دکمه‌ی پیشنهاد، بالای کارت‌های دسته.
 func _build_slots() -> void:
 	var row: HBoxContainer = HBoxContainer.new()
