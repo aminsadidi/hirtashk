@@ -475,3 +475,83 @@ func test_friend_request_marks_the_menu_and_a_call_is_asked_once() -> void:
 	await await_idle_frame()
 	menu._on_friend_news(news)
 	assert_object(menu.find_child("AskCard", true, false)).is_null()
+
+
+func _collection(menu: HomeMenu) -> Control:
+	return menu.find_child("CollectionScreen", true, false) as Control
+
+
+## خرید در فروشگاه و ارتقای کارت هر دو در خانه‌اند؛ هیچ‌کدام نباید کار دیگری را پاک کند.
+func test_a_purchase_survives_a_later_card_level_up() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	menu.go_to_page(HomeMenu.Page.CARDS, false)
+	menu.go_to_page(HomeMenu.Page.SHOP, false)
+	var bought: SaveData = PlayerData.load(SAVE) # مثل Store._apply
+	bought.player.gems += 550
+	bought.player.collection.coins += 600
+	bought.player.collection.add_card("rostam", 5)
+	bought.add_granted("token-1")
+	PlayerData.save(bought, SAVE)
+	await runner.simulate_frames(2)
+	assert_str((runner.find_child("GemsLabel") as Label).text).is_equal(Fa.digits(550)) # نوار بالا همان لحظه
+	menu.go_to_page(HomeMenu.Page.CARDS, false)
+	var cards: Control = _collection(menu)
+	cards.call("_open_detail", "rostam")
+	cards.call("_do_level_up")
+	var after: SaveData = PlayerData.load(SAVE)
+	assert_int(after.player.gems).is_equal(550)
+	assert_array(after.granted_tokens).contains(["token-1"])
+	assert_int(after.player.collection.level_of("rostam")).is_equal(2)
+
+
+func test_started_chest_keeps_counting_after_a_deck_save() -> void:
+	var menu: HomeMenu = _home()
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	menu.go_to_page(HomeMenu.Page.CARDS, false)
+	menu.go_to_page(HomeMenu.Page.HOME, false)
+	_save_with_chests(false)
+	var free_slot: SaveData = PlayerData.load(SAVE)
+	free_slot.player.chests.slots[0] = null
+	free_slot.player.chests.start_unlock(1, NOW)
+	PlayerData.save(free_slot, SAVE)
+	await runner.simulate_frames(2)
+	_collection(menu).call("_save_deck")
+	assert_str(PlayerData.load(SAVE).player.chests.status(1, NOW)).is_equal("unlocking")
+
+
+## دسته‌ی کاملِ عوض‌شده با ورق زدن به خانه هم می‌ماند، نه فقط با دکمه‌ی ذخیره.
+func test_a_changed_deck_is_kept_when_leaving_the_cards_page() -> void:
+	_save_with_chests()
+	var d: SaveData = PlayerData.load(SAVE)
+	d.player.collection.add_card("arash")
+	d.deck = Profile.STARTER.duplicate()
+	PlayerData.save(d, SAVE)
+	var menu: HomeMenu = _home(true, false)
+	scene_runner(menu)
+	menu.go_to_page(HomeMenu.Page.CARDS, false)
+	var deck: Array[String] = Profile.STARTER.duplicate()
+	deck[0] = "arash"
+	_collection(menu).set("deck", deck)
+	menu.go_to_page(HomeMenu.Page.HOME, false)
+	assert_array(PlayerData.load(SAVE).deck).contains(["arash"])
+	menu.go_to_page(HomeMenu.Page.CARDS, false)
+	deck[1] = "arash"
+	deck[0] = Profile.STARTER[0]
+	_collection(menu).set("deck", deck)
+	menu.propagate_notification(NOTIFICATION_APPLICATION_PAUSED) # گوشی شاید بازی را ببندد
+	assert_str(PlayerData.load(SAVE).deck[1]).is_equal("arash")
+
+
+## دعوتی که وقتی پنجره‌ای باز است می‌رسد، با بسته شدن آن پرسیده می‌شود.
+func test_a_call_waits_for_an_open_window() -> void:
+	var menu: HomeMenu = _home()
+	scene_runner(menu)
+	FriendWatch.seen_codes.clear()
+	menu.call("_show_quit")
+	menu.call("_on_friend_news", {"list": [{"id": "f", "name": "آرش", "code": "QQQ234"}], "asks": []})
+	assert_object(menu.get("_light_offer")).is_null()
+	menu.call("_close_quit")
+	menu.call("_tick")
+	assert_object(menu.get("_light_offer")).is_not_null()
+	FriendWatch.seen_codes.clear()

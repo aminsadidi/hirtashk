@@ -269,3 +269,17 @@ func test_hand_is_centred_at_any_width() -> void:
 	for width: float in [696.0, 936.0]:
 		area.size.x = width
 		assert_float(board.hand.position.x).is_equal_approx(width * 0.5 - 14.0, 0.01)
+
+
+## «دوباره» پس از نبرد دوستانه هرگز صف غریبه‌ها را باز نمی‌کند، و نشانش برای نبرد بعدی جا نمی‌ماند.
+func test_again_after_a_friend_match_stays_with_friends() -> void:
+	for from_list: bool in [false, true]:
+		Matchmaking.friendly_next = false
+		var board: Board = auto_free(Board.new())
+		var session: OnlineSession = _online_session(false)
+		session.friendly = true
+		session.from_friends = from_list
+		board.session = session
+		assert_str(board.again_scene()).is_equal(FriendsScreen.PATH if from_list else Board.MATCHMAKING_SCENE)
+		assert_bool(Matchmaking.friendly_next).is_equal(not from_list)
+	Matchmaking.friendly_next = false

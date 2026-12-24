@@ -26,6 +26,7 @@ const PROBE_SECONDS: float = 8.0
 const ROOM_ERROR_KEYS: Dictionary = {
 	"room_not_found": "MM_ERR_ROOM_NOT_FOUND", "room_full": "MM_ERR_ROOM_FULL", "room_expired": "MM_ERR_ROOM_EXPIRED",
 	"bad_deck": "MM_ERR_DECK", "bad_message": "MM_ERR_BAD_MESSAGE", "rate_limited": "MM_ERR_LIMIT",
+	"no_player": "FRIENDS_ERR_NONE",
 }
 const PERSIAN_DIGITS: String = "۰۱۲۳۴۵۶۷۸۹"
 const ARABIC_DIGITS: String = "٠١٢٣٤٥٦٧٨٩"
@@ -35,6 +36,8 @@ const FRIENDS_SCENE: String = "res://scenes/menu/friends_screen.tscn"
 ## صفحه‌ی دوستان پیش از باز کردن این‌ها را پر می‌کند: دوستی که باید دعوت شود {id, name}، یا کد اتاق دوستی که تو را خوانده.
 static var call_friend: Dictionary = {}
 static var answer_code: String = ""
+## «دوباره» پس از نبرد با دوست: صفحه با اتاق دوستانه باز می‌شود، نه جست‌وجوی غریبه.
+static var friendly_next: bool = false
 
 @onready var _status: Label = %StatusLabel
 @onready var _timer_label: Label = %TimerLabel
@@ -63,14 +66,18 @@ var _leaving: bool = false
 var _friend: Dictionary = {}
 var _code: String = ""
 var _from_friends: bool = false
+## بازیکن دنبال دوستش است؛ نه صف غریبه‌ها و نه ربات، حتی پس از قطع و وصل.
+var _friendly: bool = false
 
 
 func _ready() -> void:
 	_friend = call_friend
 	_code = answer_code
 	_from_friends = not _friend.is_empty() or not _code.is_empty()
+	_friendly = _from_friends or friendly_next
 	call_friend = {}
 	answer_code = ""
+	friendly_next = false
 	_main_button.pressed.connect(_on_main_pressed)
 	_friend_button.pressed.connect(_show_friend)
 	_create_button.pressed.connect(_create_room)
@@ -112,7 +119,10 @@ func _process(delta: float) -> void:
 	waited += delta
 	_timer_label.text = tr("MM_WAITED_FMT") % Fa.digits(int(waited))
 	if waited >= BOT_SECONDS:
-		_meet_bot()
+		if _friendly:
+			_fail("MM_ERR_UNREACHABLE")
+		else:
+			_meet_bot()
 		return
 	if _retry_in > 0.0:
 		_retry_in -= delta
@@ -168,8 +178,10 @@ func _on_welcomed() -> void:
 	if not _code.is_empty():
 		_show(State.JOIN, "MM_ROOM_JOINING", "MM_CANCEL")
 		_join_edit.text = _code
-		_code = ""
 		_join_room()
+		return
+	if _friendly:
+		_show_friend()
 		return
 	var q: Dictionary = _loadout("queue")
 	q["bots"] = true
@@ -180,6 +192,7 @@ func _on_welcomed() -> void:
 func _show_friend(note_key: String = "") -> void:
 	if state == State.SEARCHING:
 		client.send({"t": "cancel_queue"})
+	_friendly = true
 	_show(State.FRIEND, note_key if not note_key.is_empty() else "MM_FRIEND", "MM_CANCEL")
 
 
@@ -256,6 +269,8 @@ func _on_match(msg: Dictionary) -> void:
 	if session == null:
 		_fail("MM_ERR_GENERIC")
 		return
+	session.friendly = _friendly
+	session.from_friends = _from_friends
 	_show(State.FOUND, "MM_FOUND", "")
 	StoryRun.reset()
 	client.reparent(get_tree().root) # با تخته زنده می‌ماند؛ session.close() آزادش می‌کند
@@ -279,8 +294,12 @@ func _on_error(code: String, _text: String) -> void:
 		State.CONNECTING, State.SEARCHING:
 			_fail(ERROR_KEYS.get(code, "MM_ERR_GENERIC"))
 		State.CREATING, State.ROOM, State.FRIEND:
+			if state == State.ROOM and code != "room_expired":
+				client.send({"t": "cancel_room"}) # اتاق باز بماند، اتاق بعدی ساخته نمی‌شود
+			_friend = {}
 			_show_friend(ROOM_ERROR_KEYS.get(code, "MM_ERR_GENERIC"))
 		State.JOIN:
+			_code = ""
 			_status.text = tr(ROOM_ERROR_KEYS.get(code, "MM_ERR_GENERIC"))
 
 
@@ -383,6 +402,9 @@ func _style_seeker() -> void:
 
 
 func _on_main_pressed() -> void:
+	if _from_friends:
+		go_back() # یک‌راست به فهرست دوستان
+		return
 	match state:
 		State.CREATING, State.ROOM:
 			client.send({"t": "cancel_room"})

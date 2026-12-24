@@ -6,6 +6,7 @@ const PATH: String = "res://scenes/menu/friends_screen.tscn"
 const ACCOUNT_SCENE: String = "res://scenes/menu/account_screen.tscn"
 const MATCHMAKING_SCENE: String = "res://scenes/online/matchmaking.tscn"
 const REFRESH_SECONDS: float = 20.0
+const NOTICE_MSEC: int = 8000
 const STATES: Dictionary = {
 	"online": ["FRIENDS_ONLINE", Color(0.42, 0.95, 0.55)],
 	"playing": ["FRIENDS_PLAYING", Color(1.0, 0.78, 0.3)],
@@ -13,6 +14,7 @@ const STATES: Dictionary = {
 }
 const ERRORS: Dictionary = {
 	"no_player": "FRIENDS_ERR_NONE", "friends_full": "FRIENDS_ERR_FULL", "rate_limited": "FRIENDS_ERR_LIMIT", "need_name": "FRIENDS_NEED_NAME",
+	"bad_version": "MM_ERR_VERSION",
 }
 const ADDED: Dictionary = {"sent": "FRIENDS_SENT_FMT", "accepted": "FRIENDS_ACCEPTED_FMT", "already": "FRIENDS_ALREADY_FMT"}
 const NOTE_BG: Color = Color(0.09, 0.1, 0.27, 0.92)
@@ -28,7 +30,9 @@ var add_button: Button
 var name_button: Button
 var retry_button: Button
 
-var _loaded: bool = false
+## پیامِ نتیجه‌ی کار بازیکن تا این لحظه می‌ماند؛ بعد جایش را به حالت فهرست می‌دهد.
+var _notice_until: int = 0
+var _shown: Dictionary = {}
 var _add_row: HBoxContainer
 var _ask: AskCard
 
@@ -125,7 +129,10 @@ func refresh() -> void:
 
 
 func _offline() -> void:
-	_loaded = false
+	_shown = {}
+	_notice_until = 0
+	if is_instance_valid(_ask) and not _ask.is_queued_for_deletion():
+		_ask.close()
 	_clear()
 	_add_row.hide()
 	name_button.hide()
@@ -136,8 +143,9 @@ func _offline() -> void:
 
 func _on_error(code: String, _text: String) -> void:
 	Sfx.play("error")
-	_status.text = tr(ERRORS.get(code, "LB_ERR_GENERIC"))
-	_status.show()
+	if code == "bad_version": # کلاینت همان‌جا قطع شده است
+		_offline()
+	_notice(tr(ERRORS.get(code, "LB_ERR_GENERIC")))
 
 
 func add_friend() -> void:
@@ -150,7 +158,12 @@ func add_friend() -> void:
 
 func _on_added(result: String, who: String) -> void:
 	name_edit.text = ""
-	_status.text = tr(ADDED.get(result, "FRIENDS_SENT_FMT")) % who
+	_notice(tr(ADDED.get(result, "FRIENDS_SENT_FMT")) % who)
+
+
+func _notice(text: String) -> void:
+	_notice_until = Time.get_ticks_msec() + NOTICE_MSEC
+	_status.text = text
 	_status.show()
 
 
@@ -162,6 +175,15 @@ func _clear() -> void:
 
 ## درخواست‌ها بالا، بعد کسی که تو را خوانده، بعد آنلاین‌ها.
 func show_friends(msg: Dictionary) -> void:
+	if msg != _shown: # بی‌تغییر، دکمه‌ها زیر انگشت بازیکن از نو ساخته نمی‌شوند
+		_shown = msg
+		_rebuild(msg)
+	if Time.get_ticks_msec() >= _notice_until:
+		_status.text = tr("FRIENDS_EMPTY")
+		_status.visible = _list.get_child_count() == 0
+
+
+func _rebuild(msg: Dictionary) -> void:
 	_clear()
 	for a: Dictionary in entries(msg, "asks"):
 		_add_ask(a)
@@ -169,16 +191,10 @@ func show_friends(msg: Dictionary) -> void:
 	friends.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _order(a) < _order(b))
 	for f: Dictionary in friends:
 		_add_friend_row(f)
-	if _list.get_child_count() == 0:
-		_status.text = tr("FRIENDS_EMPTY") if not _loaded else _status.text
-		_status.show()
-	elif not _loaded:
-		_status.hide()
-	_loaded = true
 
 
 static func _order(f: Dictionary) -> int:
-	if f.has("code"):
+	if f.get("code") is String:
 		return 0
 	return {"online": 1, "playing": 2}.get(f.get("state"), 3)
 

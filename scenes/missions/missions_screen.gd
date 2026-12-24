@@ -14,6 +14,8 @@ const CLAIMED_TINT: Color = Color(0.55, 0.55, 0.62) # تیره، نه شفاف (
 
 ## پیشرفت بازیکن و مسیر ذخیره؛ now (ثانیه‌ی یونیکس) برای تست است و اگر منفی باشد ساعت سیستم خوانده می‌شود.
 var save: SaveData
+## false = تست‌ها ذخیره را خودشان داده‌اند.
+var _from_file: bool = false
 var save_path: String = ""
 var now: int = -1
 var rows: Array[Dictionary] = []  # هر مأموریت: {"panel", "emblem", "text", "bar", "count", "button"}
@@ -27,7 +29,8 @@ var _path: MenuTile
 
 
 func _ready() -> void:
-	if save == null:
+	_from_file = save == null
+	if _from_file:
 		save = PlayerData.load(save_path)
 	_ensure_today()
 	_build_tales()
@@ -193,6 +196,9 @@ func _refresh_row(i: int) -> void:
 
 
 func _on_claim(i: int) -> void:
+	if _from_file: # شاید هنگام باز بودن صفحه خریدی بازیابی شده باشد
+		save = PlayerData.load(save_path)
+		Missions.ensure(save.missions, _now(), int(save.player.rng.state))
 	if Missions.claim(save.missions, i, save.player.collection) > 0:
 		Sfx.play("mission")
 		PlayerData.save(save, save_path)

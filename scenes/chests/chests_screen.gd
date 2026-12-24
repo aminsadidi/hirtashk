@@ -23,6 +23,8 @@ const TAG_EDGE: Color = Color(0.08, 0.06, 0.16)
 
 ## پیشرفت بازیکن و مسیر ذخیره؛ now (ثانیه‌ی یونیکس) برای تست است و اگر منفی باشد ساعت سیستم خوانده می‌شود.
 var save: SaveData
+## false = تست‌ها ذخیره را خودشان داده‌اند.
+var _from_file: bool = false
 var save_path: String = ""
 var now: int = -1
 var rows: Array[Dictionary] = []  # هر جایگاه: {"type": Label, "state": Label, "button": Button, "art": ColorRect, "bar": ProgressBar, "panel": PanelContainer}
@@ -49,8 +51,8 @@ static var _card_shader_warm: bool = false
 
 func _ready() -> void:
 	_db = PlayerData.content()
-	if save == null:
-		save = PlayerData.load(save_path)
+	_from_file = save == null
+	_fresh()
 	_build_rows()
 	_back.pressed.connect(go_back)
 	_close.pressed.connect(_overlay.hide)
@@ -197,7 +199,14 @@ func _refresh_row(i: int, chests: ChestSlots, t: int, busy: bool) -> void:
 	button.visible = not button.disabled # دکمه‌ی خاکستری بی‌کار شکسته به نظر می‌آمد؛ زمان و نوار کافی است
 
 
+## شاید هنگام باز بودن صفحه خریدی بازیابی شده باشد؛ پیش از هر تغییر ذخیره‌ی تازه.
+func _fresh() -> void:
+	if _from_file:
+		save = PlayerData.load(save_path)
+
+
 func _on_slot(i: int) -> void:
+	_fresh()
 	var t: int = _now()
 	var chests: ChestSlots = save.player.chests
 	match chests.status(i, t):
@@ -227,8 +236,10 @@ func _on_slot(i: int) -> void:
 
 ## جم داده شد: همان‌جا باز می‌شود.
 func _on_skip(i: int) -> void:
+	_fresh()
 	if GemSkip.apply(save.player, i, _now()) != "":
 		return
+	PlayerData.save(save, save_path)
 	_on_slot(i)
 
 

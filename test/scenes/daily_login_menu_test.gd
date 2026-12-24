@@ -83,3 +83,14 @@ func test_claimed_days_carry_a_stamp() -> void:
 	# یک نشانه کافی است: عنوان روز تیک دوم نمی‌گیرد.
 	var titles: Array = claimed.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	assert_bool(titles.any(func(t: String) -> bool: return t.contains("✓"))).is_false()
+
+
+## چیزی که هنگام باز بودن پنجره ذخیره شده (خریدِ بازیابی‌شده) با گرفتن جایزه پاک نمی‌شود.
+func test_claim_keeps_what_was_saved_meanwhile() -> void:
+	var runner: GdUnitSceneRunner = _menu(true)
+	var d: SaveData = PlayerData.load(PATH)
+	d.player.gems = 100
+	PlayerData.save(d, PATH)
+	(runner.find_child("ClaimButton") as Button).pressed.emit()
+	assert_int(PlayerData.load(PATH).player.gems).is_equal(100)
+	assert_int(PlayerData.load(PATH).login_day).is_equal(DayClock.day_of(NOW))

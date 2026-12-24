@@ -35,9 +35,12 @@ static func add(entry: Dictionary) -> void:
 	for i: int in list.size():
 		if i < KEEP_RECENT or best.has(list[i]):
 			keep.append(list[i])
-	var f: FileAccess = FileAccess.open_compressed(path, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	var tmp: String = path + ".tmp" # بستن بازی وسط نوشتن، نبردهای قبلی را پاک نمی‌کند
+	var f: FileAccess = FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
 	if f != null:
 		f.store_string(JSON.stringify({"v": VERSION, "list": keep}))
+		f.close()
+		DirAccess.rename_absolute(tmp, path)
 
 
 ## بردهای بزرگ‌تر (اختلاف قدرت کل)، بزرگ‌ترین اول؛ برد با عقب‌نشینی حریف هنرنمایی نیست.
@@ -49,5 +52,5 @@ static func best_of(list: Array[Dictionary]) -> Array[Dictionary]:
 
 static func _healthy(r: Dictionary) -> bool:
 	return r.get("frames") is Array and not (r["frames"] as Array).is_empty() and r.get("final") is Dictionary \
-		and r.has("winner") and r.has("margin") and r.has("at") \
+		and [r.get("winner"), r.get("margin"), r.get("at")].all(func(n: Variant) -> bool: return n is float or n is int) \
 		and (r["frames"] as Array).all(func(f: Variant) -> bool: return f is Dictionary and f.get("state") is Dictionary and f.get("moves") is Array and f.get("events") is Array)

@@ -1,11 +1,13 @@
 extends SceneTree
 ## «میمون»: لمس، کشیدن و دکمه‌ی بازگشت تصادفی روی کل بازی. خطاهای اسکریپت در خروجی گودو دیده می‌شوند.
 ## هر چند ده حرکت، با بازگشت باید به خانه رسید؛ وگرنه STUCK چاپ می‌شود. نبرد آنلاین و شبکه خاموش است.
-## XDG_DATA_HOME=/tmp/m godot --headless --path . -s res://tools/monkey.gd -- SEED SECONDS [HEIGHT]
+## XDG_DATA_HOME=/tmp/m godot --headless --path . -s res://tools/monkey.gd -- SEED SECONDS [HEIGHT] [ws://127.0.0.1:PORT NAME FRIEND]
+## با آدرس سرور محلی، نام می‌گیرد، به FRIEND درخواست دوستی می‌دهد و جست‌وجوی حریف، دوستان و تالار هم بازی می‌شوند.
 
 const HOME: String = "res://scenes/menu/main_menu.tscn"
 const START: Array[String] = [HOME, "res://scenes/board/board.tscn", "res://scenes/story/story_map.tscn",
 	"res://scenes/tutorial/tutorial.tscn", "res://scenes/prologue/prologue.tscn", HOME]
+const ONLINE: Array[String] = ["res://scenes/online/matchmaking.tscn", "res://scenes/menu/friends_screen.tscn", "res://scenes/hall/hall_screen.tscn"]
 const BACKS: int = 8
 const SPEED: float = 4.0
 
@@ -21,17 +23,22 @@ func _init() -> void:
 func _run() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	_rng.seed = int(args[0])
-	ProjectSettings.set_setting("hirtashk/server_url", "")
+	var online: bool = args.size() > 5
+	ProjectSettings.set_setting("hirtashk/server_url", args[3] if online else "")
 	await process_frame
 	root.size = Vector2i(720, int(args[2]) if args.size() > 2 else 1600) # headless به --resolution گوش نمی‌دهد
 	await process_frame
 	_prepare_save()
+	var starts: Array[String] = START.duplicate()
+	if online:
+		await _take_name(args[4], args[5])
+		starts.append_array(ONLINE + ONLINE)
 	Engine.time_scale = SPEED
 	var until: int = Time.get_ticks_msec() + int(args[1]) * 1000
 	var round_no: int = 0
 	var moves: int = 0
 	while Time.get_ticks_msec() < until:
-		var start: String = START[_rng.randi_range(0, START.size() - 1)]
+		var start: String = starts[_rng.randi_range(0, starts.size() - 1)]
 		if start.contains("board"):
 			_start_battle()
 		change_scene_to_file(start)
@@ -45,6 +52,17 @@ func _run() -> void:
 	print("MONKEY seed %s rounds %d moves %d orphans %d nodes %d scenes %s" % [args[0], round_no, moves,
 		Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), _visited])
 	quit()
+
+
+func _take_name(who: String, friend: String) -> void:
+	var client: Node = load("res://src/game/online/online_client.gd").new()
+	root.add_child(client)
+	client.connect("welcomed", func() -> void: client.call("send", {"t": "set_name", "name": who}))
+	client.connect("name_changed", func() -> void: client.call("send", {"t": "friend_add", "name": friend}))
+	client.call("connect_to_server")
+	await _wait(6.0) # با SPEED یک هم باید برسد
+	client.call("disconnect_from_server")
+	client.free()
 
 
 func _prepare_save() -> void:

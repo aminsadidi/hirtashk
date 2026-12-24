@@ -140,6 +140,7 @@ func _tile(step: int, s: Dictionary) -> Control:
 
 
 func take(step: int) -> void:
+	save = PlayerData.load(save_path) # شاید خریدی تازه بازیابی شده باشد
 	var fail: String = MonthPath.claim(_state(), step, save.player)
 	if fail == "no_slot":
 		Sfx.play("error")
