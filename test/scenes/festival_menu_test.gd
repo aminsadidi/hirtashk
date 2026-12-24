@@ -13,13 +13,6 @@ func after_test() -> void:
 			DirAccess.remove_absolute(f)
 
 
-func _click() -> InputEventMouseButton:
-	var e: InputEventMouseButton = InputEventMouseButton.new()
-	e.button_index = MOUSE_BUTTON_LEFT
-	e.pressed = true
-	return e
-
-
 func test_home_shows_the_festival_and_starts_its_battle() -> void:
 	assert_str(Festival.today(YALDA).get("id", "")).is_equal("yalda")
 	var opened: Array[String] = []
@@ -29,9 +22,9 @@ func test_home_shows_the_festival_and_starts_its_battle() -> void:
 	menu.now = YALDA
 	menu.on_open = func(path: String) -> void: opened.append(path)
 	scene_runner(menu)
-	assert_str(menu._event_label.text).is_equal(tr("FESTIVAL_YALDA"))
-	menu._on_event_input(_click())
-	menu._on_event_input(_click()) # لمس دوباره پنجره‌ی دوم باز نمی‌کند
+	assert_str(menu.info_row.event_label.text).is_equal(tr("FESTIVAL_YALDA"))
+	menu._on_event_pressed()
+	menu._on_event_pressed() # لمس دوباره پنجره‌ی دوم باز نمی‌کند
 	assert_int(menu.find_children("*", "FestivalCard", true, false).size()).is_equal(1)
 	var card: FestivalCard = menu.find_children("*", "FestivalCard", true, false)[0]
 	assert_str((card.find_child("FestivalStatus", true, false) as Label).text).contains("۰ برد")
@@ -52,3 +45,19 @@ func test_board_plays_with_the_rule() -> void:
 	await await_millis(200)
 	assert_str(board.session.festival).is_equal("yalda")
 	assert_int(board.session.state.players[0].hand.size()).is_equal(MatchConfig.new().start_hand + 1 + Festival.YALDA_CARDS)
+
+
+func test_every_festival_picture_loads_and_hirtashk_dresses_for_it() -> void:
+	for f: Dictionary in Festival.ALL:
+		assert_object(load(FestivalRun.PICTURES[f["id"]])).is_not_null()
+	var db: ContentDb = PlayerData.content()
+	var col: Collection = Collection.new()
+	col.cards["kaveh"] = {"level": 3, "copies": 0}
+	var feast: HomeShowcase = auto_free(HomeShowcase.new())
+	add_child(feast)
+	feast.setup(col, db, "yalda")
+	assert_str((feast.get_node("Host") as TextureRect).texture.resource_path).is_equal(FestivalRun.HOSTS["yalda"])
+	var plain: HomeShowcase = auto_free(HomeShowcase.new())
+	add_child(plain)
+	plain.setup(col, db, "tirgan") # جشنی که لباس ندارد: همان کارت پرسطح
+	assert_object(plain.get_node_or_null("HeroCard")).is_not_null()

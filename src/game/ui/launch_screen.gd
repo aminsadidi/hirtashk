@@ -11,12 +11,17 @@ const LAYER: int = 118
 const OPEN_SECONDS: float = 0.6
 ## خانه در شروع اول به مقدمه می‌رود؛ بیش از این برایش نمی‌مانیم.
 const MAX_WAIT_SECONDS: float = 3.0
+## صبر برای صفحه‌های کناری خانه؛ اگر نرسیدند پشت سر ساخته می‌شوند.
+const WARM_SECONDS: float = 1.5
 const FILL_SPEED: float = 1.6
 const TIPS: Array[String] = ["RESULT_TIP_ERA", "RESULT_TIP_RETREAT", "RESULT_TIP_REVEAL", "RESULT_TIP_FARMAN", "RESULT_TIP_HIDDEN", "RESULT_TIP_FARR"]
 ## جای نام بازی در نقاشی.
 const LOGO_RECT: Rect2 = Rect2(170, 268, 740, 384.8)
 const BAR_SIZE: Vector2 = Vector2(560, 38)
 const BAR_BOTTOM: float = 96.0
+
+## پرده روی صفحه است؛ خانه کارهای سنگینش را همین حالا می‌کند.
+static var covering: bool = false
 
 ## مقداری که نوار آرام به آن می‌رسد.
 var goal: float = 0.0
@@ -33,6 +38,7 @@ var _percent: Label
 
 
 func _ready() -> void:
+	covering = true
 	layer = LAYER
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var s: Vector2 = get_tree().root.get_visible_rect().size
@@ -181,7 +187,8 @@ func reveal() -> void:
 		await get_tree().process_frame
 		waited += get_process_delta_time()
 		var moving: bool = is_instance_valid(ScreenTransition._live) and not ScreenTransition._live.is_queued_for_deletion()
-		settled = 0 if get_tree().current_scene == null or moving else settled + 1
+		settled = 0 if get_tree().current_scene == null or moving or _still_building(waited) else settled + 1
+	covering = false
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var t: Tween = create_tween()
 	t.tween_property(_front, "modulate:a", 0.0, OPEN_SECONDS * 0.4)
@@ -189,3 +196,12 @@ func reveal() -> void:
 	t.parallel().tween_method(func(v: float) -> void: _mat.set_shader_parameter("open", v), 0.0, 1.0, OPEN_SECONDS) \
 		.set_delay(OPEN_SECONDS * 0.15).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	t.tween_callback(queue_free)
+
+
+func _still_building(waited: float) -> bool:
+	var home: HomeMenu = get_tree().current_scene as HomeMenu
+	return home != null and waited < WARM_SECONDS and not home.is_warm()
+
+
+func _exit_tree() -> void:
+	covering = false

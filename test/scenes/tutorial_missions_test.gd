@@ -210,8 +210,8 @@ func test_menu_missions_entry_and_event_banner() -> void:
 	var db: ContentDb = PlayerData.content()
 	var name_fa: String = db.locations[WeeklyEvent.location_for(day, db)].name_fa
 	assert_str((runner.find_child("EventLabel") as Label).text).is_equal(name_fa)
-	assert_str((menu.get("_event_title") as Label).text).is_equal("رویداد هفته")
-	assert_str((menu.get("_event_sub") as Label).text).contains("۲۰ سکه")
+	assert_str((menu.get("info_row") as HomeInfoRow).event_title.text).is_equal("رویداد هفته")
+	assert_str((menu.get("info_row") as HomeInfoRow).event_sub.text).contains("۲۰ سکه")
 	for key: String in ["MISSIONS_SCENE", "TUTORIAL_SCENE"]:
 		assert_bool(ResourceLoader.exists(menu.get_script().get_script_constant_map()[key])).is_true()
 

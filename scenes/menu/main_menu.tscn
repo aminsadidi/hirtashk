@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/menu/main_menu.gd" id="script"]
+[ext_resource type="Script" path="res://scenes/menu/home/daily_popup.gd" id="daily"]
 [ext_resource type="Theme" path="res://assets/theme/game_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="background"]
 
@@ -27,6 +28,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("daily")
 
 [node name="Dim" type="ColorRect" parent="DailyOverlay"]
 layout_mode = 1

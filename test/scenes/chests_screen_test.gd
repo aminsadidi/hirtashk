@@ -120,7 +120,7 @@ func test_opening_ready_chest_shows_rewards() -> void:
 
 func test_format_time_uses_persian_digits() -> void:
 	var script: GDScript = load("res://scenes/chests/chests_screen.gd")
-	assert_str(script.format_time(900)).is_equal("۰۰:۱۵:۰۰")
+	assert_str(Fa.clock(900)).is_equal("۰۰:۱۵:۰۰")
 
 
 func test_reveal_order_saves_the_rarest_for_last() -> void:
@@ -130,7 +130,7 @@ func test_reveal_order_saves_the_rarest_for_last() -> void:
 		ids[(db.cards[id] as CardDef).rarity] = id
 	var cards: Array = [{"id": ids["legendary"]}, {"id": ids["common"]}, {"id": ids["epic"]}, {"id": ids["rare"]}]
 	var script: GDScript = load("res://scenes/chests/chests_screen.gd")
-	var order: Array = script.reveal_order(cards, db)
+	var order: Array = RewardPopup.reveal_order(cards, db)
 	var rarities: Array = order.map(func(c: Dictionary) -> String: return (db.cards[c["id"]] as CardDef).rarity)
 	assert_array(rarities).is_equal(["common", "rare", "epic", "legendary"])
 
