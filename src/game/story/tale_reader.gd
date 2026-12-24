@@ -16,6 +16,8 @@ const PANEL_BOTTOM: float = 0.955
 const PANEL_HEIGHT: float = 330.0
 const TEXT_SIZE: int = 40
 const TOP: float = 66.0
+const SCENE_WIDTH: float = 1.14
+const SCENE_TOP: float = 20.0 # بیرون از لبه، تا با حرکت دوربین لبه‌ی بالا پیدا نشود
 
 var index: int = 0
 var page: int = -1
@@ -204,7 +206,7 @@ func _set_scene(back: String, who: String) -> void:
 	if back != _back_path:
 		_back_path = back
 		_shot_clock = 0.0
-		var l: CinemaLayer = CinemaLayer.make(_stage, load(ART_DIR + back) as Texture2D, 0.5)
+		var l: CinemaLayer = _make_back(load(ART_DIR + back) as Texture2D)
 		_stage.move_child(l, _backs.size())
 		_swap_in(l, 0.7)
 		for old: CinemaLayer in _backs:
@@ -222,6 +224,17 @@ func _set_scene(back: String, who: String) -> void:
 			_swap_in(_figure, 0.45)
 			_figure.zoom = 0.92
 			_figure.create_tween().tween_property(_figure, "zoom", 1.0, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## نقاشی‌های خود قصه قدشان کوتاه‌تر از صفحه است؛ به‌جای بریدن دو طرفشان، از بالا می‌نشینند و پایینشان زیر متن محو می‌شود.
+func _make_back(art: Texture2D) -> CinemaLayer:
+	var art_size: Vector2 = art.get_size()
+	var height: float = size.x * SCENE_WIDTH * art_size.y / art_size.x
+	if art_size.x > art_size.y or height >= size.y:
+		return CinemaLayer.make(_stage, art, 0.5)
+	var l: CinemaLayer = CinemaLayer.make(_stage, art, 0.5, Vector2(0.5, (height * 0.5 - SCENE_TOP) / size.y), SCENE_WIDTH)
+	l.fx("fade_bottom", 1.0)
+	return l
 
 
 func _swap_in(l: CinemaLayer, seconds: float) -> void:

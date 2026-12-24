@@ -27,7 +27,7 @@
 
 | تصویر | مسیر | سازنده | منبع |
 | --- | --- | --- | --- |
-| تصویر کارت‌ها، سنگرها، فرمانده‌ها، خوان‌ها و مقدمه‌ی داستان | `assets/art/cards`، `assets/art/locations`، `assets/art/story`، `assets/art/commanders`، `assets/art/faces`، `assets/art/festival` (`yalda_*` و `nowruz_*`)، `assets/art/story/defeat.jpg` (`big_defeat_v01`)، `assets/art/prologue` (ورق‌ها، کتاب سه‌بعدی و بافت دود با `tools/story/` از همین نقاشی‌ها ساخته شده‌اند؛ پرِ سیمرغ `prologue/feather.webp` از نقاشی زال، و سنگرهای `ivan_madain`، `tabriz` و `zurkhaneh` از پس‌زمینه‌های انوشیروان، ستارخان و پهلوان زورخانه بریده شده‌اند) | ساخته‌ی صاحب بازی با هوش مصنوعی (ایجنت تصویر با پرامپت‌های `docs/art-agent-brief.md`) | پوشه‌ی درایو `hirtashk-art` |
+| تصویر کارت‌ها، سنگرها، فرمانده‌ها، خوان‌ها و مقدمه‌ی داستان | `assets/art/cards`، `assets/art/locations`، `assets/art/story`، `assets/art/commanders`، `assets/art/faces`، `assets/art/festival` (`yalda_*` و `nowruz_*`)، `assets/art/story/defeat.jpg` (`big_defeat_v01`)، `assets/art/tales` (`worm_*`، `skin_*` و `chess_*`، نقاشی‌های سه قصه‌ی شب)، `assets/art/prologue` (ورق‌ها، کتاب سه‌بعدی و بافت دود با `tools/story/` از همین نقاشی‌ها ساخته شده‌اند؛ پرِ سیمرغ `prologue/feather.webp` از نقاشی زال، و سنگرهای `ivan_madain`، `tabriz` و `zurkhaneh` از پس‌زمینه‌های انوشیروان، ستارخان و پهلوان زورخانه بریده شده‌اند) | ساخته‌ی صاحب بازی با هوش مصنوعی (ایجنت تصویر با پرامپت‌های `docs/art-agent-brief.md`) | پوشه‌ی درایو `hirtashk-art` |
 | مدال‌های لیگ | `assets/ui/league/*.webp` | ساخت خود پروژه با Blender (`tools/icons3d`؛ بدون منبع بیرونی) | مال خود پروژه |
 | آیکن‌های منو و دکمه‌ها | `assets/ui/icons/*.png` | کشیده‌ی خود پروژه با کد (PIL، شکل‌های ساده؛ بدون منبع بیرونی) | مال خود پروژه |
 
