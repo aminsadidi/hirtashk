@@ -269,7 +269,7 @@ func _build_home_page(root: Control) -> void:
 
 func _build_showcase() -> Control:
 	var showcase: HomeShowcase = HomeShowcase.new()
-	showcase.setup(save.player.collection, PlayerData.content())
+	showcase.setup(save.player.collection, PlayerData.content(), String(Festival.today(_now()).get("id", "")))
 	_puzzle = HomePuzzleMedal.new()
 	_puzzle.pressed.connect(_on_puzzle)
 	showcase.add_child(_puzzle)

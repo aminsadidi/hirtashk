@@ -2,7 +2,7 @@ class_name FestivalCard
 extends AskCard
 ## پنجره‌ی جشن: نقاشی، قانون ویژه، روزهای مانده و سه جایزه؛ دکمه‌اش نبرد جشن را شروع می‌کند.
 
-const PICTURE_HEIGHT: float = 230.0
+const PICTURE_HEIGHT: float = 330.0
 const GOLD: Color = Color(1.0, 0.84, 0.45)
 const TEAL: Color = Color(0.45, 0.9, 0.82)
 

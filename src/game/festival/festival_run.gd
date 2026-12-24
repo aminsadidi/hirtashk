@@ -3,9 +3,12 @@ extends RefCounted
 ## نبرد جشن: تخته‌ی بعدی با قانون جشن شروع می‌شود؛ «دوباره» هم در جشن می‌ماند تا بازیکن از تخته برود.
 
 const PICTURES: Dictionary = {
-	"nowruz": "res://assets/art/locations/gilan_forest.jpg", "tirgan": "res://assets/art/locations/damavand.jpg",
-	"mehregan": "res://assets/art/locations/takht_jamshid.jpg", "yalda": "res://assets/art/prologue/book.webp",
+	"nowruz": "res://assets/art/festival/nowruz.jpg", "tirgan": "res://assets/art/locations/damavand.jpg",
+	"mehregan": "res://assets/art/locations/takht_jamshid.jpg", "yalda": "res://assets/art/festival/yalda.jpg",
 }
+
+## هیرتاشکِ خانه در روزهای جشن؛ جشنی که نقاشی ندارد خانه‌ی همیشگی را دارد.
+const HOSTS: Dictionary = {"nowruz": "res://assets/art/festival/nowruz_hirtashk.webp", "yalda": "res://assets/art/festival/yalda_hirtashk.webp"}
 
 static var active: String = ""
 

@@ -1,6 +1,7 @@
 class_name HomeShowcase
 extends Control
 ## ویترین وسط خانه: پرسطح‌ترین کارت بازیکن، شناور و آرام چرخان؛ تا کارتی ارتقا نگرفته، خود هیرتاشک میزبان است.
+## روزهای جشن همیشه هیرتاشک میزبان است، با لباس همان جشن.
 
 const BOARD_CARD: PackedScene = preload("res://scenes/board/board_card.tscn")
 const CARD_THEME: Theme = preload("res://assets/theme/board_theme.tres")
@@ -21,13 +22,16 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## یک بار هنگام ساخت خانه.
-func setup(collection: Collection, db: ContentDb) -> void:
+## یک بار هنگام ساخت خانه. feast: شناسه‌ی جشن امروز یا خالی.
+func setup(collection: Collection, db: ContentDb, feast: String = "") -> void:
+	if FestivalRun.HOSTS.has(feast):
+		_show_host(load(FestivalRun.HOSTS[feast]))
+		return
 	var hero_id: String = hero_card(collection, db)
 	if db.cards.has(hero_id):
 		_show_hero(db.cards[hero_id], maxi(1, collection.level_of(hero_id)))
 	else:
-		_show_host()
+		_show_host(HOST)
 
 
 ## پرسطح‌ترین کارت بازیکن (برابری: کارت پرقدرت‌تر، بعد شناسه)؛ بی‌کارت یا همه سطح ۱: خالی، یعنی خود هیرتاشک.
@@ -79,10 +83,10 @@ func _show_hero(def: CardDef, level: int) -> void:
 
 
 ## هیرتاشک با هاله‌ی پشتش، که آرام نفس می‌کشد.
-func _show_host() -> void:
+func _show_host(picture: Texture2D) -> void:
 	var host: TextureRect = TextureRect.new()
 	host.name = "Host"
-	host.texture = HOST
+	host.texture = picture
 	var halo: TextureRect = TextureRect.new()
 	halo.texture = _halo_texture()
 	for r: TextureRect in [halo, host]:

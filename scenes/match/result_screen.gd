@@ -50,6 +50,9 @@ const HERO_TOP_RATIO: float = 30.0
 const HERO_CENTER: float = 0.2
 const HERO_WIDTH: float = 1.1
 const HERO_GRADE: Color = Color(0.72, 0.7, 0.8) # کمی تیره، تا نوشته‌ها خوانا بمانند
+const DEFEAT: Texture2D = preload("res://assets/art/story/defeat.jpg")
+const DEFEAT_FACES: float = 420.0 # عنوان دست‌کم این‌قدر پایین‌تر از لبه‌ی بالای نقاشی
+const DEFEAT_GRADE: Color = Color(0.86, 0.82, 0.88)
 const TIP_EDGE: Color = Color(0.36, 0.8, 0.76, 0.7)
 
 var _stake_pill: Control
@@ -274,6 +277,27 @@ func _show_hero(state: MatchState) -> void:
 	_reason.add_sibling(line)
 
 
+## بالای شکست، نقاشی پهلوانِ نشسته: کودکی برایش آب آورده؛ یعنی هنوز تمام نشده.
+func _show_defeat() -> void:
+	if size.y < TALL_SCREEN:
+		return
+	_hero = CinemaLayer.make(self, DEFEAT, 1.0, Vector2(0.5, 0.0), 1.0)
+	_hero.name = "Defeat"
+	_hero.fx("fade_bottom", 1.0)
+	_hero.fx("grade", DEFEAT_GRADE)
+	move_child(_hero, _burst.get_index() + 1)
+	# نتیجه‌ی آنلاین سطرهای بیشتری دارد و عنوان بالاتر می‌رود؛ نقاشی هم با آن بالا می‌رود تا چهره‌ها پیدا بمانند.
+	var place: Callable = func() -> void:
+		var title_top: float = _title.global_position.y - global_position.y
+		_hero.position = Vector2((size.x - _hero.size.x) * 0.5, minf(title_top - DEFEAT_FACES, 0.0))
+	resized.connect(place)
+	(_title.get_parent() as Container).sort_children.connect(place)
+	place.call()
+	_hero.modulate.a = 0.0
+	_hero.create_tween().tween_property(_hero, "modulate:a", 1.0, 0.8).set_delay(SLAM_SECONDS)
+	_tall_spacer.size_flags_stretch_ratio = HERO_TOP_RATIO
+
+
 ## امتیاز لیگ پس از نبرد آنلاین، با مدال رده؛ رده‌ی تازه جشن گرفته می‌شود.
 func show_rating(before: int, after: int) -> void:
 	var row: HBoxContainer = HBoxContainer.new()
@@ -325,6 +349,8 @@ func show_result(state: MatchState) -> void:
 	UiMotion.play_intro(items)
 	if kind == "win":
 		_show_hero(state)
+	elif kind == "loss":
+		_show_defeat()
 	_play_mood(kind)
 	_stamp_rows()
 
