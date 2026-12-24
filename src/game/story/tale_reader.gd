@@ -299,7 +299,7 @@ func finish(completed: bool) -> void:
 		return
 	_done = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	finished.emit(completed)
+	finished.emit(completed or page >= _pages.size()) # صفحه‌ی پایان دیده شده؛ بستن با «برگشت» هم خواندن است
 	var t: Tween = create_tween()
 	t.tween_property(self, "modulate:a", 0.0, 0.25)
 	t.tween_callback(queue_free)

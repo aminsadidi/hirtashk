@@ -146,7 +146,10 @@ func take(step: int) -> void:
 		Sfx.play("error")
 		_status.text = tr("PATH_NO_SLOT")
 		return
-	if fail != "" or PlayerData.save(save, save_path) != OK:
+	if fail != "":
+		_build() # مثلاً ماه تازه شده: صفحه‌ی کهنه می‌ماند و لمس بی‌جواب به نظر می‌آمد
+		return
+	if PlayerData.save(save, save_path) != OK:
 		return
 	Sfx.play("gem" if MonthPath.REWARDS[step].has("gems") else "coin")
 	_build()

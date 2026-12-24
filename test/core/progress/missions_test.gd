@@ -131,6 +131,7 @@ func test_summarize_final_state() -> void:
 	var on_board: int = 0
 	for l: LocationState in s.locations:
 		on_board += l.cards[0].size()
+	on_board += s.players[0].graveyard.size()
 	var total: int = 0
 	for era: String in sum["cards_played_by_era"]:
 		total += sum["cards_played_by_era"][era]
@@ -149,3 +150,14 @@ func test_summarize_power_of_won_location() -> void:
 		if mine > RulesEngine.location_power(s, i, 1):
 			best = maxi(best, mine)
 	assert_int(Missions.summarize(s, 0)["max_location_power_won"]).is_equal(best)
+
+
+## کارتی که در نبرد نابود شد هم «بازی شده» بود.
+func test_destroyed_cards_count_as_played() -> void:
+	var s: MatchState = BotSim.play(GreedyBot.new(), GreedyBot.new(), 11)
+	var before: Dictionary = Missions.summarize(s, 0)["cards_played_by_era"]
+	for l: LocationState in s.locations:
+		if not l.cards[0].is_empty():
+			s.players[0].graveyard.append(l.cards[0].pop_back())
+			break
+	assert_dict(Missions.summarize(s, 0)["cards_played_by_era"]).is_equal(before)

@@ -58,6 +58,8 @@ var _speed: SpeedButton
 var _my_bubble: TauntBubble
 var _busy: bool = false
 var _left: bool = false
+## بازیکن وسط حل نوبت (یا انتظار حریف) عقب‌نشینی را تأیید کرده؛ همین که بشود انجام می‌شود.
+var _retreat_asked: bool = false
 ## برچسب حریف الان پیام «حریف قطع شد» را نشان می‌دهد.
 var _opp_notice: bool = false
 var _time_left: float = TURN_SECONDS
@@ -253,6 +255,8 @@ func _refresh_opponent_label() -> void:
 
 func _on_opponent_presence() -> void:
 	_refresh_opponent_label()
+	if session.state.phase == MatchState.PHASE_ENDED:
+		return # نبرد تمام شده؛ رفتن حریف «برگشت» نیست
 	if not _opponent_down():
 		Sfx.play("opponent_back")
 		_say(tr("BOARD_OPPONENT_BACK"))
@@ -450,9 +454,9 @@ func _on_drop_rejected(card: Card, loc: int) -> void:
 		return
 	Sfx.play("invalid")
 	var key: String = "BOARD_DROP_INVALID"
-	if (locations[loc] as LocationColumn).player_side.get_card_count() >= LocationSide.MAX_CARDS:
+	if (locations[loc] as LocationColumn).player_side.get_card_count() >= mini(LocationSide.MAX_CARDS, RulesEngine.location_capacity(session.state, loc, 0)):
 		key = "BOARD_DROP_FULL"
-	elif _card_cost(uid) > session.farr_left() + (_card_cost(uid) if session.is_pending(uid) else 0):
+	elif not session.is_pending(uid) and not session.can_afford(_card_cost(uid)):
 		key = "BOARD_DROP_FARR"
 	_say(tr(key))
 
@@ -521,7 +525,9 @@ func _end_turn() -> void:
 	_time_left = session.turn_seconds()
 	_last_tick = 0
 	if session.state.phase == MatchState.PHASE_ENDED:
-		_show_result()
+		_show_result(not _retreat_asked)
+	elif _retreat_asked:
+		_on_retreat()
 
 
 func _show_events(events: Array[GameEvent]) -> void:
@@ -538,8 +544,16 @@ func _on_session_updated() -> void:
 	if _busy:
 		return
 	_render()
+	_sync_clock()
 	if session.state.phase == MatchState.PHASE_ENDED:
 		_show_result()
+
+
+## شمارنده را با مهلت سرور یکی می‌کند: پس از قطع و وصل یا برگشتن از پس‌زمینه، زمان محلی کهنه است.
+func _sync_clock() -> void:
+	var online: OnlineSession = session as OnlineSession
+	if online != null and online.has_deadline() and not _busy:
+		_time_left = online.turn_seconds()
 
 
 func _set_busy(busy: bool) -> void:
@@ -574,7 +588,12 @@ func _on_rajaz() -> void:
 
 
 func _on_retreat() -> void:
-	if _busy or session.state.phase != MatchState.PHASE_ACTION:
+	if session.state.phase != MatchState.PHASE_ACTION:
+		return
+	if _busy:
+		_retreat_asked = true
+		if session.is_waiting():
+			session.retreat() # انتظار حریف (تا ۳۰ ثانیه) همین‌جا تمام می‌شود
 		return
 	if session is PuzzleSession:
 		_leave()
@@ -656,7 +675,7 @@ func _show_farr() -> void:
 	if hand is BattleHand:
 		for card: Card in (hand as BattleHand).cards():
 			if card is BoardCard:
-				var affordable: bool = int(card.card_info.get("cost", 0)) <= left
+				var affordable: bool = session.can_afford(int(card.card_info.get("cost", 0)))
 				playable = playable or affordable
 				# در حین نبرد دست قفل است؛ کم‌رنگ‌کردنش فقط دست را مرده نشان می‌دهد.
 				(card as BoardCard).set_affordable(_busy or affordable)
@@ -818,6 +837,8 @@ func _notification(what: int) -> void:
 				_stake_bar.toggle_retreat_dialog() # وسط بازی بازگشت یعنی «عقب‌نشینی؟»، نه باخت بی‌صدا
 			else:
 				_leave()
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		_sync_clock()
 	elif what == NOTIFICATION_EXIT_TREE:
 		CardZoom.close_open(get_tree())
 		_free_card_history()

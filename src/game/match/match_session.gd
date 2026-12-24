@@ -236,12 +236,26 @@ func _drop_invalid_farman() -> void:
 
 ## فرّ باقی‌مانده‌ی بازیکن در این نوبت پس از حرکت‌های pending.
 func farr_left() -> int:
-	var left: int = state.players[0].farr
+	return maxi(0, state.players[0].farr - maxi(0, _spent() - state.players[0].discount))
+
+
+## کارتی با این هزینه الان با فرّ می‌خواند؟ (با تخفیف قائم‌مقام، همان حساب موتور)
+func can_afford(cost: int) -> bool:
+	return maxi(0, _spent() + cost - state.players[0].discount) <= state.players[0].farr
+
+
+func _spent() -> int:
+	var total: int = 0
 	for a: PlayAction in pending:
 		var c: CardInstance = RulesEngine.find_in(state.players[0].hand, a.card_uid) if not a.farman else null
 		if c != null:
-			left -= RulesEngine.card_cost(state, c)
-	return maxi(0, left)
+			total += RulesEngine.card_cost(state, c)
+	return total
+
+
+## نوبت فرستاده شده و منتظر حریف یا فکر بات هستیم (نه انیمیشن).
+func is_waiting() -> bool:
+	return _thinking
 
 
 ## قدرت پیش‌بینی‌شده‌ی هر سنگر [من، حریف] اگر حرکت‌های pending رو شوند (حریف را بدون حرکت فرض می‌کند).

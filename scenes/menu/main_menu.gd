@@ -140,6 +140,9 @@ var _event_sub: Label
 var _mode_buttons: Dictionary = {}
 var _timer: Timer
 var _claimed: bool = false
+## روزی که صفحه با آن ساخته شده و روزی که جایزه‌اش پیشنهاد شده؛ بازی شاید شب تا صبح باز بماند.
+var _day: int = -1
+var _daily_day: int = -1
 var _grand_prize: Control
 var _menu_popup: Control
 var _menu_tiles: Dictionary = {}
@@ -171,6 +174,7 @@ func _ready() -> void:
 	mode = settings.play_mode
 	if mode == "online" and OnlineClient.server_url().is_empty():
 		mode = "offline"
+	_day = DayClock.day_of(_now())
 	save = PlayerData.load(save_path)
 	Missions.ensure(save.missions, _now(), int(save.player.rng.state))
 	_build_layout()
@@ -252,7 +256,7 @@ func _on_clock_synced() -> void:
 	if _popup_open():
 		return # پنجره‌ی باز به‌هم نمی‌خورد؛ با بستنش ذخیره دوباره خوانده می‌شود
 	_reload_save()
-	if _daily_days.get_child_count() == 0:
+	if _daily_day != _day:
 		_maybe_show_daily()
 
 
@@ -1137,6 +1141,7 @@ func _invalidate_pages() -> void:
 
 func _reload_save() -> void:
 	_seen_writes = PlayerData.writes
+	_day = DayClock.day_of(_now())
 	save = PlayerData.load(save_path)
 	Missions.ensure(save.missions, _now(), int(save.player.rng.state))
 	_refresh_all()
@@ -1168,6 +1173,8 @@ func _process(_delta: float) -> void:
 
 
 func _tick() -> void:
+	if DayClock.day_of(_now()) != _day:
+		_on_clock_synced() # نیمه‌شب گذشت: مأموریت‌ها و جایزه‌ی روز تازه
 	_ask_friend_call()
 	_refresh_chests()
 	_refresh_info()
@@ -1873,6 +1880,8 @@ func _maybe_show_daily() -> void:
 		return
 	if not DailyLogin.can_claim(save, _now()):
 		return
+	_daily_day = DayClock.day_of(_now())
+	_clear_daily()
 	var today: int = DailyLogin.next_streak(save, _now())
 	_daily_days.columns = 3 # شش روز در دو ردیف سه‌تایی، روز هفتم پهن زیرشان
 	for i: int in DailyLogin.CYCLE - 1:
@@ -1880,6 +1889,18 @@ func _maybe_show_daily() -> void:
 	_add_grand_prize(today)
 	_daily_overlay.show()
 	UiMotion.play_intro([_daily_panel])
+
+
+## خانه‌های پنجره‌ی دیروز برداشته می‌شوند تا پنجره‌ی امروز از نو ساخته شود.
+func _clear_daily() -> void:
+	_claimed = false
+	for cell: Node in _daily_days.get_children() + ([_grand_prize] if _grand_prize != null else []):
+		cell.get_parent().remove_child(cell)
+		cell.queue_free()
+	_grand_prize = null
+	_daily_days.show()
+	_daily_result.hide()
+	_daily_button.text = "DAILY_CLAIM"
 
 
 ## روز آخر (صندوق) جایزه‌ی بزرگ است: ردیف پهن جدا زیر جدول، با قاب طلایی.

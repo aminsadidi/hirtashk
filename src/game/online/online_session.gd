@@ -142,6 +142,15 @@ func close() -> void:
 		client.queue_free()
 
 
+func is_waiting() -> bool:
+	return _submitted
+
+
+## مهلت نوبت از سرور معلوم است؟
+func has_deadline() -> bool:
+	return deadline_ms > 0
+
+
 ## وقتی اتصال برقرار نیست (مثلاً هنگام ازسرگیری) false و هیچ تغییری در وضعیت نمی‌دهد.
 func can_submit() -> bool:
 	return is_instance_valid(client) and client.can_send()
@@ -169,6 +178,8 @@ func retreat() -> void:
 	super.retreat()
 	if not client.send({"t": "retreat"}):
 		_retreat_queued = true  # سوکت قطع است؛ بعد از ازسرگیری فرستاده می‌شود
+		if _submitted:
+			_finish_turn([]) # بازیکنی که رفته منتظر وصل شدن نماند
 
 
 ## ثانیه‌ی باقی‌مانده تا پایان مهلت بازگشت حریف قطع‌شده؛ ۰ اگر مهلت نامعلوم یا تمام شده.
@@ -244,6 +255,7 @@ func _on_opponent_status(connected: bool, grace_ms: int) -> void:
 ## بعد از resume سرور match_start تازه می‌فرستد: locked = پیش‌تر قفل کرده‌ام (منتظر turn می‌مانم)،
 ## opponent_locked = حریف قفل کرده. اگر submit من به سرور نرسیده بود و نوبت همان است، دوباره فرستاده می‌شود.
 func _on_restart(msg: Dictionary) -> void:
+	var turn_before: int = state.turn
 	if _closed or not load_view(msg):
 		return
 	if _retreat_queued:
@@ -260,6 +272,9 @@ func _on_restart(msg: Dictionary) -> void:
 		return
 	if msg.get("locked") is bool and msg["locked"]:
 		updated.emit()
+		return
+	if not _submitted and state.phase == MatchState.PHASE_ACTION and state.turn == turn_before and RulesEngine.validate_actions(state, 0, pending).is_empty():
+		updated.emit() # همان نوبت است: کارت‌هایی که پیش از قطعی چیده شده سر جایشان می‌مانند
 		return
 	_finish_turn([])
 
