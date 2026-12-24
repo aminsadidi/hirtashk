@@ -16,14 +16,14 @@ turns() {
 }
 # first gift, then whatever cards it opens
 claim() { tap 360 1165; sleep 8; shot gift; for i in 1 2 3 4 5 6; do tap 360 900; sleep 2; done; back 4; }
-skip_intro() { sleep 25; shot intro; back 14; shot tutorial; back 18; shot home; claim; }
+skip_intro() { sleep 25; shot intro; back 14; shot tutorial; back 26; shot home; claim; }
 
 echo "## first start"; start; skip_intro; shot home_free; note first
 
 echo "## pages"
 tap 120 1538; sleep 8; shot cards; tap 357 328; sleep 5; shot deck; tap 137 328; sleep 5; shot commander; back 6
 tap 600 1538; sleep 8; shot shop; back 6; tap 360 1538; sleep 2
-tap 571 150; sleep 8; shot missions; back 6; tap 92 615; sleep 9; shot puzzle; back 6; shot home_again
+tap 571 150; sleep 8; shot missions; back 6; tap 92 615; sleep 9; shot puzzle; back 4; tap 239 863; sleep 12; shot home_again
 
 echo "## match against the phone"
 tap 360 1224; sleep 1; tap 360 1102; sleep 16; shot offline; turns 2 offline
@@ -31,7 +31,7 @@ echo "home button, screen lock and a phone call in the middle of the match"
 adb shell input keyevent KEYCODE_HOME; sleep 6; start; sleep 4; shot after_home
 adb shell input keyevent KEYCODE_SLEEP; sleep 5; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 4; shot after_lock
 adb emu gsm call 5551234 > /dev/null; sleep 5; adb emu gsm cancel 5551234 > /dev/null; sleep 3; shot after_call
-turns 4 offline2; sleep 10; shot offline_result; note match; back 10; shot after_result
+turns 4 offline2; sleep 14; shot offline_result; note match; back 12; shot after_result
 
 echo "## killed and opened again"
 adb shell am force-stop $pkg; sleep 2; start; sleep 25; shot reopened; note reopened

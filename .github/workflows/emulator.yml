@@ -1,15 +1,13 @@
 name: Emulator
 
 # همان APK امضاشده‌ی «Release» را روی اندروید شبیه‌سازی‌شده نصب و با لمس واقعی بازی می‌کند (tools/emulator/run.sh).
-# عکس‌ها و لاگ گوشی در artifact می‌مانند. فقط دستی، یا با push روی شاخه‌ی task/emulator-test.
+# عکس‌ها و لاگ گوشی در artifact می‌مانند. فقط دستی اجرا می‌شود.
 on:
   workflow_dispatch:
     inputs:
       release_run:
         description: "شماره‌ی اجرای Release (خالی = آخرین اجرای موفق)"
         default: ""
-  push:
-    branches: ["task/emulator-test"]
 
 permissions:
   contents: read
@@ -23,9 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # گرافیک قدیمی swiftshader_indirect افکت‌های بازی را نمی‌کشد، و اندروید ۱۱ شبیه‌ساز کد arm64 موتور را اجرا نمی‌کند
+        # گرافیک قدیمی swiftshader_indirect افکت‌های بازی را نمی‌کشد، و اندرویدهای ۱۱ و ۱۳ شبیه‌ساز کد arm64 موتور را اجرا نمی‌کند
         include:
-          - { api: 33, gpu: swangle_indirect }
           - { api: 34, gpu: lavapipe }
           - { api: 35, gpu: swangle_indirect }
     steps:

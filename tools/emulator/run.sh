@@ -41,7 +41,7 @@ fail=0
 
 command adb install "$apk" || { echo "::error::install failed"; exit 1; }
 # shellcheck source=/dev/null
-. "tools/emulator/${SCENARIO:-scenario}.sh"
+. tools/emulator/scenario.sh
 
 adb shell dumpsys meminfo $pkg | grep -E "TOTAL|Graphics|Native Heap" | head -4
 if grep -E "FATAL EXCEPTION|Fatal signal|ANR in $pkg|SCRIPT ERROR" "$out/logcat.txt"; then echo "::error::the game crashed or logged a script error"; fail=1; fi
