@@ -13,7 +13,7 @@ const ERROR_KEYS: Dictionary = {
 	"bad_version": "ACCOUNT_ERR_VERSION", "too_many_connections": "ACCOUNT_ERR_LIMIT", "server_full": "ACCOUNT_ERR_FULL",
 	"bad_login": "ACCOUNT_ERR_LOGIN", "login_wait": "ACCOUNT_ERR_LOGIN_WAIT", "has_password": "ACCOUNT_ERR_HAS_PASSWORD", "signed_out": "ACCOUNT_ERR_SIGNED_OUT",
 	"bad_google_code": "ACCOUNT_ERR_GOOGLE_CODE", "google_off": "ACCOUNT_ERR_GOOGLE_OFF", "google_other": "ACCOUNT_ERR_GOOGLE_OTHER",
-	"bad_name": "ACCOUNT_ERR_BAD_NAME", "name_taken": "ACCOUNT_ERR_NAME_TAKEN", "name_wait": "ACCOUNT_ERR_NAME_WAIT",
+	"bad_name": "ACCOUNT_ERR_BAD_NAME", "name_taken": "ACCOUNT_ERR_NAME_TAKEN", "name_wait": "ACCOUNT_ERR_NAME_WAIT", "in_match": "ACCOUNT_ERR_IN_MATCH",
 }
 
 ## تست‌ها قبل از add_child یک کلاینت با انتقال جعلی می‌دهند.
@@ -43,6 +43,7 @@ var _login_button: Button
 var _key_button: Button
 var _change_button: Button
 var _more_button: Button
+var _delete_button: Button
 var _form_panel: PanelContainer
 var _form_hint: Label
 var _form_first: LineEdit
@@ -102,7 +103,7 @@ func _ready() -> void:
 	_back_button.pressed.connect(go_back)
 	_confirm_yes.pressed.connect(_on_confirm_yes)
 	_confirm_no.pressed.connect(_overlay.hide)
-	for button: Button in [_recovery_button, _copy_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _back_button, _confirm_yes, _confirm_no, _name_button, _name_enter, _mail_button, _google_button, _google_enter, _signup_button, _login_button, _key_button, _change_button, _more_button, _form_enter, _form_forgot]:
+	for button: Button in [_recovery_button, _copy_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _back_button, _confirm_yes, _confirm_no, _name_button, _name_enter, _mail_button, _google_button, _google_enter, _signup_button, _login_button, _key_button, _change_button, _more_button, _delete_button, _form_enter, _form_forgot]:
 		UiMotion.add_press_bounce(button)
 	if client == null:
 		client = OnlineClient.new()
@@ -119,6 +120,7 @@ func _ready() -> void:
 	client.recovered.connect(_on_recovered)
 	client.backup_saved.connect(_on_backup_saved)
 	client.restore_received.connect(_on_restore)
+	client.account_deleted.connect(_on_deleted)
 	client.error_received.connect(_on_error)
 	client.connection_failed.connect(_go_offline)
 	client.connection_lost.connect(_go_offline)
@@ -235,13 +237,13 @@ static func mail_link(code: String) -> String:
 
 func _set_online(value: bool) -> void:
 	online = value
-	for button: Button in [_recovery_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _name_button, _name_enter, _google_button, _google_enter, _signup_button, _login_button, _key_button, _change_button, _form_enter]:
+	for button: Button in [_recovery_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _name_button, _name_enter, _google_button, _google_enter, _signup_button, _login_button, _key_button, _change_button, _delete_button, _form_enter]:
 		button.disabled = not value
 
 
 func _go_offline() -> void:
 	_set_online(false)
-	if _status.text not in [tr("ACCOUNT_ERR_VERSION"), tr("ACCOUNT_ERR_FULL"), tr("ACCOUNT_ERR_SIGNED_OUT")]:
+	if _status.text not in [tr("ACCOUNT_DELETED"), tr("ACCOUNT_ERR_VERSION"), tr("ACCOUNT_ERR_FULL"), tr("ACCOUNT_ERR_SIGNED_OUT")]:
 		_status.text = tr("ACCOUNT_OFFLINE")
 
 
@@ -357,13 +359,15 @@ func _add_account_form() -> void:
 	box.add_child(_form_forgot)
 	_more_button = _row_button("MoreButton", "ACCOUNT_MORE", _toggle_more)
 	_more_button.theme_type_variation = &"GhostButton"
+	_delete_button = _row_button("DeleteButton", "ACCOUNT_DELETE", _on_delete_pressed)
+	_delete_button.theme_type_variation = &"GhostButton"
 	var body: Control = _recovery_button.get_parent()
 	body.add_child(_form_panel)
 	var at: int = _status.get_index() + 1
 	for node: Control in [_signup_button, _login_button, _form_panel, _recover_panel, _google_button, _google_panel, _key_button, _change_button, _leaderboard_button, _more_button]:
 		body.move_child(node, at if node.get_index() >= at else at - 1)
 		at = node.get_index() + 1
-	_more = [_recovery_button, _recover_button, _backup_button, _backup_label, _restore_button]
+	_more = [_recovery_button, _recover_button, _backup_button, _backup_label, _restore_button, _delete_button]
 	for node: Control in _more:
 		node.visible = false
 
@@ -734,6 +738,24 @@ func _write_restore() -> SaveData:
 	client.account.backup_hash = CloudSave.blob(save_path).md5_text()
 	client.account.save()
 	return data
+
+
+# --- حذف حساب ---
+
+## دو بار پرسیده می‌شود؛ بعدش راه برگشتی نیست.
+func _on_delete_pressed() -> void:
+	_ask(tr("ACCOUNT_DELETE_CONFIRM"), func() -> void:
+		_ask.call_deferred(tr("ACCOUNT_DELETE_CONFIRM_LAST"), func() -> void: client.send({"t": "delete_account"})))
+
+
+func _on_deleted() -> void:
+	_open_form(Form.NONE)
+	_recover_panel.hide()
+	_recovery_panel.hide()
+	_code_edit.text = ""
+	_show_backup_time()
+	_set_online(false)
+	_status.text = tr("ACCOUNT_DELETED")
 
 
 # --- تأیید ---

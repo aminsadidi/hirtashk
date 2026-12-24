@@ -64,6 +64,8 @@ signal opponent_status(connected: bool, grace_ms: int)
 signal emote_received(id: int)
 ## سرور اعتبارنامه‌ی ذخیره‌شده را نشناخت و پروفایل تازه ساخت (پروفایل قبلی در account.prev_pid می‌ماند).
 signal profile_replaced
+## سرور حساب را پاک کرد؛ حساب روی این گوشی هم خالی شده و اتصال بسته است.
+signal account_deleted
 
 enum Phase { IDLE, CONNECTING, ONLINE, RECONNECTING }
 
@@ -333,6 +335,11 @@ func handle_text(text: String) -> void:
 			account.auto_backup = true
 			account.save()
 			account_ready.emit(str(msg.get("code", "")))
+		"account_deleted":
+			disconnect_from_server()
+			account.clear()
+			profile_updated.emit()
+			account_deleted.emit()
 		"google_url":
 			google_url_received.emit(str(msg.get("url", "")))
 		"google_ok":

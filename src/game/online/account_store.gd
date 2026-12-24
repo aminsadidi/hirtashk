@@ -103,6 +103,15 @@ func set_credentials(new_pid: String, new_secret: String) -> void:
 	secret = new_secret
 
 
+## حساب از سرور پاک شد: هیچ نشانی از آن روی گوشی هم نمی‌ماند. پیشرفت بازی فایل دیگری است و دست نمی‌خورد.
+func clear() -> void:
+	set_credentials("", "")
+	prev_pid = ""
+	prev_secret = ""
+	google_started = 0
+	save()
+
+
 ## اول در فایل موقت می‌نویسد و بعد جایگزین می‌کند؛ قطع برق/بستن اپ وسط نوشتن secret را از بین نمی‌برد.
 func save() -> Error:
 	var text: String = JSON.stringify({"pid": pid, "secret": secret, "profile": profile, "backup_at": backup_at, "auto_backup": auto_backup, "backup_hash": backup_hash, "restore_pending": restore_pending, "google_started": google_started, "has_friends": has_friends, "prev_pid": prev_pid, "prev_secret": prev_secret})
