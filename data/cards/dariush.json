@@ -11,11 +11,11 @@
 			"trigger": "ongoing",
 			"effect": "add_power",
 			"target": "other_cards_mine_this_location",
-			"amount": 1,
+			"amount": 2,
 			"condition": {
 				"era": "kings"
 			}
 		}
 	],
-	"text_fa": "پایدار: کارت‌های دیگر شاهان در این سنگر +۱"
+	"text_fa": "پایدار: کارت‌های دیگر شاهان در این سنگر +۲"
 }

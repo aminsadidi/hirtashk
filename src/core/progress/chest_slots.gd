@@ -16,10 +16,13 @@ func _init() -> void:
 	slots.resize(SIZE)
 
 
-func add(type: String) -> bool:
+## fresh = هدیه‌ی آغاز: بی‌انتظار باز می‌شود و کارت‌هایش تازه‌اند.
+func add(type: String, fresh: bool = false) -> bool:
 	for i: int in SIZE:
 		if slots[i] == null:
-			slots[i] = {"type": type, "state": "locked", "ready_at": 0}
+			slots[i] = {"type": type, "state": "ready" if fresh else "locked", "ready_at": 0}
+			if fresh:
+				slots[i]["fresh"] = true
 			return true
 	return false
 
@@ -91,4 +94,6 @@ static func from_dict(d: Dictionary) -> ChestSlots:
 		var state: Variant = s.get("state")
 		c.slots[i] = {"type": String(type), "state": state if state is String and STATES.has(state) else "locked",
 			"ready_at": maxi(Lenient.int_or(s.get("ready_at"), 0), 0)}
+		if s.get("fresh") is bool and s["fresh"]:
+			c.slots[i]["fresh"] = true
 	return c

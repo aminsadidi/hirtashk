@@ -35,6 +35,7 @@ CHESTS_COINS_FMT,%s سکه
 CHESTS_EMPTY,خالی
 CHESTS_EMPTY_HINT,با هر برد یک بسته‌ی کارت یا کیسه‌ی زر می‌گیری
 CHESTS_GREAT,عالی!
+CHESTS_BUILD_DECK,دسته‌ات را بچین
 CHESTS_LOCKED,قفل
 CHESTS_WAITING,قفل، پس از جایزه‌ی در حال باز شدن
 CHESTS_NAME_FMT,%s

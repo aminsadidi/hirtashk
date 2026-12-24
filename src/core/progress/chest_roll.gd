@@ -52,9 +52,10 @@ static func _ids_of(db: ContentDb, rarity: String) -> Array[String]:
 	return out
 
 
-static func open(profile: Profile, type: String, rng: Pcg32) -> Dictionary:
+## fresh = هدیه‌ی آغاز: فقط کارت‌هایی که بازیکن ندارد، و بسته‌ی بزرگش یک بی‌همتا دارد.
+static func open(profile: Profile, type: String, rng: Pcg32, fresh: bool = false) -> Dictionary:
 	if PACKS.has(type):
-		return _open_pack(profile, PACKS[type], rng)
+		return _open_pack(profile, PACKS[type], rng, fresh, fresh and type == "pack_l")
 	if POUCHES.has(type):
 		var pouch: Dictionary = POUCHES[type]
 		if rng.range_int(0, 999) < int(pouch["gem_odds"]):
@@ -88,14 +89,14 @@ static func open(profile: Profile, type: String, rng: Pcg32) -> Dictionary:
 
 
 ## کارت‌های یک بسته تکراری نیستند (مگر همه‌ی کارت‌های آن رده آمده باشند).
-static func _open_pack(profile: Profile, cfg: Dictionary, rng: Pcg32) -> Dictionary:
+static func _open_pack(profile: Profile, cfg: Dictionary, rng: Pcg32, only_new: bool = false, legendary_first: bool = false) -> Dictionary:
 	var picks: int = cfg["picks"]
 	var cards: Array = []
 	var taken: Array[String] = []
 	var got_legendary: bool = false
 	for i: int in picks:
 		var rarity: String = _roll_rarity(rng)
-		if i == 0 and profile.pity >= PITY_LIMIT:
+		if i == 0 and (profile.pity >= PITY_LIMIT or legendary_first):
 			rarity = "legendary"
 		if i == picks - 1 and RARITIES.find(rarity) < RARITIES.find(cfg["floor"]):
 			rarity = cfg["floor"]
@@ -103,7 +104,12 @@ static func _open_pack(profile: Profile, cfg: Dictionary, rng: Pcg32) -> Diction
 		var all: Array[String] = _ids_of(profile.db, rarity)
 		var fresh: Array[String] = all.filter(func(id: String) -> bool: return not taken.has(id))
 		var ids: Array[String] = fresh if not fresh.is_empty() else all
+		if only_new:
+			var unseen: Array[String] = _unseen(profile, rarity)
+			if not unseen.is_empty():
+				ids = unseen
 		var id: String = ids[rng.range_int(0, ids.size() - 1)]
+		rarity = profile.db.cards[id].rarity
 		taken.append(id)
 		var copies: int = cfg["copies"][rarity]
 		var is_new: bool = not profile.collection.owns(id)
@@ -111,3 +117,12 @@ static func _open_pack(profile: Profile, cfg: Dictionary, rng: Pcg32) -> Diction
 		cards.append({"id": id, "copies": copies, "new": is_new})
 	profile.pity = 0 if got_legendary else profile.pity + 1
 	return {"coins": 0, "gems": 0, "cards": cards}
+
+
+## کارت‌های نداشته‌ی این رده؛ اگر همه را دارد، نداشته‌های رده‌های دیگر.
+static func _unseen(profile: Profile, rarity: String) -> Array[String]:
+	var out: Array[String] = _ids_of(profile.db, rarity).filter(func(id: String) -> bool: return not profile.collection.owns(id))
+	if out.is_empty():
+		for other: String in RARITIES:
+			out.append_array(_ids_of(profile.db, other).filter(func(id: String) -> bool: return not profile.collection.owns(id)))
+	return out

@@ -170,3 +170,21 @@ No card is flagged: decks holding any single card win 46.2% to 54.0%. Commanders
 Story fights were measured with the starter deck and `expert2`. Khans 2 and 3 of chapter 2 were a sudden step up (44% and 37%, 90 matches each), harder than the three after them. `persepolis_architect` and `tahmineh` replaced `sattar_khan` and `shapur` there. After it: 49% and 44% (180 matches each).
 
 Related tools: `tools/engine_fuzz.gd` (10,849 random matches, no broken rule) and `tools/save_fuzz.gd` (19,680 damaged save files, no script error and no negative money).
+
+## Special cards made worth playing (24 December 2026, 3900 HardBot matches, seeds 40001..40003)
+
+The rare cards were the weakest in the game: decks with them won 46% to 49%. Changes: anushirvan, amir_kabir and simorgh, ariobarzan, esfandiyar, kourosh and shah_abbas power +1, arash gives the others +4 (was +3), dariush gives the other kings +2 (was +1). No card got weaker.
+
+| card | win rate of decks with it, before | after |
+|---|---|---|
+| arash | 46.1% | 49.5% |
+| dariush | 46.8% | 50.2% |
+| anushirvan | 47.1% | 50.4% |
+| simorgh | 47.3% | 50.2% |
+| shah_abbas | 47.9% | 50.4% |
+| ariobarzan | 48.0% | 50.3% |
+| esfandiyar | 48.0% | 49.6% |
+| kourosh | 49.1% | 51.6% |
+| amir_kabir | 49.2% | 50.2% |
+
+Decks with any single card now win 47.5% to 52.7% and no card is flagged. `data/deck_strength.json`, the golden matches and the daily puzzles were rebuilt with the new values.

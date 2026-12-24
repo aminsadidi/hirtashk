@@ -467,6 +467,11 @@ static func _ignore_mouse(node: Node) -> void:
 		_ignore_mouse(child)
 
 
+## از بیرون (پس از کارت تازه): برگه‌ی دسته.
+func open_deck() -> void:
+	_set_mode(true)
+
+
 func _set_mode(deck_mode: bool) -> void:
 	if deck_mode:
 		_era = "" # فیلتر دوره در حالت دسته نیست

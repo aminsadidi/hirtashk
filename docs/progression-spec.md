@@ -6,11 +6,11 @@ Pure logic in `src/core/progress/`, no nodes, no `Time`/`OS` calls: the current 
 
 - Levels 1..10. **Levels never change power or cost in a match** (fair PvP; engine and golden matches are untouched). A level shows as a card frame/badge in the UI.
 - Level up from L to L+1 needs copies and coins (index = current level):
-  - `COPIES` depends on the rarity (early levels are quick, the last ones long):
-    common `[0, 1, 2, 4, 8, 20, 60, 135, 260, 520]`, rare `[0, 1, 2, 3, 6, 14, 36, 70, 130, 260]`,
-    epic `[0, 1, 1, 2, 4, 7, 13, 22, 36, 72]`, legendary `[0, 1, 1, 1, 1, 2, 3, 4, 6, 12]`
+  - `COPIES` depends on the rarity (cards come fast at the start, upgrades get steadily harder):
+    common `[0, 2, 5, 12, 26, 50, 90, 150, 270, 520]`, rare `[0, 1, 3, 7, 14, 27, 48, 78, 135, 260]`,
+    epic `[0, 1, 2, 4, 6, 10, 16, 24, 38, 72]`, legendary `[0, 1, 1, 1, 2, 3, 3, 4, 6, 12]`
   - Goal: the first level-10 card takes at least 6 months for a paying player (100 bought gems a day plus bought packs in every free slot). Someone who burns 1000 gems a day is allowed to be faster (about 3.5 months). Check with `tools/economy_sim.gd` after any change to packs, odds, timers or costs.
-  - `COINS  = [0, 10, 25, 50, 100, 200, 400, 800, 1500, 3000]`
+  - `COINS  = [0, 20, 60, 140, 280, 500, 800, 1200, 1900, 3000]`
 - `Collection`: `cards: Dictionary` id -> `{"level": int, "copies": int}`; `coins: int`. Starter 12 owned at level 1.
 - `can_level_up(id)`, `level_up(id) -> String` (error code or ""): `not_owned`, `max_level`, `not_enough_copies`, `not_enough_coins`.
 
@@ -34,7 +34,8 @@ Every reward is one thing: a pack gives only cards, a pouch gives only coins. A 
 - `ChestSlots`: 4 slots; each `{"type", "state": "locked"|"unlocking"|"ready", "ready_at": int}`. Only one chest unlocks at a time.
 - `add(type) -> bool` (false if full). `start_unlock(slot, now)`: error `busy` if another is unlocking, `not_locked`. `status(slot, now)` turns `unlocking` into `ready` when `now >= ready_at`. `seconds_left(slot, now)`.
 - `skip(slot, now)`: instant open costs gems later; out of scope (no gems yet).
-- Drop on a win: fixed cycle of 12 `["pack_s","pouch_s","pack_m","pouch_s","pack_s","pouch_m","pack_s","pack_l","pouch_s","pack_m","pack_s","pouch_m"]`, index `cycle_pos` stored in the profile; no drop if slots full (`cycle_pos` does not advance).
+- Welcome gifts: the first 6 wins give `Profile.WELCOME` = `["pack_s","pack_s","pouch_s","pack_m","pouch_s","pack_l"]` instead of the cycle. They are `ready` at once (`"fresh": true` in the slot), their packs hold only cards the player does not own, and the big pack starts with a legendary: about 27 of the 39 cards after 6 wins, enough to build a deck. Counter `welcome` in the profile; a save without it that already has more than 18 cards counts as finished.
+- After that, drop on a win: fixed cycle of 12 `["pack_s","pouch_s","pack_m","pouch_s","pack_s","pouch_m","pack_s","pack_l","pouch_s","pack_m","pack_s","pouch_m"]`, index `cycle_pos` stored in the profile; no drop if slots full (`cycle_pos` does not advance).
 
 ## Opening a reward (`ChestRoll.open(profile, type, rng)`)
 
@@ -46,7 +47,7 @@ Every reward is one thing: a pack gives only cards, a pouch gives only coins. A 
 
 ## Profile
 
-`Profile` = `{collection, chests, cycle_pos, pity, rng}` (`rng` = Pcg32 state, seeded once at profile creation). `on_win(profile) -> String` (chest type dropped or ""). `open_ready(profile, slot, now) -> Dictionary` (rewards or `{}` if not ready). Same inputs → same outputs (deterministic tests).
+`Profile` = `{collection, chests, cycle_pos, pity, welcome, rng}` (`rng` = Pcg32 state, seeded once at profile creation). `on_win(profile) -> String` (chest type dropped or ""). `open_ready(profile, slot, now) -> Dictionary` (rewards or `{}` if not ready). Same inputs → same outputs (deterministic tests).
 
 ## Clarifications (implementation)
 

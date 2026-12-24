@@ -1,5 +1,7 @@
 extends SceneTree
 ## معماهای روزانه را از نبردهای واقعی بات‌ها می‌سازد: godot --headless --path . -s res://tools/puzzle/make_puzzles.gd -- OUT.json SEED SECONDS
+## پس از عوض شدن قدرت کارت‌ها، معماهای پیشین با عددهای تازه دوباره امتحان می‌شوند ؛ معمای خراب روی همان زمین دست تازه می‌گیرد (بخش PART از PARTS):
+## ... make_puzzles.gd -- refresh IN.json OUT.json PART PARTS
 ## وضعیتِ شروع نوبت ۶ برداشته می‌شود؛ می‌ماند اگر راه‌حل دارد، راه‌حل‌ها کم‌اند، با یک کارت حل نمی‌شود،
 ## GreedyBot پیدایش نمی‌کند و بُرد و باخت هیچ نقشه‌ای به شانس بند نیست.
 
@@ -8,11 +10,16 @@ const HANDS_PER_MATCH: int = 8
 const MAX_LAYOUTS: int = 2
 const MIN_PLANS: int = 60
 const MAX_PLANS: int = 900
+const NEW_HANDS: int = 220
 const LUCK_SEEDS: Array[int] = [11, 222, 3333, 44444]
 
 
 func _init() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if args[0] == "refresh":
+		_refresh(args[1], args[2], int(args[3]), int(args[4]))
+		quit()
+		return
 	var db: ContentDb = ContentDb.new()
 	db.load_all()
 	var rng: Pcg32 = Pcg32.new(int(args[1]))
@@ -99,3 +106,43 @@ func _examine(s: MatchState) -> Dictionary:
 				return {}
 	return {"state": s.to_dict(), "solution": best.map(func(a: PlayAction) -> Dictionary: return a.to_dict()),
 		"layouts": layouts.size(), "plans": plans.size(), "ways": ways}
+
+
+func _refresh(from: String, to: String, part: int, parts: int) -> void:
+	var db: ContentDb = ContentDb.new()
+	db.load_all()
+	var all: Array = JSON.parse_string(FileAccess.get_file_as_string(from))
+	var kept: Array = []
+	for i: int in all.size():
+		if i % parts != part:
+			continue
+		var s: MatchState = MatchState.from_dict(all[i]["state"])
+		s.db = db
+		var cards: Array[CardInstance] = s.players[0].hand.duplicate()
+		for loc: LocationState in s.locations:
+			for side: Array in loc.cards:
+				cards.append_array(side)
+		for c: CardInstance in cards:
+			c.power_base = db.cards[c.def_id].power
+		var ctx: EffectContext = EffectContext.new()
+		ctx.state = s
+		Ongoing.recompute(ctx)
+		var puzzle: Dictionary = _examine(s)
+		var used: Array = cards.slice(s.players[0].hand.size()).map(func(c: CardInstance) -> String: return c.def_id)
+		var rest: Array = db.cards.keys().filter(func(id: String) -> bool: return not used.has(id))
+		rest.sort()
+		var rng: Pcg32 = Pcg32.new(9000 + i)
+		var tries: int = 0
+		while puzzle.is_empty() and tries < NEW_HANDS:
+			tries += 1
+			rng.shuffle(rest)
+			for n: int in s.players[0].hand.size():
+				s.players[0].hand[n].def_id = rest[n]
+				s.players[0].hand[n].power_base = db.cards[rest[n]].power
+			puzzle = _examine(s)
+		if not puzzle.is_empty():
+			kept.append(puzzle)
+	var file: FileAccess = FileAccess.open(to, FileAccess.WRITE)
+	file.store_string(JSON.stringify(kept))
+	file.close()
+	print("kept %d of part %d" % [kept.size(), part])

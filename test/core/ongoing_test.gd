@@ -35,9 +35,9 @@ func test_dariush_buffs_other_kings_cards() -> void:
 	var rakhsh: CardInstance = TestFixture.to_hand(s, 0, "rakhsh")
 	var p0: Array[PlayAction] = [PlayAction.make(javidan.uid, 0), PlayAction.make(rakhsh.uid, 0)]
 	var r: TurnResult = RulesEngine.resolve_turn(s, p0, _none())
-	assert_int(_power(r.state, 0, 0, javidan.uid)).is_equal(4)
+	assert_int(_power(r.state, 0, 0, javidan.uid)).is_equal(5)
 	assert_int(_power(r.state, 0, 0, rakhsh.uid)).is_equal(3)
-	assert_dict(r.events[r.events.size() - 2].data).is_equal({"uid": javidan.uid, "delta": 1, "power": 4})
+	assert_dict(r.events[r.events.size() - 2].data).is_equal({"uid": javidan.uid, "delta": 2, "power": 5})
 	assert_str(r.events[r.events.size() - 1].type).is_equal("match_ended")
 
 
@@ -59,7 +59,7 @@ func test_rostam_does_not_block_own_or_other_locations() -> void:
 	TestFixture.to_board(s, 1, "dariush", 1)
 	var javidan: CardInstance = TestFixture.to_hand(s, 1, "javidan")
 	var r: TurnResult = RulesEngine.resolve_turn(s, _none(), _play(javidan.uid, 1))
-	assert_int(_power(r.state, 1, 1, javidan.uid)).is_equal(4)
+	assert_int(_power(r.state, 1, 1, javidan.uid)).is_equal(5)
 
 
 func test_esfandiyar_power_is_never_reduced() -> void:
@@ -67,7 +67,7 @@ func test_esfandiyar_power_is_never_reduced() -> void:
 	var esf: CardInstance = TestFixture.to_board(s, 1, "esfandiyar", 0)
 	var archer: CardInstance = TestFixture.to_hand(s, 0, "parsi_archer")
 	var r: TurnResult = RulesEngine.resolve_turn(s, _play(archer.uid, 0), _none())
-	assert_int(_power(r.state, 0, 1, esf.uid)).is_equal(6)
+	assert_int(_power(r.state, 0, 1, esf.uid)).is_equal(7)
 	for e: GameEvent in r.events:
 		assert_str(e.type).is_not_equal("power_changed")
 
