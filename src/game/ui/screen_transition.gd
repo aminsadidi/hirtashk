@@ -43,6 +43,9 @@ var _logo: TextureRect
 
 ## گذاری که هنوز به درخت نرسیده یا دارد اجرا می‌شود.
 static var _live: ScreenTransition = null
+## گذاری که از این بیشتر طول بکشد گیر کرده است و نباید درخواست تازه را ببلعد.
+const STUCK_MSEC: int = 5000
+var _born: int = Time.get_ticks_msec()
 ## صفحه‌هایی که پشت صفحه‌ی کنونی‌اند؛ اگر مقصد یکی از آن‌ها باشد، بازگشت است.
 static var _trail: Array[String] = []
 
@@ -51,7 +54,10 @@ static var _trail: Array[String] = []
 ## دکمه‌ی بازگشت گوشی با propagate_notification می‌رسد و ریشه در آن لحظه فرزند نمی‌پذیرد؛ پس اضافه شدن همیشه به آخر فریم می‌افتد.
 static func go(tree: SceneTree, path: String) -> void:
 	if is_instance_valid(_live) and not _live.is_queued_for_deletion():
-		_live._retarget(path)
+		if Time.get_ticks_msec() - _live._born < STUCK_MSEC:
+			_live._retarget(path)
+			return
+		force(tree, path)
 		return
 	if SettingsStore.light():
 		tree.change_scene_to_file.call_deferred(path) # در میانه‌ی اعلان «بازگشت» گوشی، ریشه بی‌درنگ صحنه را رها نمی‌کند و موتور خطا می‌دهد
@@ -60,6 +66,15 @@ static func go(tree: SceneTree, path: String) -> void:
 	_live.target = path
 	_live.ready.connect(_live._run, CONNECT_ONE_SHOT)
 	Sfx.join_later(tree, _live)
+
+
+## راه اضطراری: هر گذار نیمه‌کاره دور ریخته می‌شود و صحنه بی‌جلوه عوض می‌شود.
+static func force(tree: SceneTree, path: String) -> void:
+	if is_instance_valid(_live) and not _live.is_queued_for_deletion():
+		_live._clear()
+		_live.queue_free()
+	_live = null
+	tree.change_scene_to_file.call_deferred(path)
 
 
 ## گذار درست میان دو صفحه؛ trail همان‌جا به‌روز می‌شود.
@@ -83,6 +98,7 @@ static func style_for(from: String, to: String, trail: Array[String]) -> Style:
 ## وگرنه لمس کسی که زود «انصراف» می‌زند گم می‌شد.
 func _retarget(path: String) -> void:
 	target = path
+	_born = Time.get_ticks_msec()
 	if swapped:
 		_clear()
 		_run()

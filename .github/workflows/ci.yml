@@ -84,6 +84,9 @@ jobs:
         run: |
           sh tools/export_apks.sh build/hirtashk-test arm64 all
           ls -la build
+      # موتور آزمایشی تست‌ها بعضی خطاهای نسخه‌ی گوشی را نمی‌بیند؛ محتوای خود APK با موتور انتشار بار می‌شود.
+      - name: Load every script with the release engine
+        run: for f in build/*.apk; do sh tools/release_check.sh "$f"; done
       - name: Check APK has no AD_ID permission
         run: for f in build/*.apk; do bash tools/check_no_ad_id.sh "$f"; done
       - name: Check the browser can return to the game

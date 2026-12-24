@@ -78,6 +78,16 @@ func test_chest_notice() -> void:
 	assert_bool(label.visible).is_false()
 
 
+func test_full_slots_notice_explains_and_leads_to_the_chests() -> void:
+	var screen: ResultScreen = _show(0, "locations")
+	screen.show_chest("")
+	screen.show_full_slots(10)
+	var label: Label = screen.find_child("ChestLabel")
+	assert_bool(label.visible).is_true()
+	assert_str(label.text).contains("۱۰ سکه")
+	assert_int(label.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
+
+
 func test_rows_stamp_in_and_settle() -> void:
 	var screen: ResultScreen = _show(0, "locations")
 	var rows: Array[Node] = (screen.find_child("Rows") as VBoxContainer).get_children()

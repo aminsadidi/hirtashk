@@ -116,3 +116,14 @@ class LightBackListener extends Node:
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 			ScreenTransition.go(get_tree(), TARGET)
+
+
+## گذار گیرکرده درخواست‌های بعدی را نمی‌بلعد.
+func test_a_stuck_transition_is_thrown_away() -> void:
+	ScreenTransition.go(get_tree(), "res://a.tscn")
+	var stuck: ScreenTransition = ScreenTransition._live
+	stuck._born -= ScreenTransition.STUCK_MSEC + 1
+	ScreenTransition.go(get_tree(), "res://no_such_scene.tscn")
+	assert_object(ScreenTransition._live).is_null()
+	assert_bool(stuck.is_queued_for_deletion()).is_true()
+	await get_tree().process_frame

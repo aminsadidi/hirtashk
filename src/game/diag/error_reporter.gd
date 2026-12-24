@@ -41,6 +41,7 @@ func _mark() -> void:
 
 
 func _exit_tree() -> void:
+	WsTransport.shutdown() # این گره فقط هنگام بسته شدن بازی می‌رود
 	if marking:
 		run_mark.clear()
 	flush()

@@ -714,6 +714,8 @@ func _show_result(verdicts: bool = true) -> void:
 	add_child(screen)
 	screen.show_result(session.state)
 	screen.show_chest(chest)
+	if puzzle.is_empty() and session.state.winner == 0 and chest.is_empty():
+		screen.show_full_slots(PlayerData.FULL_SLOTS_COINS)
 	if session is OnlineSession:
 		_show_rating(screen, session as OnlineSession)
 	if gems > 0:
