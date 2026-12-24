@@ -274,8 +274,11 @@ class Game:
 
 	def open_battle(self, mode):
 		self.home()
-		self.press("Mode" + mode)
-		time.sleep(0.6 * SLOW)
+		title = {"Story": "داستانی", "Offline": "ربات", "Online": "آنلاین"}[mode]
+		for _ in range(3):  # a page that is still sliding in may swallow the first touch
+			self.press("Mode" + mode)
+			if self.until(lambda s: title in (self.find(s, "BattleButton") or {"text": ""})["text"], 4):
+				break
 		self.press("BattleButton")
 
 
@@ -491,7 +494,7 @@ def interrupted(g):
 			step("home button", key("KEYCODE_HOME"))
 			step("recent apps", key("KEYCODE_APP_SWITCH"), key("KEYCODE_APP_SWITCH"))
 		elif turn == 2:
-			step("screen lock", key("KEYCODE_SLEEP"), key("KEYCODE_WAKEUP"), ("wm", "dismiss-keyguard"), ("input", "keyevent", "82"))
+			step("screen lock", key("KEYCODE_SLEEP"), ("sleep", "5"), key("KEYCODE_WAKEUP"), ("wm", "dismiss-keyguard"), key("KEYCODE_MENU"))
 			subprocess.run(["adb", "emu", "gsm", "call", "5551234"], capture_output=True, timeout=30)
 			time.sleep(5)
 			g.shot("ringing")
@@ -508,6 +511,16 @@ def interrupted(g):
 			step("notification shade", ("cmd", "statusbar", "expand-notifications"), ("cmd", "statusbar", "collapse"))
 			step("battery saver", ("dumpsys", "battery", "unplug"), ("settings", "put", "global", "low_power", "1"))
 	g.battle("interrupted", on_turn=trouble)
+	# locked and opened again within a second: the drawing surface goes away and comes back at once
+	g.home()
+	n = g.state()["n"]
+	for k in ("KEYCODE_SLEEP", "KEYCODE_WAKEUP", "KEYCODE_MENU"):
+		g.p.sh("input", "keyevent", k)
+		time.sleep(0.6)
+	time.sleep(6 * SLOW)
+	g.shot("quick_lock")
+	if not g.check(g.until(lambda s: s["n"] > n + 5, 25), "the game draws again after a quick lock and unlock"):
+		g.restart()
 	g.home()
 	had = g.state()["save"]
 	g.check(had.get("coins", 0) >= before.get("coins", 0) and had.get("cards", 0) >= before.get("cards", 0), "nothing is lost in the save")
@@ -533,9 +546,10 @@ def days(g):
 	g.p.sh("settings", "put", "global", "auto_time", "0")
 	g.start()
 	g.skip_intro()
-	time.sleep(1)
+	g.until(lambda s: g.find(s, "ClaimButton") or s["save"].get("login", -1) >= 0, 10)
+	g.home()
 	first = g.state()["save"]
-	g.check(first.get("login", -1) >= 0, "the first daily gift is taken")
+	g.check(first.get("login", -1) >= 0, f"the first daily gift is taken {first}")
 	now = int(g.p.sh("date", "+%s").strip() or time.time())
 	for days_on, name in ((1, "one_day_forward"), (-3, "three_days_back"), (40, "forty_days_forward"), (0, "date_is_right_again")):
 		g.p.stop()

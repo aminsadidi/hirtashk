@@ -366,3 +366,18 @@ func test_board_that_left_at_once_builds_nothing() -> void:
 	await get_tree().process_frame
 	assert_object(board.session).is_null()
 	board.free()
+
+
+## لمس عجولانه پیش از رسیدن جلسه: هیچ دکمه‌ای نباید سراغ جلسه‌ی نبوده برود (نسخه‌ی انتشار بسته می‌شد).
+func test_buttons_before_the_session_do_nothing() -> void:
+	var board: Board = (load(BOARD) as PackedScene).instantiate()
+	add_child(board)
+	await assert_error(func() -> void:
+		board._farman._on_button()
+		board._farman._show_info()
+		board._on_rajaz()
+		board._on_retreat()
+		board._end_turn()).is_success()
+	assert_object(board.session).is_null()
+	remove_child(board)
+	board.free()

@@ -50,7 +50,8 @@ else
 fi
 
 adb shell dumpsys meminfo $pkg | grep -E "TOTAL|Graphics|Native Heap" | head -4
-if grep -E "FATAL EXCEPTION|Fatal signal|ANR in $pkg|SCRIPT ERROR" "$out/logcat.txt"; then echo "::error::the game crashed or logged a script error"; fail=1; fi
+# only our own process: other apps on the emulator crash now and then
+if grep -E "Process: $pkg|Fatal signal.*hirtashk|ANR in $pkg|SCRIPT ERROR" "$out/logcat.txt"; then echo "::error::the game crashed or logged a script error"; fail=1; fi
 [ -n "$(adb shell pidof $pkg)" ] || { echo "::error::the game is not running at the end"; fail=1; }
 grep -E "godot|Godot" "$out/logcat.txt" | tail -80
 adb emu kill > /dev/null 2>&1

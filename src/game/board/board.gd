@@ -600,7 +600,7 @@ func _alive() -> bool:
 
 
 func _on_rajaz() -> void:
-	if _busy:
+	if _busy or session == null: # لمس زودتر از رسیدن جلسه
 		return
 	if session.rajaz():
 		Sfx.play("rajaz")
@@ -611,7 +611,7 @@ func _on_rajaz() -> void:
 
 
 func _on_retreat() -> void:
-	if session.state.phase != MatchState.PHASE_ACTION:
+	if session == null or session.state.phase != MatchState.PHASE_ACTION:
 		return
 	if _busy:
 		_retreat_asked = true
