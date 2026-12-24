@@ -387,6 +387,7 @@ func test_leaving_with_a_complete_edited_deck_saves_it() -> void:
 	runner.scene().call("_set_mode", true)
 	(runner.scene().get("deck_cells")[0] as Button).pressed.emit()
 	(runner.scene().get("cells")["arash"] as Button).pressed.emit()
+	runner.scene().set("embedded", true) # خود خانه باز نشود؛ صفحه‌ی بازمانده‌اش در آزمون بعدی شمرده می‌شد
 	runner.scene().call("go_back")
 	assert_bool(PlayerData.load(PATH).deck.has("arash")).is_true()
 
