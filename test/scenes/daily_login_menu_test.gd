@@ -94,3 +94,36 @@ func test_claim_keeps_what_was_saved_meanwhile() -> void:
 	(runner.find_child("ClaimButton") as Button).pressed.emit()
 	assert_int(PlayerData.load(PATH).player.gems).is_equal(100)
 	assert_int(PlayerData.load(PATH).login_day).is_equal(DayClock.day_of(NOW))
+
+
+## بازی شب تا صبح روی خانه باز مانده: جایزه و مأموریت‌های روز تازه خودشان می‌آیند.
+func test_a_new_day_offers_a_new_gift_without_leaving_home() -> void:
+	var runner: GdUnitSceneRunner = _menu(true)
+	var menu: Node = runner.scene()
+	var overlay: Control = runner.find_child("DailyOverlay")
+	var button: Button = runner.find_child("ClaimButton")
+	button.pressed.emit()
+	button.pressed.emit()
+	assert_bool(overlay.visible).is_false()
+	menu.call("_tick")
+	assert_bool(overlay.visible).is_false()
+	menu.set("now", NOW + 86400)
+	menu.call("_tick")
+	assert_bool(overlay.visible).is_true()
+	assert_int((runner.find_child("Days") as Control).get_child_count()).is_equal(6)
+	button.pressed.emit()
+	assert_int(PlayerData.load(PATH).login_streak).is_equal(2)
+	button.pressed.emit()
+	assert_bool(overlay.visible).is_false()
+	menu.call("_tick")
+	assert_bool(overlay.visible).is_false()
+
+
+## پنجره‌ای که بازیکن بسته، همان روز دوباره جلویش نمی‌آید.
+func test_a_dismissed_gift_does_not_come_back_the_same_day() -> void:
+	var runner: GdUnitSceneRunner = _menu(true)
+	var overlay: Control = runner.find_child("DailyOverlay")
+	overlay.hide()
+	runner.scene().call("_on_clock_synced")
+	runner.scene().call("_tick")
+	assert_bool(overlay.visible).is_false()

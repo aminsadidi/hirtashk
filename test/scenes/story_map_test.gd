@@ -244,3 +244,20 @@ func test_light_effects_keep_the_khan_pictures() -> void:
 		assert_object(art).is_not_null()
 		assert_bool((art.material as ShaderMaterial).get_shader_parameter("still")).is_true()
 	SettingsStore._light_cache = -1
+
+
+## برگشت وسط گفت‌وگوی پیش از نبرد به نقشه می‌رسد، نه به نبرد.
+func test_back_during_the_talk_does_not_start_the_battle() -> void:
+	var runner: GdUnitSceneRunner = _map(0)
+	var map: Node = runner.scene()
+	(map.get("khan_buttons")[0] as Button).pressed.emit()
+	map.get("_heard").clear()
+	map.call("_start_khan")
+	assert_object(StoryDialogue.current(map)).is_not_null()
+	map.call("go_back")
+	assert_object(StoryDialogue.current(map)).is_null()
+	assert_bool(StoryRun.active()).is_false()
+	assert_bool(map.get("_starting")).is_false()
+	map.call("_start_khan") # دوباره همان گفت‌وگو می‌آید
+	assert_object(StoryDialogue.current(map)).is_not_null()
+	map.call("go_back")

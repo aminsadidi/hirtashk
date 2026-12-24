@@ -10,10 +10,16 @@ const START: Array[String] = [HOME, "res://scenes/board/board.tscn", "res://scen
 const ONLINE: Array[String] = ["res://scenes/online/matchmaking.tscn", "res://scenes/menu/friends_screen.tscn", "res://scenes/hall/hall_screen.tscn"]
 const BACKS: int = 8
 const SPEED: float = 4.0
+## هر چند حرکت یک بار، نوشته و دکمه‌ی بیرون‌زده از صفحه هم گزارش می‌شود (OUT)؛ پنجره‌های بازشو هم.
+const LOOK_EVERY: int = 3
+const SLACK: float = 6.0
+## شانس بیرون رفتن از برنامه، و قطع شدن اینترنت، در هر حرکت.
+const BREAK_CHANCE: float = 0.03
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _trail: Array[String] = []
 var _visited: Dictionary = {}
+var _reported: Dictionary = {}
 
 
 func _init() -> void:
@@ -47,6 +53,8 @@ func _run() -> void:
 		for i: int in _rng.randi_range(20, 60):
 			await _move()
 			moves += 1
+			if i % LOOK_EVERY == 0:
+				await _look()
 		await _go_home(start)
 		round_no += 1
 	print("MONKEY seed %s rounds %d moves %d orphans %d nodes %d scenes %s" % [args[0], round_no, moves,
@@ -120,6 +128,10 @@ func _move() -> void:
 	else:
 		_trail.append("back")
 		_back()
+	if _rng.randf() < BREAK_CHANCE:
+		await _leave_and_return()
+	if _rng.randf() < BREAK_CHANCE:
+		_drop_network()
 	_no_quit()
 	await _wait(_rng.randf_range(0.02, 0.9))
 	_no_quit()
@@ -159,6 +171,20 @@ func _drag(from: Vector2, to: Vector2) -> void:
 	_button(to, false)
 
 
+func _leave_and_return() -> void:
+	_trail.append("pause")
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	await _wait(_rng.randf_range(0.1, 8.0))
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+
+
+func _drop_network() -> void:
+	for n: Node in root.find_children("*", "", true, false):
+		if n.has_method("connect_to_server") and n.get("transport") != null:
+			_trail.append("drop")
+			n.get("transport").call("close")
+
+
 func _back() -> void:
 	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 
@@ -167,6 +193,47 @@ func _back() -> void:
 func _no_quit() -> void:
 	if current_scene != null and current_scene.scene_file_path == HOME and current_scene.has_method("_close_quit"):
 		current_scene.call("_close_quit")
+
+
+## فقط چیزی که تکان نمی‌خورد: دو نگاه پشت سر هم باید یک جا باشد.
+func _look() -> void:
+	await _wait(1.2)
+	var first: Dictionary = _outside()
+	if first.is_empty():
+		return
+	await _wait(1.2)
+	var second: Dictionary = _outside()
+	for key: String in first:
+		if second.get(key) == first[key] and not _reported.has(key):
+			_reported[key] = true
+			print("OUT %s %s | after %s" % [key, first[key], _trail.back() if not _trail.is_empty() else ""])
+
+
+func _outside() -> Dictionary:
+	var out: Dictionary = {}
+	var view: Rect2 = root.get_visible_rect()
+	for n: Node in root.find_children("*", "Control", true, false):
+		var c: Control = n as Control
+		if not (c is Label or c is BaseButton) or not c.is_visible_in_tree() or c.size.x < 1.0 or c.modulate.a < 0.05 or _clipped(c) or c.get_viewport() != root:
+			continue
+		if c is Label and (c as Label).text.is_empty():
+			continue
+		var at: Rect2 = c.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, c.size)
+		var name_of: String = "%s '%s'" % [str(c.get_path()).right(70), str(c.get("text")).left(24)]
+		if at.intersects(view) and not view.grow(SLACK).encloses(at): # کاملاً بیرون = صفحه‌ی کناری خانه
+			out[name_of] = str(at)
+		elif at.intersects(view) and c is Label and (c as Label).get_visible_line_count() < (c as Label).get_line_count():
+			out["CUT " + name_of] = str(at)
+	return out
+
+
+func _clipped(c: Control) -> bool:
+	var p: Node = c.get_parent()
+	while p != null:
+		if p is ScrollContainer or (p is Control and (p as Control).clip_contents):
+			return true
+		p = p.get_parent()
+	return false
 
 
 func _is_home() -> bool:

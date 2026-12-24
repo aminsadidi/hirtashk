@@ -412,6 +412,12 @@ func _talk(g: int, moment: String, then: Callable = Callable()) -> bool:
 func go_back() -> void:
 	var talk: StoryDialogue = StoryDialogue.current(self)
 	if talk != null:
+		if _starting: # گفت‌وگوی پیش از نبرد: برگشت یعنی نمی‌خواهم بجنگم، نه «رد کن و برو نبرد»
+			for c: Dictionary in talk.finished.get_connections():
+				talk.finished.disconnect(c["callable"])
+			_heard.erase(StoryRun.current_khan)
+			StoryRun.reset()
+			_starting = false
 		talk.finish()
 	elif _overlay.visible:
 		_overlay.hide()

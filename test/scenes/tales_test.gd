@@ -89,3 +89,32 @@ func test_two_missions_done_in_matches_open_the_next_night() -> void:
 	PlayerData.save(data, SAVE)
 	PlayerData.record_missions({}, SAVE, NOW)
 	assert_int(Tales.state(PlayerData.load(SAVE).missions)["open"]).is_equal(2)
+
+
+## شبی که تا صفحه‌ی پایان خوانده شده، با دکمه‌ی برگشت هم خوانده‌شده می‌ماند.
+func test_leaving_from_the_end_page_counts_as_read() -> void:
+	var s: TalesScreen = _screen()
+	s.read_night(0)
+	for i: int in s.reader._pages.size():
+		s.reader._typing.kill()
+		s.reader.advance()
+	assert_int(Tales.state(PlayerData.load(SAVE).missions)["read"]).is_equal(0)
+	s.go_back()
+	assert_int(Tales.state(PlayerData.load(SAVE).missions)["read"]).is_equal(1)
+	await await_millis(350)
+
+
+## پس از نیمه‌شب، پایان خواندن وضعیت امروز را نشان می‌دهد نه «فردا»ی دیروز را.
+func test_a_new_day_is_seen_after_reading() -> void:
+	var data: SaveData = PlayerData.load(SAVE)
+	Missions.ensure(data.missions, NOW - 86400)
+	data.missions[Tales.KEY] = {"open": 1, "day": DayClock.day_of(NOW - 86400), "read": 0}
+	PlayerData.save(data, SAVE)
+	var s: TalesScreen = auto_free(load(TalesScreen.PATH).instantiate()) as TalesScreen
+	s.save_path = SAVE
+	s.now = NOW
+	add_child(s)
+	s.read_night(0)
+	s.reader.finish(true)
+	assert_str((s.get_node("%StatusLabel") as Label).text).is_equal(tr("TALES_LEFT_FMT") % Fa.digits(Tales.NEED))
+	await await_millis(350)

@@ -54,7 +54,9 @@ func refresh(session: MatchSession, busy: bool) -> void:
 	_stake_label.text = text
 	var running: bool = session.state.phase == MatchState.PHASE_ACTION
 	_rajaz_button.disabled = busy or not session.can_rajaz()
-	_retreat_button.disabled = busy or not running
+	_retreat_button.disabled = not running # وسط انتظار حریف هم می‌شود رفت
+	if not running:
+		_dialog.hide() # نبرد تمام شد؛ پرسش روی صفحه‌ی نتیجه نماند
 
 
 ## معمای روز گرو و رجز ندارد؛ جایشان خالی می‌ماند تا چیدمان نپرد. عقب‌نشینی می‌شود «خروج».

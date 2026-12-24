@@ -328,3 +328,21 @@ func test_rated_match_reports_the_new_rating() -> void:
 	s.rating_changed.connect(func() -> void: hits[0] += 1)
 	_client.handle_text('{"t":"profile","profile":{"pid":"abc123def456","name":"x","rating":1016,"wins":1,"losses":0,"draws":0}}')
 	assert_array([s.rating_before, s.rating_after, hits[0]]).is_equal([1000, 1016, 1])
+
+
+func test_cards_placed_before_a_drop_stay_on_the_board() -> void:
+	var fake: FakeTransport = FakeTransport.new()
+	var offline: MatchSession = MatchSession.start(5, BotSim.DECK, BotSim.DECK, ["zal", "hirtashk"])
+	var c: OnlineClient = auto_free(OnlineHelper.connected_client(fake))
+	var s: OnlineSession = OnlineSession.from_start(c, JSON.parse_string(OnlineHelper.start_msg(offline.state)))
+	for card: CardInstance in s.state.players[0].hand:
+		if s.play(card.uid, 0):
+			break
+	assert_int(s.pending.size()).is_equal(1)
+	var again: Dictionary = JSON.parse_string(OnlineHelper.start_msg(offline.state))
+	again.merge({"locked": false, "opponent_locked": false})
+	s._on_restart(again)
+	assert_int(s.pending.size()).is_equal(1)
+	again["view"]["turn"] = 2 # نوبت بی ما گذشته است
+	s._on_restart(again)
+	assert_array(s.pending).is_empty()

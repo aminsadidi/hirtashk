@@ -124,7 +124,7 @@ static func claim(d: Dictionary, i: int, collection: Collection) -> int:
 
 ## خلاصه‌ی مسابقه‌ی تمام‌شده برای بازیکن player. رجز در MatchState فقط برای نوبت جاری می‌ماند،
 ## پس تخته آن را از رویداد «rajaz» (data.player == player) می‌گیرد و در rajaz_used می‌دهد.
-## کارت‌های بازی‌شده = کارت‌های باقی‌مانده روی تخته در پایان (کارت نابودشده شمرده نمی‌شود).
+## کارت‌های بازی‌شده = کارت‌های روی تخته در پایان و کارت‌های نابودشده (آن‌ها هم بازی شده بودند).
 static func summarize(state: MatchState, player: int, rajaz_used: bool = false) -> Dictionary:
 	var eras: Dictionary = {"myth": 0, "kings": 0, "modern": 0}
 	var cards: Array[String] = []
@@ -142,5 +142,8 @@ static func summarize(state: MatchState, player: int, rajaz_used: bool = false) 
 		var mine: int = RulesEngine.location_power(state, i, player)
 		if mine > RulesEngine.location_power(state, i, 1 - player):
 			best_power = maxi(best_power, mine)
+	for c: CardInstance in state.players[player].graveyard:
+		var era: String = (state.db.cards[c.def_id] as CardDef).era
+		eras[era] = int(eras.get(era, 0)) + 1
 	return {"won": state.winner == player, "rajaz_used": rajaz_used, "cards_played_by_era": eras,
 		"max_location_power_won": best_power, "kings_in_one_location": kings_max, "cards": cards}

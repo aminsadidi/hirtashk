@@ -283,3 +283,75 @@ func test_again_after_a_friend_match_stays_with_friends() -> void:
 		assert_str(board.again_scene()).is_equal(FriendsScreen.PATH if from_list else Board.MATCHMAKING_SCENE)
 		assert_bool(Matchmaking.friendly_next).is_equal(not from_list)
 	Matchmaking.friendly_next = false
+
+
+## هنگام انتظار حریف، «عقب‌نشینی؟ بله» باید کار کند، نه اینکه بی‌صدا گم شود.
+func test_retreat_works_while_waiting_for_the_opponent() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var board: Board = _board(runner)
+	var fake: FakeTransport = FakeTransport.new()
+	var offline: MatchSession = MatchSession.start(5, BotSim.DECK, BotSim.DECK, ["zal", "hirtashk"])
+	var client: OnlineClient = auto_free(OnlineHelper.connected_client(fake))
+	var start: Dictionary = JSON.parse_string(OnlineHelper.start_msg(offline.state))
+	client.token = "tok"
+	var session: OnlineSession = OnlineSession.from_start(client, start)
+	board.attach(session)
+	await await_millis(100)
+	board._end_turn()
+	assert_bool(session.is_waiting()).is_true()
+	(runner.find_child("RetreatDialog") as ConfirmationDialog).confirmed.emit()
+	assert_str(str(fake.last("retreat"))).contains("retreat")
+	offline.retreat()
+	session._on_end({"view": OnlineHelper.view_of(offline.state), "events": [], "winner": 1, "reason": "retreat"})
+	await await_millis(600)
+	assert_object(board._result_screen).is_not_null()
+
+
+## عقب‌نشینی وسط انیمیشن نبرد آفلاین، پس از آن انجام می‌شود.
+func test_retreat_asked_while_busy_is_done_afterwards() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var board: Board = _board(runner)
+	board.attach(MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"]))
+	await await_millis(100)
+	board._end_turn()
+	board._on_retreat()
+	for i: int in 60:
+		if board.session.state.phase == MatchState.PHASE_ENDED:
+			break
+		await await_millis(200)
+	assert_str(board.session.state.end_reason).is_equal("retreat")
+
+
+## شمارنده پس از برگشت به بازی از مهلت سرور خوانده می‌شود، نه از زمانِ یخ‌زده.
+func test_the_clock_follows_the_server_after_a_break() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var board: Board = _board(runner)
+	var session: OnlineSession = _online_session(false)
+	board.attach(session)
+	await await_millis(100)
+	board._time_left = 28.0
+	session._deadline_at_msec = Time.get_ticks_msec() + 9000
+	board.notification(NOTIFICATION_APPLICATION_RESUMED)
+	assert_float(board._time_left).is_between(7.0, 8.1)
+	board._time_left = 2.0
+	session._deadline_at_msec = Time.get_ticks_msec() + 21000
+	session.updated.emit()
+	assert_float(board._time_left).is_between(19.0, 20.1)
+
+
+## همان لحظه اینترنت هم قطع است: نتیجه بی‌معطلی می‌آید و عقب‌نشینی پس از وصل شدن فرستاده می‌شود.
+func test_retreat_while_waiting_and_offline_ends_at_once() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var board: Board = _board(runner)
+	var fake: FakeTransport = FakeTransport.new()
+	var offline: MatchSession = MatchSession.start(5, BotSim.DECK, BotSim.DECK, ["zal", "hirtashk"])
+	var client: OnlineClient = auto_free(OnlineHelper.connected_client(fake))
+	var session: OnlineSession = OnlineSession.from_start(client, JSON.parse_string(OnlineHelper.start_msg(offline.state)))
+	board.attach(session)
+	await await_millis(100)
+	board._end_turn()
+	client._welcomed = false
+	board._on_retreat()
+	await await_millis(600)
+	assert_object(board._result_screen).is_not_null()
+	assert_bool(session._retreat_queued).is_true()

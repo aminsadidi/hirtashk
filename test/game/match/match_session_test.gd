@@ -168,3 +168,20 @@ func test_async_decision_is_dropped_if_the_player_retreats_meanwhile() -> void:
 	assert_str(s.state.phase).is_equal(MatchState.PHASE_ENDED)
 	assert_int(s.state.winner).is_equal(1)
 	assert_array(result[0]).is_empty()
+
+
+## تخفیف قائم‌مقام: فرّ مانده و «می‌خواند؟» باید همان حساب موتور باشد.
+func test_discount_counts_in_the_farr_left() -> void:
+	var s: MatchSession = MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
+	var me: PlayerState = s.state.players[0]
+	me.discount = 1
+	assert_bool(s.can_afford(me.farr + 1)).is_true()
+	assert_bool(s.can_afford(me.farr + 2)).is_false()
+	me.farr = 5
+	var c: CardInstance = me.hand[0]
+	var cost: int = RulesEngine.card_cost(s.state, c)
+	assert_bool(s.play(c.uid, 0)).is_true()
+	assert_int(s.farr_left()).is_equal(5 - maxi(0, cost - 1))
+	for other: CardInstance in me.hand:
+		if other.uid != c.uid:
+			assert_bool(s.can_afford(RulesEngine.card_cost(s.state, other))).is_equal(s.can_play(other.uid, 1))
