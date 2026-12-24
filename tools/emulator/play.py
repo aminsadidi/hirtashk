@@ -23,6 +23,7 @@ class Phone:
 	def tap(self, x, y): self.sh("input", "tap", str(x), str(y))
 	def drag(self, a, b, ms=450): self.sh("input", "swipe", *map(str, (*a, *b, ms)))
 	def back(self): self.sh("input", "keyevent", "KEYCODE_BACK")
+	def yes(self): self.sh("input", "keyevent", "KEYCODE_ENTER")
 	def alive(self): return self.sh("pidof", PKG).strip()
 	def stop(self): self.sh("am", "force-stop", PKG)
 	def crashed(self): return PKG in self.sh("logcat", "-b", "crash", "-d")
@@ -83,6 +84,7 @@ class Desktop(Phone):
 		self.x("sleep", 0.1, "mouseup", 1)
 
 	def back(self): open(os.path.join(self.files(), "probe_back"), "w").close()
+	def yes(self): self.x("key", "Return")
 	def alive(self): return "1" if self.proc and self.proc.poll() is None else ""
 	def front(self): return bool(self.alive())
 	def crashed(self): return self.proc.poll() not in (None, 0)
@@ -219,6 +221,8 @@ class Game:
 				idle += 1
 				if idle >= 8:
 					self.back(1.5)
+					if self.state()["scene"] == "Board":  # in a match "back" asks "retreat?"; the answer is yes
+						self.p.yes()
 					idle = 0
 			time.sleep(0.4)
 		self.fail(f"could not get back to the home page from {self.state()['scene']}")
