@@ -8,11 +8,11 @@ const uri = (f) => `data:image/${f.split('.').pop().replace('jpg', 'jpeg')};base
 const font = 'data:font/ttf;base64,' + fs.readFileSync(root + 'fonts/lalezar/Lalezar-Regular.ttf').toString('base64');
 // [output, screenshot, headline, second line, painting, painting css]
 const SLIDES = [
-	['1_battle', 'battle', 'سه سنگر، شش نوبت', 'هر دو هم‌زمان و پنهانی کارت می‌گذارید', 'art/cards/rostam_fg.webp', 'right:-150px;bottom:-60px;width:620px'],
-	['2_story', 'story', 'نام‌ها را پس بگیر', 'داستان تازه، چهار فصل و ۲۸ نبرد', null, ''],
+	['1_battle', 'battle', 'سه سنگر، شش نوبت', 'هر دو هم‌زمان و پنهانی کارت می‌گذارید', 'art/prologue/hirtashk_fg.webp', 'right:-190px;bottom:-60px;width:700px'],
+	['2_story', 'story', 'نام‌ها را پس بگیر', 'چهار فصل و ۲۸ نبرد', null, ''],
 	['3_cards', 'cards', 'پهلوانانِ ایران در دست تو', '۳۹ کارت، سه دسته‌ی جدا', 'art/cards/arash_fg.webp', 'left:-170px;bottom:-60px;width:620px'],
 	['4_league', 'league', 'هر ماه یک لیگ تازه', 'از رده‌ی سفالی تا سیمرغ', 'art/cards/simorgh_fg.webp', 'right:-190px;bottom:-60px;width:640px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%)'],
-	['5_tales', 'tales', 'هر شب، ادامه‌ی یک قصه', 'قصه‌های کمترشنیده‌ی شاهنامه', null, ''],
+	['5_tales', 'tales', 'هر شب، ادامه‌ی یک قصه', 'سه قصه‌ی نقاشی‌شده از شاهنامه', null, ''],
 	['6_book', 'book', 'با هر برد، نامی زنده می‌شود', 'دفتر یاد پهلوانان', 'art/cards/kaveh_fg.webp', 'left:-190px;bottom:-60px;width:620px'],
 ];
 const css = `@font-face{font-family:L;src:url(${font})}*{margin:0;box-sizing:border-box}
