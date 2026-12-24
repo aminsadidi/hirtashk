@@ -70,3 +70,14 @@ func test_attach_with_opponent_already_down_shows_notice() -> void:
 	session.opponent_connected = false
 	board.attach(session)
 	assert_str(_label(board).text).starts_with("حریف قطع شد")
+
+
+## شبیه‌ساز اندروید: پیام بلند حریف نوار بالا را پهن می‌کرد و دکمه‌ها از صفحه بیرون می‌رفتند.
+func test_a_long_opponent_text_never_widens_the_board() -> void:
+	var board: Board = scene_runner(BOARD).scene() as Board
+	await await_millis(100)
+	var row: Control = _label(board).get_parent()
+	for text: String in ["گردآفرید", "پهلوان ۹۰۲۷، امتیاز ۱۰۰۰", "حریف قطع شد؛ منتظر برگشتنش… (۲۸ ثانیه)", "شانزده‌نویسه‌ای‌ترین نام جهان برای یک پهلوان، امتیاز ۱۰۰۰"]:
+		board._show_opponent(text)
+		assert_float(row.get_combined_minimum_size().x).is_less_equal(720.0)
+		assert_float(_label(board).get_combined_minimum_size().x).is_less_equal(Board.OPPONENT_WIDTH)

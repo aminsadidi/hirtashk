@@ -231,7 +231,6 @@ size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_type_variation = &"GhostButton"
 theme_override_font_sizes/font_size = 22
-text = "FARMAN_BTN_FMT"
 script = ExtResource("farman_script")
 
 [node name="SideButtons" type="VBoxContainer" parent="CardManager/Layout/BottomRow"]

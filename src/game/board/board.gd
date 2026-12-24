@@ -45,6 +45,10 @@ const REPLAY_MOVE_SECONDS: float = 0.9
 @onready var _bubble: TauntBubble = %TauntBubble
 @onready var _opponent_label: Label = %OpponentLabel
 
+## بیشترین پهنای برچسب حریف در نوار بالا و کوچک‌ترین قلمش.
+const OPPONENT_WIDTH: float = 264.0
+const OPPONENT_FONT_MIN: int = 17
+
 var session: MatchSession
 var _result_screen: ResultScreen
 var _renderer: BoardRenderer
@@ -194,7 +198,7 @@ func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 			_add_emotes(session as OnlineSession)
 	if not session.is_online() and timed:
 		_add_speed()
-	_opponent_label.text = _opponent_text()
+	_show_opponent(_opponent_text())
 	_add_opponent_medallion()
 	_time_left = session.turn_seconds()
 	_last_tick = 0
@@ -252,7 +256,22 @@ func _refresh_opponent_label() -> void:
 		var left: int = (session as OnlineSession).opponent_grace_seconds()
 		text = tr("BOARD_OPPONENT_DOWN_FMT") % Fa.digits(left) if left > 0 else tr("BOARD_OPPONENT_DOWN")
 	if _opponent_label.text != text:
-		_opponent_label.text = text
+		_show_opponent(text)
+
+
+## متن بلند (نام و امتیاز، «حریف قطع شد») اول ریزتر و در آخر با «…» کوتاه می‌شود؛ وگرنه نوار بالا و کل تخته از صفحه بیرون می‌زند.
+func _show_opponent(text: String) -> void:
+	_opponent_label.remove_theme_font_size_override("font_size")
+	_opponent_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	_opponent_label.custom_minimum_size.x = 0.0
+	_opponent_label.text = text
+	var font_size: int = _opponent_label.get_theme_font_size("font_size")
+	while _opponent_label.get_minimum_size().x > OPPONENT_WIDTH and font_size > OPPONENT_FONT_MIN:
+		font_size -= 1
+		_opponent_label.add_theme_font_size_override("font_size", font_size)
+	if _opponent_label.get_minimum_size().x > OPPONENT_WIDTH:
+		_opponent_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_opponent_label.custom_minimum_size.x = OPPONENT_WIDTH
 
 
 func _on_opponent_presence() -> void:
