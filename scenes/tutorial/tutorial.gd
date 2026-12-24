@@ -34,6 +34,7 @@ func _ready() -> void:
 	board = BOARD_SCENE.instantiate() as Board
 	board.session = session  # تا تخته جلسه‌ی خودش را نسازد
 	board.timed = false
+	board.hosted = true
 	# بازیکن تازه بعد از آموزش یک‌راست وارد داستان می‌شود؛ کسی که آموزش را دوباره می‌بیند به خانه برمی‌گردد
 	board.continue_to = MENU_SCENE if SaveStore.load_from(save_path).tutorial_done else StoryRun.MAP_SCENE
 	add_child(board)
