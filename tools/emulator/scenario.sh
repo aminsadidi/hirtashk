@@ -16,7 +16,6 @@ turns() {
 }
 skip_intro() { sleep 12; shot intro; back 6; shot tutorial; back 6; shot home; tap 360 1400; sleep 3; back 3; }
 
-adb root > /dev/null; sleep 3; adb wait-for-device
 echo "## first start"; start; skip_intro; shot home_free; note first
 
 echo "## pages"

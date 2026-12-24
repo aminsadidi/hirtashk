@@ -15,7 +15,7 @@ image="system-images;android-$api;google_apis;x86_64"
 yes | sdkmanager --licenses > /dev/null 2>&1
 sdkmanager "$image" emulator platform-tools > /dev/null
 echo no | avdmanager create avd -f -n phone -k "$image" -d pixel_4 > /dev/null
-emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > "$out/emulator.txt" 2>&1 &
+emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu "${GPU:-swiftshader_indirect}" -memory 4096 -cores 4 > "$out/emulator.txt" 2>&1 &
 for i in $(seq 1 100); do
 	[ "$(timeout 5 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break
 	pgrep -f qemu-system > /dev/null || [ "$i" -lt 5 ] || { echo "::error::the emulator stopped"; tail -30 "$out/emulator.txt"; exit 1; }
@@ -28,24 +28,25 @@ adb shell wm size 1080x2400
 adb shell wm density 420
 adb shell settings put global window_animation_scale 0
 adb shell settings put secure immersive_mode_confirmations confirmed
-adb logcat -c; command adb logcat -v time > "$out/logcat.txt" &
+adb root > /dev/null; sleep 4; adb wait-for-device # restarts adbd, so before logcat
+adb logcat -G 16M; adb logcat -c; command adb logcat -v time > "$out/logcat.txt" &
 
 n=0
 shot() { n=$((n + 1)); adb exec-out screencap -p > "$out/$(printf %02d $n)_$1.png"; echo "shot $n $1 pid=$(adb shell pidof $pkg | tr -d '\r')"; }
 # the game is designed at 720x1600; the emulated screen is 1.5 times that
 tap() { adb shell input tap $(($1 * 3 / 2)) $(($2 * 3 / 2)); }
 drag() { adb shell input swipe $(($1 * 3 / 2)) $(($2 * 3 / 2)) $(($3 * 3 / 2)) $(($4 * 3 / 2)) "${5:-500}"; }
-start() { adb shell am start -W -n "$pkg/com.godot.game.GodotApp" 2>&1 | grep -E "TotalTime|Error" ; }
+start() { adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 2>&1 | tail -1; }
 fail=0
 
 command adb install "$apk" || { echo "::error::install failed"; exit 1; }
 # shellcheck source=/dev/null
-. tools/emulator/scenario.sh
+. "tools/emulator/${SCENARIO:-scenario}.sh"
 
 adb shell dumpsys meminfo $pkg | grep -E "TOTAL|Graphics|Native Heap" | head -4
 if grep -E "FATAL EXCEPTION|Fatal signal|ANR in $pkg|SCRIPT ERROR" "$out/logcat.txt"; then echo "::error::the game crashed or logged a script error"; fail=1; fi
 [ -n "$(adb shell pidof $pkg)" ] || { echo "::error::the game is not running at the end"; fail=1; }
-grep -E "godot|Godot" "$out/logcat.txt" | tail -40
+grep -E "godot|Godot" "$out/logcat.txt" | tail -80
 adb emu kill > /dev/null 2>&1
 pkill -f "adb logcat"; pkill -f qemu-system
 exit $fail

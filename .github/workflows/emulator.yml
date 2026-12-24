@@ -17,13 +17,17 @@ permissions:
 
 jobs:
   play:
-    name: "اندروید ${{ matrix.api }}"
+    name: "اندروید ${{ matrix.api }} ${{ matrix.gpu }}"
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 34]
+        include:
+          - { api: 30, gpu: swiftshader_indirect }
+          - { api: 34, gpu: swiftshader_indirect }
+          - { api: 34, gpu: swangle_indirect }
+          - { api: 34, gpu: lavapipe }
     steps:
       - uses: actions/checkout@v4
       - name: Allow the emulator to use KVM
@@ -45,11 +49,13 @@ jobs:
       - name: Play
         timeout-minutes: 22
         env:
+          GPU: ${{ matrix.gpu }}
+          SCENARIO: look
           OLD_APK: old/hirtashk-arm64.apk
         run: bash tools/emulator/run.sh ${{ matrix.api }} apk/hirtashk-arm64.apk out
       - name: Upload pictures and log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: emulator-${{ matrix.api }}
+          name: emulator-${{ matrix.api }}-${{ matrix.gpu }}
           path: out
