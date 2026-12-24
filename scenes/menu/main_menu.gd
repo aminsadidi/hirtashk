@@ -984,7 +984,12 @@ func _refresh_tabs() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _host == null or _popup_open():
+	if _host == null:
+		return
+	if _popup_open():
+		if _swiping: # پنجره وسط ورق زدن باز شد؛ صفحه نباید نیمه‌راه بماند
+			_end_swipe(0.0)
+		_pressing = false
 		return
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var at: Vector2 = (event as InputEventMouseButton).global_position
