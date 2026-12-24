@@ -134,6 +134,7 @@ func _show_art(path: String, art: Texture2D) -> void:
 
 
 func take(id: String) -> void:
+	save = PlayerData.load(save_path) # شاید خریدی تازه بازیابی شده باشد
 	var got: Dictionary = HeroBook.claim(HeroBook.state(save.missions), id, save.player)
 	if got.is_empty() or PlayerData.save(save, save_path) != OK:
 		return

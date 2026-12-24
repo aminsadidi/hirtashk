@@ -122,6 +122,8 @@ func _build_stage() -> void:
 func _show_hero() -> void:
 	var hall: Dictionary = Honours.state(save)
 	var id: String = hall["fav"]
+	if id.is_empty(): # ذخیره‌ی آسیب‌دیده و بی‌کارت
+		return
 	var tier: int = CardLook.art_tier(save.player.collection.level_of(id))
 	_bg.texture = CardLook.tier_art(id, tier, "bg")
 	_fg.texture = CardLook.tier_art(id, tier, "fg")
@@ -131,7 +133,10 @@ func _show_hero() -> void:
 
 ## کارت دلخواه را یکی جلو یا عقب می‌برد و نگه می‌دارد.
 func turn_page(step: int) -> void:
+	save = PlayerData.load(save_path) # شاید خریدی تازه بازیابی شده باشد
 	var ids: Array[String] = Honours.owned(save.player)
+	if ids.is_empty():
+		return
 	Honours.set_fav(save, ids[posmod(ids.find(Honours.state(save)["fav"]) + step, ids.size())])
 	PlayerData.save(save, save_path)
 	Sfx.play("card_move")
@@ -213,6 +218,7 @@ func _badge(h: Dictionary, now: Dictionary) -> Button:
 
 ## لقب به‌دست‌آمده را بر نام می‌گذارد؛ لقب بسته راهش را می‌گوید.
 func wear(id: String) -> void:
+	save = PlayerData.load(save_path) # شاید خریدی تازه بازیابی شده باشد
 	var h: Dictionary = Honours.by_id(id)
 	if not Honours.set_title(save, id):
 		Juice.toast(self, tr("HALL_HOW_" + String(h["stat"]).to_upper()) % Fa.digits(h["need"]), GREY)

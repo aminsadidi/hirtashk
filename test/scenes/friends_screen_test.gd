@@ -164,3 +164,70 @@ func test_home_looks_often_only_for_players_with_friends() -> void:
 	assert_bool(FriendWatch.due(a, late)).is_true()
 	a.profile = {"named": false}
 	assert_bool(FriendWatch.due(a, late + FriendWatch.RARELY_MSEC)).is_false()
+
+
+func _status_label() -> Label:
+	return _screen.find_child("StatusLabel", true, false) as Label
+
+
+func test_the_empty_note_follows_the_list() -> void:
+	_open()
+	_recv(LIST)
+	assert_bool(_status_label().visible).is_false()
+	_recv('{"t":"friends","asks":[],"list":[]}') # آخرین دوست حذف شد
+	assert_bool(_status_label().visible).is_true()
+	assert_str(_status_label().text).is_equal(tr("FRIENDS_EMPTY"))
+	_recv(LIST) # درخواست تازه رسید
+	assert_bool(_status_label().visible).is_false()
+
+
+func test_an_old_game_is_told_to_update() -> void:
+	_open()
+	_recv('{"t":"error","code":"bad_version","msg":""}')
+	assert_str(_status_label().text).is_equal(tr("MM_ERR_VERSION"))
+
+
+func test_calling_a_friend_never_turns_into_a_bot_battle() -> void:
+	Matchmaking.call_friend = {"id": "f2", "name": "گردآفرید"}
+	_client = _make_client()
+	_fake.state = WebSocketPeer.STATE_CONNECTING
+	var mm: Matchmaking = auto_free(load("res://scenes/online/matchmaking.tscn").instantiate())
+	mm.client = _client
+	add_child(mm)
+	mm._process(Matchmaking.BOT_SECONDS + 0.1)
+	assert_int(mm.state).is_equal(Matchmaking.State.ERROR)
+
+
+func test_joining_again_after_a_drop_uses_the_same_code() -> void:
+	Matchmaking.answer_code = "ABC234"
+	var mm: Matchmaking = _matchmaking()
+	_client.connection_lost.emit()
+	assert_int(mm.state).is_equal(Matchmaking.State.ERROR)
+	_fake.sent.clear()
+	mm._retry()
+	_client._process(0.1)
+	_recv('{"t":"welcome","v":1}')
+	assert_str(_fake.last("join_room")["code"]).is_equal("ABC234")
+	assert_dict(_fake.last("queue")).is_empty()
+
+
+func test_an_expired_call_never_leads_to_strangers() -> void:
+	Matchmaking.answer_code = "ABC234"
+	var mm: Matchmaking = _matchmaking()
+	_recv('{"t":"error","code":"room_not_found","msg":""}')
+	_client.connection_lost.emit()
+	mm._retry()
+	_client._process(0.1)
+	_recv('{"t":"welcome","v":1}')
+	assert_dict(_fake.last("queue")).is_empty()
+	assert_int(mm.state).is_equal(Matchmaking.State.FRIEND)
+
+
+func test_a_failed_invite_closes_the_room() -> void:
+	Matchmaking.call_friend = {"id": "f2", "name": "گردآفرید"}
+	var mm: Matchmaking = _matchmaking()
+	_recv('{"t":"room_created","code":"XYZ789"}')
+	_recv('{"t":"error","code":"no_player","msg":""}')
+	assert_dict(_fake.last("cancel_room")).is_not_empty()
+	assert_int(mm.state).is_equal(Matchmaking.State.FRIEND)
+	assert_str((mm.find_child("StatusLabel", true, false) as Label).text).is_equal(tr("FRIENDS_ERR_NONE"))

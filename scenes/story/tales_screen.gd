@@ -118,6 +118,7 @@ func _gem_button() -> Button:
 
 
 func _buy_night() -> void:
+	save = PlayerData.load(save_path) # شاید خریدی تازه بازیابی شده باشد
 	var fail: String = Tales.buy_next(save.missions, save.player, TaleBook.total())
 	if fail == "no_gems":
 		Sfx.play("error")
@@ -145,6 +146,7 @@ func read_night(night: int) -> void:
 func _on_finished(completed: bool, night: int) -> void:
 	if not completed:
 		return
+	save = PlayerData.load(save_path) # شاید خریدی تازه بازیابی شده باشد
 	Tales.mark_read(save.missions, night)
 	PlayerData.save(save, save_path)
 	_build()

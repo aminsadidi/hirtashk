@@ -791,10 +791,18 @@ func _leave(target: String = "") -> void:
 
 func _play_again() -> void:
 	if session.is_online():
+		var target: String = again_scene()
 		session.close()
-		ScreenTransition.go(get_tree(), MATCHMAKING_SCENE)
+		ScreenTransition.go(get_tree(), target)
 	else:
 		get_tree().reload_current_scene()
+
+
+## «دوباره» پس از نبرد آنلاین: نبرد دوستانه به فهرست دوستان یا اتاق برمی‌گردد، نه به صف غریبه‌ها.
+func again_scene() -> String:
+	var online: OnlineSession = session as OnlineSession
+	Matchmaking.friendly_next = online.friendly and not online.from_friends
+	return FriendsScreen.PATH if online.from_friends else MATCHMAKING_SCENE
 
 
 ## بازگشت اندروید: اول بزرگ‌نما بسته می‌شود، بعد کشیدنِ در جریان لغو می‌شود، بعد انتخاب هدف فرمان؛

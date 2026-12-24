@@ -18,6 +18,9 @@ const SERVER_MARGIN_SECONDS: float = 1.0
 const OPPONENT_GRACE_MS: int = 30000
 
 var client: OnlineClient
+## نبرد با دوست (اتاق)؛ from_friends یعنی از فهرست دوستان آمده است.
+var friendly: bool = false
+var from_friends: bool = false
 var match_id: String = ""
 var opponent_hand_count: int = 0
 ## [من، حریف]

@@ -99,6 +99,9 @@ var _layout: VBoxContainer
 var _host: Control
 var _pages_root: Control
 var _page_roots: Array[Control] = []
+var _cards: Control # صفحه‌ی کارت‌های جاسازی‌شده
+var _seen_writes: int = PlayerData.writes
+var _friend_news: Dictionary = {}
 var _page_dirty: Array[bool] = [false, false, false]
 var _pos: float = 1.0
 var _snap: Tween
@@ -225,10 +228,17 @@ func _on_friend_news(msg: Dictionary) -> void:
 	var asks: int = FriendsScreen.entries(msg, "asks").size()
 	(_menu_tiles["MenuFriends"] as MenuTile).get_node("Dot").visible = asks > 0
 	_menu_button.get_node("Dot").visible = asks > 0
-	if _popup_open():
+	_friend_news = msg
+	_ask_friend_call()
+
+
+## دعوت دوست پرسیده می‌شود؛ اگر پنجره‌ای باز است، پس از بسته شدنش (_tick).
+func _ask_friend_call() -> void:
+	if _friend_news.is_empty() or _popup_open():
 		return
-	var friend_call: Dictionary = FriendWatch.fresh_call(msg)
+	var friend_call: Dictionary = FriendWatch.fresh_call(_friend_news)
 	if friend_call.is_empty():
+		_friend_news = {}
 		return
 	Sfx.play("select")
 	_show_offer(AskCard.make("FRIENDS_CALL_TITLE", tr("FRIENDS_CALL_FMT") % String(friend_call["name"]), "FRIENDS_JOIN", "FRIENDS_CALL_LATER", func(yes: bool) -> void:
@@ -938,8 +948,12 @@ func _apply_pos() -> void:
 
 
 func go_to_page(target: Page, animate: bool = true) -> void:
+	if page == Page.CARDS and target != Page.CARDS:
+		_keep_deck()
 	page = target
 	_ensure_page(target)
+	if target == Page.CARDS and is_instance_valid(_cards):
+		_cards.call("reload")
 	if _snap != null and _snap.is_valid():
 		_snap.kill()
 	if animate and is_inside_tree() and not SettingsStore.light():
@@ -1068,7 +1082,7 @@ func _build_cards_page(root: Control) -> void:
 	holder.name = "CollectionHolder"
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(holder)
-	_embed(COLLECTION_SCENE, holder)
+	_cards = _embed(COLLECTION_SCENE, holder)
 
 
 ## صحنه‌ی صفحه‌ی فرعی را داخل میزبان می‌گذارد: دکمه‌ی برگشت و پس‌زمینه‌ی خودش پنهان است (پس‌زمینه‌ی منو دیده می‌شود).
@@ -1122,6 +1136,7 @@ func _invalidate_pages() -> void:
 # ───────────────────────── نمایش و تازه‌سازی ─────────────────────────
 
 func _reload_save() -> void:
+	_seen_writes = PlayerData.writes
 	save = PlayerData.load(save_path)
 	Missions.ensure(save.missions, _now(), int(save.player.rng.state))
 	_refresh_all()
@@ -1146,7 +1161,14 @@ func _pages_ready() -> bool:
 	return HeroBook.ready_count(HeroBook.state(save.missions), BookScreen.heroes()) > 0
 
 
+## فروشگاه یا کارت‌ها چیزی ذخیره کردند: سکه و جم نوار بالا همان لحظه درست می‌شود و نسخه‌ی خانه کهنه نمی‌ماند.
+func _process(_delta: float) -> void:
+	if _seen_writes != PlayerData.writes:
+		_reload_save()
+
+
 func _tick() -> void:
+	_ask_friend_call()
 	_refresh_chests()
 	_refresh_info()
 
@@ -1782,7 +1804,13 @@ func _quit() -> void:
 	get_tree().quit()
 
 
+func _keep_deck() -> void:
+	if is_instance_valid(_cards):
+		_cards.call("keep_deck")
+
+
 func _open(scene_path: String) -> void:
+	_keep_deck()
 	if on_open.is_valid():
 		on_open.call(scene_path)
 		return
@@ -1882,6 +1910,7 @@ func _on_daily_button() -> void:
 	if _claimed:
 		_daily_overlay.hide()
 		return
+	save = PlayerData.load(save_path) # شاید هنگام باز بودن پنجره خریدی بازیابی یا ساعت درست شده باشد
 	var result: Dictionary = DailyLogin.claim(save, _now())
 	if result.is_empty():
 		_daily_overlay.hide()

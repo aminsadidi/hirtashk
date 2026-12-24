@@ -62,6 +62,9 @@ var commander_buttons: Dictionary = {}
 var letter_buttons: Dictionary = {}
 var room: CommanderRoom
 var _selected: String = ""
+## false = تست‌ها ذخیره را خودشان داده‌اند.
+var _from_file: bool = false
+var _seen_writes: int = -1
 var _era_buttons: Array[Button] = []
 ## ترتیب فهرست: کلید «level» یا «cost» و جهت؛ پیش‌فرض سطح بالا اول.
 var _sort_key: String = "level"
@@ -122,9 +125,9 @@ var _count_pill: PanelContainer
 
 func _ready() -> void:
 	db = PlayerData.content()
-	if save == null:
-		save = PlayerData.load(save_path)
-	deck = save.deck.filter(func(id: String) -> bool: return db.cards.has(id)) # کارت حذف‌شده از داده، صفحه را نمی‌شکند
+	_from_file = save == null
+	_fresh()
+	deck = _saved_deck()
 	_count_pill = Pill.wrap(_deck_count, COUNT_BG, COUNT_SHORT)
 	_count_pill.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
 	_count_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -158,6 +161,36 @@ func _ready() -> void:
 	_wallet = WalletPill.wrap(_coins)
 	_refresh()
 	UiMotion.play_intro([%Title, _wallet, _back])
+
+
+## فروشگاه، صندوق‌ها و این صفحه هم‌زمان در خانه‌اند: پیش از هر تغییر، ذخیره‌ی تازه خوانده می‌شود
+## تا نسخه‌ی کهنه‌ی این صفحه روی خرید یا جایزه‌ی بخش دیگر نوشته نشود.
+func _fresh() -> void:
+	if _from_file:
+		save = PlayerData.load(save_path)
+		_seen_writes = PlayerData.writes
+
+
+## کارت حذف‌شده از داده، صفحه را نمی‌شکند.
+func _saved_deck() -> Array[String]:
+	return save.deck.filter(func(id: String) -> bool: return db.cards.has(id))
+
+
+## خانه این صفحه را دوباره نشان می‌دهد: اگر چیزی از بیرون ذخیره شده، سکه و کارت‌ها تازه می‌شوند.
+func reload() -> void:
+	if not _from_file or _seen_writes == PlayerData.writes:
+		return
+	var edited: bool = deck != _saved_deck()
+	_fresh()
+	if not edited:
+		deck = _saved_deck()
+	_refresh()
+
+
+## دسته‌ی کاملِ عوض‌شده با رفتن از صفحه هم می‌ماند.
+func keep_deck() -> void:
+	if deck != save.deck and PlayerData.deck_valid(deck, save.player.collection):
+		_save_deck()
 
 
 ## سه جای دسته و دکمه‌ی پیشنهاد، بالای کارت‌های دسته.
@@ -216,12 +249,13 @@ func _slot_button(text: String, row: HBoxContainer) -> Button:
 
 ## دسته‌ی کامل ذخیره می‌شود؛ دسته‌ی نیمه‌کاره به آخرین نسخه‌ی ذخیره‌شده‌اش برمی‌گردد.
 func _pick_slot(slot: int) -> void:
+	_fresh()
 	if slot == save.deck_slot:
 		return
 	if PlayerData.deck_valid(deck, save.player.collection):
 		save.deck = deck.duplicate()
 	save.select_deck(slot)
-	deck = save.deck.filter(func(id: String) -> bool: return db.cards.has(id))
+	deck = _saved_deck()
 	PlayerData.save(save, save_path)
 	Sfx.play("tab")
 	_refresh()
@@ -470,6 +504,7 @@ func _remove_from_deck(index: int) -> void:
 
 
 func _save_deck() -> void:
+	_fresh()
 	if not PlayerData.deck_valid(deck, save.player.collection):
 		return
 	save.deck = deck.duplicate()
@@ -487,6 +522,7 @@ func _open_detail(id: String) -> void:
 
 
 func _do_level_up() -> void:
+	_fresh()
 	var old_tier: int = CardLook.art_tier(save.player.collection.level_of(_selected))
 	if save.player.collection.level_up(_selected) == "":
 		PlayerData.save(save, save_path)
@@ -778,6 +814,7 @@ func _add_note(text: String) -> void:
 
 
 func _pick_commander(id: String) -> void:
+	_fresh()
 	if Unlocks.commander_unlocked(id, save.story_khan):
 		save.commander = id
 		Sfx.play("select")
@@ -785,6 +822,7 @@ func _pick_commander(id: String) -> void:
 
 
 func _pick_letter(id: String) -> void:
+	_fresh()
 	if Unlocks.letter_unlocked(id, save.story_khan):
 		save.letter = id
 		Sfx.play("select")
@@ -801,6 +839,5 @@ func go_back() -> void:
 	if _overlay.visible:
 		_overlay.hide()
 		return
-	if deck != save.deck and PlayerData.deck_valid(deck, save.player.collection):
-		_save_deck() # تغییر دسته با رفتن از صفحه گم نشود
+	keep_deck()
 	super()

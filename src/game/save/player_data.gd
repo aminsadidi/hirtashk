@@ -5,6 +5,8 @@ extends RefCounted
 const PROFILE_KEYS: Array[String] = ["collection", "chests", "cycle_pos", "pity", "rng"]
 
 static var _db: ContentDb
+## با هر ذخیره یکی بالا می‌رود؛ صفحه‌ای که نسخه‌ای در دست دارد از همین می‌فهمد کهنه شده است.
+static var writes: int = 0
 
 
 static func content() -> ContentDb:
@@ -71,6 +73,7 @@ static func _keep_corrupt(path: String) -> void:
 static func save(data: SaveData, path: String = "") -> Error:
 	if data.player != null:
 		data.profile = data.player.to_dict()
+	writes += 1
 	return SaveStore.save(data, _path(path))
 
 
