@@ -321,3 +321,39 @@ func test_unreachable_server_shows_a_code_for_support() -> void:
 	_screen._show_code(HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR)
 	assert_str(_label("HintLabel").text).contains(Fa.digits(5))
 	assert_bool(_label("HintLabel").visible).is_true()
+
+
+## گذار گیر کرده یا نرسیده: صفحه خودش پس از چند ثانیه بی‌جلوه بیرون می‌رود، و لمس دوم زودتر.
+func test_a_stuck_transition_cannot_hold_the_player() -> void:
+	_screen.embedded = true
+	_screen.go_back()
+	assert_bool(_screen._leaving).is_true()
+	assert_str(_screen._exit_to).is_equal(SubScreen.MAIN_MENU_SCENE)
+	_screen._process(Matchmaking.IMPATIENT_SECONDS)
+	assert_float(_screen._left_for).is_greater(0.0)
+	_screen.go_back() # لمس دوم: اجبار انجام شد و شمارنده از نو
+	assert_float(_screen._left_for).is_equal(0.0)
+	_screen._process(Matchmaking.LEAVE_SECONDS)
+	assert_float(_screen._left_for).is_equal(0.0)
+
+
+## گوشی کند: موتور فقط یک‌صدم ثانیه شمرده ولی زمان واقعی بیشتر گذشته است.
+func test_the_wait_follows_the_real_clock_on_a_slow_phone() -> void:
+	_welcome()
+	_screen._process(0.0)
+	var before: float = _screen.waited
+	_screen._last_msec = Time.get_ticks_msec() - 1500
+	_screen._process(0.01)
+	assert_float(_screen.waited - before).is_greater_equal(1.5)
+	_screen._last_msec = Time.get_ticks_msec() - 600000 # برگشت از پس‌زمینه
+	before = _screen.waited
+	_screen._process(0.01)
+	assert_float(_screen.waited - before).is_less_equal(Matchmaking.MAX_FRAME_SECONDS + 0.01)
+
+
+func test_a_server_error_also_ends_in_a_bot_battle() -> void:
+	_welcome()
+	_client.handle_text('{"t":"error","code":"bad_deck","msg":""}')
+	assert_int(_screen.state).is_equal(Matchmaking.State.ERROR)
+	_screen._process(Matchmaking.BOT_SECONDS)
+	assert_int(_screen.state).is_equal(Matchmaking.State.BOT)

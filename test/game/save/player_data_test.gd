@@ -96,6 +96,15 @@ func test_win_drops_a_chest_and_loss_does_not() -> void:
 	assert_int(d.player.cycle_pos).is_equal(1)
 
 
+## چهار جای بسته پر است: برد بی‌جایزه نمی‌ماند.
+func test_win_with_full_slots_gives_coins() -> void:
+	for i: int in ChestSlots.SIZE:
+		assert_str(PlayerData.on_match_end(true)).is_not_empty()
+	var before: int = PlayerData.load().player.collection.coins
+	assert_str(PlayerData.on_match_end(true)).is_empty()
+	assert_int(PlayerData.load().player.collection.coins).is_equal(before + PlayerData.FULL_SLOTS_COINS)
+
+
 func _fresh_profile_dict() -> Dictionary:
 	return Profile.new_profile(5, PlayerData.content()).to_dict()
 

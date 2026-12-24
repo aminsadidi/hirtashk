@@ -2,6 +2,8 @@ class_name PlayerData
 extends RefCounted
 ## پیشرفت بازیکن روی دیسک: پروفایل زنده، دسته و ثبت نتیجه‌ی مسابقه. مسیر پیش‌فرض همان StoryRun.save_path است.
 
+## جای بسته‌ها پر بود: برد بی‌جایزه نمی‌ماند.
+const FULL_SLOTS_COINS: int = 10
 const PROFILE_KEYS: Array[String] = ["collection", "chests", "cycle_pos", "pity", "rng"]
 
 static var _db: ContentDb
@@ -113,6 +115,8 @@ static func on_match_end(won: bool, path: String = "") -> String:
 		return ""
 	var data: SaveData = PlayerData.load(path)
 	var chest: String = Profile.on_win(data.player)
+	if chest.is_empty():
+		data.player.collection.coins += FULL_SLOTS_COINS
 	save(data, path)
 	return chest
 

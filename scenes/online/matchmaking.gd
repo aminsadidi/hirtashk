@@ -22,6 +22,12 @@ const BOT_SECONDS: float = 15.0
 const BOT_NOTICE_SECONDS: float = 1.2
 ## پس از هر قطعی این‌قدر بعد بی‌صدا دوباره وصل می‌شود.
 const RETRY_SECONDS: float = 1.5
+## اگر این‌قدر پس از «انصراف»، «برگشت» یا رفتن به نبرد صفحه هنوز همین‌جا بود، صحنه بی‌جلوه و اجباری عوض می‌شود.
+const LEAVE_SECONDS: float = 2.5
+## لمس دوم زودتر از این فقط بی‌حوصلگی وسط گذار سالم است.
+const IMPATIENT_SECONDS: float = 0.8
+## سقف زمان واقعی یک فریم؛ بازی‌ای که از پس‌زمینه برگشته نباید یکباره همه‌ی انتظار را طی کند.
+const MAX_FRAME_SECONDS: float = 2.0
 const PROBE_SECONDS: float = 8.0
 const ROOM_ERROR_KEYS: Dictionary = {
 	"room_not_found": "MM_ERR_ROOM_NOT_FOUND", "room_full": "MM_ERR_ROOM_FULL", "room_expired": "MM_ERR_ROOM_EXPIRED",
@@ -63,6 +69,9 @@ var _retry_in: float = 0.0
 var _bot_in: float = 0.0
 var _diagnosed: bool = false
 var _leaving: bool = false
+var _exit_to: String = MAIN_MENU_SCENE
+var _left_for: float = 0.0
+var _last_msec: int = -1
 var _friend: Dictionary = {}
 var _code: String = ""
 var _from_friends: bool = false
@@ -106,15 +115,32 @@ func _ready() -> void:
 	_connect()
 
 
-func _process(delta: float) -> void:
+## ساعت موتور روی گوشی کند از ساعت واقعی عقب می‌ماند (پانزده ثانیه شاید یک دقیقه شود)؛ پس زمان واقعی شمرده می‌شود.
+func _real(delta: float) -> float:
+	var now: int = Time.get_ticks_msec()
+	var wall: float = (now - _last_msec) / 1000.0 if _last_msec >= 0 else 0.0
+	_last_msec = now
+	return maxf(delta, minf(wall, MAX_FRAME_SECONDS))
+
+
+func _process(engine_delta: float) -> void:
+	var delta: float = _real(engine_delta)
+	if _leaving:
+		_left_for += delta
+		if _left_for >= LEAVE_SECONDS:
+			_force_out()
+		return
 	if state == State.BOT:
-		if _leaving:
-			return
 		_bot_in -= delta
 		if _bot_in <= 0.0:
 			_play_offline()
 		return
-	if _leaving or (state != State.CONNECTING and state != State.SEARCHING):
+	if state == State.ERROR and not _friendly: # خطای سرور هم بن‌بست نیست: سر همان پانزده ثانیه نبرد با ربات
+		waited += delta
+		if waited >= BOT_SECONDS:
+			_meet_bot()
+		return
+	if state != State.CONNECTING and state != State.SEARCHING:
 		return
 	waited += delta
 	_timer_label.text = tr("MM_WAITED_FMT") % Fa.digits(int(waited))
@@ -285,7 +311,7 @@ func _on_match(msg: Dictionary) -> void:
 	board.attach(session)
 	var them: String = session.opponent_name if session.opponent_name != "" else tr("BOARD_OPPONENT")
 	VersusSplash.play(board, tr("RESULT_YOU"), them, board.medallion_for(0), board.medallion_for(1))
-	free()
+	queue_free() # نه free(): موتور نسخه‌ی انتشار صدا زدن مستقیمش را نمی‌شناسد و کل فایل بار نمی‌شود
 
 
 func _on_error(code: String, _text: String) -> void:
@@ -375,6 +401,7 @@ func _play_offline() -> void:
 	if _leaving:
 		return
 	_leaving = true
+	_exit_to = BOARD_SCENE
 	_leave_queue()
 	StoryRun.reset()
 	ScreenTransition.go(get_tree(), BOARD_SCENE)
@@ -415,6 +442,12 @@ func _on_main_pressed() -> void:
 			go_back()
 
 
+func _force_out() -> void:
+	_left_for = 0.0
+	if get_tree().current_scene == self:
+		ScreenTransition.force(get_tree(), _exit_to)
+
+
 func _leave_queue() -> void:
 	if is_instance_valid(client):
 		if state == State.SEARCHING:
@@ -425,9 +458,14 @@ func _leave_queue() -> void:
 
 
 func go_back() -> void:
+	if _leaving: # لمس دوم: بازیکن هنوز این‌جاست، پس گذار جواب نداده
+		if _left_for >= IMPATIENT_SECONDS:
+			_force_out()
+		return
 	_leaving = true
 	_leave_queue()
 	if _from_friends:
+		_exit_to = FRIENDS_SCENE
 		Sfx.play("back")
 		ScreenTransition.go(get_tree(), FRIENDS_SCENE)
 		return

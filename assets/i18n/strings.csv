@@ -113,6 +113,8 @@ MISSIONS_TITLE,مأموریت‌های روزانه
 RESULT_AGAIN,دوباره
 RESULT_CHEST_FMT,%s گرفتی!
 RESULT_CHEST_GO,برای دیدنش بزن
+RESULT_FULL_FMT,جای بسته‌ها پر بود؛ %s سکه گرفتی!
+RESULT_FULL_GO,برای باز کردنشان بزن
 RESULT_DRAW,مساوی
 RESULT_LOSS,شکست
 RESULT_MENU,منوی اصلی

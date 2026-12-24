@@ -408,14 +408,23 @@ func show_chest(type: String) -> void:
 	if not RewardArt.is_known(type):
 		_chest.hide()
 		return
-	_chest.text = tr("RESULT_CHEST_FMT") % RewardArt.title(type) + "\n" + tr("RESULT_CHEST_GO")
+	_show_prize(tr("RESULT_CHEST_FMT") % RewardArt.title(type) + "\n" + tr("RESULT_CHEST_GO"))
+	_show_chest_art(type)
+
+
+## هر چهار جای بسته پر بود: سکه می‌آید و بازیکن می‌فهمد چرا؛ لمس به خانه می‌برد تا بسته‌ها را باز کند.
+func show_full_slots(coins: int) -> void:
+	_show_prize(tr("RESULT_FULL_FMT") % Fa.digits(coins) + "\n" + tr("RESULT_FULL_GO"))
+
+
+func _show_prize(text: String) -> void:
+	_chest.text = text
 	_chest.mouse_filter = Control.MOUSE_FILTER_STOP
 	_chest.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	if not _chest.gui_input.is_connected(_on_chest_input):
 		_chest.gui_input.connect(_on_chest_input)
 	_chest.show()
 	_tip.hide()
-	_show_chest_art(type)
 	_chest.scale = Vector2(0.4, 0.4)
 	_chest.create_tween().tween_property(_chest, "scale", Vector2.ONE, 0.5) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.4)
