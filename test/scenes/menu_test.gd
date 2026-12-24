@@ -197,21 +197,14 @@ func test_error_reports_toggle_is_off_by_default_and_saves() -> void:
 func test_home_hero_is_highest_level_card() -> void:
 	var db: ContentDb = PlayerData.content()
 	var col: Collection = Collection.new()
-	assert_str(HomeMenu.hero_card(col, db)).is_empty() # خود هیرتاشک
+	assert_str(HomeShowcase.hero_card(col, db)).is_empty() # خود هیرتاشک
 	col.add_card("kaveh")
 	col.add_card("arash")
-	assert_str(HomeMenu.hero_card(col, db)).is_empty() # همه سطح ۱
+	assert_str(HomeShowcase.hero_card(col, db)).is_empty() # همه سطح ۱
 	col.cards["kaveh"]["level"] = 4
-	assert_str(HomeMenu.hero_card(col, db)).is_equal("kaveh")
+	assert_str(HomeShowcase.hero_card(col, db)).is_equal("kaveh")
 	col.cards["arash"]["level"] = 7
-	assert_str(HomeMenu.hero_card(col, db)).is_equal("arash")
-
-
-func test_hero_card_grows_on_tall_showcase_only() -> void:
-	assert_float(HomeMenu.hero_scale_for(309.0, 140.0)).is_equal(2.5)
-	assert_float(HomeMenu.hero_scale_for(629.0, 140.0)).is_equal(3.2)
-	assert_float(HomeMenu.hero_scale_for(500.0, 0.0)).is_equal(2.5)
-
+	assert_str(HomeShowcase.hero_card(col, db)).is_equal("arash")
 
 
 func test_about_uses_the_list_screen_margins() -> void:

@@ -38,6 +38,6 @@ func test_screen_fills_and_leaves() -> void:
 
 
 func test_deck_button_only_after_a_new_card() -> void:
-	assert_bool(HomeMenu.brought_new_card({"coins": 40, "cards": []})).is_false()
-	assert_bool(HomeMenu.brought_new_card({"cards": [{"id": "arash", "copies": 1, "new": false}]})).is_false()
-	assert_bool(HomeMenu.brought_new_card({"cards": [{"id": "arash", "copies": 1, "new": true}]})).is_true()
+	assert_bool(RewardPopup.brought_new_card({"coins": 40, "cards": []})).is_false()
+	assert_bool(RewardPopup.brought_new_card({"cards": [{"id": "arash", "copies": 1, "new": false}]})).is_false()
+	assert_bool(RewardPopup.brought_new_card({"cards": [{"id": "arash", "copies": 1, "new": true}]})).is_true()

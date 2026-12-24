@@ -13,13 +13,6 @@ func after_test() -> void:
 			DirAccess.remove_absolute(f)
 
 
-func _click() -> InputEventMouseButton:
-	var e: InputEventMouseButton = InputEventMouseButton.new()
-	e.button_index = MOUSE_BUTTON_LEFT
-	e.pressed = true
-	return e
-
-
 func test_home_shows_the_festival_and_starts_its_battle() -> void:
 	assert_str(Festival.today(YALDA).get("id", "")).is_equal("yalda")
 	var opened: Array[String] = []
@@ -29,9 +22,9 @@ func test_home_shows_the_festival_and_starts_its_battle() -> void:
 	menu.now = YALDA
 	menu.on_open = func(path: String) -> void: opened.append(path)
 	scene_runner(menu)
-	assert_str(menu._event_label.text).is_equal(tr("FESTIVAL_YALDA"))
-	menu._on_event_input(_click())
-	menu._on_event_input(_click()) # لمس دوباره پنجره‌ی دوم باز نمی‌کند
+	assert_str(menu.info_row.event_label.text).is_equal(tr("FESTIVAL_YALDA"))
+	menu._on_event_pressed()
+	menu._on_event_pressed() # لمس دوباره پنجره‌ی دوم باز نمی‌کند
 	assert_int(menu.find_children("*", "FestivalCard", true, false).size()).is_equal(1)
 	var card: FestivalCard = menu.find_children("*", "FestivalCard", true, false)[0]
 	assert_str((card.find_child("FestivalStatus", true, false) as Label).text).contains("۰ برد")

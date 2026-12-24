@@ -136,7 +136,7 @@ func test_ready_chest_opens_in_place_and_shows_rewards() -> void:
 	var popup: Control = runner.find_child("ChestPopup")
 	assert_bool(popup.visible).is_true()
 	assert_array(_opened).is_empty() # صفحه عوض نشده
-	menu.skip_reveal() # لمس هنگام نمایش، به نتیجه می‌پرد
+	(menu.get("_chest_popup") as RewardPopup).skip() # لمس هنگام نمایش، به نتیجه می‌پرد
 	assert_str((runner.find_child("RewardCoins") as Label).text).contains(Fa.digits(menu.last_rewards["coins"]))
 	assert_int((runner.find_child("RewardCards") as Control).get_child_count()).is_equal((menu.last_rewards["cards"] as Array).size())
 	assert_bool((runner.find_child("RewardClose") as Button).visible).is_true()
@@ -166,8 +166,8 @@ func test_empty_slot_tap_gives_feedback_without_popup() -> void:
 func test_ready_chest_has_red_dot_and_home_tab_badge() -> void:
 	var menu: HomeMenu = _home()
 	var runner: GdUnitSceneRunner = scene_runner(menu)
-	assert_bool((menu.chest_tiles[0]["dot"] as Control).visible).is_true()
-	assert_bool((menu.chest_tiles[1]["dot"] as Control).visible).is_false()
+	assert_bool((menu.chest_strip.tiles[0]["dot"] as Control).visible).is_true()
+	assert_bool((menu.chest_strip.tiles[1]["dot"] as Control).visible).is_false()
 	assert_bool((runner.find_child("HomeTab").get_node("Dot") as Control).visible).is_true()
 
 
@@ -284,9 +284,9 @@ func test_missions_entry_opens_popup_with_progress_badge() -> void:
 
 
 func test_event_panel_is_disabled_without_an_event() -> void:
-	assert_str(HomeMenu.event_info(NOW, ContentDb.new())).is_empty()
+	assert_str(HomeInfoRow.event_place(NOW, ContentDb.new())).is_empty()
 	var db: ContentDb = PlayerData.content()
-	assert_str(HomeMenu.event_info(NOW, db)).is_not_empty()
+	assert_str(HomeInfoRow.event_place(NOW, db)).is_not_empty()
 
 
 func test_rating_pill_only_with_account_profile() -> void:
