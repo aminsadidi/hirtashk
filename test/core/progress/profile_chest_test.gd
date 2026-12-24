@@ -16,8 +16,46 @@ func test_new_profile_has_starter() -> void:
 	assert_int(p.collection.level_of("topchi")).is_equal(1)
 
 
+## هدیه‌ی آغاز: شش برد نخست جایزه‌ی بی‌انتظار می‌دهند و همه‌ی کارت‌هایش تازه‌اند، با یک بی‌همتای حتمی.
+func test_welcome_gifts_are_ready_and_bring_only_new_cards() -> void:
+	for seed_value: int in 12:
+		var p: Profile = Profile.new_profile(seed_value, _p().db)
+		var legendary: bool = false
+		for type: String in Profile.WELCOME:
+			assert_str(Profile.on_win(p)).is_equal(type)
+			assert_str(p.chests.status(0, 0)).is_equal("ready")
+			var rewards: Dictionary = Profile.open_ready(p, 0, 0)
+			for card: Dictionary in rewards["cards"]:
+				assert_bool(card["new"]).is_true()
+				legendary = legendary or (type == "pack_l" and p.db.cards[card["id"]].rarity == "legendary")
+		assert_bool(legendary).is_true()
+		assert_int(p.collection.cards.size()).is_greater(Profile.STARTER.size() + 12)
+		assert_str(Profile.on_win(p)).is_equal(Profile.CYCLE[0])
+		assert_str(p.chests.status(0, 0)).is_not_equal("ready")
+
+
+## هدیه‌ی آغازِ بازنشده و شمارنده‌اش با ذخیره می‌ماند؛ بازیکن قدیمیِ پرکارت آن را دوباره نمی‌گیرد.
+func test_welcome_survives_the_save_and_skips_old_players() -> void:
+	var p: Profile = _p()
+	Profile.on_win(p)
+	var again: Profile = Profile.from_dict(JSON.parse_string(JSON.stringify(p.to_dict())), p.db)
+	assert_int(again.welcome).is_equal(1)
+	for card: Dictionary in Profile.open_ready(again, 0, 0)["cards"]:
+		assert_bool(card["new"]).is_true()
+	var old: Dictionary = p.to_dict()
+	old.erase("welcome")
+	assert_int(Profile.from_dict(old, p.db).welcome).is_equal(0)
+	for id: String in p.db.cards.keys().slice(0, 25):
+		if not p.collection.owns(id):
+			p.collection.add_card(id, 1)
+	old = p.to_dict()
+	old.erase("welcome")
+	assert_int(Profile.from_dict(old, p.db).welcome).is_equal(Profile.WELCOME.size())
+
+
 func test_drop_cycle_order() -> void:
 	var p: Profile = _p()
+	p.welcome = Profile.WELCOME.size()
 	var got: Array[String] = []
 	for i: int in 12:
 		got.append(Profile.on_win(p))
@@ -30,6 +68,7 @@ func test_drop_cycle_order() -> void:
 
 func test_no_advance_when_full() -> void:
 	var p: Profile = _p()
+	p.welcome = Profile.WELCOME.size()
 	for i: int in 4:
 		Profile.on_win(p)
 	assert_int(p.cycle_pos).is_equal(4)
@@ -88,9 +127,9 @@ func test_no_card_is_maxed_in_six_months_of_buying() -> void:
 		var best: int = 1
 		for i: int in 180 * 3:
 			ChestRoll.open(p, "pack_l", p.rng)
-			if i == 20: # یک هفته: شروع باید تند باشد
+			if i == 20: # یک هفته: کارت زیاد می‌آید ولی ارتقا کم‌کم سخت می‌شود
 				best = _level_all(p)
-				assert_int(best).is_greater_equal(5)
+				assert_int(best).is_between(4, 6)
 		best = _level_all(p)
 		assert_int(best).is_between(8, Collection.MAX_LEVEL - 1)
 
@@ -157,6 +196,7 @@ func test_new_cards_become_owned() -> void:
 
 func test_open_ready() -> void:
 	var p: Profile = _p()
+	p.welcome = Profile.WELCOME.size()
 	Profile.on_win(p)
 	assert_dict(Profile.open_ready(p, 0, 0)).is_empty()
 	p.chests.start_unlock(0, 100)

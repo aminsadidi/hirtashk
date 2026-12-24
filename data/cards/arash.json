@@ -17,8 +17,8 @@
 			"trigger": "on_reveal",
 			"effect": "add_power",
 			"target": "other_cards_mine_this_location",
-			"amount": 3
+			"amount": 4
 		}
 	],
-	"text_fa": "ورود: خودش ۰ می‌شود و هر کارت دیگرت در این سنگر +۳"
+	"text_fa": "ورود: خودش ۰ می‌شود و هر کارت دیگرت در این سنگر +۴"
 }

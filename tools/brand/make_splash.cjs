@@ -1,12 +1,11 @@
 // Draws the launch pictures with headless Chromium: splash_icon.png (Android's own launch screen shows only its middle circle,
-// 2/3 of the width), splash_name.png (the name under it) and boot.png (the engine's launch picture, same medal at the same size).
+// 2/3 of the width) and splash_name.png (the name under it). The engine's own first picture comes from make_launch.cjs.
 // Usage: node tools/brand/make_splash.cjs hero.png logo.png OUT_DIR   (hero.png from key_hero.py, logo.png from make_brand.cjs)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const [hero, logo, out] = process.argv.slice(2);
 const data = (f, t) => `data:image/${t};base64,` + fs.readFileSync(f).toString('base64');
 const HERO = data(hero, 'png'), LOGO = data(logo, logo.endsWith('webp') ? 'webp' : 'png');
-const NIGHT = '#0d0a29'; // = boot_splash/bg_color and splash_screen/background_color
 
 function star(r, n, inner) {
 	const pts = [];
@@ -15,7 +14,7 @@ function star(r, n, inner) {
 }
 
 // 768 wide, centre 0,0; the circle Android cuts has radius 384
-const W = 1010, X = -481, Y = -545;
+const W = 800, X = -400, Y = -455;
 const medal = `<defs>
 <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffc83a"/><stop offset="1" stop-color="#a9560a"/></linearGradient>
 <linearGradient id="rim2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#9a4d08"/></linearGradient>
@@ -31,15 +30,6 @@ ${Array.from({ length: 16 }, (_, i) => `<circle cx="0" cy="-349" r="6.5" transfo
 <circle r="309" fill="url(#foot)"/><path d="M-309 0A309 309 0 0 0 309 0" fill="none" stroke="#3a1503" stroke-width="5"/>`;
 
 const icon = `<svg width="1152" height="1152" viewBox="-576 -576 1152 1152">${medal}</svg>`;
-// the engine fits 1080 to the phone's width; Android's circle is 192dp of about 411dp
-const K = 1080 * 192 / 411 / 768;
-const boot = `<svg width="1080" height="1440" viewBox="-540 -720 1080 1440"><defs>
-<radialGradient id="halo"><stop offset="0" stop-color="#5a3cc8" stop-opacity=".95"/><stop offset=".45" stop-color="#33218a" stop-opacity=".6"/><stop offset="1" stop-color="${NIGHT}" stop-opacity="0"/></radialGradient>
-<radialGradient id="ray" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="520"><stop offset=".25" stop-color="#b9a2ff" stop-opacity=".26"/><stop offset="1" stop-color="#b9a2ff" stop-opacity="0"/></radialGradient></defs>
-<rect x="-540" y="-720" width="1080" height="1440" fill="${NIGHT}"/><circle r="535" fill="url(#halo)"/>
-${Array.from({ length: 20 }, (_, i) => `<path d="M0 0L-42 -520L42 -520Z" transform="rotate(${i * 18})" fill="url(#ray)"/>`).join('')}
-<g transform="scale(${K})">${medal}</g><image href="${LOGO}" x="-330" y="290" width="660"/></svg>`;
-
 (async () => {
 	const browser = await chromium.launch();
 	const shot = async (file, html, w, h, opaque) => {
@@ -52,7 +42,6 @@ ${Array.from({ length: 20 }, (_, i) => `<path d="M0 0L-42 -520L42 -520Z" transfo
 	await Promise.all([
 		shot('splash_icon.png', icon, 1152, 1152),
 		shot('splash_name.png', `<div style="width:800px;height:320px;display:flex;justify-content:center"><img src="${LOGO}" height="320"></div>`, 800, 320),
-		shot('boot.png', boot, 1080, 1440, true),
 	]);
 	await browser.close();
 })();

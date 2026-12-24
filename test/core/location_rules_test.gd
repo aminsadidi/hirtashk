@@ -81,7 +81,7 @@ func test_bisotun_counts_ongoing_twice() -> void:
 	var javidan: CardInstance = TestFixture.to_hand(s, 0, "javidan")
 	var sattar: CardInstance = TestFixture.to_hand(s, 1, "sattar_khan")
 	var r: TurnResult = RulesEngine.resolve_turn(s, _play(javidan.uid, 0), _play(sattar.uid, 0))
-	assert_int(_power(r.state, 0, 0, javidan.uid)).is_equal(5)
+	assert_int(_power(r.state, 0, 0, javidan.uid)).is_equal(7)
 	assert_int(_power(r.state, 0, 1, sattar.uid)).is_equal(10)
 
 

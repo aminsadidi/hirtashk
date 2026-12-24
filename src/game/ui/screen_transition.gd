@@ -3,21 +3,24 @@ extends Node
 ## جابه‌جایی صفحه‌ها، هر کدام با حرکتِ معنی‌دار خودش:
 ## PUSH صفحه‌ی تازه از چپ روی صفحه‌ی قبل می‌لغزد (رفتن به عمق، در چیدمان راست‌به‌چپ)،
 ## POP صفحه‌ی کنونی کنار می‌رود و صفحه‌ی قبلی از زیرش بالا می‌آید (بازگشت)،
-## CLASH دو تیغه‌ی مورب بسته می‌شوند، نشان بازی می‌کوبد و باز می‌شوند (ورود و خروج نبرد)،
+## CLASH نوارهای مورب از صفحه می‌گذرند، هیرتاشک با نام بازی می‌رسد و با موج بعد می‌رود (ورود و خروج نبرد)،
 ## FADE محو سینمایی به تاریکی (مقدمه‌ی داستان).
 ## در PUSH و POP عکس صفحه‌ی قبل جای خودش را می‌گیرد؛ پس مکثِ ساخته شدن صفحه‌ی تازه دیده نمی‌شود.
 ## در «جلوه‌های سبک» صحنه بی‌درنگ عوض می‌شود. درخواست دوم در میانه‌ی گذار گم نمی‌شود و به مقصد تازه می‌رود.
 
 enum Style { PUSH, POP, CLASH, FADE }
 
-const SLASH: Shader = preload("res://assets/shaders/slash_transition.gdshader")
+const SWEEP: Shader = preload("res://assets/shaders/sweep_transition.gdshader")
+## هیرتاشک آماده‌ی نبرد، و هیرتاشکی که از میدان برمی‌گردد.
+const HERO_ENTER: Texture2D = preload("res://assets/brand/clash_enter.webp")
+const HERO_LEAVE: Texture2D = preload("res://assets/brand/clash_leave.webp")
 const LOGO: Texture2D = preload("res://assets/brand/logo.webp")
 const MENU: String = "res://scenes/menu/main_menu.tscn"
 const PUSH_SECONDS: float = 0.36
 const POP_SECONDS: float = 0.32
-const CLOSE_SECONDS: float = 0.24
-const HOLD_SECONDS: float = 0.34
-const OPEN_SECONDS: float = 0.42
+const CLOSE_SECONDS: float = 0.36
+const HOLD_SECONDS: float = 0.5
+const OPEN_SECONDS: float = 0.44
 const FADE_SECONDS: float = 0.35
 const OVER_LAYER: int = 120
 const UNDER_LAYER: int = -100
@@ -26,7 +29,10 @@ const UNDER_ZOOM: float = 0.93
 const UNDER_SHIFT: float = 0.16
 const UNDER_DIM: float = 0.55
 const SHADOW_WIDTH: float = 90.0
-const LOGO_WIDTH: float = 0.74
+const LOGO_WIDTH: float = 0.8
+const HERO_HEIGHT: float = 0.76
+## مسیر حرکت نوارها و قهرمان.
+const HEADING: Vector2 = Vector2(0.62, -1.0)
 
 var target: String = ""
 var style: Style = Style.PUSH
@@ -40,6 +46,11 @@ var _dim: ColorRect
 var _shadow: TextureRect
 var _mat: ShaderMaterial
 var _logo: TextureRect
+var _hero: TextureRect
+var _hero_at: Vector2
+var _logo_at: Vector2
+## صحنه‌هایی که در پس‌زمینه خواستیم؛ هر کدام باید یک بار تحویل گرفته شود.
+var _asked: Array[String] = []
 
 ## گذاری که هنوز به درخت نرسیده یا دارد اجرا می‌شود.
 static var _live: ScreenTransition = null
@@ -138,12 +149,23 @@ func _clear() -> void:
 
 
 func _exit_tree() -> void:
+	if not _asked.is_empty():
+		ArtWarmup._collect_later(get_tree(), _asked) # گذاری که وسط راه رها شد
 	get_tree().root.canvas_transform = Transform2D.IDENTITY
 
 
 func _swap() -> void:
 	swapped = true
-	get_tree().change_scene_to_file(target)
+	var ready_scene: PackedScene = null
+	for path: String in _asked:
+		var got: Resource = ResourceLoader.load_threaded_get(path)
+		if path == target:
+			ready_scene = got as PackedScene
+	_asked.clear()
+	if ready_scene != null:
+		get_tree().change_scene_to_packed(ready_scene)
+	else:
+		get_tree().change_scene_to_file(target)
 
 
 func _screen() -> Vector2:
@@ -248,35 +270,48 @@ func _edge_shadow() -> TextureRect:
 	return r
 
 
-# ───────────────────────── تیغه‌ها ─────────────────────────
+# ───────────────────────── نوارها ─────────────────────────
 
 func _clash() -> void:
+	if not _asked.has(target) and ResourceLoader.load_threaded_request(target) == OK:
+		_asked.append(target) # تا نوارها می‌رسند، صحنه‌ی تازه آماده می‌شود
 	var s: Vector2 = _screen()
 	var sheet: ColorRect = _sheet(Color.WHITE)
 	_mat = ShaderMaterial.new()
-	_mat.shader = SLASH
+	_mat.shader = SWEEP
 	_mat.set_shader_parameter("screen_px", s)
 	sheet.material = _mat
 	_over.add_child(sheet)
-	_logo = TextureRect.new()
-	_logo.layout_direction = Control.LAYOUT_DIRECTION_LTR # وگرنه چیدمان راست‌به‌چپ جایش را آینه می‌کند
-	_logo.texture = LOGO
-	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_logo.size = Vector2(s.x * LOGO_WIDTH, s.x * LOGO_WIDTH * LOGO.get_height() / LOGO.get_width())
-	_logo.position = (s - _logo.size) * 0.5
-	_logo.pivot_offset = _logo.size * 0.5
-	_logo.modulate.a = 0.0
-	_over.add_child(_logo)
-	_set_gap(1.0)
+	var enter: bool = Music.BATTLE_SCENES.any(func(part: String) -> bool: return target.contains(part))
+	_hero = _picture_box(HERO_ENTER if enter else HERO_LEAVE, 0.0, s.y * HERO_HEIGHT)
+	_hero_at = Vector2((s.x - _hero.size.x) * 0.5, s.y * 1.06 - _hero.size.y) # پایین قاب بیرون می‌ماند تا لبه‌ی بریده دیده نشود
+	_logo = _picture_box(LOGO, s.x * LOGO_WIDTH, 0.0)
+	_logo_at = Vector2((s.x - _logo.size.x) * 0.5, s.y * 0.77 - _logo.size.y * 0.5)
+	_logo.position = _logo_at
+	_set_cover(0.0)
 	_tween = create_tween()
-	_tween.tween_method(_set_gap, 1.0, 0.0, CLOSE_SECONDS).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN)
+	_tween.tween_method(_set_cover, 0.0, 1.0, CLOSE_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_tween.tween_callback(_impact)
-	_tween.tween_method(_set_stamp, 0.0, 1.0, HOLD_SECONDS * 0.6)
+	_tween.tween_method(_set_stamp, 0.0, 1.0, HOLD_SECONDS)
 	_tween.tween_callback(_swap)
-	_tween.tween_interval(HOLD_SECONDS * 0.4 + 0.05)
+	_tween.tween_interval(0.05)
 	_tween.tween_method(_set_open, 0.0, 1.0, OPEN_SECONDS)
 	_tween.tween_callback(_finish)
+
+
+## عکسی با پهنا یا بلندی داده‌شده و نسبت خودش.
+func _picture_box(texture: Texture2D, width: float, height: float) -> TextureRect:
+	var ratio: float = float(texture.get_width()) / texture.get_height()
+	var r: TextureRect = TextureRect.new()
+	r.layout_direction = Control.LAYOUT_DIRECTION_LTR # وگرنه چیدمان راست‌به‌چپ جایش را آینه می‌کند
+	r.texture = texture
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.size = Vector2(width, width / ratio) if width > 0.0 else Vector2(height * ratio, height)
+	r.pivot_offset = r.size * 0.5
+	r.modulate.a = 0.0
+	_over.add_child(r)
+	return r
 
 
 func _impact() -> void:
@@ -284,26 +319,43 @@ func _impact() -> void:
 	Haptics.buzz(30)
 
 
-func _set_gap(v: float) -> void:
-	_mat.set_shader_parameter("gap", v)
+## نوارها می‌رسند و قهرمان پشت سرشان از گوشه بالا می‌پرد.
+func _set_cover(v: float) -> void:
+	_mat.set_shader_parameter("t", v)
+	_mat.set_shader_parameter("drift", v * 0.4)
 	_mat.set_shader_parameter("flash", 0.0)
+	var k: float = clampf((v - 0.62) / 0.38, 0.0, 1.0)
+	_place_hero(-0.55 * pow(1.0 - k, 2.0))
+	_hero.modulate.a = clampf(k * 4.0, 0.0, 1.0)
 
 
-## نشان بازی می‌کوبد، برقِ شکاف خاموش می‌شود و دوربین کمی می‌لرزد.
+func _place_hero(along: float) -> void:
+	_hero.position = _hero_at + HEADING * _screen().y * 0.6 * along
+
+
+## نام بازی می‌کوبد، نور پشت قهرمان خاموش می‌شود و دوربین کمی می‌لرزد؛ قهرمان آهسته جلو می‌آید تا قاب یخ نزند.
 func _set_stamp(v: float) -> void:
-	_mat.set_shader_parameter("flash", pow(1.0 - v, 2.0))
-	var pop: float = 1.0 - pow(1.0 - clampf(v / 0.55, 0.0, 1.0), 3.0)
-	_logo.scale = Vector2.ONE * lerpf(1.7, 1.0, pop)
-	_logo.modulate.a = clampf(v * 5.0, 0.0, 1.0)
-	_over.offset = Vector2(sin(v * 40.0), cos(v * 33.0)) * 9.0 * pow(1.0 - v, 2.0)
+	_mat.set_shader_parameter("flash", 0.75 * pow(1.0 - v, 4.0))
+	_mat.set_shader_parameter("drift", 0.4 + v * 0.55)
+	var pop: float = 1.0 - pow(1.0 - clampf(v / 0.4, 0.0, 1.0), 3.0)
+	_logo.scale = Vector2.ONE * lerpf(1.9, 1.0, pop)
+	_logo.modulate.a = clampf(v * 7.0, 0.0, 1.0)
+	_hero.modulate.a = 1.0
+	_hero.scale = Vector2.ONE * (1.0 + 0.05 * v)
+	_place_hero(0.02 * v)
+	_over.offset = Vector2(sin(v * 60.0), cos(v * 47.0)) * 10.0 * pow(1.0 - v, 4.0)
 
 
+## موج دوم همه را با خود می‌برد.
 func _set_open(v: float) -> void:
-	var e: float = 1.0 - pow(1.0 - v, 3.0)
-	_mat.set_shader_parameter("gap", e)
-	_mat.set_shader_parameter("flash", maxf(0.0, 0.7 - v * 3.0))
-	_logo.scale = Vector2.ONE * (1.0 + e * 0.5)
-	_logo.modulate.a = clampf(1.0 - v * 3.2, 0.0, 1.0)
+	_mat.set_shader_parameter("flash", 0.0)
+	_mat.set_shader_parameter("t", 1.0 + v)
+	_mat.set_shader_parameter("drift", 0.95 + v * 0.5)
+	var k: float = clampf(v / 0.5, 0.0, 1.0)
+	_place_hero(0.02 + 0.9 * k * k)
+	_hero.modulate.a = 1.0 - k * k
+	_logo.position = _logo_at + HEADING * _screen().y * 0.5 * k * k
+	_logo.modulate.a = 1.0 - k * k
 
 
 # ───────────────────────── محو ─────────────────────────

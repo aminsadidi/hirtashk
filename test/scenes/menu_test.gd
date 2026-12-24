@@ -15,8 +15,9 @@ func after_test() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_PATH))
 
 
-func test_main_menu_is_the_start_scene() -> void:
-	assert_str(ProjectSettings.get_setting("application/run/main_scene")).is_equal(MAIN_MENU)
+func test_launch_is_the_start_scene_and_opens_the_main_menu() -> void:
+	assert_str(ProjectSettings.get_setting("application/run/main_scene")).is_equal("res://scenes/launch/launch.tscn")
+	assert_str(Launch.HOME).is_equal(MAIN_MENU)
 	assert_bool(ProjectSettings.get_setting("application/config/quit_on_go_back")).is_false()
 
 
@@ -196,10 +197,10 @@ func test_error_reports_toggle_is_off_by_default_and_saves() -> void:
 func test_home_hero_is_highest_level_card() -> void:
 	var db: ContentDb = PlayerData.content()
 	var col: Collection = Collection.new()
-	assert_str(HomeMenu.hero_card(col, db)).is_equal("rostam")
+	assert_str(HomeMenu.hero_card(col, db)).is_empty() # خود هیرتاشک
 	col.add_card("kaveh")
 	col.add_card("arash")
-	assert_str(HomeMenu.hero_card(col, db)).is_equal("rostam") # همه سطح ۱
+	assert_str(HomeMenu.hero_card(col, db)).is_empty() # همه سطح ۱
 	col.cards["kaveh"]["level"] = 4
 	assert_str(HomeMenu.hero_card(col, db)).is_equal("kaveh")
 	col.cards["arash"]["level"] = 7

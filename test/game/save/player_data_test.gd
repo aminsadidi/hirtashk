@@ -93,7 +93,8 @@ func test_win_drops_a_chest_and_loss_does_not() -> void:
 	assert_str(PlayerData.on_match_end(true)).is_equal("pack_s")
 	var d: SaveData = PlayerData.load()
 	assert_str(d.player.chests.slots[0]["type"]).is_equal("pack_s")
-	assert_int(d.player.cycle_pos).is_equal(1)
+	assert_int(d.player.welcome).is_equal(1)
+	assert_int(d.player.cycle_pos).is_equal(0)
 
 
 ## چهار جای بسته پر است: برد بی‌جایزه نمی‌ماند.

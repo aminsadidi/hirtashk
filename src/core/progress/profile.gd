@@ -7,11 +7,18 @@ const STARTER: Array[String] = ["kaveh", "rakhsh", "esfandiyar", "rostam", "pars
 ## کارت و سکه یکی در میان؛ زمان‌ها همان چرخه‌ی قدیم (۷ کوچک، ۴ متوسط، ۱ بزرگ).
 const CYCLE: Array[String] = ["pack_s", "pouch_s", "pack_m", "pouch_s", "pack_s", "pouch_m", "pack_s", "pack_l", "pouch_s", "pack_m", "pack_s", "pouch_m"]
 
+## هدیه‌ی آغاز: بردهای نخست به‌جای چرخه، جایزه‌ی بی‌انتظار با کارت‌های تازه می‌دهند تا دسته چیدن زود شروع شود؛
+## بعد از آن کارت تازه و ارتقا کم‌کم سخت‌تر می‌شود.
+const WELCOME: Array[String] = ["pack_s", "pack_s", "pouch_s", "pack_m", "pouch_s", "pack_l"]
+## ذخیره‌های پیش از هدیه‌ی آغاز: کسی که بیش از این کارت دارد از آن گذشته است.
+const WELCOME_CARDS: int = 18
+
 var db: ContentDb  # داده‌ی بازی؛ ذخیره نمی‌شود
 var collection: Collection = Collection.new()
 var chests: ChestSlots = ChestSlots.new()
 var cycle_pos: int = 0
 var pity: int = 0
+var welcome: int = 0 # چند هدیه‌ی آغاز گرفته
 var rng: Pcg32 = Pcg32.new()
 var gems: int = 0
 ## باز کردن با جم (GemSkip): آخرین روز استفاده و تعداد آن روز.
@@ -37,6 +44,11 @@ static func new_profile(seed_value: int, content: ContentDb) -> Profile:
 
 ## نوع صندوق افتاده یا "" (جا نبود: چرخه جلو نمی‌رود).
 static func on_win(p: Profile) -> String:
+	if p.welcome < WELCOME.size():
+		if not p.chests.add(WELCOME[p.welcome], true):
+			return ""
+		p.welcome += 1
+		return WELCOME[p.welcome - 1]
 	var type: String = CYCLE[p.cycle_pos]
 	if not p.chests.add(type):
 		return ""
@@ -49,13 +61,14 @@ static func open_ready(p: Profile, slot: int, now: int) -> Dictionary:
 	if p.chests.status(slot, now) != "ready":
 		return {}
 	var type: String = p.chests.slots[slot]["type"]
+	var fresh: bool = p.chests.slots[slot].get("fresh", false)
 	p.chests.take(slot)
-	return ChestRoll.open(p, type, p.rng)
+	return ChestRoll.open(p, type, p.rng, fresh)
 
 
 func to_dict() -> Dictionary:
 	return {"collection": collection.to_dict(), "chests": chests.to_dict(), "cycle_pos": cycle_pos,
-		"pity": pity, "rng": rng.to_dict(),
+		"pity": pity, "welcome": welcome, "rng": rng.to_dict(),
 		"gems": gems, "skip_day": skip_day, "skip_count": skip_count, "card_until": card_until, "card_claimed": card_claimed,
 		"skies": skies.duplicate(), "sky": sky}
 
@@ -71,6 +84,7 @@ static func from_dict(d: Dictionary, content: ContentDb) -> Profile:
 	p.chests = ChestSlots.from_dict(d["chests"])
 	p.cycle_pos = posmod(Lenient.int_or(d["cycle_pos"], 0), CYCLE.size())
 	p.pity = maxi(Lenient.int_or(d["pity"], 0), 0)
+	p.welcome = clampi(Lenient.int_or(d.get("welcome"), WELCOME.size() if p.collection.cards.size() > WELCOME_CARDS else 0), 0, WELCOME.size())
 	p.rng = Pcg32.from_dict(d["rng"])
 	p.gems = maxi(Lenient.int_or(d.get("gems"), 0), 0)
 	p.skip_day = maxi(Lenient.int_or(d.get("skip_day"), -1), -1)

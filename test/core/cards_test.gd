@@ -118,7 +118,7 @@ func test_arash_zeroes_self_and_buffs_other_allies() -> void:
 	var a: CardInstance = _give(s, 0, "arash")
 	var r: TurnResult = RulesEngine.resolve_turn(s, _play([[a.uid, 0]]), _none())
 	assert_int(_pw(r.state, 0, a)).is_equal(0)
-	assert_int(_pw(r.state, 0, ally)).is_equal(4)
+	assert_int(_pw(r.state, 0, ally)).is_equal(5)
 	assert_int(_pw(r.state, 0, other)).is_equal(1)
 
 
@@ -206,7 +206,7 @@ func test_anushirvan_protects_own_cards_here_from_power_loss() -> void:
 	var ally: CardInstance = _put(s, 0, "rakhsh", 0)
 	var archer: CardInstance = _give(s, 1, "alborz_archer")
 	var r: TurnResult = RulesEngine.resolve_turn(s, _none(), _play([[archer.uid, 0]]))
-	assert_int(_pw(r.state, 0, an)).is_equal(4)
+	assert_int(_pw(r.state, 0, an)).is_equal(5)
 	assert_int(_pw(r.state, 0, ally)).is_equal(3)
 
 

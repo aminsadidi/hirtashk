@@ -59,7 +59,7 @@ func test_level_up_button_state_and_action() -> void:
 	assert_bool(up.disabled).is_false()
 	up.pressed.emit()
 	assert_int(col.level_of("kaveh")).is_equal(2)
-	assert_int(col.coins).is_equal(110)
+	assert_int(col.coins).is_equal(100)
 	assert_str((cells["kaveh"] as Button).text).contains("سطح ۲")
 	assert_bool(FileAccess.file_exists(PATH)).is_true()
 

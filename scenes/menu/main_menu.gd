@@ -26,7 +26,8 @@ const CARD_THEME: Theme = preload("res://assets/theme/board_theme.tres")
 enum Page { CARDS, HOME, SHOP }
 
 ## کارت ویترین وسط خانه؛ بزرگ، شناور و آرام چرخان.
-const HERO_ID: String = "rostam"
+## تا کارتی ارتقا نگرفته، خود هیرتاشک میزبان خانه است.
+const HOST: Texture2D = preload("res://assets/brand/home_hirtashk.webp")
 const HERO_SCALE: float = 2.5
 const HERO_SCALE_MAX: float = 3.2
 ## فضای آزاد بالا و پایین کارت قهرمان در ویترین.
@@ -156,6 +157,7 @@ var _chest_coins: Label
 var _chest_cards: HFlowContainer
 var _chest_hint: Label
 var _chest_close: Button
+var _chest_deck: Button
 var _chest_tween: Tween
 var _chest_busy: bool = false
 var _pack_opening: PackOpening
@@ -195,7 +197,6 @@ func _ready() -> void:
 		settings.save_to(settings_path)
 		_open.call_deferred(PROLOGUE_SCENE)
 		return
-	LaunchCurtain.open_once(get_tree())
 	CloudSave.watch(self, save_path)
 	ReportSender.watch(self, settings_path)
 	FriendWatch.watch(self, account_path, _on_friend_news)
@@ -825,6 +826,13 @@ func _build_chest_popup() -> void:
 	_chest_close.custom_minimum_size = Vector2(0, 92)
 	_chest_close.pressed.connect(_close_chest)
 	UiMotion.add_press_bounce(_chest_close)
+	_chest_deck = Button.new()
+	_chest_deck.name = "RewardDeck"
+	_chest_deck.text = "CHESTS_BUILD_DECK"
+	_chest_deck.custom_minimum_size = Vector2(0, 84)
+	_chest_deck.pressed.connect(_build_deck_with_rewards)
+	UiMotion.add_press_bounce(_chest_deck)
+	box.add_child(_chest_deck)
 	box.add_child(_chest_close)
 	_pack_opening = PackOpening.new()
 	_chest_popup.add_child(_pack_opening)
@@ -1336,9 +1344,9 @@ func _refresh_chests() -> void:
 		UiMotion.nudge(button, ready)
 
 
-## پرسطح‌ترین کارت بازیکن (برابری: کارت پرقدرت‌تر، بعد شناسه)؛ بی‌کارت یا همه سطح ۱: رستم.
+## پرسطح‌ترین کارت بازیکن (برابری: کارت پرقدرت‌تر، بعد شناسه)؛ بی‌کارت یا همه سطح ۱: خالی، یعنی خود هیرتاشک.
 static func hero_card(collection: Collection, db: ContentDb) -> String:
-	var best: String = HERO_ID
+	var best: String = ""
 	var best_level: int = 1
 	var ids: Array = collection.cards.keys()
 	ids.sort()
@@ -1348,7 +1356,7 @@ static func hero_card(collection: Collection, db: ContentDb) -> String:
 			continue
 		var lv: int = collection.level_of(id)
 		var best_def: CardDef = db.cards.get(best) as CardDef
-		if lv > best_level or (lv == best_level and lv > 1 and best_def != null and def.power > best_def.power):
+		if lv > best_level or (lv == best_level and best_def != null and def.power > best_def.power):
 			best = id
 			best_level = lv
 	return best
@@ -1362,6 +1370,7 @@ func _show_hero() -> void:
 	var def: CardDef = db.cards.get(hero_id) as CardDef
 	if def == null:
 		_hero.hide()
+		_show_host()
 		return
 	_hero.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": maxi(1, collection.level_of(hero_id))}
 	_hero.show_info()
@@ -1383,6 +1392,37 @@ func _show_hero() -> void:
 	var sway: Tween = _hero.create_tween().set_loops()
 	sway.tween_property(_hero, "idle_tilt", Vector2(0.6, -0.3), FLOAT_SECONDS * 1.5).set_trans(Tween.TRANS_SINE)
 	sway.tween_property(_hero, "idle_tilt", Vector2(-0.6, 0.3), FLOAT_SECONDS * 1.5).set_trans(Tween.TRANS_SINE)
+
+
+## هیرتاشک با هاله‌ی پشتش، که آرام نفس می‌کشد.
+func _show_host() -> void:
+	var host: TextureRect = TextureRect.new()
+	host.name = "Host"
+	host.texture = HOST
+	var halo: TextureRect = TextureRect.new()
+	halo.texture = _halo_texture()
+	for r: TextureRect in [halo, host]:
+		r.layout_direction = Control.LAYOUT_DIRECTION_LTR
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_showcase.add_child(halo)
+	_showcase.add_child(host)
+	_showcase.move_child(host, 0)
+	_showcase.move_child(halo, 0)
+	var place: Callable = func() -> void:
+		var s: Vector2 = _showcase.size
+		halo.size = Vector2.ONE * maxf(s.y * 1.25, 400.0)
+		halo.position = (s - halo.size) * 0.5
+		host.size = s
+		host.pivot_offset = Vector2(s.x * 0.5, s.y)
+	_showcase.resized.connect(place)
+	place.call()
+	if SettingsStore.light():
+		return
+	var breath: Tween = host.create_tween().set_loops()
+	breath.tween_property(host, "scale", Vector2(1.006, 1.018), FLOAT_SECONDS).set_trans(Tween.TRANS_SINE)
+	breath.tween_property(host, "scale", Vector2.ONE, FLOAT_SECONDS).set_trans(Tween.TRANS_SINE)
 
 
 func _place_hero(halo: Control) -> void:
@@ -1568,6 +1608,7 @@ func _show_chest_popup() -> void:
 		child.queue_free()
 	_chest_coins.text = " "
 	_chest_close.visible = false
+	_chest_deck.visible = false
 	_chest_hint.visible = true
 	_chest_popup.show()
 	_chest_busy = true
@@ -1693,6 +1734,7 @@ func _finish_reveal() -> void:
 	for holder: Node in _chest_cards.get_children():
 		_reveal_holder(holder as Control, false)
 	_chest_close.visible = true
+	_chest_deck.visible = brought_new_card(last_rewards)
 	_chest_hint.visible = false
 
 
@@ -1728,6 +1770,18 @@ func _on_chest_dim() -> void:
 		skip_reveal()
 	else:
 		_close_chest()
+
+
+static func brought_new_card(rewards: Dictionary) -> bool:
+	return (rewards.get("cards", []) as Array).any(func(c: Dictionary) -> bool: return c.get("new", false))
+
+
+## کارت تازه آمده: یک‌راست به چیدن دسته.
+func _build_deck_with_rewards() -> void:
+	_close_chest()
+	go_to_page(Page.CARDS)
+	if is_instance_valid(_cards):
+		_cards.call("open_deck")
 
 
 func _close_chest() -> void:
