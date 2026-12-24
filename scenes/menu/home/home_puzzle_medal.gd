@@ -5,6 +5,7 @@ extends Button
 const MEDAL: float = 116.0
 const SIZE: Vector2 = Vector2(136.0, 156.0)
 
+var _medal: CommanderMedallion
 var _caption: Label
 var _news: Control
 
@@ -14,10 +15,9 @@ func _init() -> void:
 	layout_direction = Control.LAYOUT_DIRECTION_LTR
 	HomeUi.make_bare(self)
 	size = SIZE
-	var medal: CommanderMedallion = CommanderMedallion.make(MEDAL)
-	medal.set_portrait(load("res://assets/art/prologue/simorgh_face.webp"))
-	add_child(medal)
-	medal.position = Vector2((SIZE.x - MEDAL) * 0.5, 0.0)
+	_medal = CommanderMedallion.make(MEDAL)
+	_medal.set_portrait(load("res://assets/art/prologue/simorgh_face.webp"))
+	add_child(_medal)
 	_caption = HomeUi.label("", 24, HomeUi.CREAM)
 	_caption.name = "PuzzleLabel"
 	_caption.add_theme_font_override("font", HomeUi.TITLE_FONT)
@@ -29,6 +29,10 @@ func _init() -> void:
 	_caption.size = Vector2(SIZE.x, SIZE.y - MEDAL)
 	_news = HomeUi.dot(self)
 	UiMotion.add_press_bounce(self)
+
+
+func _ready() -> void:
+	_medal.position = Vector2((SIZE.x - MEDAL) * 0.5, 0.0) # پیش از ورود به صفحه، راست‌به‌چپ آینه‌اش می‌کند
 
 
 func show_solved(solved: bool) -> void:
