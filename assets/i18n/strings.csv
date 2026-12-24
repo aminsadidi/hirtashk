@@ -369,6 +369,11 @@ ACCOUNT_RESTORE_CONFIRM_FMT,ذخیره‌ی فعلی این دستگاه با پ
 ACCOUNT_RESTORE_DONE,پشتیبان بازیابی شد
 ACCOUNT_ERR_RESTORE_BAD,پشتیبان معتبر نیست و بازیابی نشد
 ACCOUNT_ERR_RESTORE_WRITE,نوشتن ذخیره ممکن نشد
+ACCOUNT_DELETE,حذف حساب و اطلاعاتم از سرور
+ACCOUNT_DELETE_CONFIRM,حسابت از سرور پاک شود؟ نام، امتیاز، دوستان و ذخیره‌ی ابری‌ات برای همیشه پاک می‌شوند. پیشرفتِ همین گوشی می‌ماند.
+ACCOUNT_DELETE_CONFIRM_LAST,این کار برگشت ندارد و کد و رمز حساب هم دیگر کار نمی‌کنند. مطمئنی؟
+ACCOUNT_DELETED,حساب و اطلاعاتت از سرور پاک شد
+ACCOUNT_ERR_IN_MATCH,اول نبردت را تمام کن
 ACCOUNT_YES,بله، ادامه
 ACCOUNT_NO,نه، لغو
 ACCOUNT_LEADERBOARD_BUTTON,لیگ و جدول هفته

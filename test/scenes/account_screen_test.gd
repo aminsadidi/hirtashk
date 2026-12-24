@@ -506,3 +506,26 @@ func test_account_offer_comes_after_wins_and_not_every_day() -> void:
 	assert_bool(AccountOffer.due(settings, account, data, 103)).is_true()
 	account.profile = {"account": true}
 	assert_bool(AccountOffer.due(settings, account, data, 103)).is_false()
+
+
+func test_delete_account_asks_twice_and_keeps_the_progress_of_this_phone() -> void:
+	OnlineHelper.set_account({"pid": "abc123def456", "secret": "s", "prev_pid": "old", "prev_secret": "older", "auto_backup": true, "backup_at": 5})
+	_open()
+	var before: String = CloudSave.blob(SAVE)
+	assert_bool(_button("DeleteButton").visible).is_false()
+	_button("MoreButton").pressed.emit()
+	assert_bool(_button("DeleteButton").visible).is_true()
+	_button("DeleteButton").pressed.emit()
+	_confirm_yes()
+	await await_idle_frame()
+	assert_dict(_fake.last("delete_account")).is_empty()
+	_confirm_yes()
+	assert_str(_fake.last("delete_account")["t"]).is_equal("delete_account")
+	_recv('{"t":"account_deleted"}')
+	assert_str(_status()).is_equal(tr("ACCOUNT_DELETED"))
+	assert_bool(_button("SignupButton").disabled).is_true()
+	assert_str(_label("NameLabel").text).is_equal(tr("ACCOUNT_NO_PROFILE"))
+	var left: AccountStore = AccountStore.load_from(OnlineHelper.ACCOUNT_PATH)
+	assert_bool(left.has_credentials() or left.auto_backup or left.backup_at > 0).is_false()
+	assert_str(left.prev_pid + left.prev_secret).is_empty()
+	assert_str(CloudSave.blob(SAVE)).is_equal(before)
