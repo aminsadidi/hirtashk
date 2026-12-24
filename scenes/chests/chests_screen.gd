@@ -87,7 +87,7 @@ func _warm_card_shader() -> void:
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.modulate.a = 0.02
 	add_child(card)
-	card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def}
+	card.card_info = BoardCard.face_of(def)
 	card.show_info()
 	card.can_be_interacted_with = false
 	get_tree().create_timer(0.5).timeout.connect(card.queue_free)
@@ -141,12 +141,6 @@ static func _bar_style(color: Color) -> StyleBoxFlat:
 	return st
 
 
-## مثل «۰۲:۳۴:۱۰» با رقم فارسی.
-static func format_time(seconds: int) -> String:
-	@warning_ignore("integer_division")
-	return Fa.digits("%02d:%02d:%02d" % [seconds / 3600, seconds / 60 % 60, seconds % 60])
-
-
 func _refresh() -> void:
 	var t: int = _now()
 	var chests: ChestSlots = save.player.chests
@@ -188,7 +182,7 @@ func _refresh_row(i: int, chests: ChestSlots, t: int, busy: bool) -> void:
 			button.text = tr("CHESTS_START_OPEN")
 			button.disabled = busy
 		"unlocking":
-			state_label.text = tr("CHESTS_OPENING_FMT") % format_time(chests.seconds_left(i, t))
+			state_label.text = tr("CHESTS_OPENING_FMT") % Fa.clock(chests.seconds_left(i, t))
 			button.text = tr("SKIP_SHORT")
 			button.disabled = false
 		_:
@@ -219,14 +213,14 @@ func _on_slot(i: int) -> void:
 			chests.start_unlock(i, t)
 			Sfx.play("select")
 			# «بازگشایی» فقط شمارش معکوس را شروع می‌کند؛ بدون این پیام فقط صدای دکمه شنیده می‌شد و بازیکن فکر می‌کرد صندوق خراب است
-			Juice.toast(self, tr("CHESTS_OPENING_FMT") % format_time(chests.seconds_left(i, t)), RewardArt.color_of(chests.slots[i]["type"]))
+			Juice.toast(self, tr("CHESTS_OPENING_FMT") % Fa.clock(chests.seconds_left(i, t)), RewardArt.color_of(chests.slots[i]["type"]))
 		"ready":
 			_opened_type = chests.slots[i]["type"]
 			last_rewards = Profile.open_ready(save.player, i, t)
 			PlayerData.save(save, save_path) # پیش از ساختن انیمیشن، تا وقفه‌ی نوشتن فایل از زمان آن کم نکند
 			_refresh()
 			if _opened_type.begins_with("pack"): # بسته را خود بازیکن پاره می‌کند
-				_opening.open(_opened_type, reveal_order(last_rewards["cards"], _db), _db)
+				_opening.open(_opened_type, RewardPopup.reveal_order(last_rewards["cards"], _db), _db)
 			else:
 				_show_rewards()
 			return
@@ -331,17 +325,6 @@ func _charge_beat(i: int) -> void:
 	Haptics.buzz(8 + 7 * i)
 
 
-## ترتیب رو شدن: از معمولی به افسانه‌ای، تا بهترین کارت آخر بیاید (هم‌رده‌ها به ترتیب جایزه).
-static func reveal_order(cards: Array, db: ContentDb) -> Array:
-	var order: Array = []
-	for rank: int in RARITY_ORDER.size():
-		for c: Dictionary in cards:
-			var rarity: String = (db.cards[c["id"]] as CardDef).rarity
-			if RARITY_ORDER.find(rarity) == rank or (rank == 0 and RARITY_ORDER.find(rarity) < 0):
-				order.append(c)
-	return order
-
-
 ## جمع‌بندی کارت‌ها: همه رو، با ×تعداد و «جدید!» (یکی‌یکی بیرون آمدنشان کار PackOpening است).
 func _show_reward_cards() -> void:
 	for child: Node in _reward_cards.get_children():
@@ -350,7 +333,7 @@ func _show_reward_cards() -> void:
 	var cards: Array = last_rewards["cards"]
 	_reward_cards.visible = not cards.is_empty()
 	_card_scale = minf(REWARD_CARD_SCALE, (REWARD_ROW - 14.0 * (cards.size() - 1)) / (100.0 * maxi(cards.size(), 1)))
-	for c: Dictionary in reveal_order(cards, _db):
+	for c: Dictionary in RewardPopup.reveal_order(cards, _db):
 		var def: CardDef = _db.cards[c["id"]]
 		var holder: Control = Control.new()
 		holder.custom_minimum_size = Vector2(100, 140) * _card_scale
@@ -359,7 +342,7 @@ func _show_reward_cards() -> void:
 		var card: BoardCard = BOARD_CARD.instantiate()
 		card.theme = CARD_THEME
 		holder.add_child(card)
-		card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def}
+		card.card_info = BoardCard.face_of(def)
 		card.show_info()
 		card.can_be_interacted_with = false
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE

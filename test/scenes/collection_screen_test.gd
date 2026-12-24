@@ -33,8 +33,8 @@ func test_grid_has_39_cells_with_owned_and_unowned_looks() -> void:
 	assert_bool(owned.disabled).is_false()
 	var unowned: Button = cells["simorgh"]
 	assert_str(unowned.text).is_equal("قفل‌شده")
-	assert_bool((runner.scene().get("cell_locks")["simorgh"] as Control).visible).is_true()
-	assert_bool((runner.scene().get("cell_cards")["simorgh"] as BoardCard).show_front).is_true() # چهره‌ی کارت دیده می‌شود
+	assert_bool((runner.scene().get("cells")["simorgh"] as CardCell).lock.visible).is_true()
+	assert_bool((runner.scene().get("cells")["simorgh"] as CardCell).face.show_front).is_true() # چهره‌ی کارت دیده می‌شود
 
 
 func test_era_filter_hides_other_eras() -> void:
@@ -151,10 +151,9 @@ func test_age_label_in_header() -> void:
 
 func test_cell_bar_shows_copies_and_card_follows_level() -> void:
 	var runner: GdUnitSceneRunner = _screen()
-	var bars: Dictionary = runner.scene().get("cell_bars")
-	var cards: Dictionary = runner.scene().get("cell_cards")
-	assert_bool((bars["simorgh"] as ProgressBar).visible).is_false()
-	var bar: ProgressBar = bars["kaveh"]
+	var cells: Dictionary = runner.scene().get("cells")
+	assert_bool((cells["simorgh"] as CardCell).bar.visible).is_false()
+	var bar: ProgressBar = (cells["kaveh"] as CardCell).bar
 	assert_bool(bar.visible).is_true()
 	assert_float(bar.value).is_equal(0.0)
 	assert_float(bar.max_value).is_equal(1.0)
@@ -164,7 +163,7 @@ func test_cell_bar_shows_copies_and_card_follows_level() -> void:
 	assert_float(bar.value).is_equal(1.0)
 	col.level_up("kaveh")
 	runner.scene().call("_refresh")
-	assert_int(int((cards["kaveh"] as BoardCard).card_info["level"])).is_equal(2)
+	assert_int(int((cells["kaveh"] as CardCell).face.card_info["level"])).is_equal(2)
 
 
 func test_ready_cell_says_upgrade_in_gold_without_tinting_card() -> void:
@@ -213,7 +212,7 @@ func test_detail_shows_tier_path_with_unreached_tiers_dimmed() -> void:
 	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
 	col.cards["kaveh"]["level"] = 5
 	runner.scene().call("_open_detail", "kaveh")
-	var cards: Array = runner.scene().get("_tier_cards")
+	var cards: Array = (runner.scene().get("_detail") as CardDetail).tier_cards
 	assert_int(cards.size()).is_equal(4)
 	var levels: Array = cards.map(func(c: BoardCard) -> int: return int(c.card_info["level"]))
 	assert_array(levels).is_equal([1, 4, 7, 10])
@@ -224,7 +223,7 @@ func test_detail_shows_tier_path_with_unreached_tiers_dimmed() -> void:
 func test_empty_copies_bar_has_a_visible_edge() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	runner.scene().call("_open_detail", "kaveh")
-	var bar: ProgressBar = runner.scene().get("_copies_bar")
+	var bar: ProgressBar = (runner.scene().get("_detail") as CardDetail).copies_bar
 	var back: StyleBoxFlat = bar.get_theme_stylebox("background")
 	assert_int(back.border_width_top).is_greater(0)
 	assert_float(back.border_color.a).is_greater(0.3)

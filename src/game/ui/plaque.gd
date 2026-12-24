@@ -35,6 +35,7 @@ const LOOKS: Dictionary = {
 }
 
 var kind: Kind = Kind.LAPIS
+var _painted: bool = false
 
 var _extra: Dictionary = {}
 
@@ -66,6 +67,9 @@ static func make(look: Kind, extra: Dictionary = {}) -> Plaque:
 
 
 func set_kind(look: Kind) -> void:
+	if _painted and look == kind: # خانه هر ثانیه تازه می‌شود؛ رنگ همان است
+		return
+	_painted = true
 	kind = look
 	var values: Dictionary = DEFAULTS.duplicate()
 	values.merge(LOOKS[look], true)

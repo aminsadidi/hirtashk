@@ -40,6 +40,14 @@ func _ready() -> void:
 	gui_input.connect(_on_card_input)
 
 
+## آنچه show_info برای نشان دادن یک کارت از بازی بیرون از نبرد می‌خواهد.
+static func face_of(def: CardDef, level: int = 1) -> Dictionary:
+	return {
+		"id": def.id, "name_fa": def.name_fa, "text_fa": def.text_fa, "rarity": def.rarity,
+		"cost": def.cost, "power": def.power, "level": level, "def": def,
+	}
+
+
 ## متن‌ها را از card_info پر می‌کند (ارقام فارسی).
 func show_info() -> void:
 	if card_info.get("hidden", false):

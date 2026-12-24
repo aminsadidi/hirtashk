@@ -101,7 +101,7 @@ func _card(def: CardDef, level: int) -> BoardCard:
 	var card: BoardCard = BOARD_CARD.instantiate()
 	card.theme = CARD_THEME
 	card.layout_direction = Control.LAYOUT_DIRECTION_LTR
-	card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": level}
+	card.card_info = BoardCard.face_of(def, level)
 	card.can_be_interacted_with = false
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.size = CARD_SIZE

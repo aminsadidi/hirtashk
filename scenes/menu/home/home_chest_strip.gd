@@ -64,7 +64,7 @@ func refresh(chests: ChestSlots, t: int) -> void:
 				state.add_theme_color_override("font_color", Color.WHITE)
 			"unlocking":
 				caption.text = RewardArt.title(type)
-				state.text = format_time(chests.seconds_left(i, t))
+				state.text = Fa.clock(chests.seconds_left(i, t))
 				caption.add_theme_color_override("font_color", RewardArt.color_of(type))
 				state.add_theme_color_override("font_color", HomeUi.TEAL)
 			_:
@@ -75,9 +75,3 @@ func refresh(chests: ChestSlots, t: int) -> void:
 		var ready: bool = status == "ready"
 		(tile["plaque"] as Plaque).set_kind(Plaque.Kind.READY if ready else (Plaque.Kind.TRAY if status == "empty" else Plaque.Kind.LAPIS))
 		UiMotion.nudge(button, ready)
-
-
-## زمان مثل «۰۲:۳۴:۱۰».
-static func format_time(seconds: int) -> String:
-	@warning_ignore("integer_division")
-	return Fa.digits("%02d:%02d:%02d" % [seconds / 3600, seconds / 60 % 60, seconds % 60])

@@ -58,7 +58,7 @@ func show_def(def: CardDef, level: int = 1) -> void:
 	_power_label.text = tr("CARD_POWER_FMT") % Fa.digits(def.power)
 	AbilityTag.show(AbilityTag.make_before(_text_label), _text_label, def.text_fa)
 	_panel.add_theme_stylebox_override("panel", CardLook.framed(_panel.get_theme_stylebox("panel"), def.rarity))
-	_card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": level}
+	_card.card_info = BoardCard.face_of(def, level)
 	_card.show_info()
 	_card.can_be_interacted_with = false
 	_card.size = Vector2(100, 140)

@@ -56,12 +56,6 @@ func _ensure_today() -> void:
 	PlayerData.save(save, save_path)
 
 
-## مثل «۰۵:۱۲:۳۰» با رقم فارسی.
-static func format_time(seconds: int) -> String:
-	@warning_ignore("integer_division")
-	return Fa.digits("%02d:%02d:%02d" % [seconds / 3600, seconds / 60 % 60, seconds % 60])
-
-
 ## نوار «قصه‌های شب» بالای فهرست: چند مأموریت تا شب بعد مانده، یا شبی که آماده‌ی خواندن است.
 func _build_tales() -> void:
 	var pair: HBoxContainer = HBoxContainer.new()
@@ -166,7 +160,7 @@ func _refresh() -> void:
 	var t: int = _now()
 	if int(save.missions.get("day", -1)) < Missions.day_of(t):  # نیمه‌شب گذشته
 		_ensure_today()
-	_timer_label.text = tr("MISSIONS_REFRESH_FMT") % format_time(Missions.seconds_left(t))
+	_timer_label.text = tr("MISSIONS_REFRESH_FMT") % Fa.clock(Missions.seconds_left(t))
 	_refresh_tales()
 	for i: int in Missions.COUNT:
 		_refresh_row(i)

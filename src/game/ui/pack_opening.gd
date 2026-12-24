@@ -387,7 +387,7 @@ func _make_card(info: Dictionary) -> Control:
 	card.name = "RewardCard"
 	card.theme = CARD_THEME
 	holder.add_child(card)
-	card.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def}
+	card.card_info = BoardCard.face_of(def)
 	card.show_info()
 	card.can_be_interacted_with = false
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE

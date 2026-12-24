@@ -56,7 +56,7 @@ func _show_hero(def: CardDef, level: int) -> void:
 	_hero.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	_hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_hero)
-	_hero.card_info = {"id": def.id, "name_fa": def.name_fa, "cost": def.cost, "power": def.power, "text_fa": def.text_fa, "rarity": def.rarity, "def": def, "level": level}
+	_hero.card_info = BoardCard.face_of(def, level)
 	_hero.show_info()
 	_hero.can_be_interacted_with = false
 	_hero.scale = Vector2.ONE * HERO_SCALE

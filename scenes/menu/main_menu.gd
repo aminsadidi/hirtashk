@@ -57,7 +57,7 @@ var _light_offer: LightOffer
 var _host: Control
 var _pages_root: Control
 var _page_roots: Array[Control] = []
-var _page_dirty: Array[bool] = [false, false, false]
+var _shop_dirty: bool = false
 var _cards: Control # صفحه‌ی کارت‌های جاسازی‌شده
 var _book_button: Button
 var _top_bar: HomeTopBar
@@ -107,7 +107,8 @@ func _ready() -> void:
 	timer.autostart = true
 	timer.timeout.connect(_tick)
 	add_child(timer)
-	get_tree().create_timer(PRELOAD_SECONDS).timeout.connect(_preload_pages)
+	# زیر پرده‌ی آغاز همان لحظه؛ وگرنه کمی بعد تا ورود به خانه روان باشد
+	get_tree().create_timer(0.0 if LaunchScreen.covering else PRELOAD_SECONDS).timeout.connect(_preload_pages)
 	if _first_start(settings):
 		settings.tutorial_offered = true
 		settings.save_to(settings_path)
@@ -451,6 +452,11 @@ func _end_swipe(dx: float) -> void:
 	go_to_page(target as Page)
 
 
+## کارت‌ها و فروشگاه ساخته شده‌اند؟ پرده‌ی آغاز کمی برایش صبر می‌کند.
+func is_warm() -> bool:
+	return _page_roots[Page.CARDS].get_child_count() > 0
+
+
 ## صفحه‌ی فروشگاه و کارت‌ها کمی بعد از شروع، آرام ساخته می‌شوند تا کشیدن روان باشد.
 func _preload_pages() -> void:
 	if not is_inside_tree():
@@ -466,11 +472,11 @@ func _ensure_page(which: Page) -> void:
 	if which == Page.HOME:
 		return
 	var root: Control = _page_roots[which]
-	if _page_dirty[which]:
+	if which == Page.SHOP and _shop_dirty:
 		for child: Node in root.get_children():
 			root.remove_child(child)
 			child.queue_free()
-		_page_dirty[which] = false
+		_shop_dirty = false
 	if root.get_child_count() > 0:
 		return
 	if which == Page.SHOP:
@@ -554,13 +560,14 @@ func page_content(which: Page) -> Control:
 	return root.get_child(0) as Control if root.get_child_count() > 0 else null
 
 
-## صفحه‌ی فروشگاه/کارت‌ها وقتی پیشرفت از بیرون عوض شده (صندوق باز شد، مأموریت گرفته شد) با داده‌ی تازه دوباره ساخته می‌شود.
+## پیشرفت از بیرون عوض شده (صندوق باز شد، مأموریت گرفته شد): فروشگاه با داده‌ی تازه از نو ساخته می‌شود؛
+## صفحه‌ی کارت‌ها سنگین است و خودش تازه می‌شود (reload، هر بار که باز شود).
 func _invalidate_pages() -> void:
-	for which: Page in [Page.SHOP, Page.CARDS]:
-		if _page_roots[which].get_child_count() > 0:
-			_page_dirty[which] = true
-	if page != Page.HOME:
+	_shop_dirty = _page_roots[Page.SHOP].get_child_count() > 0
+	if page == Page.SHOP:
 		_ensure_page(page)
+	elif page == Page.CARDS and is_instance_valid(_cards):
+		_cards.call("reload")
 
 
 # ───────────────────────── نمایش و تازه‌سازی ─────────────────────────

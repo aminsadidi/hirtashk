@@ -15,3 +15,9 @@ static func digits(value: Variant) -> String:
 		else:
 			result += ch
 	return result
+
+
+## زمان مثل «۰۲:۳۴:۱۰».
+static func clock(seconds: int) -> String:
+	@warning_ignore("integer_division")
+	return digits("%02d:%02d:%02d" % [seconds / 3600, seconds / 60 % 60, seconds % 60])
