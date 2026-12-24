@@ -24,7 +24,13 @@ class Phone:
 	def drag(self, a, b, ms=450): self.sh("input", "swipe", *map(str, (*a, *b, ms)))
 	def back(self): self.sh("input", "keyevent", "KEYCODE_BACK")
 	def yes(self): self.sh("input", "keyevent", "KEYCODE_ENTER")
-	def alive(self): return self.sh("pidof", PKG).strip()
+	def alive(self):
+		for _ in range(3):  # a very slow phone sometimes answers with nothing
+			pid = self.sh("pidof", PKG).strip()
+			if pid:
+				return pid
+			time.sleep(0.7)
+		return ""
 	def stop(self): self.sh("am", "force-stop", PKG)
 	def crashed(self): return PKG in self.sh("logcat", "-b", "crash", "-d")
 
@@ -283,6 +289,7 @@ class Game:
 			self.press("Mode" + mode)
 			if self.until(lambda s: title in (self.find(s, "BattleButton") or {"text": ""})["text"], 4):
 				break
+			self.home()  # the touch landed on something else
 		self.press("BattleButton")
 
 
