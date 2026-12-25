@@ -30,6 +30,7 @@ adb shell wm size "${SIZE:-1080x2400}"
 adb shell wm density "${DENSITY:-420}"
 adb shell settings put global window_animation_scale 0
 adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell settings put global hide_error_dialogs 1 # "System UI isn't responding" of a slow emulator covers the game
 adb root > /dev/null; sleep 4; adb wait-for-device # restarts adbd, so before logcat
 adb logcat -G 16M; adb logcat -c; command adb logcat -v time > "$out/logcat.txt" &
 

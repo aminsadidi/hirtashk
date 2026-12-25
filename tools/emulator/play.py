@@ -653,7 +653,42 @@ def monkey(g):
 	g.check(start_mb == 0 or now_mb < start_mb + 350, f"memory does not keep growing ({start_mb} -> {now_mb} MB)")
 
 
-SCENARIOS = {f.__name__: f for f in (first_steps, pages, offline, online, interrupted, days, monkey)}
+def bounce(g):
+	"""Out of the game and back at once, many times: Android may take the drawing surface away and never give it back."""
+	g.start()
+	g.skip_intro()
+	recents, home = "input keyevent 187", "input keyevent 3"
+	back = f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1"
+	ways = [f"{a}; sleep {gap}; {b}" for gap in (0, 0.2, 0.5, 0.9) for a, b in ((recents, recents), (home, back))]
+	ways += ["input keyevent 187 187", "input keyevent 26 224 82"]
+	frozen, times = [], int(os.environ.get("BOUNCES", "40"))
+	for i in range(times):
+		way = ways[i % len(ways)]
+		g.p.sh(way)
+		time.sleep(3 * SLOW)
+		if not g.p.front():
+			g.p.start()
+			time.sleep(2 * SLOW)
+		n = g.state()["n"]
+		if g.until(lambda s: s["n"] > n + 3, 12):
+			continue
+		if not g.p.front():
+			g.say(f"{i}: something else is in front")
+			continue
+		frozen.append(way)
+		g.say(f"{i}: FROZEN after: {way}")
+		g.shot(f"frozen_{i}")
+		with open(os.path.join(g.out, f"frozen_{i}.txt"), "w", encoding="utf8") as f:
+			f.write(g.p.sh("debuggerd", "-j", g.p.alive()) + g.p.sh("dumpsys", "SurfaceFlinger", "--list"))
+		g.p.sh("input", "keyevent", "3")
+		time.sleep(4)
+		g.p.start()
+		if not g.until(lambda s: s["n"] > n + 3, 15):
+			g.restart()
+	g.check(not frozen, f"the picture never freezes ({len(frozen)} of {times} times out and back)")
+
+
+SCENARIOS = {f.__name__: f for f in (first_steps, pages, offline, online, interrupted, bounce, days, monkey)}
 
 
 def main():
