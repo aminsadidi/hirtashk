@@ -79,13 +79,18 @@ func _add_coach_portrait() -> void:
 
 
 func _attach_first_frame() -> void:
+	if not is_inside_tree(): # همان لحظه صفحه عوض شد
+		return
 	get_tree().process_frame.connect(_attach_board, CONNECT_ONE_SHOT)
 
 
 func _attach_board() -> void:
+	if not is_inside_tree():
+		return
 	board.attach(session)
 	await get_tree().create_timer(POINTER_DELAY).timeout
-	_point()
+	if is_inside_tree():
+		_point()
 
 
 func _process(_delta: float) -> void:

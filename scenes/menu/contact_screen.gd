@@ -25,7 +25,7 @@ var _feedback_button: Button
 func _ready() -> void:
 	_email_value.text = SupportInfo.display(SupportInfo.EMAIL)
 	_phone_value.text = SupportInfo.display(SupportInfo.PHONE)
-	_about_button.pressed.connect(func() -> void: ScreenTransition.go(get_tree(), ABOUT_SCENE))
+	_about_button.pressed.connect(_open_about)
 	_back_button.pressed.connect(go_back)
 	UiMotion.add_press_bounce(_about_button)
 	UiMotion.add_press_bounce(_back_button)
@@ -132,3 +132,8 @@ func _box(bg: Color, edge: Color, radius: int, border: int) -> StyleBoxFlat:
 	box.content_margin_top = 12
 	box.content_margin_bottom = 12
 	return box
+
+
+func _open_about() -> void:
+	AboutScreen.back_scene = scene_file_path
+	ScreenTransition.go(get_tree(), ABOUT_SCENE)

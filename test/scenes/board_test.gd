@@ -355,3 +355,29 @@ func test_retreat_while_waiting_and_offline_ends_at_once() -> void:
 	await await_millis(600)
 	assert_object(board._result_screen).is_not_null()
 	assert_bool(session._retreat_queued).is_true()
+
+
+## شبیه‌ساز اندروید: صفحه درست پس از باز شدن عوض شد، تخته بیرون از درخت کارت ساخت و نسخه‌ی انتشار بسته شد.
+func test_board_that_left_at_once_builds_nothing() -> void:
+	var board: Board = (load(BOARD) as PackedScene).instantiate()
+	add_child(board)
+	remove_child(board)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_object(board.session).is_null()
+	board.free()
+
+
+## لمس عجولانه پیش از رسیدن جلسه: هیچ دکمه‌ای نباید سراغ جلسه‌ی نبوده برود (نسخه‌ی انتشار بسته می‌شد).
+func test_buttons_before_the_session_do_nothing() -> void:
+	var board: Board = (load(BOARD) as PackedScene).instantiate()
+	add_child(board)
+	await assert_error(func() -> void:
+		board._farman._on_button()
+		board._farman._show_info()
+		board._on_rajaz()
+		board._on_retreat()
+		board._end_turn()).is_success()
+	assert_object(board.session).is_null()
+	remove_child(board)
+	board.free()

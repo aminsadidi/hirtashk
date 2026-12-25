@@ -213,3 +213,16 @@ func test_about_uses_the_list_screen_margins() -> void:
 	var column: Control = about.get_node("Column")
 	assert_float(column.offset_top).is_equal(60.0)
 	assert_float(column.offset_bottom).is_equal(-50.0)
+
+
+## شبیه‌ساز اندروید: از منوی خانه که باز می‌شد، بازگشت به «تماس با ما» می‌رفت نه خانه.
+func test_about_screen_goes_back_to_where_it_was_opened() -> void:
+	assert_str(AboutScreen.back_scene).is_equal(SubScreen.MAIN_MENU_SCENE)
+	var contact: Control = scene_runner(CONTACT).scene() as Control
+	assert_str(contact.scene_file_path).is_equal(CONTACT)
+	(contact.find_child("AboutButton") as Button).pressed.emit()
+	assert_str(AboutScreen.back_scene).is_equal(CONTACT)
+	AboutScreen.back_scene = SubScreen.MAIN_MENU_SCENE
+	await get_tree().process_frame
+	ScreenTransition._live.free() # خودِ رفتن به صفحه اینجا آزمایش نمی‌شود
+	ScreenTransition._live = null

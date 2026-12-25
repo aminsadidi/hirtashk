@@ -74,7 +74,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_button() -> void:
-	if _busy:
+	if _busy or _session == null: # لمس زودتر از رسیدن جلسه
 		return
 	targeting.press_button()
 	_redraw_and_note()
@@ -216,6 +216,8 @@ func _place_hint() -> void:
 
 ## توضیح فرمان با نگه‌داشتن دکمه؛ چند ثانیه می‌ماند.
 func _show_info(note: String = "") -> void:
+	if _session == null:
+		return
 	_info_id += 1
 	var id: int = _info_id
 	_say(FarmanBar.description(_session) + "\n" + (note if note != "" else tr("FARMAN_WHEN")))

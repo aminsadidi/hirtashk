@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Boots an Android emulator, installs the APK and plays it with real touches.
 # Usage: tools/emulator/run.sh API APK OUT_DIR   (needs KVM and the Android SDK in $ANDROID_HOME)
-# google_apis images can run arm64 apps, so the APK is the one players get.
+# With SCENARIO=<name in play.py> the APK is the test build (x86_64, with probe.gd), so every Android version can run it.
+# Without it the APK is the signed one players get (arm64, run through the phone's own ARM translation) and scenario.sh plays it.
+# SIZE, DENSITY, RAM (MB) and CORES describe the phone; IMAGE is the kind of system image.
 set -u
 # a stuck phone must not hang the job
 adb() { timeout 60 adb "$@"; }
@@ -11,11 +13,11 @@ mkdir -p "$out"
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 export ANDROID_AVD_HOME="$HOME/.android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
-image="system-images;android-$api;google_apis;x86_64"
+image="system-images;android-$api;${IMAGE:-google_apis};x86_64"
 yes | sdkmanager --licenses > /dev/null 2>&1
 sdkmanager "$image" emulator platform-tools > /dev/null
 echo no | avdmanager create avd -f -n phone -k "$image" -d pixel_4 > /dev/null
-emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu "${GPU:-swangle_indirect}" -memory 4096 -cores 4 > "$out/emulator.txt" 2>&1 &
+emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu "${GPU:-swangle_indirect}" -memory "${RAM:-4096}" -cores "${CORES:-4}" > "$out/emulator.txt" 2>&1 &
 for i in $(seq 1 100); do
 	[ "$(timeout 5 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break
 	pgrep -f qemu-system > /dev/null || [ "$i" -lt 5 ] || { echo "::error::the emulator stopped"; tail -30 "$out/emulator.txt"; exit 1; }
@@ -24,10 +26,11 @@ done
 [ "$i" -lt 100 ] || { echo "::error::no boot"; tail -30 "$out/emulator.txt"; exit 1; }
 echo "booted after about $((i * 3)) s"
 adb shell getprop ro.product.cpu.abilist
-adb shell wm size 1080x2400
-adb shell wm density 420
+adb shell wm size "${SIZE:-1080x2400}"
+adb shell wm density "${DENSITY:-420}"
 adb shell settings put global window_animation_scale 0
 adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell settings put global hide_error_dialogs 1 # "System UI isn't responding" of a slow emulator covers the game
 adb root > /dev/null; sleep 4; adb wait-for-device # restarts adbd, so before logcat
 adb logcat -G 16M; adb logcat -c; command adb logcat -v time > "$out/logcat.txt" &
 
@@ -40,11 +43,16 @@ start() { adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 2>&1 | 
 fail=0
 
 command adb install "$apk" || { echo "::error::install failed"; exit 1; }
-# shellcheck source=/dev/null
-. tools/emulator/scenario.sh
+if [ -n "${SCENARIO:-}" ]; then
+	python3 tools/emulator/play.py "$SCENARIO" "$out" || fail=1
+else
+	# shellcheck source=/dev/null
+	. tools/emulator/scenario.sh
+fi
 
 adb shell dumpsys meminfo $pkg | grep -E "TOTAL|Graphics|Native Heap" | head -4
-if grep -E "FATAL EXCEPTION|Fatal signal|ANR in $pkg|SCRIPT ERROR" "$out/logcat.txt"; then echo "::error::the game crashed or logged a script error"; fail=1; fi
+# only our own process: other apps on the emulator crash now and then
+if grep -E "Process: $pkg|Fatal signal.*hirtashk|ANR in $pkg|SCRIPT ERROR" "$out/logcat.txt"; then echo "::error::the game crashed or logged a script error"; fail=1; fi
 [ -n "$(adb shell pidof $pkg)" ] || { echo "::error::the game is not running at the end"; fail=1; }
 grep -E "godot|Godot" "$out/logcat.txt" | tail -80
 adb emu kill > /dev/null 2>&1
