@@ -10,7 +10,7 @@ class FakeView:
 	var queue: Array[Callable] = []
 
 	func has_java_method(method: StringName) -> bool:
-		return surface if method == &"getHolder" else method == &"getChildAt" and not surface
+		return surface if method == &"queueEvent" else method == &"getChildAt" and not surface
 
 	func getChildCount() -> int:
 		return kids.size()
@@ -23,6 +23,13 @@ class FakeView:
 
 	func requestFocus() -> bool:
 		return true
+
+	func post(what: Callable) -> bool:
+		what.call()
+		return true
+
+	func queueEvent(what: Callable) -> void:
+		what.call()
 
 	func postDelayed(what: Callable, _ms: int) -> bool:
 		queue.append(what)
@@ -63,52 +70,76 @@ func before_test() -> void:
 
 
 func _next() -> void:
-	(_android.content.queue.pop_front() as Callable).call()
+	(_view.queue.pop_front() as Callable).call()
 
 
-func test_healthy_return_touches_nothing() -> void:
-	_guard.notification(NOTIFICATION_APPLICATION_RESUMED)
+func _run_out() -> void:
+	for i: int in 100:
+		if _view.queue.is_empty():
+			return
+		_next()
+
+
+func test_healthy_return_touches_nothing_and_stops_looking() -> void:
+	_guard.frames = func() -> int:
+		_drawn += 1
+		return _drawn
+	_guard.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	_run_out()
+	assert_array(_view.seen).is_empty()
+	assert_array(_view.queue).is_empty()
+
+
+func test_one_slow_frame_is_not_a_freeze() -> void:
+	_guard.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	_next()
 	_drawn += 1
 	_next()
 	assert_array(_view.seen).is_empty()
-	assert_array(_android.content.queue).is_empty()
 
 
 func test_frozen_picture_gets_a_new_surface_once() -> void:
-	_guard.notification(NOTIFICATION_APPLICATION_RESUMED)
+	_guard.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	_next()
 	_next()
 	assert_array(_view.seen).contains_exactly([SurfaceGuard.VIEW_INVISIBLE])
-	_next()
+	_guard.frames = func() -> int:
+		_drawn += 1
+		return _drawn
+	_run_out()
 	assert_array(_view.seen).contains_exactly([SurfaceGuard.VIEW_INVISIBLE, SurfaceGuard.VIEW_VISIBLE])
-	_drawn += 5
-	_next()
-	assert_array(_android.content.queue).is_empty()
 
 
 func test_gives_up_with_the_view_visible() -> void:
-	_guard.notification(NOTIFICATION_APPLICATION_RESUMED)
-	for i: int in 50:
-		if _android.content.queue.is_empty():
-			break
-		_next()
-	assert_int(_view.seen.size()).is_equal(SurfaceGuard.TRIES * 2)
+	_guard.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	_run_out()
+	assert_array(_view.queue).is_empty()
+	assert_int(_view.seen.size()).is_equal(SurfaceGuard.RESCUES * 2)
 	assert_int(_view.seen.back()).is_equal(SurfaceGuard.VIEW_VISIBLE)
+
+
+func test_leaving_during_a_rescue_still_shows_the_view() -> void:
+	_guard.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	_next()
+	_next()
+	_guard.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_run_out()
+	assert_int(_view.seen.back()).is_equal(SurfaceGuard.VIEW_VISIBLE)
+
+
+func test_leaving_again_or_a_newer_return_cancels_the_old_look() -> void:
+	_guard.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	_guard.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_run_out()
+	assert_array(_view.seen).is_empty()
+	_guard.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	_guard.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	_next()
+	_next()
+	assert_array(_view.seen).is_empty()
 
 
 func test_other_devices_do_nothing() -> void:
 	_guard.runtime = null
-	_guard.notification(NOTIFICATION_APPLICATION_RESUMED)
-	assert_array(_android.content.queue).is_empty()
-
-
-func test_leaving_again_or_a_newer_return_cancels_the_old_look() -> void:
-	_guard.notification(NOTIFICATION_APPLICATION_RESUMED)
-	_guard.notification(NOTIFICATION_APPLICATION_PAUSED)
-	_next()
-	assert_array(_view.seen).is_empty()
-	_guard.notification(NOTIFICATION_APPLICATION_RESUMED)
-	_guard.notification(NOTIFICATION_APPLICATION_RESUMED)
-	_next()
-	assert_array(_view.seen).is_empty()
-	_next()
-	assert_array(_view.seen).contains_exactly([SurfaceGuard.VIEW_INVISIBLE])
+	_guard.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	assert_array(_view.queue).is_empty()

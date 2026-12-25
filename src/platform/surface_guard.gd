@@ -1,12 +1,14 @@
-## نگهبان تصویر روی اندروید. اگر بازیکن در یک لحظه بیرون برود و برگردد، اندروید گاهی سطح نمایش را می‌گیرد و پس نمی‌دهد؛
-## موتور تا آمدن سطح تازه هیچ فریمی نمی‌کشد و بازی یخ‌زده می‌ماند. کمی بعد از هر برگشت، اگر بازی حتی یک قدم جلو نرفته بود،
-## نمای بازی یک لحظه پنهان و دوباره پیدا می‌شود تا اندروید سطح تازه بسازد. وقتی همه چیز سالم است کاری نمی‌کند.
+## نگهبان تصویر روی اندروید. اگر بازیکن در یک لحظه بیرون برود و برگردد، اندروید سطح نمایش را وسط کشیدن یک فریم عوض می‌کند؛
+## موتور (GLSurfaceView، پرچم mSurfaceIsBad) سطح تازه را هم خراب می‌داند و تا رفت‌وبرگشت بعدی هیچ فریمی نمی‌کشد.
+## چند ثانیه بعد از هر برگشت نگاه می‌کنیم؛ اگر نخ تصویر بیکار ولی بی‌فریم بود، نمای بازی یک لحظه پنهان و پیدا می‌شود تا سطح نو بیاید.
 class_name SurfaceGuard
 extends Node
 
-const WAIT_MS: int = 1500 ## فرصت برگشتن معمولی، روی گوشی کند هم
-const HIDDEN_MS: int = 120
-const TRIES: int = 3
+const LOOK_MS: int = 700
+const LOOKS: int = 15 ## روی گوشی کند یخ زدن تا چند ثانیه بعد از برگشت هم رخ می‌دهد
+const HIDDEN_MS: int = 300
+const SETTLE_MS: int = 3000 ## فرصت آمدن سطح نو
+const RESCUES: int = 4
 const CONTENT_ID: int = 16908290 ## android.R.id.content
 const VIEW_VISIBLE: int = 0
 const VIEW_INVISIBLE: int = 4
@@ -14,60 +16,69 @@ const VIEW_INVISIBLE: int = 4
 ## پل جاوا؛ روی دستگاه‌های دیگر null است. تست‌ها ساختگی‌اش را می‌گذارند.
 var runtime: Object = Engine.get_singleton("AndroidRuntime") if Engine.has_singleton("AndroidRuntime") else null
 var frames: Callable = Engine.get_process_frames
-var _drawn: int = 0
-var _tries: int = 0
+var _seen_frame: int = -1
+var _looks: int = 0
+var _rescues: int = 0
 var _away: bool = false
 var _round: int = 0 ## برگشتن‌های پشت هم: فقط آخری ادامه می‌دهد
-var _root: Object
 var _view: Object
 
 
 func _notification(what: int) -> void:
-	# موتور یخ‌زده هم این پیام را می‌رساند، ولی _process و تایمرهایش نه؛ پس انتظار را ساعت خود اندروید می‌کشد
-	if what == NOTIFICATION_APPLICATION_PAUSED:
+	# RESUMED تا اولین فریم عقب می‌افتد، پس در حالت یخ‌زده هرگز نمی‌رسد؛ FOCUS_IN می‌رسد
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		_away = true
-	elif what == NOTIFICATION_APPLICATION_RESUMED and runtime != null:
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN and runtime != null:
 		_away = false
 		_round += 1
-		var activity: Object = runtime.call("getActivity")
-		_root = activity.call("findViewById", CONTENT_ID) if activity != null else null
-		_tries = 0
-		if _root != null:
-			_look_later()
+		_looks = 0
+		_rescues = 0
+		_seen_frame = -1
+		if _view == null:
+			var activity: Object = runtime.call("getActivity")
+			_view = _surface_view(activity.call("findViewById", CONTENT_ID)) if activity != null else null
+		if _view != null:
+			_look_after(LOOK_MS)
 
 
-func _look_later() -> void:
-	_drawn = frames.call()
-	_post(_check.bind(_round), WAIT_MS)
+## نگاه همیشه روی نخ تصویر و بین دو فریم است: فریم کند میان دو نگاه شمرده می‌شود و با یخ زدن اشتباه نمی‌شود.
+func _look_after(ms: int) -> void:
+	var look: Variant = _runnable(_look.bind(_round))
+	_view.call("postDelayed", _runnable(func() -> void: _view.call("queueEvent", look)), ms)
 
 
-## از اینجا به بعد روی نخ صفحه‌ی اندروید است: فقط جاوا و عددهای خود این شیء، نه درخت صحنه.
-func _check(round_id: int) -> void:
-	if _away or round_id != _round or frames.call() > _drawn or _tries >= TRIES:
+func _look(round_id: int) -> void:
+	if _away or round_id != _round:
 		return
-	_tries += 1
-	_view = _surface_view(_root)
-	if _view == null:
-		return
-	print("SurfaceGuard: no frame after coming back, asking for a new surface")
-	_view.call("setVisibility", VIEW_INVISIBLE)
-	_post(_show, HIDDEN_MS)
+	var now: int = frames.call()
+	var frozen: bool = now == _seen_frame
+	_seen_frame = now
+	_looks += 1
+	if frozen and _rescues < RESCUES:
+		_rescues += 1
+		_seen_frame = -1
+		print("SurfaceGuard: the picture is frozen, asking for a new surface")
+		_view.call("post", _runnable(func() -> void: _view.call("setVisibility", VIEW_INVISIBLE)))
+		_view.call("postDelayed", _runnable(_show), HIDDEN_MS)
+		_look_after(HIDDEN_MS + SETTLE_MS)
+	elif _looks < LOOKS:
+		_look_after(LOOK_MS)
 
 
+## روی نخ صفحه‌ی اندروید
 func _show() -> void:
 	_view.call("setVisibility", VIEW_VISIBLE)
 	_view.call("requestFocus")
-	_look_later()
 
 
-func _post(what: Callable, after_ms: int) -> void:
-	_root.call("postDelayed", runtime.call("createRunnableFromGodotCallable", what), after_ms)
+func _runnable(what: Callable) -> Variant:
+	return runtime.call("createRunnableFromGodotCallable", what)
 
 
 func _surface_view(view: Object) -> Object:
 	if view == null:
 		return null
-	if view.call("has_java_method", "getHolder"):
+	if view.call("has_java_method", "queueEvent"):
 		return view
 	if view.call("has_java_method", "getChildAt"):
 		for i: int in int(view.call("getChildCount")):
