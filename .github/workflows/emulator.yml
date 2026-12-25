@@ -12,8 +12,6 @@ on:
       only:
         description: "فقط سناریوهایی که این متن در نامشان هست (خالی = همه)"
         default: ""
-  push:
-    branches: ["task/emulator-more"]
 
 permissions:
   contents: read
@@ -104,7 +102,7 @@ jobs:
       - name: Wanted?
         id: wanted
         env:
-          ONLY: ${{ inputs.only || (github.event_name == 'push' && 'bounce' || '') }}
+          ONLY: ${{ inputs.only }}
           NAME: ${{ matrix.scenario }}
         run: case "$NAME" in *"$ONLY"*) echo "yes=1" >> "$GITHUB_OUTPUT" ;; esac
       - uses: actions/checkout@v4
