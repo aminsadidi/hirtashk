@@ -82,6 +82,8 @@ func _play(who: Dictionary, seed_value: int, db: ContentDb, reached: Array[Array
 							var rarity: String = db.cards[id].rarity
 							by_rarity[rarity] = int(by_rarity.get(rarity, 0)) + 1
 							return
+			while not UpgradeRoad.claim(missions, p).is_empty(): # راه ارتقا: هر جایزه همان لحظه
+				pass
 
 
 func _fill(p: Profile) -> void:

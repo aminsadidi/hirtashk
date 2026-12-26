@@ -1,6 +1,7 @@
 from dsp import *
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import map_coordinates,maximum_filter1d
 import pickle
+from scipy.signal import fftconvolve
 B=pickle.load(open("bank.pkl","rb"))
 V="src/vc/"
 def norm(x,win=.12):
@@ -96,5 +97,5 @@ def lufs(p):
     e=subprocess.run(["ffmpeg","-hide_banner","-i",p,"-af","ebur128=peak=true","-f","null","-"],capture_output=True,text=True).stderr
     t=e[e.rindex("Summary"):]; return float(re.search(r"I:\s*(-?[\d.]+)",t)[1]),float(re.search(r"Peak:\s*(-?[\d.]+)",t)[1])
 def limit(x,c=.84):
-    m=np.abs(x).max(1); w=int(.004*SR); from_=np.lib.stride_tricks.sliding_window_view(np.pad(m,(w,w),"wrap"),2*w+1).max(1)
-    g=np.minimum(1,c/np.maximum(from_,1e-9)); g=np.convolve(np.pad(g,(w,w),"wrap"),np.hanning(2*w+1)/np.hanning(2*w+1).sum(),"valid"); return x*g[:,None]
+    m=np.abs(x).max(1); w=int(.004*SR); from_=maximum_filter1d(m,2*w+1,mode="wrap")
+    g=np.minimum(1,c/np.maximum(from_,1e-9)); g=fftconvolve(np.pad(g,(w,w),"wrap"),np.hanning(2*w+1)/np.hanning(2*w+1).sum(),"valid"); return x*g[:,None]
