@@ -48,6 +48,14 @@ class Phone:
 			except subprocess.TimeoutExpired:
 				pass
 
+	def bare(self):
+		"""Share of the screen where nothing was drawn (the clear colour of project.godot)."""
+		try:
+			raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
+		except subprocess.TimeoutExpired:
+			return 0.0
+		return raw.count(bytes((13, 11, 41, 255))) * 4 / max(len(raw), 1)
+
 	def net(self, on):
 		for radio in ("wifi", "data"):
 			self.sh("svc", radio, "enable" if on else "disable")
@@ -94,6 +102,7 @@ class Desktop(Phone):
 	def crashed(self): return self.proc.poll() not in (None, 0)
 	def net(self, on): pass
 	def memory(self): return 0
+	def bare(self): return 0.0
 	def picture(self, path): subprocess.run(["import", "-window", "root", path], capture_output=True)
 
 	def stop(self):
@@ -136,6 +145,11 @@ class Game:
 	def shot(self, name):
 		self.shots += 1
 		self.p.picture(os.path.join(self.out, f"{self.shots:03d}_{name}.png"))
+		if name != "FAIL" and self.p.bare() > 0.03:
+			time.sleep(0.3 * SLOW)  # the very first frame of a page may be empty
+			bare = self.p.bare()
+			if bare > 0.03:
+				self.fail(f"{name}: {bare:.0%} of the screen is not drawn")
 
 	# --- looking
 	def state(self):

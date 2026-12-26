@@ -46,7 +46,7 @@ func test_strips_cover_the_whole_picture() -> void:
 	var viewport: SubViewport = BakedShader.apply(rect)
 	var baker: BakedShader = rect.get_meta("baker") as BakedShader
 	baker.set_process(false)
-	baker.set("_due", 0.0)
+	baker.set("_full_until", 0)
 	var clip: Control = viewport.get_child(0) as Control
 	var covered: float = 0.0
 	for i: int in BakedShader.STRIPS:
@@ -55,3 +55,19 @@ func test_strips_cover_the_whole_picture() -> void:
 		assert_float(clip.size.y).is_less(1601.0 / BakedShader.STRIPS + 2.0)
 		covered = clip.position.y + clip.size.y
 	assert_float(covered).is_equal(1601.0)
+
+
+## برگشتن از پس‌زمینه یا باز شدن صفحه: فریم اول هرچقدر هم کند باشد، رسم کامل را یک نوار جایگزین نمی‌کند (نیمه‌ی خاکستری).
+func test_a_slow_first_frame_keeps_the_full_picture() -> void:
+	var rect: ColorRect = _rect(Vector2(720, 1600))
+	var viewport: SubViewport = BakedShader.apply(rect)
+	var baker: BakedShader = rect.get_meta("baker") as BakedShader
+	baker.set_process(false)
+	var clip: Control = viewport.get_child(0) as Control
+	baker._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	baker._process(2.0)
+	assert_vector(clip.size).is_equal(Vector2(720, 1600))
+	assert_vector(clip.position).is_equal(Vector2.ZERO)
+	baker.set("_full_until", 0) # رسم شد
+	baker._process(2.0)
+	assert_float(clip.size.y).is_less(300.0)
