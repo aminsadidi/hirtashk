@@ -194,7 +194,7 @@ func test_calling_a_friend_never_turns_into_a_bot_battle() -> void:
 	var mm: Matchmaking = auto_free(load("res://scenes/online/matchmaking.tscn").instantiate())
 	mm.client = _client
 	add_child(mm)
-	mm._process(Matchmaking.BOT_SECONDS + 0.1)
+	mm._process(Matchmaking.SEARCH_SECONDS + 0.1)
 	assert_int(mm.state).is_equal(Matchmaking.State.ERROR)
 
 

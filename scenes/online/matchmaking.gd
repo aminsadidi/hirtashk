@@ -1,10 +1,10 @@
 class_name Matchmaking
 extends SubScreen
-## صفحه‌ی پیدا کردن حریف آنلاین و بازی با دوست (کد اتاق). سرور تا ۱۳ ثانیه حریف یا ربات می‌رساند؛ اگر نرساند،
-## به هر دلیلی (قطعی، VPN، پیام گم‌شده)، خود بازی سر BOT_SECONDS ثانیه نبرد با ربات را آغاز می‌کند. پس انتظار هیچ‌وقت بی‌پایان نیست.
+## صفحه‌ی پیدا کردن حریف آنلاین و بازی با دوست (کد اتاق). سرور تا ۱۳ ثانیه حریف یا ربات می‌رساند.
+## بی‌اینترنت نبرد آنلاین نیست: پس از OFFLINE_SECONDS روشن گفته می‌شود که وصل نیستی. انتظار هیچ‌وقت بی‌پایان نیست.
 ## «انصراف» همیشه همان‌جا می‌ماند و همیشه بیرون می‌رود؛ «تلاش دوباره» دکمه‌ی جداست.
 
-enum State { CONNECTING, SEARCHING, FOUND, ERROR, FRIEND, CREATING, ROOM, JOIN, BOT }
+enum State { CONNECTING, SEARCHING, FOUND, ERROR, FRIEND, CREATING, ROOM, JOIN, UPDATING }
 
 const ERROR_TEXT: Color = Color(1.0, 0.62, 0.5)
 const BOARD_SCENE: String = "res://scenes/board/board.tscn"
@@ -16,10 +16,10 @@ const ERROR_KEYS: Dictionary = {
 	"bad_version": "MM_ERR_VERSION", "server_full": "MM_ERR_FULL", "bad_deck": "MM_ERR_DECK",
 	"queue_full": "MM_ERR_QUEUE_FULL", "too_many_connections": "MM_ERR_LIMIT", "rate_limited": "MM_ERR_LIMIT",
 }
-## سقف انتظار بازیکن از لحظه‌ی باز شدن صفحه.
-const BOT_SECONDS: float = 15.0
-## پیام «با ربات بازی می‌کنی» پیش از رفتن به تخته این‌قدر دیده می‌شود.
-const BOT_NOTICE_SECONDS: float = 1.2
+## این‌قدر بی‌اتصال ماند: «به اینترنت وصل نیستی».
+const OFFLINE_SECONDS: float = 9.0
+## وصل است ولی سرور کسی را نرساند.
+const SEARCH_SECONDS: float = 25.0
 ## پس از هر قطعی این‌قدر بعد بی‌صدا دوباره وصل می‌شود.
 const RETRY_SECONDS: float = 1.5
 ## اگر این‌قدر پس از «انصراف»، «برگشت» یا رفتن به نبرد صفحه هنوز همین‌جا بود، صحنه بی‌جلوه و اجباری عوض می‌شود.
@@ -64,9 +64,10 @@ var state: State = State.CONNECTING
 var waited: float = 0.0
 var _seeker: ColorRect
 var _retry_button: Button
-var _offline_button: Button
 var _retry_in: float = 0.0
-var _bot_in: float = 0.0
+var _cut_for: float = 0.0
+var _server_seen: bool = false
+var _update: ContentUpdate
 var _diagnosed: bool = false
 var _leaving: bool = false
 var _exit_to: String = MAIN_MENU_SCENE
@@ -97,11 +98,9 @@ func _ready() -> void:
 	for button: Button in [_main_button, _friend_button, _create_button, _join_choice_button, _copy_button, _join_button]:
 		UiMotion.add_press_bounce(button)
 	_add_seeker()
-	_offline_button = _add_button("OfflineButton", "HOME_BATTLE_OFFLINE", _play_offline)
 	_retry_button = _add_button("RetryButton", "MM_RETRY", _retry)
 	_retry_button.theme_type_variation = &"PrimaryButton"
-	for b: Button in [_retry_button, _offline_button]:
-		_main_button.get_parent().move_child(b, _main_button.get_index()) # بالای «انصراف» که ته صفحه ثابت است
+	_main_button.get_parent().move_child(_retry_button, _main_button.get_index()) # بالای «انصراف» که ته صفحه ثابت است
 	if client == null:
 		client = OnlineClient.new()
 		add_child(client)
@@ -130,25 +129,16 @@ func _process(engine_delta: float) -> void:
 		if _left_for >= LEAVE_SECONDS:
 			_force_out()
 		return
-	if state == State.BOT:
-		_bot_in -= delta
-		if _bot_in <= 0.0:
-			_play_offline()
-		return
-	if state == State.ERROR and not _friendly: # خطای سرور هم بن‌بست نیست: سر همان پانزده ثانیه نبرد با ربات
-		waited += delta
-		if waited >= BOT_SECONDS:
-			_meet_bot()
-		return
 	if state != State.CONNECTING and state != State.SEARCHING:
 		return
 	waited += delta
 	_timer_label.text = tr("MM_WAITED_FMT") % Fa.digits(int(waited))
-	if waited >= BOT_SECONDS:
-		if _friendly:
-			_fail("MM_ERR_UNREACHABLE")
-		else:
-			_meet_bot()
+	_cut_for = _cut_for + delta if state == State.CONNECTING else 0.0
+	if _cut_for >= OFFLINE_SECONDS:
+		_fail(_offline_key())
+		return
+	if waited >= SEARCH_SECONDS and state == State.SEARCHING:
+		_fail("MM_ERR_NOBODY")
 		return
 	if _retry_in > 0.0:
 		_retry_in -= delta
@@ -159,7 +149,9 @@ func _process(engine_delta: float) -> void:
 func _connect() -> void:
 	waited = 0.0
 	_retry_in = 0.0
+	_cut_for = 0.0
 	_diagnosed = false
+	_server_seen = false
 	_show(State.CONNECTING, "MM_CONNECTING", "MM_CANCEL")
 	client.connect_to_server()
 
@@ -169,11 +161,9 @@ func _retry() -> void:
 	_connect()
 
 
-## حریف آنلاینی نرسید: صف رها می‌شود و پس از یک پیام کوتاه، نبرد با ربات آغاز می‌شود. «انصراف» تا آن لحظه کار می‌کند.
-func _meet_bot() -> void:
-	_leave_queue()
-	_bot_in = BOT_NOTICE_SECONDS
-	_show(State.BOT, "MM_BOT_INSTEAD", "MM_CANCEL")
+## سرور به درخواست ساده جواب داده ولی اتصال بازی برقرار نشد؟ پس اینترنت هست و گیر جای دیگری است.
+func _offline_key() -> String:
+	return "MM_ERR_UNREACHABLE" if _server_seen else "MM_ERR_OFFLINE"
 
 
 ## همان دسته، فرمان و نامه‌ی ذخیره‌شده برای صف و اتاق.
@@ -184,7 +174,7 @@ func _loadout(t: String) -> Dictionary:
 
 ## وصل نشد یا قطع شد. هنگام انتظار برای حریف بی‌صدا دوباره تلاش می‌کند (زمان انتظار از نو شروع نمی‌شود)؛ جای دیگر خطا نشان می‌دهد.
 func _on_lost(key: String = "MM_ERR_LOST") -> void:
-	if state == State.BOT or state == State.FOUND:
+	if state == State.FOUND or state == State.UPDATING: # بسته‌ی داده راه خودش را دارد؛ پس از آن دوباره وصل می‌شود
 		return
 	if state != State.CONNECTING and state != State.SEARCHING:
 		_fail(key)
@@ -198,6 +188,45 @@ func _on_lost(key: String = "MM_ERR_LOST") -> void:
 
 
 func _on_welcomed() -> void:
+	if state == State.UPDATING:
+		return
+	if ContentUpdate.needed(client.content):
+		_fetch_content()
+		return
+	_enter()
+
+
+## داده‌ی سرور تازه‌تر است: چند لحظه صبر، دریافت، و بعد همان راه قبلی.
+func _fetch_content() -> void:
+	_show(State.UPDATING, "MM_UPDATING", "MM_CANCEL")
+	_hint.text = tr("MM_UPDATING_HINT")
+	_update = ContentUpdate.new()
+	add_child(_update)
+	_update.progressed.connect(func(ratio: float) -> void:
+		_timer_label.text = Fa.digits(int(ratio * 100.0)) + "٪")
+	_update.finished.connect(_on_content)
+	_update.start(client.url, client.content)
+
+
+func _on_content(error_key: String) -> void:
+	_drop_update()
+	if state != State.UPDATING or _leaving:
+		return
+	if not error_key.is_empty():
+		_fail(error_key)
+	elif client.can_send():
+		_enter()
+	else:
+		_connect()
+
+
+func _drop_update() -> void:
+	if _update != null:
+		_update.queue_free()
+		_update = null
+
+
+func _enter() -> void:
 	if not _friend.is_empty():
 		_create_room()
 		return
@@ -289,7 +318,7 @@ func _join_room() -> void:
 
 
 func _on_match(msg: Dictionary) -> void:
-	if _leaving or state == State.BOT:
+	if _leaving:
 		return
 	var session: OnlineSession = OnlineSession.from_start(client, msg)
 	if session == null:
@@ -338,8 +367,8 @@ func _fail(key: String) -> void:
 	_show(State.ERROR, key, "MM_CANCEL")
 
 
-## وصل نشد: همان سرور با یک درخواست ساده امتحان می‌شود تا کد خطا بگوید گیر کجاست
-## (۲ نام پیدا نشد، ۳ و ۴ راه بسته، ۵ رمزنگاری، ۱۳ بی‌پاسخ، ۰ سرور باز است و فقط WebSocket بسته است).
+## وصل نشد: همان سرور با یک درخواست ساده امتحان می‌شود. جواب داد (کد ۰) یعنی اینترنت هست و فقط WebSocket بسته است؛
+## جواب نداد یعنی بازیکن به اینترنت وصل نیست.
 func _diagnose() -> void:
 	if not client.url.begins_with("wss://"):
 		return
@@ -354,7 +383,10 @@ func _diagnose() -> void:
 
 
 func _show_code(result: int) -> void:
-	if state != State.ERROR and state != State.CONNECTING:
+	_server_seen = result == HTTPRequest.RESULT_SUCCESS
+	if state == State.ERROR and _status.text in [tr("MM_ERR_OFFLINE"), tr("MM_ERR_UNREACHABLE")]:
+		_status.text = tr(_offline_key())
+	if state != State.ERROR or not _server_seen: # بی‌اینترنتی کد لازم ندارد
 		return
 	_hint.text = tr("MM_ERR_CODE_FMT") % Fa.digits(result)
 	_hint.visible = true
@@ -366,7 +398,8 @@ func _show(new_state: State, status_key: String, button_key: String) -> void:
 	_status.text = tr(status_key)
 	_main_button.visible = not button_key.is_empty()
 	_main_button.text = tr(button_key) if not button_key.is_empty() else ""
-	_timer_label.visible = new_state == State.SEARCHING or new_state == State.CONNECTING
+	_timer_label.visible = new_state in [State.SEARCHING, State.CONNECTING, State.UPDATING]
+	_timer_label.text = ""
 	_friend_button.visible = new_state == State.SEARCHING
 	_create_button.visible = new_state == State.FRIEND
 	_join_choice_button.visible = new_state == State.FRIEND
@@ -374,16 +407,15 @@ func _show(new_state: State, status_key: String, button_key: String) -> void:
 	_copy_button.visible = new_state == State.ROOM
 	_join_edit.visible = new_state == State.JOIN
 	_join_button.visible = new_state == State.JOIN
-	_hint.visible = new_state in [State.FRIEND, State.ROOM, State.JOIN]
+	_hint.visible = new_state in [State.FRIEND, State.ROOM, State.JOIN, State.UPDATING]
 	_hint.text = tr("MM_FRIEND_UNRATED")  # بازی دوستانه امتیازی ندارد
-	# خطا: پیام به رنگ گرم هشدار، «تلاش دوباره»ی طلایی و نبرد با ربات
+	# خطا: پیام به رنگ گرم هشدار، «تلاش دوباره»ی طلایی
 	var failed: bool = new_state == State.ERROR
 	if failed:
 		_status.add_theme_color_override("font_color", ERROR_TEXT)
 	else:
 		_status.remove_theme_color_override("font_color")
 	_retry_button.visible = failed
-	_offline_button.visible = failed
 	_style_seeker()
 
 
@@ -400,17 +432,6 @@ func _add_button(node_name: String, key: String, on_press: Callable) -> Button:
 	return button
 
 
-## آنلاین جواب نداد: همان نبرد آفلاین صفحه‌ی اصلی.
-func _play_offline() -> void:
-	if _leaving:
-		return
-	_leaving = true
-	_exit_to = BOARD_SCENE
-	_leave_queue()
-	StoryRun.reset()
-	ScreenTransition.go(get_tree(), BOARD_SCENE)
-
-
 ## نشان رادار بالای پیام وضعیت؛ هنگام اتصال و جست‌وجو می‌چرخد.
 func _add_seeker() -> void:
 	_seeker = ColorRect.new()
@@ -424,11 +445,11 @@ func _add_seeker() -> void:
 
 
 func _style_seeker() -> void:
-	var busy: bool = state in [State.CONNECTING, State.SEARCHING, State.FOUND, State.CREATING, State.BOT]
+	var busy: bool = state in [State.CONNECTING, State.SEARCHING, State.FOUND, State.CREATING, State.UPDATING]
 	_seeker.visible = busy or state == State.ERROR
 	var mat: ShaderMaterial = _seeker.material as ShaderMaterial
 	mat.set_shader_parameter("active", 1.0 if busy else 0.0)
-	mat.set_shader_parameter("found", 1.0 if state == State.FOUND or state == State.BOT else 0.0)
+	mat.set_shader_parameter("found", 1.0 if state == State.FOUND else 0.0)
 	mat.set_shader_parameter("failed", 1.0 if state == State.ERROR else 0.0)
 
 
@@ -453,6 +474,7 @@ func _force_out() -> void:
 
 
 func _leave_queue() -> void:
+	_drop_update()
 	if is_instance_valid(client):
 		if state == State.SEARCHING:
 			client.send({"t": "cancel_queue"})

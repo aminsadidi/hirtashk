@@ -20,18 +20,14 @@ signal updated
 @warning_ignore("unused_signal")
 signal opponent_ready
 
-static var _db: ContentDb
 ## تحلیل ناهمگام بات در جریان است (end_turn_async)؛ تا پایانش حرکت و نوبت دوباره پذیرفته نمی‌شود.
 var _thinking: bool = false
 
 
 ## مسابقه‌ی تازه می‌سازد و نوبت ۱ را شروع می‌کند؛ اگر پیکربندی نامعتبر باشد null.
 static func start(seed_value: int, deck: Array[String], bot_deck: Array[String], commanders: Array[String], opponent: Bot = null, location_pool: Array[String] = [], letters: Array[String] = ["", ""]) -> MatchSession:
-	if _db == null:
-		_db = ContentDb.new()
-		_db.load_all()
 	var cfg: MatchConfig = MatchConfig.new()
-	cfg.db = _db
+	cfg.db = ContentDb.shared()
 	cfg.decks = [deck.duplicate(), bot_deck.duplicate()]
 	cfg.commanders = commanders.duplicate()
 	cfg.location_pool = location_pool.duplicate()

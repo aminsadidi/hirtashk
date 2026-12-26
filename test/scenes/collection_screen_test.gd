@@ -28,22 +28,13 @@ func test_grid_has_39_cells_with_owned_and_unowned_looks() -> void:
 	var cells: Dictionary = runner.scene().get("cells")
 	assert_int(cells.size()).is_equal(39)
 	assert_str((runner.find_child("Coins") as Label).text).is_equal("سکه: ۱۲۰")
-	var owned: Button = cells["kaveh"]
-	assert_str(owned.text).contains("سطح ۱").contains("۰/۱")
+	var owned: CardCell = cells["kaveh"]
+	assert_str(owned.level_label.text).is_equal("سطح ۱")
+	assert_str(owned.copies_label.text).is_equal("۰/۱")
 	assert_bool(owned.disabled).is_false()
-	var unowned: Button = cells["simorgh"]
-	assert_str(unowned.text).is_equal("قفل‌شده")
+	assert_str((runner.find_child("OwnedCount", true, false) as Label).text).is_equal("۱۲ از ۳۹ کارت")
 	assert_bool((runner.scene().get("cells")["simorgh"] as CardCell).lock.visible).is_true()
 	assert_bool((runner.scene().get("cells")["simorgh"] as CardCell).face.show_front).is_true() # چهره‌ی کارت دیده می‌شود
-
-
-func test_era_filter_hides_other_eras() -> void:
-	var runner: GdUnitSceneRunner = _screen()
-	runner.scene().call("_set_era", "modern")
-	var cells: Dictionary = runner.scene().get("cells")
-	var db: ContentDb = PlayerData.content()
-	for id: String in cells:
-		assert_bool((cells[id] as Button).visible).is_equal(db.cards[id].era == "modern")
 
 
 func test_level_up_button_state_and_action() -> void:
@@ -60,7 +51,7 @@ func test_level_up_button_state_and_action() -> void:
 	up.pressed.emit()
 	assert_int(col.level_of("kaveh")).is_equal(2)
 	assert_int(col.coins).is_equal(100)
-	assert_str((cells["kaveh"] as Button).text).contains("سطح ۲")
+	assert_str((cells["kaveh"] as CardCell).level_label.text).is_equal("سطح ۲")
 	assert_bool(FileAccess.file_exists(PATH)).is_true()
 
 
@@ -73,30 +64,72 @@ func test_not_enough_coins_reason() -> void:
 	assert_str((runner.find_child("Reason") as Label).text).is_equal("سکه کافی نیست")
 
 
-func test_deck_editing_and_save() -> void:
+func _swap(runner: GdUnitSceneRunner, index: int, id: String) -> void:
+	(runner.scene().get("deck_view") as DeckView).cells[index].pressed.emit()
+	(runner.scene().get("cells")[id] as Button).pressed.emit()
+
+
+func test_touching_a_deck_card_shows_only_the_cards_that_can_replace_it() -> void:
 	var runner: GdUnitSceneRunner = _screen()
-	runner.scene().call("_set_mode", true)
-	var count: Label = runner.find_child("DeckCount")
-	var save_button: Button = runner.find_child("SaveButton")
-	assert_str(count.text).is_equal("۱۲/۱۲")
-	assert_bool(save_button.disabled).is_false()
-	(runner.scene().get("deck_cells")[0] as Button).pressed.emit()
-	assert_str(count.text).is_equal("۱۱/۱۲")
-	assert_bool(save_button.disabled).is_true()
-	var removed: String = Profile.STARTER[0]
-	(runner.scene().get("cells")[removed] as Button).pressed.emit()
-	assert_str(count.text).is_equal("۱۲/۱۲")
-	assert_bool(save_button.disabled).is_false()
-	(runner.scene().get("deck_cells")[3] as Button).pressed.emit() # تغییر: کارت چهارم کنار می‌رود
-	(runner.scene().get("cells")[Profile.STARTER[3]] as Button).pressed.emit()
-	save_button.pressed.emit()
-	assert_array(PlayerData.load(PATH).deck).has_size(12)
+	_owned_extra(runner, ["arash", "takhti"])
+	runner.scene().call("open_tab", "deck")
+	assert_bool((runner.find_child("Scroll") as Control).visible).is_false()
+	(runner.scene().get("deck_view") as DeckView).cells[3].pressed.emit()
+	assert_str((runner.find_child("PickText", true, false) as Label).text).contains("رستم")
+	var cells: Dictionary = runner.scene().get("cells")
+	var shown: Array = cells.keys().filter(func(id: String) -> bool: return (cells[id] as Button).visible)
+	assert_array(shown).contains_exactly_in_any_order(["arash", "takhti"])
+	(runner.find_child("PickCancel", true, false) as Button).pressed.emit()
+	assert_int(int(runner.scene().get("picking"))).is_equal(-1)
+	assert_array(runner.scene().get("deck")).is_equal(Profile.STARTER)
+
+
+func test_back_closes_the_replacement_list_first() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	_owned_extra(runner, ["arash"])
+	runner.scene().call("open_tab", "deck")
+	runner.scene().call("_start_pick", 0)
+	runner.scene().call("go_back")
+	assert_bool((runner.scene().get("deck_view") as Control).visible).is_true()
+
+
+func test_without_a_spare_card_the_screen_says_so() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	runner.scene().call("open_tab", "deck")
+	var view: DeckView = runner.scene().get("deck_view")
+	view.cells[0].pressed.emit()
+	assert_bool(view.visible).is_true()
+	assert_str(view.hint.text).is_equal(tr("COLLECTION_NO_SPARE"))
+
+
+func test_deck_names_are_large_and_under_the_cards() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	runner.scene().call("open_tab", "deck")
+	var view: DeckView = runner.scene().get("deck_view")
+	assert_str(view.names[3].text).is_equal("رستم")
+	assert_int(view.names[3].get_theme_font_size("font_size")).is_greater_equal(24)
+
+
+func test_upgrade_road_gives_a_card_and_tells_the_home() -> void:
+	var runner: GdUnitSceneRunner = _screen(5000)
+	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
+	var road: RoadBar = runner.scene().get("road")
+	assert_bool(road.take.visible).is_false()
+	col.cards["kaveh"]["level"] = 3
+	runner.scene().call("_refresh")
+	assert_bool(road.take.visible).is_true()
+	var got: Array = []
+	runner.scene().connect("road_taken", func(type: String, rewards: Dictionary) -> void: got.append([type, rewards]))
+	road.take.pressed.emit()
+	assert_str(got[0][0]).is_equal("pack_s")
+	assert_int(col.cards.size()).is_equal(13)
+	assert_int(PlayerData.load(PATH).player.collection.cards.size()).is_equal(13)
 
 
 func _commander_screen(khan: int) -> GdUnitSceneRunner:
 	var runner: GdUnitSceneRunner = _screen()
 	(runner.scene().get("save") as SaveData).story_khan = khan
-	(runner.find_child("CommanderTab") as Button).pressed.emit()
+	(runner.find_child("CommanderTab", true, false) as Button).pressed.emit()
 	return runner
 
 
@@ -172,8 +205,8 @@ func test_ready_cell_says_upgrade_in_gold_without_tinting_card() -> void:
 	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
 	col.add_card("kaveh", 2)
 	runner.scene().call("_refresh")
-	var cell: Button = cells["kaveh"]
-	assert_str(cell.text).is_equal("ارتقا!  ·  سطح ۱")
+	var cell: CardCell = cells["kaveh"]
+	assert_str(cell.level_label.text).is_equal("ارتقا بده")
 	assert_object(cell.modulate).is_equal(Color.WHITE)
 
 
@@ -186,7 +219,7 @@ func test_level_up_into_new_tier_announces_new_art() -> void:
 	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
 	col.cards["kaveh"]["level"] = 2
 	col.cards["kaveh"]["copies"] = 50
-	runner.scene().call("_open_detail", "kaveh")
+	runner.scene().call("_on_cell", "kaveh")
 	runner.scene().call("_do_level_up") # ۲ به ۳: هنوز همان رده
 	assert_int(_tier_scenes(runner.scene())).is_equal(0)
 	runner.scene().call("_do_level_up") # ۳ به ۴: رده‌ی ۲
@@ -204,14 +237,15 @@ func test_saved_deck_with_unknown_card_does_not_crash() -> void:
 	screen.set("save_path", PATH)
 	var runner: GdUnitSceneRunner = scene_runner(screen)
 	assert_int((runner.scene().get("deck") as Array).size()).is_equal(11)
-	assert_bool((runner.find_child("SaveButton") as Button).disabled).is_true()
+	runner.scene().call("open_tab", "deck")
+	assert_str((runner.scene().get("deck_view") as DeckView).cells[11].text).is_equal("+")
 
 
 func test_detail_shows_tier_path_with_unreached_tiers_dimmed() -> void:
 	var runner: GdUnitSceneRunner = _screen(5000)
 	var col: Collection = (runner.scene().get("save") as SaveData).player.collection
 	col.cards["kaveh"]["level"] = 5
-	runner.scene().call("_open_detail", "kaveh")
+	runner.scene().call("_on_cell", "kaveh")
 	var cards: Array = (runner.scene().get("_detail") as CardDetail).tier_cards
 	assert_int(cards.size()).is_equal(4)
 	var levels: Array = cards.map(func(c: BoardCard) -> int: return int(c.card_info["level"]))
@@ -222,7 +256,7 @@ func test_detail_shows_tier_path_with_unreached_tiers_dimmed() -> void:
 
 func test_empty_copies_bar_has_a_visible_edge() -> void:
 	var runner: GdUnitSceneRunner = _screen()
-	runner.scene().call("_open_detail", "kaveh")
+	runner.scene().call("_on_cell", "kaveh")
 	var bar: ProgressBar = (runner.scene().get("_detail") as CardDetail).copies_bar
 	var back: StyleBoxFlat = bar.get_theme_stylebox("background")
 	assert_int(back.border_width_top).is_greater(0)
@@ -236,7 +270,7 @@ func test_detail_panel_fits_the_portrait_screen_for_the_longest_text() -> void:
 	for id: String in db.cards:
 		if longest == "" or (db.cards[id] as CardDef).text_fa.length() > (db.cards[longest] as CardDef).text_fa.length():
 			longest = id
-	runner.scene().call("_open_detail", longest)
+	runner.scene().call("_on_cell", longest)
 	await await_idle_frame()
 	var panel: Control = runner.scene().get_node("Overlay/Panel")
 	assert_float(panel.get_combined_minimum_size().y).is_less_equal(1280.0 - 40.0)
@@ -317,35 +351,29 @@ func test_locked_cards_are_shown_dimmed_with_how_to_get_and_stay_last() -> void:
 	assert_bool((runner.find_child("LevelUpButton") as Button).visible).is_false()
 
 
-func test_default_order_is_level_desc_and_sort_buttons_cover_cost_and_level() -> void:
+func test_order_is_ready_first_then_level_and_one_button_changes_it_to_cost() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	var db: ContentDb = PlayerData.content()
 	var col: Collection = _owned_extra(runner, ["kaveh"], 5)
 	runner.scene().call("_refresh")
 	assert_str(_order(runner)[0]).is_equal("kaveh") # بالاترین سطح اول
-	var sorts: Dictionary = runner.scene().get("sort_buttons")
-	(sorts["cost"] as Button).pressed.emit() # هزینه: ارزان اول
+	col.add_card("javidan", 2)
+	runner.scene().call("_refresh")
+	assert_array(_order(runner).slice(0, 2)).is_equal(["javidan", "kaveh"]) # آماده‌ی ارتقا جلوتر
+	(runner.scene().get("sort_button") as Button).pressed.emit()
 	var costs: Array = _order(runner).slice(0, 12).map(func(id: String) -> int: return db.cards[id].cost)
 	var ascending: Array = costs.duplicate()
 	ascending.sort()
 	assert_array(costs).is_equal(ascending)
-	(sorts["cost"] as Button).pressed.emit() # دوباره: گران اول
-	costs = _order(runner).slice(0, 12).map(func(id: String) -> int: return db.cards[id].cost)
-	var descending: Array = costs.duplicate()
-	descending.sort()
-	descending.reverse()
-	assert_array(costs).is_equal(descending)
-	(sorts["level"] as Button).pressed.emit()
-	assert_str(_order(runner)[0]).is_equal("kaveh")
-	(sorts["level"] as Button).pressed.emit() # سطح کم اول؛ کاوه (۵) آخرِ در دسترس‌ها
-	assert_str(_order(runner)[11]).is_equal("kaveh")
+	(runner.scene().get("sort_button") as Button).pressed.emit()
+	assert_str(_order(runner)[1]).is_equal("kaveh")
 	for id: String in _order(runner).slice(12): # قفل‌ها همیشه آخر
 		assert_bool(col.owns(id)).is_false()
 
 
 func test_sort_choice_is_persisted_in_settings() -> void:
 	var runner: GdUnitSceneRunner = _screen()
-	(runner.scene().get("sort_buttons")["cost"] as Button).pressed.emit()
+	(runner.scene().get("sort_button") as Button).pressed.emit()
 	assert_str(SettingsStore.load_from(SETTINGS).collection_sort).is_equal("cost_asc")
 	var again: GdUnitSceneRunner = _screen() # صفحه‌ی تازه همان ترتیب را می‌خواند
 	var db: ContentDb = PlayerData.content()
@@ -356,58 +384,39 @@ func test_sort_choice_is_persisted_in_settings() -> void:
 
 func test_locked_card_cannot_be_added_to_the_deck() -> void:
 	var runner: GdUnitSceneRunner = _screen()
-	runner.scene().call("_set_mode", true)
-	(runner.scene().get("deck_cells")[0] as Button).pressed.emit()
-	(runner.scene().get("cells")["simorgh"] as Button).pressed.emit()
-	assert_array(runner.scene().get("deck")).has_size(11)
-	assert_bool((runner.scene().get("deck") as Array).has("simorgh")).is_false()
+	_owned_extra(runner, ["arash"])
+	runner.scene().call("open_tab", "deck")
+	_swap(runner, 0, "simorgh")
+	assert_array(runner.scene().get("deck")).is_equal(Profile.STARTER)
 
 
-func test_swapping_a_card_in_the_main_deck_works_and_is_saved() -> void:
+func test_swapping_a_card_is_two_touches_and_saves_itself() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	_owned_extra(runner, ["arash"])
-	runner.scene().call("_set_mode", true)
+	runner.scene().call("open_tab", "deck")
 	var out: String = (runner.scene().get("deck") as Array)[2]
-	(runner.scene().get("deck_cells")[2] as Button).pressed.emit() # برداشتن
-	(runner.scene().get("cells")["arash"] as Button).pressed.emit() # گذاشتن
-	var deck: Array = runner.scene().get("deck")
-	assert_bool(deck.has("arash")).is_true()
-	assert_bool(deck.has(out)).is_false()
-	(runner.find_child("SaveButton") as Button).pressed.emit()
+	_swap(runner, 2, "arash")
+	assert_str((runner.scene().get("deck") as Array)[2]).is_equal("arash")
 	var saved: Array = PlayerData.load(PATH).deck
 	assert_bool(saved.has("arash")).is_true()
 	assert_bool(saved.has(out)).is_false()
 	assert_array(saved).has_size(12)
+	assert_str((runner.scene().get("deck_view") as DeckView).hint.text).is_equal(tr("COLLECTION_DECK_SAVED"))
 
 
-func test_leaving_with_a_complete_edited_deck_saves_it() -> void:
+func test_deck_page_fits_a_short_phone() -> void:
 	var runner: GdUnitSceneRunner = _screen()
-	_owned_extra(runner, ["arash"])
-	runner.scene().call("_set_mode", true)
-	(runner.scene().get("deck_cells")[0] as Button).pressed.emit()
-	(runner.scene().get("cells")["arash"] as Button).pressed.emit()
-	runner.scene().set("embedded", true) # خود خانه باز نشود؛ صفحه‌ی بازمانده‌اش در آزمون بعدی شمرده می‌شد
-	runner.scene().call("go_back")
-	assert_bool(PlayerData.load(PATH).deck.has("arash")).is_true()
-
-
-func test_deck_mode_leaves_room_to_scroll_the_pool() -> void:
-	var runner: GdUnitSceneRunner = _screen()
-	runner.scene().call("_set_mode", true)
-	var scroll: ScrollContainer = await _scroll_probe(runner)
-	assert_float(scroll.size.y).is_greater(300.0) # بیش از یک ردیف دیده شود
-	assert_bool(scroll.get_global_rect().end.y <= 1280.0).is_true()
-	var from: Vector2 = scroll.get_global_rect().get_center()
-	runner.simulate_screen_touch_press(0, from)
-	await runner.simulate_screen_touch_drag_absolute(0, from + Vector2(0, -300), 0.3)
-	runner.simulate_screen_touch_release(0)
+	runner.scene().set("size", Vector2(720, 1280))
+	runner.scene().call("open_tab", "deck")
 	await await_idle_frame()
-	assert_int(scroll.scroll_vertical).is_greater(50)
+	await await_idle_frame()
+	var view: DeckView = runner.scene().get("deck_view")
+	assert_float(view.suggest_button.get_global_rect().end.y).is_less_equal(1280.0)
 
 
 func test_locked_detail_panel_fits_the_portrait_screen() -> void:
 	var runner: GdUnitSceneRunner = _screen()
-	runner.scene().call("_open_detail", "simorgh") # افسانه‌ای: متن شانس و تضمین بلندتر است
+	runner.scene().call("_on_cell", "simorgh") # افسانه‌ای: متن شانس و تضمین بلندتر است
 	await await_idle_frame()
 	var panel: Control = runner.scene().get_node("Overlay/Panel")
 	assert_float(panel.get_combined_minimum_size().y).is_less_equal(1280.0 - 40.0)
@@ -417,12 +426,11 @@ func test_three_deck_slots_keep_their_own_cards() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	var screen: Node = runner.scene()
 	_owned_extra(runner, ["arash"])
-	screen.call("_set_mode", true)
-	(screen.get("slot_buttons")[1] as Button).pressed.emit() # جای خالی: رونوشت دسته‌ی فعلی
+	screen.call("open_tab", "deck")
+	screen.call("_pick_slot", 1) # جای خالی: رونوشت دسته‌ی فعلی
 	assert_array(screen.get("deck")).has_size(12)
-	(screen.get("deck_cells")[0] as Button).pressed.emit()
-	(screen.get("cells")["arash"] as Button).pressed.emit()
-	(screen.get("slot_buttons")[0] as Button).pressed.emit() # تغییر کامل بی‌ذخیره هم گم نمی‌شود
+	_swap(runner, 0, "arash")
+	screen.call("_pick_slot", 0)
 	assert_bool((screen.get("deck") as Array).has("arash")).is_false()
 	var stored: SaveData = PlayerData.load(PATH)
 	assert_int(stored.deck_slot).is_equal(0)
@@ -432,13 +440,14 @@ func test_three_deck_slots_keep_their_own_cards() -> void:
 
 
 func test_leaving_a_half_built_deck_restores_the_saved_one() -> void:
-	var runner: GdUnitSceneRunner = _screen()
-	var screen: Node = runner.scene()
-	screen.call("_set_mode", true)
-	(screen.get("deck_cells")[0] as Button).pressed.emit()
-	(screen.get("slot_buttons")[2] as Button).pressed.emit()
+	var screen: Node = _screen().scene()
+	screen.set("clipboard_read", func() -> String: return DeckCode.encode(Profile.STARTER.slice(0, 11) + ["simorgh"]))
+	screen.call("open_tab", "deck")
+	(screen.get("deck_view") as DeckView).paste_button.pressed.emit()
+	assert_array(screen.get("deck")).has_size(11)
+	screen.call("_pick_slot", 2)
 	assert_array(screen.get("deck")).has_size(12)
-	(screen.get("slot_buttons")[0] as Button).pressed.emit()
+	screen.call("_pick_slot", 0)
 	assert_array(screen.get("deck")).contains_exactly_in_any_order(Profile.STARTER)
 
 
@@ -446,26 +455,25 @@ func test_suggest_fills_a_valid_deck_from_owned_cards() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	var screen: Node = runner.scene()
 	_owned_extra(runner, ["shapur", "takhti"])
-	screen.call("_set_mode", true)
-	(screen.get("suggest_button") as Button).pressed.emit()
+	screen.call("open_tab", "deck")
+	(screen.get("deck_view") as DeckView).suggest_button.pressed.emit()
 	var deck: Array[String] = screen.get("deck")
 	assert_bool(PlayerData.deck_valid(deck, (screen.get("save") as SaveData).player.collection)).is_true()
 	assert_bool(deck.has("shapur")).is_true()
-	assert_bool((runner.find_child("SaveButton") as Button).disabled).is_false()
+	assert_array(PlayerData.load(PATH).deck).is_equal(deck)
 
 
 func test_deck_code_goes_from_one_player_to_another() -> void:
 	var box: Array[String] = [""]
 	var first: Node = _screen().scene()
 	first.set("clipboard_write", func(text: String) -> void: box[0] = text)
-	first.call("_set_mode", true)
-	(first.get("copy_button") as Button).pressed.emit()
+	first.call("open_tab", "deck")
+	(first.get("deck_view") as DeckView).copy_button.pressed.emit()
 	assert_str(box[0]).contains("HT-")
 	var second: Node = _screen().scene()
 	second.set("clipboard_read", func() -> String: return box[0])
-	second.call("_set_mode", true)
-	(second.get("deck_cells")[0] as Button).pressed.emit()
-	(second.get("paste_button") as Button).pressed.emit()
+	second.call("open_tab", "deck")
+	(second.get("deck_view") as DeckView).paste_button.pressed.emit()
 	assert_array(second.get("deck")).contains_exactly_in_any_order(Profile.STARTER)
 
 
@@ -474,16 +482,16 @@ func test_pasted_deck_leaves_out_cards_the_player_does_not_own() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	var screen: Node = runner.scene()
 	screen.set("clipboard_read", func() -> String: return DeckCode.encode(ids))
-	screen.call("_set_mode", true)
-	(screen.get("paste_button") as Button).pressed.emit()
+	screen.call("open_tab", "deck")
+	(screen.get("deck_view") as DeckView).paste_button.pressed.emit()
 	assert_array(screen.get("deck")).has_size(11).not_contains(["simorgh"])
-	assert_str((screen.get("_hint") as Label).text).contains("سیمرغ")
-	assert_bool((runner.find_child("SaveButton") as Button).disabled).is_true()
+	assert_str((screen.get("deck_view") as DeckView).hint.text).contains("سیمرغ")
+	assert_bool(FileAccess.file_exists(PATH)).is_false() # ناقص است؛ ذخیره نمی‌شود
 
 
 func test_wrong_clipboard_text_keeps_the_deck() -> void:
 	var screen: Node = _screen().scene()
 	screen.set("clipboard_read", func() -> String: return "سلام")
-	screen.call("_set_mode", true)
-	(screen.get("paste_button") as Button).pressed.emit()
+	screen.call("open_tab", "deck")
+	(screen.get("deck_view") as DeckView).paste_button.pressed.emit()
 	assert_array(screen.get("deck")).has_size(12)

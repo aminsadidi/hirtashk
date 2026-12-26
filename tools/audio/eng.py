@@ -1,6 +1,8 @@
 from dsp import *
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import map_coordinates,maximum_filter1d
 import pickle
+from scipy.signal import fftconvolve
+from scipy.fft import rfft,irfft
 B=pickle.load(open("bank.pkl","rb"))
 V="src/vc/"
 def norm(x,win=.12):
@@ -82,7 +84,7 @@ def verb(x,h,loop):
     if loop:
         for i in range(0,len(h),n): q=h[i:i+n]; k[:len(q)]+=q
     else: k[:len(h)]=h
-    return np.fft.irfft(np.fft.rfft(x,n,axis=0)*np.fft.rfft(k,axis=0),n,axis=0)[:len(x)]
+    return irfft(rfft(x,n,axis=0,workers=4)*rfft(k,axis=0,workers=4),n,axis=0,workers=4)[:len(x)]
 def comp(x,th=-18,ratio=2.5,att=.012,rel=.18,loop=True):
     m=np.abs(x).max(1); h=64; q=len(m)//h; e=m[:q*h].reshape(q,h).max(1); g=np.zeros(q); s=0.
     a,r=np.exp(-h/SR/att),np.exp(-h/SR/rel)
@@ -96,5 +98,5 @@ def lufs(p):
     e=subprocess.run(["ffmpeg","-hide_banner","-i",p,"-af","ebur128=peak=true","-f","null","-"],capture_output=True,text=True).stderr
     t=e[e.rindex("Summary"):]; return float(re.search(r"I:\s*(-?[\d.]+)",t)[1]),float(re.search(r"Peak:\s*(-?[\d.]+)",t)[1])
 def limit(x,c=.84):
-    m=np.abs(x).max(1); w=int(.004*SR); from_=np.lib.stride_tricks.sliding_window_view(np.pad(m,(w,w),"wrap"),2*w+1).max(1)
-    g=np.minimum(1,c/np.maximum(from_,1e-9)); g=np.convolve(np.pad(g,(w,w),"wrap"),np.hanning(2*w+1)/np.hanning(2*w+1).sum(),"valid"); return x*g[:,None]
+    m=np.abs(x).max(1); w=int(.004*SR); from_=maximum_filter1d(m,2*w+1,mode="wrap")
+    g=np.minimum(1,c/np.maximum(from_,1e-9)); g=fftconvolve(np.pad(g,(w,w),"wrap"),np.hanning(2*w+1)/np.hanning(2*w+1).sum(),"valid"); return x*g[:,None]

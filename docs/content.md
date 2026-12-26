@@ -1,5 +1,15 @@
 # Starter content (from the design doc; numbers are first guesses)
 
+## Changing data without an app update
+
+1. Change files in `data/`, then run `godot --headless --path . -s res://tools/data_revision.gd` (raises `data/revision.json`; a test fails if forgotten).
+2. In the server repo: `node scripts/sync-data.mjs <game repo>`, `npm run cf:gen`, tests, deploy.
+3. The server names its revision in `welcome.content` (`rev`, `sha`, `size`). A game with an older revision shows "wait a few moments",
+   downloads `GET /content` once, checks the SHA-256 and that this version can read every file, keeps it in `user://` and then queues.
+
+Only JSON and card or location pictures (server repo folder `content_art/assets/art/...`) travel this way, never code. A pack that uses a rule this version
+does not know is refused and the player is asked to update the app. A newer installed app drops an older pack.
+
 Columns: id | name_fa | kind (hero/soldier) | rarity | era | cost | power | ability (Persian, as designed)
 
 Rarity: common / rare (soldiers), epic / legendary (heroes). Eras: `myth` اسطوره, `kings` شاهان, `modern` معاصر.

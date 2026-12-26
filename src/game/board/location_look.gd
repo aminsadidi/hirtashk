@@ -27,6 +27,10 @@ const LOOKS: Dictionary = {
 static var _rules: Dictionary = {}
 
 
+static func forget() -> void:
+	_rules = {}
+
+
 ## متن قانون سنگر (text_fa در data/locations/<id>.json) برای نمایش روی کاشی؛ نبود فایل یا متن = "".
 static func rule_text(location_id: String) -> String:
 	if location_id.is_empty():
@@ -34,8 +38,8 @@ static func rule_text(location_id: String) -> String:
 	if not _rules.has(location_id):
 		var text: String = ""
 		var path: String = "res://data/locations/%s.json" % location_id
-		if FileAccess.file_exists(path):
-			var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if ContentFiles.exists(path):
+			var data: Variant = JSON.parse_string(ContentFiles.read(path))
 			if data is Dictionary:
 				text = String((data as Dictionary).get("text_fa", ""))
 		_rules[location_id] = text
@@ -72,6 +76,6 @@ static func tile_material(location_id: String, tile: Vector2 = TILE_SIZE) -> Sha
 static func art_for(location_id: String, layer: String) -> Texture2D:
 	for ext: String in CardLook.ART_EXTENSIONS:
 		var path: String = ART_DIR + location_id + layer + ext
-		if ResourceLoader.exists(path):
-			return load(path) as Texture2D
+		if ContentFiles.has_art(path):
+			return ContentFiles.texture(path)
 	return null

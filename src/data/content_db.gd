@@ -18,6 +18,22 @@ var letters: Dictionary = {}     # id -> LetterDef
 var errors: Array[String] = []
 
 
+static var _shared: ContentDb
+
+
+## یک نسخه‌ی خوانده‌شده برای همه‌ی بازی؛ با رسیدن داده‌ی تازه از نو خوانده می‌شود.
+static func shared() -> ContentDb:
+	if _shared == null:
+		var db: ContentDb = ContentDb.new()
+		db.load_all() # نخستین خواندن شاید بسته‌ی داده را هم فعال کند، پس تا پایانش جایی ثبت نمی‌شود
+		_shared = db
+	return _shared
+
+
+static func forget_shared() -> void:
+	_shared = null
+
+
 ## همه‌ی داده را بارگذاری می‌کند و فهرست خطاها را برمی‌گرداند (خالی = سالم).
 func load_all(cards_dir: String = CARDS_DIR, locations_dir: String = LOCATIONS_DIR, commanders_dir: String = COMMANDERS_DIR, letters_dir: String = LETTERS_DIR) -> Array[String]:
 	cards.clear()
@@ -38,22 +54,20 @@ func load_all(cards_dir: String = CARDS_DIR, locations_dir: String = LOCATIONS_D
 
 func _read_dir(dir_path: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var files: PackedStringArray = DirAccess.get_files_at(dir_path) if DirAccess.dir_exists_absolute(dir_path) else PackedStringArray()
+	var files: Array[String] = ContentFiles.list(dir_path)
 	if files.is_empty():
 		errors.append("%s: پوشه خالی است یا وجود ندارد" % dir_path)
 		return out
-	var sorted: Array = Array(files)
-	sorted.sort()
-	for f: String in sorted:
+	for f: String in files:
 		if not f.ends_with(".json"):
 			continue
 		var path: String = dir_path.path_join(f)
-		var file: FileAccess = FileAccess.open(path, FileAccess.READ)
-		if file == null:
+		var text: String = ContentFiles.read(path)
+		if text.is_empty():
 			errors.append("%s: فایل خوانده نشد" % path)
 			continue
 		var json: JSON = JSON.new()
-		if json.parse(file.get_as_text()) != OK or not json.data is Dictionary:
+		if json.parse(text) != OK or not json.data is Dictionary:
 			errors.append("%s: JSON نامعتبر یا غیر از شیء" % path)
 			continue
 		var d: Dictionary = normalize(json.data)

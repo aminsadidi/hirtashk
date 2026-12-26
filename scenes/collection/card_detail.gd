@@ -82,7 +82,8 @@ func refresh(save: SaveData) -> void:
 	else:
 		_progress.text = tr("COLLECTION_PROGRESS_FMT") % [Fa.digits(col.cards[_def.id]["copies"]),
 			Fa.digits(col.copies_needed(_def.id)), Fa.digits(Collection.COINS[lv])]
-	_reason.text = tr(REASONS.get(err, ""))
+	# چرا ارتقا بدهم؟ قدم‌های راه ارتقا همیشه گفته می‌شود؛ اگر نمی‌شود، دلیلش
+	_reason.text = tr("ROAD_GAIN_FMT") % Fa.digits(UpgradeRoad.steps_of_next(col, _def.id)) if err == "" else tr(REASONS.get(err, ""))
 	_level_up.disabled = err != ""
 	copies_bar.visible = err != "max_level"
 	if copies_bar.visible:

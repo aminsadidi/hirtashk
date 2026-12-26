@@ -1,27 +1,30 @@
 class_name TutorialFlow
 extends RefCounted
-## ماشین گام‌های آموزش (خالص): گام‌های عملی با دیدن نوبت و کارت‌های گذاشته‌شده جلو می‌روند،
-## گام‌های توضیحی با دکمه‌ی «بعدی».
+## ماشین گام‌های آموزش (خالص): هر گام یک چیز را یاد می‌دهد. گام عملی با کار خود بازیکن جلو می‌رود
+## (دیدن نوبت و کارت‌های گذاشته‌شده)، گام توضیحی با دکمه‌ی «بعدی».
 
-const PLAY: int = 0
-const END_TURN: int = 1
-const REVEAL: int = 2
-const LOCATIONS: int = 3
-const WIN: int = 4
-const RAJAZ: int = 5
-const DONE: int = 6
+## شماره‌ی گام‌ها؛ ترتیب همان ترتیب آموزش است.
+enum { GOAL, COST, PLAY, END_TURN, REVEAL, FARR, PLAY_AGAIN, END_AGAIN, LOCATIONS, FARMAN, RAJAZ, DONE }
 
+const PLAYS: Array[int] = [PLAY, PLAY_AGAIN]
+const ENDS: Array[int] = [END_TURN, END_AGAIN]
 const TEXT_KEYS: Array[String] = [
+	"TUTORIAL_GOAL",
+	"TUTORIAL_COST",
 	"TUTORIAL_PLAY",
 	"TUTORIAL_END_TURN",
 	"TUTORIAL_REVEAL",
+	"TUTORIAL_FARR",
+	"TUTORIAL_PLAY_AGAIN",
+	"TUTORIAL_END_AGAIN",
 	"TUTORIAL_LOCATIONS",
-	"TUTORIAL_WIN",
+	"TUTORIAL_FARMAN",
 	"TUTORIAL_RAJAZ",
 ]
 
-var step: int = PLAY
-var _turn: int = 1
+var step: int = GOAL
+## نوبتی که گام عملی در آن آغاز شد؛ ۱- یعنی هنوز دیده نشده.
+var _turn: int = -1
 
 
 func finished() -> bool:
@@ -34,7 +37,7 @@ func text() -> String:
 
 ## گام‌های توضیحی دکمه دارند؛ گام‌های عملی با کنش بازیکن جلو می‌روند.
 func is_action() -> bool:
-	return step == PLAY or step == END_TURN
+	return PLAYS.has(step) or ENDS.has(step)
 
 
 func button_label() -> String:
@@ -43,21 +46,21 @@ func button_label() -> String:
 
 ## وضعیت جلسه را می‌بیند؛ true اگر گام عوض شد. pending = کارت‌های گذاشته‌شده‌ی نوبت جاری.
 func observe(turn: int, pending: int) -> bool:
-	if step == PLAY:
+	if not is_action():
+		return false
+	if _turn < 0:
+		_turn = turn
+	if PLAYS.has(step):
+		if turn > _turn: # بدون بازی کردن نوبت را تمام کرد: از پایان نوبت هم گذشته
+			return _go(step + 2)
 		if pending > 0:
-			_turn = turn
-			step = END_TURN
+			step += 1
 			return true
-		if turn > _turn:  # بدون بازی کردن نوبت را تمام کرد
-			step = REVEAL
-			return true
-	elif step == END_TURN:
-		if turn > _turn:
-			step = REVEAL
-			return true
-		if pending == 0:  # کارت را پس گرفت: دوباره باید بگذارد
-			step = PLAY
-			return true
+	elif turn > _turn:
+		return _go(step + 1)
+	elif pending == 0: # کارت را پس گرفت: دوباره باید بگذارد
+		step -= 1
+		return true
 	return false
 
 
@@ -65,5 +68,10 @@ func observe(turn: int, pending: int) -> bool:
 func next() -> bool:
 	if is_action() or finished():
 		return false
-	step += 1
+	return _go(step + 1)
+
+
+func _go(to: int) -> bool:
+	step = to
+	_turn = -1
 	return true

@@ -58,54 +58,53 @@ def menu():
         if bar in(8,16): T.hit("perc","gongs",t,.5,0,-17 if bar==8 else -13)
         if bar%8==0: T.hit("perc","bell",t,.4,.4,-22)
     return T
-BTH=[[(1,1),(1,1),(2,1),(3,2),(2,1)],[(3,1),(4,1),(3,1),(2,1),(1,2)],[(4,2),(5,1),(6,2),(5,1)],[(5,1),(4,1),(3,1),(5,3)],[(7,2),(6,1),(5,2),(4,1)],[(6,1),(5,1),(4,1),(4,3)],[(3,1),(4,1),(3,1),(2,2),(2,1)],[(1,6)]]
-BTH2=[[(8,3),(7,1),(6,2)],[(6,1),(7,1),(6,1),(5,1),(4,2)],[(5,2),(6,1),(5,1),(4,1),(3,1)],[(3,1),(4,1),(5,1),(5,3)],[(4,1),(5,1),(4,1),(7,2),(5,1)],[(6,2),(4,1),(4,3)],[(3,1),(2,1),(3,1),(4,1),(3,1),(2,1)],[(1,6)]]
+MIN=[0,2,3,5,7,8,10]; R=None
+# نبرد: شش بخش هشت‌میزانی، هر کدام آکورد، ساز و نقش هارپ خودش را دارد تا تکرار حس نشود (درجه، ضرب)
+CALM=[
+ ([Dm,Bb,F,C5,Dm,Gm,Bb,C5],"ney",[[(5,3),(4,1)],[(3,2),(4,1),(3,1)],[(1,3),(3,1)],[(2,4)],[(5,2),(6,1),(5,1)],[(4,3),(3,1)],[(3,2),(2,1),(1,1)],[(2,4)]]),
+ ([Gm,Dm,Bb,F,Gm,Dm,C5,C5],"santur",[[(4,1),(5,1),(6,2)],[(5,3),(3,1)],[(3,1),(4,1),(6,2)],[(5,4)],[(6,2),(8,1),(7,1)],[(8,3),(5,1)],[(7,2),(5,1),(4,1)],[(2,3),(R,1)]]),
+ ([F,C5,Dm,Bb,F,C5,Bb,Am],"tar",[[(8,1),(7,1),(5,2)],[(7,3),(5,1)],[(8,2),(10,1),(9,1)],[(8,3),(6,1)],[(5,1),(7,1),(8,2)],[(9,3),(7,1)],[(8,2),(6,1),(5,1)],[(5,4)]]),
+ ([Bb,C5,Dm,Dm,Bb,C5,F,C5],"harp",[[(R,2),(6,2)],[(5,2),(7,2)],[(8,4)],[(R,4)],[(6,2),(5,1),(3,1)],[(4,2),(2,2)],[(3,4)],[(2,4)]]),
+ ([Dm,Am,Bb,F,Gm,Dm,Gm,Am],"solo",[[(8,3),(9,1)],[(7,2),(5,2)],[(6,1),(7,1),(8,2)],[(7,1),(5,3)],[(6,2),(4,1),(6,1)],[(5,3),(3,1)],[(4,1),(5,1),(4,1),(3,1)],[(2,4)]]),
+ ([Dm,Bb,F,C5,Gm,Bb,C5,Dm],"duet",[[(5,2),(8,2)],[(6,3),(5,1)],[(5,2),(3,1),(4,1)],[(2,4)],[(4,2),(6,2)],[(5,1),(4,1),(3,2)],[(4,1),(3,1),(2,2)],[(1,4)]]),
+]
+ARP=[[0,2,3,4,5,4,3,2],[0,3,2,4,R,3,5,R],[0,R,2,3,R,4,3,R],[0,R,R,3,R,R,5,R],[0,2,4,3,5,R,4,2],[0,3,4,5,4,3,R,2]]
 def battle():
-    """دو لایه‌ی هم‌زمان: پایه (ساز و دف) و اوج (برنج و طبل بزرگ) که در لحظه‌های حساس روی آن می‌آید."""
-    e=60/126/3; N=64; T=Track(N*6*e,21); s=scale(62,HOM); H1=[D,D,Gm,D,C5,Gm,D5,D]; H2=[Gm,Gm,D,D,C5,Gm,D,D]
-    lo={2:38,7:43,0:36}
-    for bar in range(N):
-        t=bar*6*e; part=bar//8; two=part in(2,3,6); H=H2 if two else H1; TH=BTH2 if two else BTH; h=H[bar%8]; sec=(0,1,0,2,1,2,3,2)[part]; r=lo[h[0]]
-        # آستیناتوی زهی
-        for i in range(6):
-            a=(1,.55,.7,.95,.55,.75)[i]; n=r if i in(0,3) else (r+7 if i in(2,5) else r+12)
-            T.note("ost","vcsp",n,t+i*e,.3,.35+.35*a,.35,-4,rel=.12)
-            if sec!=0: T.note("ost","vasp",n+12,t+i*e,.3,.3+.3*a,.1,-7,rel=.12)
-        for q in(0,3): T.note("bass","cbpz",r-12 if r>39 else r,t+q*e,1.0,.7,.2,-3,rel=.2)
-        # دف و تمبک
-        for q,k,x in((0,"dum",.95),(2,"tak",.6),(3,"dums",.75),(4,"tak",.72),(5,"tak",.5)):
-            T.hit("perc",k,t+q*e,x*.85,-.12 if k[0]=="d" else .18,-5)
-            if k=="tak": T.hit("perc","jing",t+q*e,x*.7,.18,-17)
-        if sec!=0:
-            for q,k,x in((0,"d1",.8),(1,"d3",.45),(1.5,"d4",.35),(2,"d3",.6),(3,"d1",.65),(4,"d4",.6),(4.5,"d3",.4),(5,"d5",.55)): T.hit("perc",k,t+q*e,x*.85,-.35,-10)
-        if bar%8==7:
-            for i in range(6): T.hit("perc","tak",t+(3+i/2)*e,.45+.07*i,.18,-6)
-        # ملودی: ب۱ سنتور، ب۲ تار، ب۳ سنتور+تار، ب۴ پرسش و پاسخ
+    """نبرد آرام: ضرب آهسته، هارپ و زه نرم و هر بخش یک تک‌نواز. لایه‌ی دوم نبض دف و ویولن‌سل کشیده است، نه برنج و طبل."""
+    b=6690816/SR/192; T=Track(48*4*b,21); s=scale(62,MIN) # نزدیک ۷۶ ضرب؛ طول قطعه برای تبدیل فوریه خوش‌دست است
+    for bar in range(48):
+        t=bar*4*b; sec,k=divmod(bar,8); H,lead,TH=CALM[sec]; h=H[k]
+        strings(T,h,t,4*b,(.34,.4,.42,.3,.42,.46)[sec],-7,hi=sec in(1,2,5))
+        ar=sorted({38+(x-2)%12 for x in h}|{50+(x-2)%12 for x in h}|{62+(x-2)%12 for x in h})
+        for i,q in enumerate(ARP[sec]):
+            if q is not None: T.note("harp","harp",ar[min(q,len(ar)-1)],t+i*b/2,2.0,.46+(.08 if i==0 else 0),.3,-6,rel=.8)
         u=t
-        for j,(d,l) in enumerate(TH[bar%8]):
-            m=s(d); g=l*e
-            if sec in(0,2) or (sec==3 and bar%4<2):
-                if l>=3: T.santur(m,u,.8); T.riz(m,u+.12,g-.14,.5,-3,rate=15)
-                else: T.santur(m,u,.72 if j else .84)
-                if j==0: T.santur(m+12,u,.5,db=-8)
-            if sec in(1,2) or (sec==3 and bar%4>=2):
-                p=max(1,int(l*2)) if l>=2 else 1
-                for i in range(p): T.note("tar","tar",m-12 if m>=64 else m,u+i*g/p,g/p+.25,(.8 if i==0 else .5),.22,-2,rel=.15,att=.001,hum=.004)
-                if l<2: T.note("tar","tar",m-12 if m-12>=50 else m,u,g+.2,.5,.22,-9,rel=.15,att=.001)
+        for j,(d,l) in enumerate(TH[k]):
+            g=l*b
+            if d is not None:
+                m=s(d)
+                if lead in("ney","duet"):
+                    if j==0 and l>=2: T.note("ney","ney",s(d+1),u-.09,.09,.45,.05,-8,rel=.05,att=.02)
+                    T.note("ney","ney",m,u,g*.98,.55,.05,-4,rel=.2,att=.07,early=.03)
+                if lead in("santur","duet"):
+                    T.santur(m+(12 if lead=="duet" else 0),u,.54,db=0 if lead=="santur" else -9)
+                    if lead=="santur" and l>=2: T.santur(s(d-2),u+g/2,.36,db=-4)
+                if lead=="tar":
+                    T.note("tar","tar",m-12 if m-12>=50 else m,u,g+.4,.62,.2,-1,rel=.3,att=.002,hum=.008)
+                    if l>=2: T.note("tar","tar",s(d-3)-(12 if s(d-3)>=62 else 0),u+g/2,1.0,.4,.2,-6,rel=.3,att=.002)
+                if lead=="harp": T.note("harp","harp",m+12,u,2.6,.5,-.1,-4,rel=1.0); T.santur(m,u+.02,.3,db=-11)
+                if lead=="solo": T.note("solo","solo",m,u,g,.52,-.1,-1,rel=.35,att=.09,early=.04)
             u+=g
-        # ---- لایه‌ی اوج
-        for i,(q,x) in enumerate(((0,1),(1,.35),(2,.5),(3,.8),(5,.6))):
-            T.hit("X_drum","bd" if x>.7 else "tom",t+q*e,x*.8+.05,(-.2,.2)[i%2],-3)
-            if x>.7: T.note("X_drum","timp",38 if h[0]!=7 else 43,t+q*e,1.0,.75*x,.1,-5,rel=.3)
-        ch=[50+(x-2)%12 for x in h]
-        for q,l in((0,1.4),(3,.8),(5,.7)):
-            for i,m in enumerate(sorted(ch)): T.note("X_brass","tbnst",m-(12 if i==0 and m-12>=38 else 0),t+q*e,l*e,.75 if q==0 else .55,.3,-6,rel=.15)
-        u=t
-        for d,l in TH[bar%8]:
-            if l>=2 or bar%2==0: T.note("X_brass","horn" if l>=2 else "hornst",s(d),u,l*e*.95,.85,-.25,-1 if l>=2 else -3,rel=.18,att=.02,early=.03)
-            T.note("X_str","vnsp" if l<2 else "vn",s(d)+12,u,l*e*.95,.8,-.4,-3,rel=.15,att=.01,early=0 if l<2 else .04); u+=l*e
-        if bar%8==0: T.hit("X_drum","cym",t,.75,.2,-12)
-        if bar%8==7: T.hit("X_drum","cres",t+6*e-1.6,.6,0,-14); T.note("X_drum","troll",38,t+2*e,4*e,.7,0,-10,att=.5,rel=.15)
+        # نبض خیلی نرم، فقط در نیمی از بخش‌ها و هر بخش با الگوی خودش
+        for q,n,x in {1:((0,"dums",.5),(2.5,"taks",.34)),2:((0,"dums",.46),(1.5,"taks",.3),(3,"taks",.34)),4:((0,"dums",.44),),5:((0,"dums",.5),(2,"dums",.36),(3.5,"taks",.32))}.get(sec,()):
+            T.hit("perc",n,t+q*b,x,-.1 if n[0]=="d" else .2,-9)
+        if k==0: T.hit("perc","bell",t,.32,.4,-24)
+        # ---- لایه‌ی دوم: نوبت‌های پایانی؛ همان آرامش با کمی جلو رفتن
+        for q,n,x in((0,"dums",.62),(1.5,"taks",.4),(2,"dums",.5),(3,"taks",.44),(3.5,"taks",.34)): T.hit("X_drum",n,t+q*b,x,-.1 if n[0]=="d" else .22,-8)
+        r=36+h[0]%12
+        for q in range(8): T.note("X_str","vcpz",r+(0 if q in(0,4) else 7 if q%2 else 12),t+q*b/2,.5,.42 if q%4 else .55,.3,-6,rel=.2)
+        for i,x in enumerate(h[:2]): T.note("X_brass","horn",50+(x-2)%12,t,4*b,.35,(-.25,.2)[i],-9,rel=.6,att=.25,early=.08)
+        if k==7: T.hit("X_drum","cresl",t+4*b-3.0,.4,0,-24)
     return T
 BOSS=[[(1,3),(3,2),(5,2)],[(6,3),(5,2),(4,2)],[(4,3),(6,2),(8,2)],[(7,3),(9,2),(5,2)],[(6,3),(8,2),(10,2)],[(8,3),(6,2),(4,2)],[(5,3),(7,2),(9,2)],[(8,7)]]
 def boss():
@@ -248,10 +247,10 @@ if __name__=="__main__":
     os.makedirs("w_"+n,exist_ok=True); src=globals()[n](); os.chdir("w_"+n)
     print(n,"sec",src.n/SR,{k:round(20*np.log10(np.sqrt((v**2).mean())+1e-9),1) for k,v in src.st.items()})
     if n=="battle":
-        a=mix(src,lambda k:k[0]!="X"); b=mix(src,lambda k:k[0]=="X"); A=master(a,-19,True); B_=master(b,-18.5,True)
+        a=mix(src,lambda k:k[0]!="X"); b=mix(src,lambda k:k[0]=="X"); A=master(a,-20.5,True); B_=master(b,-24,True)
         S=limit(A+B_); sf.write("../m/battle.wav",A,SR); sf.write("../m/battle_high.wav",B_,SR); sf.write("../m/battle_sum.wav",S,SR); fs=["battle","battle_high","battle_sum"]
     else:
-        x=master(mix(src),{"menu":-19,"boss":-16.5,"win":-15,"lose":-18,"prologue":-17}[n],src.loop)
+        x=master(mix(src),{"menu":-19,"boss":-19,"win":-15,"lose":-18,"prologue":-17}[n],src.loop)
         if not src.loop: x[-int(1.2*SR):]*=np.linspace(1,0,int(1.2*SR))[:,None]**1.5
         sf.write(f"../m/{n}.wav",x,SR); fs=[n]
     for f in fs: print(f,lufs(f"../m/{f}.wav"))

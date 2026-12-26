@@ -7,10 +7,14 @@ const PATH: String = "res://data/story/tales.json"
 static var _tales: Array = []
 
 
+static func forget() -> void:
+	_tales = []
+
+
 ## [{"id", "title", "source", "nights": [{"title", "pages": [{"back", "who"?, "text" یا "verse"}]}]}]
 static func tales() -> Array:
 	if _tales.is_empty():
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+		var parsed: Variant = JSON.parse_string(ContentFiles.read(PATH))
 		_tales = parsed if parsed is Array else []
 	return _tales
 

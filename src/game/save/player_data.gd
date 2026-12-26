@@ -6,16 +6,12 @@ extends RefCounted
 const FULL_SLOTS_COINS: int = 10
 const PROFILE_KEYS: Array[String] = ["collection", "chests", "cycle_pos", "pity", "rng"]
 
-static var _db: ContentDb
 ## با هر ذخیره یکی بالا می‌رود؛ صفحه‌ای که نسخه‌ای در دست دارد از همین می‌فهمد کهنه شده است.
 static var writes: int = 0
 
 
 static func content() -> ContentDb:
-	if _db == null:
-		_db = ContentDb.new()
-		_db.load_all()
-	return _db
+	return ContentDb.shared()
 
 
 static func _path(path: String) -> String:

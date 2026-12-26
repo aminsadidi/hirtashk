@@ -175,31 +175,68 @@ func test_leaving_with_open_room_cancels_it() -> void:
 	assert_str(_fake.last("cancel_room")["t"]).is_equal("cancel_room")
 
 
-func test_unreachable_server_keeps_trying_and_then_starts_a_bot_battle() -> void:
+func test_without_internet_it_keeps_trying_and_then_says_so() -> void:
 	_fake.state = WebSocketPeer.STATE_CLOSED
 	var opens: int = _fake.opens
 	_client._process(0.1)
 	assert_int(_screen.state).is_equal(Matchmaking.State.CONNECTING)
 	_screen._process(Matchmaking.RETRY_SECONDS + 0.1)
 	assert_int(_fake.opens).is_equal(opens + 1)
-	_screen._process(Matchmaking.BOT_SECONDS)
-	assert_int(_screen.state).is_equal(Matchmaking.State.BOT)
-	assert_str(_status()).is_equal(tr("MM_BOT_INSTEAD"))
+	_screen._process(Matchmaking.OFFLINE_SECONDS)
+	assert_int(_screen.state).is_equal(Matchmaking.State.ERROR)
+	assert_str(_status()).is_equal(tr("MM_ERR_OFFLINE"))
+	assert_bool(_button("RetryButton").visible).is_true()
+	_screen._process(60.0) # هیچ نبردی خودش آغاز نمی‌شود
+	assert_int(_screen.state).is_equal(Matchmaking.State.ERROR)
 
 
-func test_silent_server_gives_a_bot_after_fifteen_seconds() -> void:
+func test_internet_works_but_the_server_is_silent() -> void:
+	_screen._fail("MM_ERR_OFFLINE")
+	_screen._show_code(HTTPRequest.RESULT_SUCCESS)
+	assert_str(_status()).is_equal(tr("MM_ERR_UNREACHABLE"))
+
+
+func test_nobody_found_ends_with_a_message_not_a_bot() -> void:
 	_welcome()
-	for i: int in 14:
+	for i: int in 24:
 		_screen._process(1.0)
 	assert_int(_screen.state).is_equal(Matchmaking.State.SEARCHING)
 	_screen._process(1.1)
-	assert_int(_screen.state).is_equal(Matchmaking.State.BOT)
-	assert_str(_fake.last("cancel_queue")["t"]).is_equal("cancel_queue")
+	assert_int(_screen.state).is_equal(Matchmaking.State.ERROR)
+	assert_str(_status()).is_equal(tr("MM_ERR_NOBODY"))
+
+
+func test_newer_server_data_is_fetched_before_queueing() -> void:
+	_client._process(0.1)
+	_fake.inbox.append(JSON.stringify({"t": "welcome", "v": 1, "content": {"rev": ContentFiles.rev() + 1, "sha": "x", "size": 10}}))
+	_client._process(0.1)
+	assert_int(_screen.state).is_equal(Matchmaking.State.UPDATING)
+	assert_str(_status()).is_equal(tr("MM_UPDATING"))
+	assert_dict(_fake.last("queue")).is_empty()
+	_screen._on_content("")
+	assert_int(_screen.state).is_equal(Matchmaking.State.SEARCHING)
+	assert_dict(_fake.last("queue")).is_not_empty()
+
+
+func test_failed_data_download_offers_a_retry() -> void:
+	_client._process(0.1)
+	_fake.inbox.append(JSON.stringify({"t": "welcome", "v": 1, "content": {"rev": ContentFiles.rev() + 1, "sha": "x", "size": 10}}))
+	_client._process(0.1)
+	_screen._on_content("MM_ERR_CONTENT")
+	assert_int(_screen.state).is_equal(Matchmaking.State.ERROR)
+	assert_str(_status()).is_equal(tr("MM_ERR_CONTENT"))
+
+
+func test_same_server_data_goes_straight_to_the_queue() -> void:
+	_client._process(0.1)
+	_fake.inbox.append(JSON.stringify({"t": "welcome", "v": 1, "content": {"rev": ContentFiles.rev(), "sha": "x", "size": 10}}))
+	_client._process(0.1)
+	assert_int(_screen.state).is_equal(Matchmaking.State.SEARCHING)
 
 
 func test_cancel_is_always_the_same_button_and_always_leaves() -> void:
 	var cancel: Button = _button("MainButton")
-	for state: Array in [[Matchmaking.State.CONNECTING, "MM_CONNECTING"], [Matchmaking.State.SEARCHING, "MM_SEARCHING"], [Matchmaking.State.ERROR, "MM_ERR_LOST"], [Matchmaking.State.BOT, "MM_BOT_INSTEAD"]]:
+	for state: Array in [[Matchmaking.State.CONNECTING, "MM_CONNECTING"], [Matchmaking.State.SEARCHING, "MM_SEARCHING"], [Matchmaking.State.ERROR, "MM_ERR_LOST"], [Matchmaking.State.UPDATING, "MM_UPDATING"]]:
 		_screen._show(state[0], state[1], "MM_CANCEL")
 		_screen._leaving = false
 		_screen.embedded = true # خود رفتن به منو نه، فقط تصمیمش
@@ -310,19 +347,6 @@ func test_dead_socket_in_the_queue_is_noticed_while_waiting() -> void:
 	assert_int(_fake.opens).is_greater(opens)
 
 
-func test_errors_offer_an_offline_battle() -> void:
-	assert_bool(_button("OfflineButton").visible).is_false()
-	_screen._fail("MM_ERR_LOST")
-	assert_bool(_button("OfflineButton").visible).is_true()
-
-
-func test_unreachable_server_shows_a_code_for_support() -> void:
-	_screen._fail("MM_ERR_UNREACHABLE")
-	_screen._show_code(HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR)
-	assert_str(_label("HintLabel").text).contains(Fa.digits(5))
-	assert_bool(_label("HintLabel").visible).is_true()
-
-
 ## گذار گیر کرده یا نرسیده: صفحه خودش پس از چند ثانیه بی‌جلوه بیرون می‌رود، و لمس دوم زودتر.
 func test_a_stuck_transition_cannot_hold_the_player() -> void:
 	_screen.embedded = true
@@ -351,9 +375,9 @@ func test_the_wait_follows_the_real_clock_on_a_slow_phone() -> void:
 	assert_float(_screen.waited - before).is_less_equal(Matchmaking.MAX_FRAME_SECONDS + 0.01)
 
 
-func test_a_server_error_also_ends_in_a_bot_battle() -> void:
+func test_a_server_error_stays_on_the_message() -> void:
 	_welcome()
 	_client.handle_text('{"t":"error","code":"bad_deck","msg":""}')
+	_screen._process(60.0)
 	assert_int(_screen.state).is_equal(Matchmaking.State.ERROR)
-	_screen._process(Matchmaking.BOT_SECONDS)
-	assert_int(_screen.state).is_equal(Matchmaking.State.BOT)
+	assert_str(_status()).is_equal(tr("MM_ERR_DECK"))

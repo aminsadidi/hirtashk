@@ -5,40 +5,38 @@ extends Button
 const RARITY_COLORS: Dictionary = {"common": Color(1, 0.96, 0.86), "rare": Color(0.55, 0.78, 1.0),
 	"epic": Color(0.85, 0.65, 1.0), "legendary": Color(1, 0.8, 0.3)}
 const FACE_SIZE: Vector2 = Vector2(100, 140)
-const FACE_SCALE: float = 1.5
-const TOP: float = 12.0
-const TEXT_HEIGHT: float = 66.0
-const BAR_SIZE: Vector2 = Vector2(120.0, 12.0)
-const BAR_GAP: float = 14.0 # زیر سپر قدرت که از پایین کارت بیرون زده
+const FACE_SCALE: float = 1.76
+const TOP: float = 14.0
+const BAR_SIZE: Vector2 = Vector2(176.0, 36.0)
+const BAR_GAP: float = 16.0 # زیر سپر قدرت که از پایین کارت بیرون زده
 const BAR_BACK: Color = Color(0.06, 0.07, 0.18, 0.95)
 const BAR_EDGE: Color = Color(1.0, 0.8, 0.45, 0.55)
-const COPIES_FILL: Color = Color(0.25, 0.8, 0.7)
+const COPIES_FILL: Color = Color(0.13, 0.5, 0.46)
 const COPIES_READY: Color = Color(1.0, 0.8, 0.35)
-const LOCK_SIZE: float = 56.0
-const IN_DECK: Color = Color(0.55, 0.55, 0.62) # تیره، نه شفاف (اتصال حروف)
+const READY_TEXT: Color = Color(0.2, 0.1, 0.02)
+const BAR_FONT: int = 23
+const LOCK_SIZE: float = 60.0
 ## کارت قفل: کدر و خاکستری (چهره‌ی کارت دیده می‌شود تا بازیکن بداند چیست).
 const LOCKED_FACE: Color = Color(0.5, 0.52, 0.62)
 const BUTTON_STATES: Array[String] = ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]
 
 var def: CardDef
 var face: BoardCard
+## نوار زیر کارت: سطح و نسخه‌ها، یا «ارتقا» وقتی آماده است.
 var bar: ProgressBar
+var level_label: Label
+var copies_label: Label
 var lock: PadlockIcon
 
-static var _room: StyleBoxEmpty # جای کارت بالای نوشته؛ برای همه‌ی خانه‌ها یکی
+static var _empty: StyleBoxEmpty = StyleBoxEmpty.new() # برای همه‌ی خانه‌ها یکی
 
 
 ## level: سطحی که چهره با آن ساخته می‌شود؛ digits_font: قلمی که رقم فارسی خوانا دارد.
 func setup(card: CardDef, level: int, digits_font: Font) -> void:
 	def = card
-	custom_minimum_size = Vector2(0, FACE_SIZE.y * FACE_SCALE + TEXT_HEIGHT)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_theme_font_override("font", digits_font)
-	if _room == null:
-		_room = StyleBoxEmpty.new()
-		_room.content_margin_top = FACE_SIZE.y * FACE_SCALE + TOP + BAR_GAP + 4.0 + BAR_SIZE.y
 	for state: String in BUTTON_STATES:
-		add_theme_stylebox_override(state, _room)
+		add_theme_stylebox_override(state, _empty)
 	TapScroll.ignore_touch(self)
 	face = make_face(self, FACE_SCALE)
 	face.card_info = BoardCard.face_of(def, level)
@@ -49,9 +47,24 @@ func setup(card: CardDef, level: int, digits_font: Font) -> void:
 	bar.size = BAR_SIZE
 	bar.add_theme_stylebox_override("background", bar_back())
 	add_child(bar)
+	level_label = _bar_label(digits_font, HORIZONTAL_ALIGNMENT_RIGHT)
+	copies_label = _bar_label(digits_font, HORIZONTAL_ALIGNMENT_LEFT)
 	lock = PadlockIcon.new(LOCK_SIZE)
 	add_child(lock)
 	resized.connect(_place)
+
+
+func _bar_label(font: Font, side: HorizontalAlignment) -> Label:
+	var l: Label = HomeUi.label("", BAR_FONT, Color.WHITE)
+	l.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	l.add_theme_font_override("font", font)
+	l.horizontal_alignment = side
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bar.add_child(l)
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.offset_left = 14
+	l.offset_right = -14
+	return l
 
 
 func _place() -> void:
@@ -96,46 +109,34 @@ static func round_style(color: Color) -> StyleBoxFlat:
 	return s
 
 
-## وضعیت تازه‌ی کارت. in_deck: در حالت چیدن دسته، کارتی که در دسته هست خاموش می‌شود.
-func refresh(col: Collection, deck_mode: bool, in_deck: bool) -> void:
+## وضعیت تازه‌ی کارت. choosing: هنگام انتخاب جایگزین فقط چهره مهم است و نوار پنهان می‌شود.
+func refresh(col: Collection, choosing: bool) -> void:
 	var owned: bool = col.owns(def.id)
-	bar.visible = owned
+	bar.visible = owned and not choosing
 	lock.visible = not owned
+	modulate = Color.WHITE if owned else LOCKED_FACE
+	var foot: float = 20.0 if choosing else BAR_GAP + BAR_SIZE.y + 12.0
+	custom_minimum_size = Vector2(0, TOP + FACE_SIZE.y * FACE_SCALE + foot)
 	if not owned:
-		text = tr("COLLECTION_LOCKED_CELL")
-		_paint(26, RARITY_COLORS[def.rarity])
-		disabled = false # لمس جزئیات را باز می‌کند؛ به دسته نمی‌رود
-		modulate = LOCKED_FACE
 		return
 	var lv: int = col.level_of(def.id)
 	if int(face.card_info.get("level", 1)) != lv: # پس از ارتقا یا به‌دست‌آمدن تصویر رده‌ی تازه
 		face.card_info["level"] = lv
 		face.show_info()
-	_fill_bar(col, lv)
-	var ready: bool = col.can_level_up(def.id) and not deck_mode
-	if ready: # نوار پر نسخه‌ها را نشان می‌دهد؛ متن فقط خبر ارتقا را می‌دهد
-		text = tr("COLLECTION_CELL_READY_FMT") % Fa.digits(lv)
-	else:
-		var copies: String = tr("COLLECTION_MAX_COPIES") if lv >= Collection.MAX_LEVEL else "%s/%s" % [Fa.digits(col.cards[def.id]["copies"]), Fa.digits(col.copies_needed(def.id))]
-		text = tr("COLLECTION_CELL_FMT") % [Fa.digits(lv), copies]
-	_paint(22, COPIES_READY if ready else RARITY_COLORS[def.rarity])
-	disabled = deck_mode and in_deck
-	modulate = IN_DECK if disabled else Color.WHITE # رنگ کردن کل خانه تصویر را گل‌آلود می‌کرد
-
-
-## رنگ و اندازه‌ی نوشته فقط وقتی عوض شده باشد؛ هر override کل خانه را از نو می‌چیند.
-func _paint(font_size: int, color: Color) -> void:
-	if get_theme_font_size("font_size") != font_size:
-		add_theme_font_size_override("font_size", font_size)
-	if get_theme_color("font_color") != color:
-		add_theme_color_override("font_color", color)
-
-
-func _fill_bar(col: Collection, lv: int) -> void:
+	var top: bool = lv >= Collection.MAX_LEVEL
 	var need: int = maxi(col.copies_needed(def.id), 1)
+	var copies: int = int(col.cards[def.id]["copies"])
+	var ready: bool = col.can_level_up(def.id)
 	bar.max_value = need
-	bar.value = need if lv >= Collection.MAX_LEVEL else mini(int(col.cards[def.id]["copies"]), need)
-	var color: Color = COPIES_READY if bar.value >= need else COPIES_FILL
+	bar.value = need if top else mini(copies, need)
+	_fill(COPIES_READY if ready else COPIES_FILL)
+	level_label.text = tr("COLLECTION_CELL_READY") if ready else tr("COLLECTION_TIER_LEVEL_FMT") % Fa.digits(lv)
+	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if ready else HORIZONTAL_ALIGNMENT_RIGHT
+	copies_label.text = "" if ready else tr("COLLECTION_MAX_COPIES") if top else "%s/%s" % [Fa.digits(copies), Fa.digits(need)]
+	level_label.add_theme_color_override("font_color", READY_TEXT if ready else Color.WHITE)
+
+
+func _fill(color: Color) -> void:
 	if not bar.has_theme_stylebox_override("fill"):
 		bar.add_theme_stylebox_override("fill", round_style(color))
 		return
