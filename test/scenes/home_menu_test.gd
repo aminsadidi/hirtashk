@@ -237,11 +237,6 @@ func test_menu_panel_reaches_every_destination() -> void:
 		(runner.find_child(button_name) as Button).pressed.emit()
 		assert_array(_opened).is_equal([expected[button_name]])
 		assert_bool(ResourceLoader.exists(expected[button_name])).is_true()
-	# بازیابی خریدها: به فروشگاه می‌رود و منو بسته می‌شود
-	(runner.find_child("MenuButton") as Button).pressed.emit()
-	(runner.find_child("MenuRestore") as Button).pressed.emit()
-	assert_int(menu.page).is_equal(HomeMenu.Page.SHOP)
-	assert_bool((runner.find_child("MenuPopup") as Control).visible).is_false()
 	# خروج: تأیید می‌خواهد
 	(runner.find_child("MenuButton") as Button).pressed.emit()
 	(runner.find_child("MenuQuit") as Button).pressed.emit()

@@ -38,7 +38,7 @@ func test_revealed_location_shows_its_rule_and_hidden_does_not() -> void:
 	assert_bool(rule.visible).is_false() # تا برگشتن کاشی پنهان
 	await await_millis(1000)
 	assert_bool(rule.visible).is_true()
-	assert_str(rule.text).is_equal("کارت‌های اسطوره اینجا +۲")
+	assert_str(rule.text).is_equal(LocationLook.tile_text("damavand"))
 
 
 func test_tall_tile_grows_with_bigger_rule_and_moves_my_power() -> void:

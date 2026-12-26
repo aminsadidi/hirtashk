@@ -245,7 +245,10 @@ void fragment() {
 		// درون طاق کامل؛ بیرون طاق فقط بالای شانه‌ی طاق (سر، پر، نوک نیزه) روی قاب می‌آید.
 		card = over(card, vec4(fig.rgb, 1.0), fig.a * fill(win));
 		if (tier >= 3 && tier_fx) {
-			card.rgb += vec3(1.0, 0.72, 0.28) * embers(p, t) * 1.4 * fill(win);
+			float in_win = fill(win);
+			if (in_win > 0.0) {
+				card.rgb += vec3(1.0, 0.72, 0.28) * embers(p, t) * 1.4 * in_win;
+			}
 		}
 		pop = vec4(fig.rgb, fig.a * float(break_out) * (1.0 - fill(win)) * (1.0 - smoothstep(24.0, 40.0, p.y)));
 
@@ -270,7 +273,8 @@ void fragment() {
 		col = over(col, vec4(pop.rgb, 1.0), pop.a);
 	}
 
-	if (!is_back && tier >= 2) {
+	// هر نشان فقط در کادر خودش حساب می‌شود، نه روی همه‌ی کارت (کارایی گوشی)
+	if (!is_back && tier >= 2 && abs(p.y - card_size.y * 0.42) < 12.0 && abs(c.x) > card_size.x * 0.5 - 14.0) {
 		// نگین فیروزه با رکاب طلا در میانه‌ی دو پهلوی قاب
 		for (int k = 0; k < 2; k++) {
 			vec2 gp = p - vec2(k == 0 ? 2.2 : card_size.x - 2.2, card_size.y * 0.42);
@@ -281,22 +285,24 @@ void fragment() {
 			col = over(col, vec4(mix(TEAL.rgb, vec3(0.7, 1.0, 0.95), 0.25 + spark), 1.0), fill(length(gp) - 2.6));
 		}
 	}
-	if (!is_back) {
+	if (!is_back && p.y > card_size.y - 14.0) {
 		float pip = tier_pips(p);
 		col = over(col, vec4(0.0, 0.0, 0.0, 0.5), fill(pip - 0.9));
 		col = over(col, GOLD, fill(pip));
 	}
 
-	if (!is_back) {
+	vec2 sp = p - vec2(card_size.x - 4.0, 4.0);
+	if (!is_back && max(abs(sp.x), abs(sp.y)) < 24.0) {
 		// ستاره‌ی هزینه (بالا راست)
-		vec2 sp = p - vec2(card_size.x - 4.0, 4.0);
 		float s = sd_star8(sp, 15.0);
 		col = over(col, vec4(0.0, 0.0, 0.0, 0.45), fill(sd_star8(sp - vec2(0.0, 1.6), 15.0)));
 		col = over(col, vec4(0.85, 1.0, 0.96, 1.0), fill(s));
 		col = over(col, mix(TEAL, TEAL_DARK, smoothstep(-12.0, 12.0, sp.y)), fill(s + 1.8));
 		col = over(col, vec4(0.04, 0.42, 0.39, 1.0), fill(length(sp) - 8.5) * 0.85);
+	}
+	vec2 hp = p - vec2(4.0, card_size.y - 6.0);
+	if (!is_back && abs(hp.x) < 24.0 && abs(hp.y) < 28.0) {
 		// سپر قدرت (پایین چپ)
-		vec2 hp = p - vec2(4.0, card_size.y - 6.0);
 		float sh = sd_shield(hp, 15.0, 34.0);
 		col = over(col, vec4(0.0, 0.0, 0.0, 0.45), fill(sd_shield(hp - vec2(0.0, 1.6), 15.0, 34.0)));
 		col = over(col, vec4(1.0, 0.96, 0.8, 1.0), fill(sh));

@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // پس‌زمینه‌ی زنده‌ی میدان نبرد، بدون تصویر: آسمان شب لاجوردی با کهکشان و ستاره‌های چشمک‌زن،
 // ماه با هاله و پرتو، ابرهای آرام، رشته‌کوه دور با دماوند و مه، صخره‌های معلق که آرام بالا و پایین می‌روند،
-// و اخگرهای طلایی فرّ. detail=0 برای گوشی ضعیف: ابر و اخگر و پرتو خاموش.
+// detail=0 برای گوشی ضعیف: ابر و پرتو خاموش. اخگرهای طلایی جدا در embers.gdshader هستند (BakedShader).
 // مختصات: q.x از ۰ تا aspect، q.y از ۰ (بالا) تا ۱ (پایین).
 
 uniform float aspect = 0.5625;
@@ -13,7 +13,6 @@ uniform vec4 lapis : source_color = vec4(0.12, 0.2, 0.62, 1.0);
 uniform vec4 gold : source_color = vec4(0.98, 0.8, 0.42, 1.0);
 uniform vec2 moon_pos = vec2(0.44, 0.11);
 uniform float horizon_y = 0.74;
-uniform int ember_count = 18;
 
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -146,29 +145,6 @@ void fragment() {
 		float rim = smoothstep(0.006, 0.0, abs(d)) * smoothstep(0.0, -r, q.y - c.y);
 		col = mix(col, rc, body);
 		col += gold.rgb * rim * 0.6;
-	}
-
-	// اخگرهای طلایی فرّ
-	if (detail > 0.5) {
-		// هر اخگر در ستون خودش؛ هر پیکسل فقط اخگر ستون خود و دو همسایه را حساب می‌کند (ارزان روی گوشی).
-		float glow = 0.0;
-		float w = aspect / float(max(ember_count, 1));
-		int k0 = int(floor(q.x / w));
-		for (int j = -1; j <= 1; j++) {
-			int i = k0 + j;
-			if (i < 0 || i >= ember_count) {
-				continue;
-			}
-			float fi = float(i);
-			float speed = 0.02 + hash(vec2(fi, 1.0)) * 0.035;
-			float y = 1.05 - mod(t * speed + hash(vec2(fi, 3.0)), 1.1);
-			float x = (fi + 0.2 + 0.6 * hash(vec2(fi, 7.0))) * w + sin(t * (0.5 + hash(vec2(fi, 9.0))) + fi) * 0.012;
-			float size = 0.0015 + hash(vec2(fi, 11.0)) * 0.0025;
-			float life = smoothstep(1.05, 0.85, y) * smoothstep(-0.05, 0.25, y);
-			float d = length(q - vec2(x, y));
-			glow += life * (exp(-d * d / (size * size)) + 0.2 * exp(-d / (size * 5.0)));
-		}
-		col += gold.rgb * glow * 0.8;
 	}
 
 	// سایه‌ی گوشه‌ها

@@ -480,12 +480,12 @@ func _show_chest_art(type: String) -> void:
 ## قدرت یک طرف در سنگر: عنوان کوچک و عدد درون قرص رنگی؛ طرف بازنده تیره‌تر.
 func _power_gem(caption: String, power: int, color: Color, leading: bool) -> Control:
 	var box: VBoxContainer = VBoxContainer.new()
-	box.add_theme_constant_override("separation", 0)
+	box.add_theme_constant_override("separation", -7)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	var cap: Label = Label.new()
 	cap.text = caption
 	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cap.add_theme_font_size_override("font_size", 18)
+	cap.add_theme_font_size_override("font_size", 22)
 	cap.add_theme_color_override("font_color", GEM_CAPTION)
 	var gem: PanelContainer = PanelContainer.new()
 	var style: StyleBoxFlat = StyleBoxFlat.new()

@@ -381,3 +381,17 @@ func test_buttons_before_the_session_do_nothing() -> void:
 	assert_object(board.session).is_null()
 	remove_child(board)
 	board.free()
+
+
+func test_tapping_farr_and_stake_explains_the_words() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var board: Board = _board(runner)
+	board.attach(MatchSession.start_default())
+	await await_millis(200)
+	for pair: Array in [["%FarrOrb", "WORD_FARR"], ["%StakeLabel", "WORD_STAKE"]]:
+		var tap: InputEventMouseButton = InputEventMouseButton.new()
+		tap.button_index = MOUSE_BUTTON_LEFT
+		(board.get_node(pair[0]) as Control).gui_input.emit(tap)
+		await await_millis(150)
+		assert_bool((runner.find_child("TauntBubble") as Control).visible).is_true()
+		assert_str((runner.find_child("TauntLabel") as Label).text).is_equal(tr(pair[1]))

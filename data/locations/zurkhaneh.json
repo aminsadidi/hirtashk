@@ -2,6 +2,7 @@
 	"id": "zurkhaneh",
 	"name_fa": "زورخانه",
 	"text_fa": "سربازها اینجا +۲",
+	"tile_fa": "سربازها +۲",
 	"slots": 4,
 	"tags": [],
 	"rule": {

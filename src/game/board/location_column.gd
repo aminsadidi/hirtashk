@@ -35,13 +35,13 @@ const BACKDROP_FADE: float = 0.9
 const BACKDROP_SHADER: Shader = preload("res://assets/shaders/lane_backdrop.gdshader")
 ## سنگر رو‌شده: نام بالاتر می‌رود و قانونش (مثل «کارت‌های اسطوره اینجا +۲») زیرش روی کاشی می‌نشیند.
 const NAME_TOP_HIDDEN: Vector2 = Vector2(58.0, 104.0)
-const NAME_TOP_RULE: Vector2 = Vector2(26.0, 60.0)
-const RULE_BOX: Rect2 = Rect2(10.0, 58.0, 188.0, 56.0)
-const RULE_FONT: int = 15
+const NAME_TOP_RULE: Vector2 = Vector2(20.0, 54.0)
+const RULE_BOX: Rect2 = Rect2(6.0, 54.0, 196.0, 62.0)
+const RULE_FONT: int = 22
 ## روی صفحه‌ی بلند کاشی تا این اندازه بلندتر می‌شود و خط قانون درشت‌تر.
 const TILE_EXTRA_MAX: float = 60.0
-const RULE_FONT_TALL: int = 22
-const RULE_LINE_SPACING: int = -6
+const RULE_FONT_TALL: int = 27
+const RULE_LINE_SPACING: int = -8
 const RULE_COLOR: Color = Color(1.0, 0.97, 0.9)
 
 var _mine: int = 0
@@ -67,7 +67,7 @@ func _ready() -> void:
 
 ## نام سنگر؛ shown_id شناسه‌ی سنگر رو‌شده است (خالی = پنهان) و منظره‌ی کاشی را عوض می‌کند.
 func set_location_name(name_fa: String, shown_id: String = "") -> void:
-	_show_rule(LocationLook.rule_text(shown_id))
+	_show_rule(LocationLook.tile_text(shown_id))
 	if _tile_art.get_meta("shown_id", "") == shown_id:
 		_name_label.text = name_fa
 		return

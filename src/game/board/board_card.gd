@@ -86,11 +86,9 @@ func set_affordable(on: bool) -> void:
 	_cost_label.add_theme_color_override("font_color", Color.WHITE if on else COST_SHORT)
 
 
-## اندازه‌ی قلم نام تا نام بلند هم در یک خط زیر طاق جا شود.
+## نام کوتاه یک خط درشت؛ نام بلند دو خط می‌شود، نه ریز.
 static func name_font_size(card_name: String) -> int:
-	if card_name.length() <= 9:
-		return 14
-	return 12 if card_name.length() <= 12 else 10
+	return 17 if card_name.length() <= 9 else 16
 
 
 ## قدرت نمایش‌داده‌شده را عوض می‌کند؛ عدد از مقدار قبلی تا مقدار تازه شمرده می‌شود و سپر می‌پرد.

@@ -60,11 +60,11 @@ func _init() -> void:
 	event_text_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	event_text_box.add_theme_constant_override("separation", -9)
 	event_text_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	event_title = HomeUi.label("", 19, HomeUi.TEAL)
+	event_title = HomeUi.label("", 22, HomeUi.TEAL)
 	event_label = HomeUi.label("", 30, HomeUi.GOLD)
 	event_label.name = "EventLabel"
 	event_label.add_theme_font_override("font", HomeUi.TITLE_FONT)
-	event_sub = HomeUi.label("", 19, Color(0.86, 0.86, 0.94))
+	event_sub = HomeUi.label("", 22, Color(0.86, 0.86, 0.94))
 	for l: Label in [event_title, event_label, event_sub]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		event_text_box.add_child(l)

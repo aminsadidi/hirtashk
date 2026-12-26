@@ -1,13 +1,17 @@
 class_name EmoteBar
 extends Control
-## جمله‌های آماده در نبرد آنلاین: دکمه‌ی حباب گفتار، شش جمله و کلید «ساکت کردن حریف». متن آزاد عمداً نیست.
+## جمله‌های آماده در نبرد آنلاین: دکمه‌ی حباب گفتار، پنجره‌ی جمله‌ها و کلید «ساکت کردن حریف». متن آزاد عمداً نیست.
 
 signal picked(id: int)
 
-const COUNT: int = 6
+const COUNT: int = 8 # با EMOTES در match_room.ts سرور یکی است
+## ترتیب در پنجره و رنگ هر جمله: دوستانه لاجوردی، رجز سرخ، افسوس بنفش.
+const ORDER: Array[int] = [0, 6, 1, 2, 3, 7, 4, 5]
+const FRIENDLY: Color = Color(0.13, 0.24, 0.62)
+const TONES: Dictionary = {3: Color(0.6, 0.12, 0.16), 7: Color(0.6, 0.12, 0.16), 4: Color(0.36, 0.18, 0.5)}
 const GAP_SECONDS: float = 3.0 # کمی بیشتر از فاصله‌ی سرور تا جمله‌ای بی‌صدا گم نشود
-const BUTTON: Vector2 = Vector2(76, 64)
-const PANEL_WIDTH: float = 560.0
+const BUTTON: Vector2 = Vector2(84, 72)
+const PANEL_WIDTH: float = 672.0
 const GOLD: Color = Color(1.0, 0.8, 0.4)
 const DARK: Color = Color(0.05, 0.06, 0.18, 0.97)
 
@@ -48,28 +52,54 @@ func _build_panel() -> void:
 	box_style.bg_color = DARK
 	box_style.border_color = GOLD
 	box_style.set_border_width_all(2)
-	box_style.set_corner_radius_all(20)
+	box_style.set_corner_radius_all(26)
 	box_style.set_content_margin_all(16)
 	panel.add_theme_stylebox_override("panel", box_style)
 	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 10)
+	column.add_theme_constant_override("separation", 14)
 	panel.add_child(column)
+	var title: Label = Label.new()
+	title.name = "Title"
+	title.text = tr("EMOTE_TITLE")
+	title.theme_type_variation = &"HeadingLabel"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 32)
+	column.add_child(title)
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	column.add_child(grid)
-	for id: int in COUNT:
-		var b: Button = _panel_button(text_of(id), 28)
+	phrases.resize(COUNT)
+	for id: int in ORDER:
+		var b: Button = _phrase_button(id)
 		b.pressed.connect(_pick.bind(id))
 		grid.add_child(b)
-		phrases.append(b)
-	mute_button = _panel_button("", 24)
+		phrases[id] = b
+	mute_button = _panel_button("", 26)
 	mute_button.pressed.connect(_toggle_mute)
 	column.add_child(mute_button)
 	_refresh_mute()
 	panel.hide()
 	add_child(panel)
+
+
+## تراشه‌ی یک جمله: رنگِ حس جمله، لبه‌ی روشن و فرو رفتن زیر انگشت.
+func _phrase_button(id: int) -> Button:
+	var b: Button = _panel_button(text_of(id), 32)
+	b.custom_minimum_size.y = 84.0
+	var tone: Color = TONES.get(id, FRIENDLY)
+	for state: String in ["normal", "hover", "pressed", "focus"]:
+		var chip: StyleBoxFlat = StyleBoxFlat.new()
+		chip.bg_color = tone.lightened(0.18) if state == "pressed" else tone
+		chip.border_color = tone.lightened(0.45)
+		chip.set_border_width_all(2)
+		chip.border_width_bottom = 2 if state == "pressed" else 6
+		chip.set_corner_radius_all(24)
+		b.add_theme_stylebox_override(state, chip)
+	b.add_theme_color_override("font_color", Color.WHITE)
+	UiMotion.add_press_bounce(b)
+	return b
 
 
 func _panel_button(text: String, font_size: int) -> Button:
@@ -141,10 +171,10 @@ func _draw_bubble() -> void:
 	body.border_color = tint
 	body.set_border_width_all(3)
 	body.set_corner_radius_all(16)
-	var box: Rect2 = Rect2(8, 6, 60, 42)
-	button.draw_colored_polygon(PackedVector2Array([Vector2(44, 44), Vector2(60, 44), Vector2(60, 60)]), tint)
+	var box: Rect2 = Rect2(8, 6, 68, 48)
+	button.draw_colored_polygon(PackedVector2Array([Vector2(48, 50), Vector2(66, 50), Vector2(66, 67)]), tint)
 	button.draw_style_box(body, box)
 	for i: int in 3:
-		button.draw_circle(Vector2(24 + i * 14, 27), 4.0, tint)
+		button.draw_circle(Vector2(27 + i * 15, 30), 4.5, tint)
 	if muted:
-		button.draw_line(Vector2(12, 50), Vector2(64, 4), Color(1.0, 0.45, 0.4), 4.0, true)
+		button.draw_line(Vector2(12, 56), Vector2(72, 4), Color(1.0, 0.45, 0.4), 4.0, true)

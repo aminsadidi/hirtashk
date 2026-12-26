@@ -38,8 +38,8 @@ static func apply(mat: ShaderMaterial, id: String = "") -> void:
 ## زمینه‌ی همین صفحه پس از انتخاب تازه (ماده درون BakedShader است).
 static func refresh(background: Node) -> void:
 	if background != null and background.has_meta("baked_viewport"):
-		var inner: CanvasItem = (background.get_meta("baked_viewport") as Node).get_child(0) as CanvasItem
-		apply(inner.material as ShaderMaterial)
+		apply(BakedShader.material_of(background as CanvasItem))
+		BakedShader.redraw(background as CanvasItem)
 
 
 static func preview(id: String, size: Vector2) -> ColorRect:

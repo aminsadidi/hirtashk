@@ -3,7 +3,6 @@ extends HomePopup
 ## پنجره‌ی منو: کاشی‌های نقاشی‌دار (قصه‌ها، دوستان، تالار، ...) و دکمه‌های کوچک (تنظیمات، حساب، خروج، ...).
 
 signal open_wanted(scene_path: String)
-signal restore_wanted
 signal quit_wanted
 
 var _tiles: Dictionary = {}
@@ -84,7 +83,6 @@ func _build_buttons() -> void:
 		["MenuAccount", "MENU_ACCOUNT", "account", open_wanted.emit.bind(HomeMenu.ACCOUNT_SCENE)],
 		["MenuContact", "MENU_CONTACT", "mail", open_wanted.emit.bind(HomeMenu.CONTACT_SCENE)],
 		["MenuAbout", "HOME_MENU_ABOUT", "tutorial", open_wanted.emit.bind(HomeMenu.ABOUT_SCENE)],
-		["MenuRestore", "HOME_MENU_RESTORE", "shop", restore_wanted.emit],
 		["MenuQuit", "MENU_QUIT", "quit", quit_wanted.emit],
 	]
 	for item: Array in items:
@@ -99,4 +97,9 @@ func _build_buttons() -> void:
 		button.add_theme_font_size_override("font_size", 26)
 		button.pressed.connect(item[3])
 		UiMotion.add_press_bounce(button)
-		small.add_child(button)
+		if item[0] == "MenuQuit": # تنها در ردیف خودش، وسط
+			button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			button.custom_minimum_size.x = 240.0
+			box.add_child(button)
+		else:
+			small.add_child(button)

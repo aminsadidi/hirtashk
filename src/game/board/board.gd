@@ -24,10 +24,10 @@ const RESULT_SCENE: PackedScene = preload("res://scenes/match/result_screen.tscn
 const HIDDEN_NAME_FMT: String = "BOARD_REVEALS_FMT" # سنگر پنهان می‌گوید کدام نوبت رو می‌شود
 const MATCH_END_BUZZ_MS: int = 80
 const HOT_STAKE: int = 4
-const MY_BUBBLE_LIFT: float = 110.0
 const OPP_MEDALLION: float = 58.0
 const OFFLINE_RETRY_SECONDS: float = 2.0
 const TICK_FROM_SECONDS: int = 5
+const WORD_SECONDS: float = 5.0
 const REPLAY_LOOK_SECONDS: float = 1.1 # بازپخش: نگاه به دست پیش از حرکت، و به حرکت پیش از رو شدن
 const REPLAY_MOVE_SECONDS: float = 0.9
 
@@ -47,7 +47,7 @@ const REPLAY_MOVE_SECONDS: float = 0.9
 
 ## بیشترین پهنای برچسب حریف در نوار بالا و کوچک‌ترین قلمش.
 const OPPONENT_WIDTH: float = 264.0
-const OPPONENT_FONT_MIN: int = 17
+const OPPONENT_FONT_MIN: int = 22
 
 var session: MatchSession
 var _result_screen: ResultScreen
@@ -59,6 +59,8 @@ var _deck_pile: DeckPile
 var _opp_hand: OpponentHandBadge
 var _emotes: EmoteBar
 var _speed: SpeedButton
+var _shown_left: int = -1
+var _warmup: BattleWarmup
 var _my_bubble: TauntBubble
 var _busy: bool = false
 var _left: bool = false
@@ -99,6 +101,8 @@ func _ready() -> void:
 		(($Background as CanvasItem).material as ShaderMaterial).set_shader_parameter("detail", 0.0)
 	BakedShader.apply($Background as ColorRect) # پس‌زمینه‌ی سنگین کم‌نرخ رسم می‌شود (کارایی گوشی)
 	_stake_bar.rajaz_pressed.connect(_on_rajaz)
+	_explain_on_tap(_farr_orb, "WORD_FARR")
+	_explain_on_tap(%StakeLabel as Control, "WORD_STAKE")
 	_stake_bar.retreat_confirmed.connect(_on_retreat)
 	for i: int in locations.size():
 		var side: LocationSide = (locations[i] as LocationColumn).player_side
@@ -208,11 +212,16 @@ func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 	if _renderer.levels.is_empty():
 		_renderer.levels = card_levels(PlayerData.load().player.collection)
 	_render_after_drag = false
+	if _warmup == null:
+		_warmup = BattleWarmup.new()
+		add_child(_warmup)
+	_warmup.want_match(session.state, _renderer.levels)
+	_warmup.want_sounds()
 	if Music.instance() != null:
 		Music.instance().play("boss" if session.story and StoryRun.current_boss else "battle")
 	_render()
 	_taunts = TauntTracker.new(taunts) if not taunts.is_empty() else null
-	_say(_taunts.start_line() if _taunts != null else "")
+	_opponent_says(_taunts.start_line() if _taunts != null else "")
 	_refresh_opponent_label()
 
 
@@ -305,21 +314,39 @@ func _add_emotes(online: OnlineSession) -> void:
 	_emotes.name = "EmoteBar"
 	_farr_orb.add_child(_emotes)
 	_emotes.position = Vector2(_farr_orb.size.x - EmoteBar.BUTTON.x, -EmoteBar.BUTTON.y - 2.0)
-	_my_bubble = _bubble.duplicate() as TauntBubble
+	_my_bubble = _bubble.twin()
 	_my_bubble.name = "MyBubble"
 	add_child(_my_bubble)
 	_emotes.picked.connect(func(id: int) -> void:
 		if online.send_emote(id):
 			Sfx.play("select")
-			_my_bubble.say_at(EmoteBar.text_of(id), hand.global_position.y - MY_BUBBLE_LIFT))
+			_my_bubble.speak(EmoteBar.text_of(id), tr("EMOTE_ME"), session.state.players[0].commander_id, true, _emotes.global_position.y - 28.0))
 	online.emote_received.connect(func(id: int) -> void:
 		if not _emotes.muted:
 			Sfx.play("tab")
-			_say(EmoteBar.text_of(id)))
+			_opponent_says(EmoteBar.text_of(id)))
+
+
+## واژه‌های بازی (فرّ، گرو) با لمس خودشان معنی می‌شوند.
+func _explain_on_tap(target: Control, key: String) -> void:
+	target.mouse_filter = Control.MOUSE_FILTER_STOP
+	target.gui_input.connect(func(event: InputEvent) -> void:
+		var click: InputEventMouseButton = event as InputEventMouseButton
+		if click != null and click.button_index == MOUSE_BUTTON_LEFT and not click.pressed and not _renderer.is_dragging():
+			Sfx.play("tab")
+			_bubble.say(tr(key), _top_bar, WORD_SECONDS))
 
 
 func _say(line: String) -> void:
 	_bubble.say(line, _top_bar)
+
+
+## حرف حریف با چهره و نامش، زیر نوار بالا سمت خودش.
+func _opponent_says(line: String) -> void:
+	var face: Texture2D = _opponent_face()
+	var online: OnlineSession = session as OnlineSession
+	var speaker: String = online.opponent_name if online != null and not online.opponent_name.is_empty() else _opponent_text()
+	_bubble.speak(line, speaker, face if face != null else session.state.players[1].commander_id, false, _top_bar.global_position.y + _top_bar.size.y + 24.0)
 
 
 ## فرّ باقی‌مانده؛ وقتی همه‌اش خرج شد یا هیچ کارت دست با آن بازی‌شدنی نیست، دکمه‌ی پایان نوبت می‌تپد.
@@ -367,7 +394,10 @@ func _process(delta: float) -> void:
 		return
 	_time_left -= delta
 	_tick_last_seconds()
-	_timer_label.text = tr("BOARD_TIME_FMT") % Fa.digits(maxi(0, ceili(_time_left)))
+	var left: int = maxi(0, ceili(_time_left))
+	if left != _shown_left: # نوشته فقط ثانیه‌ای یک بار ساخته می‌شود، نه هر فریم
+		_shown_left = left
+		_timer_label.text = tr("BOARD_TIME_FMT") % Fa.digits(left)
 	if _time_left <= 0.0:
 		_end_turn()
 
@@ -539,11 +569,14 @@ func _end_turn() -> void:
 	if not _alive():
 		return
 	_tape.after(events)
+	await _warmup.ready_for(session.state, _renderer.levels)
+	if not _alive():
+		return
 	await _show_events(events)
 	if not _alive():
 		return
 	_render()
-	_say(_taunts.check(session.state) if _taunts != null else "")
+	_opponent_says(_taunts.check(session.state) if _taunts != null else "")
 	_set_busy(false)
 	_time_left = session.turn_seconds()
 	_last_tick = 0
