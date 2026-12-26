@@ -20,6 +20,12 @@ const LOOKS: Dictionary = {
 	"ivan_madain": [1, Color(0.16, 0.14, 0.42), Color(1.0, 0.72, 0.38), Color(0.16, 0.1, 0.14)],
 	"tabriz": [0, Color(0.24, 0.08, 0.16), Color(1.0, 0.68, 0.34), Color(0.26, 0.12, 0.08)],
 	"zurkhaneh": [5, Color(0.05, 0.12, 0.24), Color(0.85, 0.55, 0.3), Color(0.22, 0.08, 0.06)],
+	"chahkooh": [0, Color(0.16, 0.24, 0.42), Color(1.0, 0.74, 0.42), Color(0.34, 0.17, 0.1)],
+	"lavan": [3, Color(0.13, 0.13, 0.38), Color(1.0, 0.62, 0.46), Color(0.06, 0.08, 0.2)],
+	"gahar": [0, Color(0.16, 0.26, 0.42), Color(1.0, 0.8, 0.5), Color(0.08, 0.2, 0.24)],
+	"sahand": [0, Color(0.08, 0.2, 0.42), Color(1.0, 0.82, 0.55), Color(0.26, 0.16, 0.08)],
+	"shushtar_mills": [1, Color(0.12, 0.26, 0.48), Color(0.96, 0.84, 0.6), Color(0.3, 0.18, 0.09)],
+	"narin_castle": [4, Color(0.12, 0.18, 0.46), Color(1.0, 0.6, 0.32), Color(0.36, 0.18, 0.09)],
 	"white_div_cave": [5, Color(0.12, 0.14, 0.3), Color(0.55, 0.65, 0.85), Color(0.06, 0.06, 0.14)],
 }
 

@@ -1,0 +1,17 @@
+{
+	"id": "gahar",
+	"name_fa": "دریاچه‌ی گهر",
+	"text_fa": "قهرمان‌ها اینجا +۱",
+	"tile_fa": "قهرمان‌ها +۱",
+	"slots": 4,
+	"tags": [],
+	"rule": {
+		"trigger": "ongoing",
+		"effect": "add_power",
+		"target": "all_cards_this_location",
+		"amount": 1,
+		"condition": {
+			"kind": "hero"
+		}
+	}
+}

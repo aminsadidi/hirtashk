@@ -4,8 +4,9 @@ extends SubScreen
 
 const LEADERBOARD_SCENE: String = "res://scenes/menu/leaderboard_screen.tscn"
 const CODE_LENGTH: int = 12
-const AVATAR_SIDE: float = 104.0
-const AVATAR_COMMANDER: String = "hirtashk"
+const AVATAR_SIDE: float = 128.0
+const FACE_COLUMNS: int = 4
+const FACE_SIDE: float = 128.0
 const NAME_FONT: int = 32
 const NAME_MAX: int = 16
 const ERROR_KEYS: Dictionary = {
@@ -58,6 +59,9 @@ var _google_button: Button
 var _google_panel: PanelContainer
 var _google_edit: LineEdit
 var _google_enter: Button
+var _avatar: CommanderMedallion
+var _face_button: Button
+var _face_panel: PanelContainer
 ## کدی که مرورگر آورده و بعد از وصل شدن به سرور فرستاده می‌شود.
 var _google_code: String = ""
 ## تست‌ها به‌جای مرورگر نشانی را اینجا می‌گیرند.
@@ -90,6 +94,7 @@ func _ready() -> void:
 	TapScroll.pass_through(get_node("Column/Scroll") as ScrollContainer)
 	_add_avatar()
 	_add_name_form()
+	_add_face_picker()
 	_add_mail_button()
 	_add_google_form()
 	_add_account_form()
@@ -103,7 +108,7 @@ func _ready() -> void:
 	_back_button.pressed.connect(go_back)
 	_confirm_yes.pressed.connect(_on_confirm_yes)
 	_confirm_no.pressed.connect(_overlay.hide)
-	for button: Button in [_recovery_button, _copy_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _back_button, _confirm_yes, _confirm_no, _name_button, _name_enter, _mail_button, _google_button, _google_enter, _signup_button, _login_button, _key_button, _change_button, _more_button, _delete_button, _form_enter, _form_forgot]:
+	for button: Button in [_face_button, _recovery_button, _copy_button, _recover_button, _recover_enter, _backup_button, _restore_button, _leaderboard_button, _back_button, _confirm_yes, _confirm_no, _name_button, _name_enter, _mail_button, _google_button, _google_enter, _signup_button, _login_button, _key_button, _change_button, _more_button, _delete_button, _form_enter, _form_forgot]:
 		UiMotion.add_press_bounce(button)
 	if client == null:
 		client = OnlineClient.new()
@@ -138,7 +143,7 @@ func _ready() -> void:
 	UiMotion.play_intro([%Title, _back_button])
 
 
-## مدال هیرتاشک کنار نام و امتیاز، تا کارت هویت بازیکن چهره داشته باشد.
+## چهره‌ی بازیکن کنار نام و امتیاز؛ لمسِ خودش یا دکمه‌ی زیرش چهره‌ها را باز می‌کند.
 func _add_avatar() -> void:
 	var box: Control = _name.get_parent()
 	var panel: Node = box.get_parent()
@@ -149,13 +154,84 @@ func _add_avatar() -> void:
 	var avatar: CommanderMedallion = CommanderMedallion.make(AVATAR_SIDE)
 	avatar.name = "Avatar"
 	avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	avatar.set_commander(AVATAR_COMMANDER)
+	_avatar = avatar
 	(avatar.material as ShaderMaterial).set_shader_parameter("ready", 0.0) # هاله‌ی «فرمان آماده» این‌جا معنا ندارد
 	_name.add_theme_font_size_override("font_size", NAME_FONT)
-	row.add_child(avatar)
+	var side: VBoxContainer = VBoxContainer.new()
+	side.alignment = BoxContainer.ALIGNMENT_CENTER
+	side.add_child(avatar)
+	avatar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	avatar.mouse_filter = Control.MOUSE_FILTER_PASS
+	avatar.gui_input.connect(func(event: InputEvent) -> void:
+		var click: InputEventMouseButton = event as InputEventMouseButton
+		if click != null and click.button_index == MOUSE_BUTTON_LEFT and not click.pressed:
+			_toggle_faces())
+	_face_button = Button.new()
+	_face_button.name = "FaceButton"
+	_face_button.text = tr("ACCOUNT_FACE")
+	_face_button.custom_minimum_size = Vector2(150.0, 56.0)
+	_face_button.add_theme_font_size_override("font_size", 24)
+	_face_button.pressed.connect(_toggle_faces)
+	side.add_child(_face_button)
+	row.add_child(side)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(box)
+
+
+## چهره‌ها زیر کارت هویت؛ لمس یکی همان را برمی‌دارد و می‌بندد. چهره‌ی فعلی می‌درخشد.
+func _add_face_picker() -> void:
+	_face_panel = PanelContainer.new()
+	_face_panel.name = "FacePanel"
+	_face_panel.visible = false
+	_face_panel.add_theme_stylebox_override("panel", _recover_panel.get_theme_stylebox("panel"))
+	var grid: GridContainer = GridContainer.new()
+	grid.name = "Faces"
+	grid.columns = FACE_COLUMNS
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	_face_panel.add_child(grid)
+	for id: String in Avatars.ids():
+		var tile: Button = Button.new()
+		tile.name = id
+		tile.flat = true
+		tile.focus_mode = Control.FOCUS_NONE
+		tile.custom_minimum_size = Vector2(FACE_SIDE, FACE_SIDE)
+		var medal: CommanderMedallion = CommanderMedallion.make(FACE_SIDE)
+		medal.name = "Medal"
+		tile.add_child(medal)
+		tile.pressed.connect(_on_face_picked.bind(id))
+		grid.add_child(tile)
+		UiMotion.add_press_bounce(tile)
+	var body: Control = _recovery_button.get_parent()
+	body.add_child(_face_panel)
+	body.move_child(_face_panel, _name_button.get_index())
+
+
+func _toggle_faces() -> void:
+	_face_panel.visible = not _face_panel.visible
+	if not _face_panel.visible:
+		return
+	for tile: Node in _face_panel.get_node("Faces").get_children():
+		var medal: CommanderMedallion = tile.get_node("Medal") as CommanderMedallion
+		medal.set_portrait(Avatars.texture(tile.name)) # تصویرها فقط وقتی لازم شد بار می‌شوند
+		medal.set_state(String(tile.name) == _face_id(), false)
+
+
+func _face_id() -> String:
+	return Avatars.DEFAULT if client.account.avatar.is_empty() else client.account.avatar
+
+
+func _on_face_picked(id: String) -> void:
+	client.choose_avatar(id)
+	_face_panel.hide()
+	_show_face()
+	Sfx.play("select")
+
+
+func _show_face() -> void:
+	_avatar.set_portrait(Avatars.texture(_face_id()))
 
 
 ## نام کاربری: دکمه و فرم کوچکش زیر کارت هویت.
@@ -262,6 +338,7 @@ func _on_welcomed() -> void:
 
 ## پروفایل ذخیره‌شده (آفلاین هم کار می‌کند).
 func _show_profile() -> void:
+	_show_face()
 	var p: Dictionary = client.account.profile
 	if p.is_empty():
 		_name.text = tr("ACCOUNT_NO_PROFILE")

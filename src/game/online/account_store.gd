@@ -26,6 +26,10 @@ var prev_pid: String = ""
 var prev_secret: String = ""
 ## دست‌کم یک دوست دارد؛ خانه بیشتر سر می‌زند تا دعوت به نبرد را ببیند.
 var has_friends: bool = false
+## چهره‌ی بازیکن (Avatars)؛ خالی = هنوز انتخاب نکرده.
+var avatar: String = ""
+## چهره روی گوشی عوض شده و سرور هنوز نمی‌داند.
+var avatar_pending: bool = false
 
 
 ## فایل را می‌خواند؛ ناموجود یا خراب = حساب خالی (هیچ‌وقت خطا نمی‌دهد).
@@ -48,6 +52,8 @@ static func load_from(file_path: String = DEFAULT_PATH) -> AccountStore:
 	var at: Variant = data.get("backup_at")
 	account.backup_at = int(at) if at is float or at is int else 0
 	account.has_friends = data.get("has_friends") is bool and data["has_friends"]
+	account.avatar = data["avatar"] if data.get("avatar") is String and Avatars.has(data["avatar"]) else ""
+	account.avatar_pending = data.get("avatar_pending") is bool and data["avatar_pending"]
 	account.google_started = Lenient.int_or(data.get("google_started"), 0)
 	account.auto_backup = data.get("auto_backup") is bool and data["auto_backup"]
 	account.restore_pending = data.get("restore_pending") is bool and data["restore_pending"]
@@ -83,6 +89,15 @@ static func clean_profile(raw: Variant) -> Dictionary:
 	return out
 
 
+## چهره‌ای که سرور برای این حساب دارد (مثلاً بعد از ورود روی گوشی تازه)؛ انتخابِ نفرستاده‌ی همین گوشی مقدم است.
+func adopt_avatar(raw: Variant) -> void:
+	if avatar_pending or not raw is Dictionary:
+		return
+	var id: Variant = (raw as Dictionary).get("avatar")
+	if id is String and Avatars.has(id):
+		avatar = id
+
+
 func has_credentials() -> bool:
 	return not pid.is_empty() and not secret.is_empty()
 
@@ -99,6 +114,7 @@ func set_credentials(new_pid: String, new_secret: String) -> void:
 		restore_pending = false
 		profile = {}
 		has_friends = false
+		avatar_pending = false
 	pid = new_pid
 	secret = new_secret
 
@@ -109,12 +125,13 @@ func clear() -> void:
 	prev_pid = ""
 	prev_secret = ""
 	google_started = 0
+	avatar = ""
 	save()
 
 
 ## اول در فایل موقت می‌نویسد و بعد جایگزین می‌کند؛ قطع برق/بستن اپ وسط نوشتن secret را از بین نمی‌برد.
 func save() -> Error:
-	var text: String = JSON.stringify({"pid": pid, "secret": secret, "profile": profile, "backup_at": backup_at, "auto_backup": auto_backup, "backup_hash": backup_hash, "restore_pending": restore_pending, "google_started": google_started, "has_friends": has_friends, "prev_pid": prev_pid, "prev_secret": prev_secret})
+	var text: String = JSON.stringify({"pid": pid, "secret": secret, "profile": profile, "backup_at": backup_at, "auto_backup": auto_backup, "backup_hash": backup_hash, "restore_pending": restore_pending, "google_started": google_started, "has_friends": has_friends, "avatar": avatar, "avatar_pending": avatar_pending, "prev_pid": prev_pid, "prev_secret": prev_secret})
 	var tmp: String = path + ".tmp"
 	var f: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:

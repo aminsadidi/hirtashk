@@ -1,0 +1,19 @@
+{
+	"id": "lavan",
+	"name_fa": "ساحل لاوان",
+	"text_fa": "کارت‌های ۱ و ۲ فرّی اینجا +۱",
+	"tile_fa": "۱ و ۲ فرّی‌ها +۱",
+	"slots": 4,
+	"tags": [
+		"coastal"
+	],
+	"rule": {
+		"trigger": "ongoing",
+		"effect": "add_power",
+		"target": "all_cards_this_location",
+		"amount": 1,
+		"condition": {
+			"cost_max": 2
+		}
+	}
+}

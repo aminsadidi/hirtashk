@@ -1,0 +1,14 @@
+{
+	"id": "shushtar_mills",
+	"name_fa": "آسیاب‌های شوشتر",
+	"text_fa": "پایان هر نوبت: همه‌ی کارت‌های اینجا +۱",
+	"tile_fa": "پایان نوبت: همه +۱",
+	"slots": 4,
+	"tags": [],
+	"rule": {
+		"trigger": "end_of_turn",
+		"effect": "add_power",
+		"target": "cards_this_location",
+		"amount": 1
+	}
+}

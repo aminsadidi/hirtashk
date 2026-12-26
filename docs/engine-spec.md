@@ -128,6 +128,12 @@ A rule is applied like an ability whose source is the location itself (`source =
 | kavir_lut | `forbid_play` on turns 4 and 5 | validation (`location_forbidden`) |
 | persian_gulf | end of turn: cards here with **base** cost 1 get permanent +1 (both sides) | step 5 |
 | arg_bam | ongoing `prevent_power_loss` for all cards here | recompute and permanent changes |
+| chahkooh | ongoing `block_power_gain` for all cards here | recompute and permanent changes |
+| lavan (tag `coastal`) | ongoing `add_power` +1, base cost 1 and 2 (`cost_max` 2) | recompute |
+| gahar | ongoing `add_power` +1, heroes | recompute |
+| sahand | ongoing `add_power` -1, all cards | recompute |
+| shushtar_mills | end of turn: every card here gets permanent +1 (both sides) | step 5 |
+| narin_castle | ongoing `add_power` +3, base cost 6 | recompute |
 | white_div_cave | ongoing `add_power` -1, `cards_this_location` (both sides), era myth; `story_only` | recompute |
 
 `LocationDef.story_only` (optional bool, default false): a story-only location is **not** in the default candidate pool

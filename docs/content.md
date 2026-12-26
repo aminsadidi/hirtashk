@@ -72,6 +72,12 @@ Starter 12 (task 01): `kaveh, rakhsh, esfandiyar, rostam, parsi_archer, javidan,
 | kavir_lut | کویر لوت | desert | در نوبت ۴ و ۵ اینجا کارت گذاشته نمی‌شود |
 | persian_gulf | خلیج فارس | coastal | در پایان هر نوبت، کارت ۱ فرّی هر طرف +۱ |
 | arg_bam | ارگ بم | | قدرت کارت‌ها اینجا کم نمی‌شود |
+| chahkooh | دره‌ی چاهکوه | | قدرت کارت‌ها اینجا بالا نمی‌رود |
+| lavan | ساحل لاوان | coastal | کارت‌های ۱ و ۲ فرّی اینجا +۱ |
+| gahar | دریاچه‌ی گهر | | قهرمان‌ها اینجا +۱ |
+| sahand | کوه سهند | | همه‌ی کارت‌ها اینجا −۱ |
+| shushtar_mills | آسیاب‌های شوشتر | | پایان هر نوبت: همه‌ی کارت‌های اینجا +۱ |
+| narin_castle | نارین‌قلعه‌ی میبد | desert | کارت‌های ۶ فرّی اینجا +۳ |
 | white_div_cave | غار دیو سپید | cave | کارت‌های اسطوره‌ی هر دو طرف اینجا −۱ (فقط داستان: `story_only`، خوان ۷) |
 
 "ساحلی" (coastal) in card text = any location with tag `coastal`.

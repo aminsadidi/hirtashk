@@ -188,3 +188,7 @@ The rare cards were the weakest in the game: decks with them won 46% to 49%. Cha
 | amir_kabir | 49.2% | 50.2% |
 
 Decks with any single card now win 47.5% to 52.7% and no card is flagged. `data/deck_strength.json`, the golden matches and the daily puzzles were rebuilt with the new values.
+
+## Six new locations (data revision 4)
+
+3000 greedy-bot matches (seeds 1000..4000, `tools/balance_sim.gd`), side ahead there wins the match: sahand 72.0%, chahkooh 70.8%, gahar 68.4%, lavan 65.7%, shushtar_mills 64.2%, narin_castle 60.8%. The older ones are between about 60% and 72%, so nothing stands out. A first version of narin_castle (closed on turn 6) gave 79.7% and was dropped. Seat 0 wins 50.0%.
