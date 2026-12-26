@@ -5,7 +5,7 @@
 Big sounds duck the music, and a button that has its own sound cuts the generic tap.
 
 Music is in `assets/audio/music/` and is played by the `MusicPlayer` autoload: `menu` (Shur), `battle` + `battle_high`
-(Homayoun, 6/8; two layers in sync, the second fades in near the end or after a rajaz) and `boss` (Esfahan, 7/8). All loop seamlessly.
+(Homayoun, 6/8; two layers in sync, the second fades in near the end or after a rajaz) and `boss` (Esfahan, calm 4/4, about 63 bpm). All loop seamlessly.
 
 The hit of these sounds is not at the start, so start them early: `hero_*` 0.45 s, `match_found` 0.6 s, `tier_up` 0.8 s, `climax` 0.5 s.
 A new legendary card needs a `hero_<card id>.ogg` with its hit at 0.45 s and a colour in `EventAnimator.HERO_COLORS`.
