@@ -203,7 +203,7 @@ func _validate_decks(content: ContentDb) -> void:
 
 
 func _read_json(path: String) -> Dictionary:
-	var text: String = FileAccess.get_file_as_string(path)
+	var text: String = ContentFiles.read(path)
 	var parsed: Variant = JSON.parse_string(text)
 	if not parsed is Dictionary:
 		errors.append("%s: JSON نامعتبر یا خالی" % path)

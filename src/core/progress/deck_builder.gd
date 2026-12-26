@@ -13,7 +13,7 @@ const NEW_CARDS: int = 5
 
 ## شناسه -> نرخ برد دسته‌هایی که این کارت را داشتند (ساخته‌ی tools/deck_strength.gd).
 static func load_strength() -> Dictionary:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(STRENGTH_PATH))
+	var parsed: Variant = JSON.parse_string(ContentFiles.read(STRENGTH_PATH))
 	return parsed if parsed is Dictionary else {}
 
 

@@ -22,7 +22,7 @@ var _difficulty: StoryDifficulty
 
 ## مسیر فایل فصل‌ها به ترتیب، از data/story/chapters.json.
 static func chapter_paths() -> Array[String]:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CHAPTERS)) if FileAccess.file_exists(CHAPTERS) else null
+	var parsed: Variant = JSON.parse_string(ContentFiles.read(CHAPTERS)) if ContentFiles.exists(CHAPTERS) else null
 	var paths: Array[String] = []
 	if parsed is Dictionary and (parsed as Dictionary).get("chapters") is Array:
 		for p: Variant in (parsed as Dictionary)["chapters"]:
@@ -59,11 +59,10 @@ static func chapter_open(index: int, save: SaveData) -> bool:
 static func load_chapter(path: String = CHAPTER_1, db: ContentDb = null) -> StoryData:
 	var story: StoryData = StoryData.new()
 	if db == null:
-		db = ContentDb.new()
-		db.load_all()
+		db = ContentDb.shared()
 	story._catalog = BotCatalog.new()
 	story._catalog.load_all(db)
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	var parsed: Variant = JSON.parse_string(ContentFiles.read(path)) if ContentFiles.exists(path) else null
 	if not parsed is Dictionary:
 		story.errors.append("%s: فایل خوانده نشد یا JSON نامعتبر است" % path)
 		return story

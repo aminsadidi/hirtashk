@@ -38,7 +38,7 @@ var _done: bool = false
 
 
 static func table() -> Dictionary:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH)) if FileAccess.file_exists(PATH) else null
+	var parsed: Variant = JSON.parse_string(ContentFiles.read(PATH)) if ContentFiles.exists(PATH) else null
 	return parsed if parsed is Dictionary else {}
 
 

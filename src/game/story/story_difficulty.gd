@@ -26,8 +26,8 @@ var ladder: Array[int] = []
 
 ## از data/bots/story_difficulty.json و levels.json؛ null اگر نامعتبر باشند.
 static func load_default() -> StoryDifficulty:
-	var cfg: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONFIG_PATH))
-	var lv: Variant = JSON.parse_string(FileAccess.get_file_as_string(BotCatalog.LEVELS_PATH))
+	var cfg: Variant = JSON.parse_string(ContentFiles.read(CONFIG_PATH))
+	var lv: Variant = JSON.parse_string(ContentFiles.read(BotCatalog.LEVELS_PATH))
 	if not cfg is Dictionary or not lv is Dictionary:
 		return null
 	var levels: Array[Dictionary] = []

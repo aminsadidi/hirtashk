@@ -106,6 +106,8 @@ var waiting: bool = false:
 var token: String = ""
 ## سرور «ورود با گوگل» دارد (در welcome می‌گوید).
 var google_login: bool = false
+## داده‌ی بازی روی سرور: {rev, sha, size}؛ خالی یعنی سرور قدیمی است (ContentUpdate).
+var content: Dictionary = {}
 
 var _backup_hash: String = "" # پشتیبانی که فرستاده شده و منتظر تأیید است
 var _elapsed: float = 0.0 # از شروع اتصال یا قطعی
@@ -396,6 +398,7 @@ func handle_text(text: String) -> void:
 
 
 func _on_welcome(msg: Dictionary) -> void:
+	content = msg["content"] if msg.get("content") is Dictionary else {}
 	google_login = msg.get("google_login") is bool and msg["google_login"]
 	_store_profile(msg)
 	_welcomed = true

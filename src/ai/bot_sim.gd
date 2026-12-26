@@ -5,16 +5,11 @@ extends RefCounted
 const DECK: Array[String] = ["kaveh", "rakhsh", "esfandiyar", "rostam", "parsi_archer", "javidan",
 	"shah_abbas", "dariush", "chapar", "sattar_khan", "amir_kabir", "topchi"]
 
-static var _db: ContentDb
-
 
 ## decks: اختیاری، دسته‌ی هر دو بازیکن (خالی = DECK برای هر دو).
 static func play(bot0: Bot, bot1: Bot, seed_value: int, decks: Array = []) -> MatchState:
-	if _db == null:
-		_db = ContentDb.new()
-		_db.load_all()
 	var cfg: MatchConfig = MatchConfig.new()
-	cfg.db = _db
+	cfg.db = ContentDb.shared()
 	cfg.decks = decks.duplicate(true) if not decks.is_empty() else [DECK.duplicate(), DECK.duplicate()]
 	var s: MatchState = RulesEngine.new_match(cfg, seed_value)
 	if s == null:

@@ -19,9 +19,13 @@ static var _day: int = 0
 static var _puzzles: Array = []
 
 
+static func forget() -> void:
+	_puzzles = []
+
+
 static func puzzles() -> Array:
 	if _puzzles.is_empty():
-		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+		var raw: Variant = JSON.parse_string(ContentFiles.read(DATA_PATH))
 		_puzzles = raw if raw is Array else []
 	return _puzzles
 

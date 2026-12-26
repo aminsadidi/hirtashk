@@ -97,7 +97,7 @@ static func face_material(rarity: String, era: String, card_id: String, back: bo
 ## اگر نباشد null (منظره و پهلوان ساده‌ی شیدر).
 static func art_for(card_id: String, layer: String = "") -> Texture2D:
 	var path: String = art_path(card_id, layer)
-	return load(path) as Texture2D if path != "" else null
+	return ContentFiles.texture(path) if path != "" else null
 
 
 ## مسیر همان تصویر، یا "" اگر نباشد.
@@ -106,7 +106,7 @@ static func art_path(card_id: String, layer: String = "") -> String:
 		return ""
 	for ext: String in ART_EXTENSIONS:
 		var path: String = ART_DIR + card_id + layer + ext
-		if ResourceLoader.exists(path):
+		if ContentFiles.has_art(path):
 			return path
 	return ""
 
@@ -121,7 +121,7 @@ static func art_tier(level: int) -> int:
 ## نام‌ها: رده‌ی ۱ <id>_bg.png و <id>_fg.png، رده‌های بالاتر <id>_t<n>_bg.png و <id>_t<n>_fg.png.
 static func tier_art(card_id: String, tier: int, layer: String) -> Texture2D:
 	var path: String = tier_art_path(card_id, tier, layer)
-	return load(path) as Texture2D if path != "" else null
+	return ContentFiles.texture(path) if path != "" else null
 
 
 static func tier_art_path(card_id: String, tier: int, layer: String) -> String:
