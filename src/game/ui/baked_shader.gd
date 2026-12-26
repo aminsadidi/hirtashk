@@ -20,6 +20,8 @@ var _inner: ColorRect
 var _embers: MeshInstance2D
 var _strip: int = 0
 var _due: float = 0.0
+## تا این شماره فریم، کل صفحه رسم می‌شود نه نوار.
+var _full_until: int = 0
 
 
 ## rect: ColorRect با ShaderMaterial. ماده به یک ColorRect درون SubViewport می‌رود و rect فقط تصویر آن را نشان می‌دهد
@@ -92,18 +94,25 @@ func _fit() -> void:
 	_draw_all()
 
 
+## دو فریم پشت هم: در اولین فریم یک صفحه‌ی تازه (یا پس از برگشتن) هنوز چیزی برای کشیدن آماده نیست و بافت خالی می‌ماند؛
+## اگر همان‌جا نوبت نوارها می‌شد، بقیه‌ی صفحه تا یک دور کامل خاکستری بود.
 func _draw_all() -> void:
-	# یک بار پاک شود (بدون آن آلفای بافت صفر می‌ماند و چیزی دیده نمی‌شود)؛ موتور بعدش خودش NEVER می‌گذارد و نوارهای قبلی می‌مانند
-	_viewport.render_target_clear_mode = SubViewport.CLEAR_MODE_ONCE
-	_show_strip(0.0, float(_viewport.size.y))
-	_strip = 0
-	_due = -0.1 # همین فریم کامل رسم شد؛ نوار بعدی کمی بعد
+	_full_until = Engine.get_frames_drawn() + 2
+	_draw_full()
 	if _embers != null:
 		var mat: ShaderMaterial = _embers.material as ShaderMaterial
 		mat.set_shader_parameter("area", _rect.size)
 		var gold: Variant = (_inner.material as ShaderMaterial).get_shader_parameter("gold")
 		if gold != null:
 			mat.set_shader_parameter("gold", gold)
+
+
+func _draw_full() -> void:
+	# یک بار پاک شود (بدون آن آلفای بافت صفر می‌ماند و چیزی دیده نمی‌شود)؛ موتور بعدش خودش NEVER می‌گذارد و نوارهای قبلی می‌مانند
+	_viewport.render_target_clear_mode = SubViewport.CLEAR_MODE_ONCE
+	_show_strip(0.0, float(_viewport.size.y))
+	_strip = 0
+	_due = 0.0
 
 
 ## اندروید گاهی بافت‌ها را هنگام رفتن به پس‌زمینه دور می‌ریزد.
@@ -113,6 +122,9 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if Engine.get_frames_drawn() < _full_until:
+		_draw_full()
+		return
 	if not _rect.is_visible_in_tree():
 		return
 	_due += delta * STRIPS_PER_SECOND

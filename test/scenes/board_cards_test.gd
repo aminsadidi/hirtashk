@@ -223,6 +223,11 @@ func test_timer_running_out_while_dragging_ends_turn_cleanly() -> void:
 	_force_state(held, HOLDING)
 	board._time_left = 0.0
 	await await_millis(1500)
+	for i: int in 30: # دستگاه شلوغ: نوبت هنوز در حال نمایش است
+		if session.state.turn == 2 and not board._busy:
+			break
+		await await_millis(100)
+	assert_bool(board._busy).is_false()
 	assert_int(session.state.turn).is_equal(2)
 	assert_int(Card.holding_card_count).is_equal(holding_before)
 	assert_array(board.hand._holding_cards).is_empty()
