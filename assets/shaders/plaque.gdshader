@@ -55,12 +55,19 @@ void fragment() {
 	float d = plate(f, b);
 	float body = min(d, min(plate(f - vec2(0.0, depth * 0.5), b), plate(f - vec2(0.0, depth), b)));
 
-	// سایه و درخشش
-	float below = plate(f - vec2(0.0, depth + 4.0), b);
-	float shadow = (1.0 - smoothstep(-4.0, pad - 3.0, below)) * 0.55 * (1.0 - sunken);
-	vec4 col = vec4(0.01, 0.01, 0.05, shadow);
-	float halo = exp(-max(body, 0.0) * 0.22) * glow * (1.0 - smoothstep(pad - 5.0, pad - 1.0, body));
-	col = vec4(mix(col.rgb, vec3(1.0, 0.76, 0.3), clamp(halo * 1.4, 0.0, 1.0)), max(col.a, halo * 0.8));
+	// سایه و درخشش؛ زیر خود لوح دیده نمی‌شود، پس آنجا حساب هم نمی‌شود (کارایی گوشی)
+	vec4 col = vec4(0.0);
+	if (body > -0.8) {
+		float below = plate(f - vec2(0.0, depth + 4.0), b);
+		float shadow = (1.0 - smoothstep(-4.0, pad - 3.0, below)) * 0.55 * (1.0 - sunken);
+		col = vec4(0.01, 0.01, 0.05, shadow);
+		float halo = exp(-max(body, 0.0) * 0.22) * glow * (1.0 - smoothstep(pad - 5.0, pad - 1.0, body));
+		col = vec4(mix(col.rgb, vec3(1.0, 0.76, 0.3), clamp(halo * 1.4, 0.0, 1.0)), max(col.a, halo * 0.8));
+	}
+	if (d >= 0.8) {
+		// بیرون از رو: فقط سایه و ضخامت
+		COLOR = mix(col, vec4(side.rgb, 1.0), 1.0 - smoothstep(-0.8, 0.8, body)) * COLOR;
+	} else {
 
 	// ضخامت
 	float in_body = 1.0 - smoothstep(-0.8, 0.8, body);
@@ -98,20 +105,22 @@ void fragment() {
 	}
 
 	// جدول: لبه‌ی فلزی با نور از بالا، شیار تیره، خط نازک
-	vec2 e = vec2(1.0, 0.0);
-	float ny = plate(f + e.yx, b) - plate(f - e.yx, b);
-	float nx = plate(f + e.xy, b) - plate(f - e.xy, b);
-	float light = clamp(0.5 - ny * 0.24 - nx * 0.08, 0.0, 1.0);
-	vec3 metal = mix(rim_dark.rgb, rim_light.rgb, light);
-	metal *= 0.86 + 0.14 * sin(f.x * 0.05 + f.y * 0.09);
-	float rim_mask = 1.0 - smoothstep(rim - 0.7, rim + 0.7, -d);
 	float groove = 1.0 - smoothstep(rim + 1.6, rim + 3.4, -d);
 	face = mix(face, face * 0.4, groove * 0.75);
-	face = mix(face, metal, rim_mask);
+	if (-d < rim + 0.7) {
+		vec2 e = vec2(1.0, 0.0);
+		float ny = plate(f + e.yx, b) - plate(f - e.yx, b);
+		float nx = plate(f + e.xy, b) - plate(f - e.xy, b);
+		float light = clamp(0.5 - ny * 0.24 - nx * 0.08, 0.0, 1.0);
+		vec3 metal = mix(rim_dark.rgb, rim_light.rgb, light);
+		metal *= 0.86 + 0.14 * sin(f.x * 0.05 + f.y * 0.09);
+		face = mix(face, metal, 1.0 - smoothstep(rim - 0.7, rim + 0.7, -d));
+	}
 	float second = 1.0 - smoothstep(0.5, 1.4, abs(-d - rim - 6.0));
 	face = mix(face, mix(rim_dark.rgb, rim_light.rgb, 0.65), second * 0.6 * inner_line);
 
 	float in_face = 1.0 - smoothstep(-0.8, 0.8, d);
 	col = mix(col, vec4(face, 1.0), in_face);
 	COLOR = col * COLOR;
+	}
 }

@@ -31,18 +31,29 @@ static func forget() -> void:
 	_rules = {}
 
 
-## متن قانون سنگر (text_fa در data/locations/<id>.json) برای نمایش روی کاشی؛ نبود فایل یا متن = "".
+## متن کامل قانون سنگر (text_fa در data/locations/<id>.json)؛ نبود فایل یا متن = "".
 static func rule_text(location_id: String) -> String:
+	return _rule(location_id)[0]
+
+
+## همان قانون، کوتاه (tile_fa) تا روی کاشی باریک درشت و خوانا باشد؛ متن کامل با لمس کاشی می‌آید.
+static func tile_text(location_id: String) -> String:
+	return _rule(location_id)[1].replace(" +", "\u00a0+").replace(" −", "\u00a0−") # عدد تنها در خط دوم نماند
+
+
+static func _rule(location_id: String) -> PackedStringArray:
 	if location_id.is_empty():
-		return ""
+		return ["", ""]
 	if not _rules.has(location_id):
 		var text: String = ""
+		var short: String = ""
 		var path: String = "res://data/locations/%s.json" % location_id
 		if ContentFiles.exists(path):
 			var data: Variant = JSON.parse_string(ContentFiles.read(path))
 			if data is Dictionary:
 				text = String((data as Dictionary).get("text_fa", ""))
-		_rules[location_id] = text
+				short = String((data as Dictionary).get("tile_fa", text))
+		_rules[location_id] = PackedStringArray([text, short])
 	return _rules[location_id]
 
 

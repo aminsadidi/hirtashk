@@ -421,7 +421,7 @@ func _tag(text: String, color: Color) -> Control:
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var label: Label = Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_font_size_override("font_size", 12)
 	label.add_theme_color_override("font_color", INK)
 	pill.add_child(label)
 	return pill

@@ -208,7 +208,7 @@ func _tag(text: String, color: Color) -> Control:
 	style.content_margin_bottom = 2
 	pill.add_theme_stylebox_override("panel", style)
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pill.add_child(HomeUi.label(text, 20, Color(0.08, 0.06, 0.16)))
+	pill.add_child(HomeUi.label(text, 23, Color(0.08, 0.06, 0.16)))
 	return pill
 
 

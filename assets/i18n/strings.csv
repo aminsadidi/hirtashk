@@ -422,7 +422,6 @@ HOME_CHEST_READY,باز کن!
 HOME_REWARD_SKIP,برای رد کردن بزن
 HOME_MENU_TITLE,منو
 HOME_MENU_ABOUT,درباره‌ی بازی
-HOME_MENU_RESTORE,بازیابی خریدها
 HOME_QUIT_CONFIRM,از بازی خارج می‌شوی؟
 HOME_REPLAY_TUTORIAL,تماشای دوباره‌ی آموزش
 COLLECTION_SORT_BY,ترتیب:
@@ -604,12 +603,18 @@ LEAGUE_BOTH_FMT,%s و %s جم
 LEAGUE_CLAIM_FMT,جایزه‌ی فصل %s: %s
 RESULT_RATING_FMT,امتیاز %s (%s%s)
 RESULT_LEAGUE_UP_FMT,به %s رسیدی
+WORD_FARR,"فرّ یعنی توان بازی کردن کارت. هر نوبت بیشتر می‌شود و هرچه خرج نکنی می‌سوزد."
+WORD_STAKE,"گرو یعنی امتیازی که سر این نبرد است. هر رجز آن را دو برابر می‌کند."
 EMOTE_0,درود پهلوان!
 EMOTE_1,آفرین بر تو!
 EMOTE_2,عجب حرکتی!
 EMOTE_3,حواست باشد!
 EMOTE_4,ای داد...
 EMOTE_5,نبرد خوبی بود
+EMOTE_6,بخت یارت باد!
+EMOTE_7,کارت تمام است!
+EMOTE_TITLE,پیام به حریف
+EMOTE_ME,من
 EMOTE_MUTE,جمله‌های حریف را نشان نده
 EMOTE_UNMUTE,جمله‌های حریف را نشان بده
 LIGHT_OFFER_TITLE,بازی روی گوشی‌ات کند است؟

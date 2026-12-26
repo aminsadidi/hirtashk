@@ -51,6 +51,7 @@
 | --- | --- |
 | همه‌ی آزمون‌ها | در [README](../README.md) |
 | بیرون زدن از صفحه | `godot --headless --path . -s res://tools/layout_check.gd -- 720 1600` |
+| نوشته‌های ریز | `godot --headless --path . -s res://tools/text_size_check.gd -- 720 1280` |
 | بسته روی موتور گوشی | `sh tools/release_check.sh hirtashk.apk` |
 | تراز کارت‌ها | `tools/balance_sim.gd` و `docs/balance-report.md` |
 

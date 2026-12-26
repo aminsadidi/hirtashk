@@ -212,7 +212,7 @@ func _badge(h: Dictionary, now: Dictionary) -> Button:
 		art.material = mat
 		_faces[CardLook.tier_art_path(h["art"], 1, layer)] = art
 	_label(tr("HALL_TITLE_" + String(h["id"]).to_upper()), 25, GOLD if done else GREY, box)
-	_label(tr("HALL_EARNED") if done else tr("HALL_PROGRESS_FMT") % [Fa.digits(now[h["stat"]]), Fa.digits(h["need"])], 19, TEAL if done else GREY, box)
+	_label(tr("HALL_EARNED") if done else tr("HALL_PROGRESS_FMT") % [Fa.digits(now[h["stat"]]), Fa.digits(h["need"])], 22, TEAL if done else GREY, box)
 	return b
 
 
@@ -277,7 +277,7 @@ func _battle_row(r: Dictionary) -> void:
 	var foe: String = String(r.get("opponent", ""))
 	var top: Label = _label(tr("HALL_WON_FMT" if won else ("HALL_LOST_FMT" if winner == 1 else "HALL_DRAW_FMT")) % foe, 28, GOLD if won else (LOSS if winner == 1 else GREY), texts)
 	var hero: CardDef = save.player.db.cards.get(r.get("hero", ""))
-	var note: Label = _label(tr("HALL_HERO_FMT") % hero.name_fa if hero != null else tr("HALL_NO_HERO"), 21, GREY, texts)
+	var note: Label = _label(tr("HALL_HERO_FMT") % hero.name_fa if hero != null else tr("HALL_NO_HERO"), 23, GREY, texts)
 	for l: Label in [top, note]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		l.clip_text = true

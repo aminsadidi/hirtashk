@@ -314,7 +314,6 @@ func _build_popups() -> void:
 	_menu_popup = HomeMenuPopup.new()
 	_menu_popup.dim_pressed.connect(_menu_popup.hide)
 	_menu_popup.open_wanted.connect(_open)
-	_menu_popup.restore_wanted.connect(_restore_purchases)
 	_menu_popup.quit_wanted.connect(_show_quit)
 	add_child(_menu_popup)
 	_quit_popup = _build_quit_popup()
@@ -828,15 +827,6 @@ func _close_missions() -> void:
 
 func _show_menu() -> void:
 	_menu_popup.open(save, _now(), _account_profile(), _any_chest_ready())
-
-
-## بازیابی خریدها: به صفحه‌ی فروشگاه می‌رود و همان بازیابی مایکت را اجرا می‌کند (پیام وضعیت آنجا دیده می‌شود).
-func _restore_purchases() -> void:
-	_menu_popup.hide()
-	go_to_page(Page.SHOP)
-	var shop: Control = page_content(Page.SHOP)
-	if shop != null and shop.get("store") != null:
-		shop.get("store").restore()
 
 
 func _show_quit() -> void:

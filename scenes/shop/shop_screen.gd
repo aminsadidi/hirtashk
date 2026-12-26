@@ -83,6 +83,9 @@ func _build_cards() -> void:
 		pair.add_child(_tile(sku))
 	_products.add_child(OddsCard.new())
 	_build_skies()
+	# بازیابی آخر فهرست است، نه دکمه‌ی همیشه حاضر: کمتر لازم می‌شود و جای کالاها را می‌گرفت
+	_restore.reparent(_products, false)
+	_restore.theme_type_variation = &"GhostButton"
 
 
 func _banner(sku: String) -> Control:
