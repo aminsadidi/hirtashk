@@ -320,7 +320,8 @@ func _add_emotes(online: OnlineSession) -> void:
 	_emotes.picked.connect(func(id: int) -> void:
 		if online.send_emote(id):
 			Sfx.play("select")
-			_my_bubble.speak(EmoteBar.text_of(id), tr("EMOTE_ME"), session.state.players[0].commander_id, true, _emotes.global_position.y - 28.0))
+			var face: Texture2D = _player_face(0)
+			_my_bubble.speak(EmoteBar.text_of(id), tr("EMOTE_ME"), face if face != null else session.state.players[0].commander_id, true, _emotes.global_position.y - 28.0))
 	online.emote_received.connect(func(id: int) -> void:
 		if not _emotes.muted:
 			Sfx.play("tab")
@@ -343,7 +344,7 @@ func _say(line: String) -> void:
 
 ## حرف حریف با چهره و نامش، زیر نوار بالا سمت خودش.
 func _opponent_says(line: String) -> void:
-	var face: Texture2D = _opponent_face()
+	var face: Texture2D = _player_face(1)
 	var online: OnlineSession = session as OnlineSession
 	var speaker: String = online.opponent_name if online != null and not online.opponent_name.is_empty() else _opponent_text()
 	_bubble.speak(line, speaker, face if face != null else session.state.players[1].commander_id, false, _top_bar.global_position.y + _top_bar.size.y + 24.0)
@@ -659,15 +660,23 @@ func _on_retreat() -> void:
 	_show_result(false)
 
 
-## مدال فرمانده‌ی بازیکن player؛ در داستان، حریف چهره‌ی خودش را دارد نه فرمانده‌ی دسته‌اش را.
+## مدال بازیکن player: چهره‌ای که خودش انتخاب کرده (در داستان، چهره‌ی حریفِ داستان)، وگرنه فرمانده‌ی دسته‌اش.
 func medallion_for(player: int) -> CommanderMedallion:
 	var medal: CommanderMedallion = CommanderMedallion.make(VersusSplash.MEDAL)
-	var face: Texture2D = _opponent_face() if player == 1 else null
+	var face: Texture2D = _player_face(player)
 	if face != null:
 		medal.set_portrait(face)
 	else:
 		medal.set_commander(session.state.players[player].commander_id)
 	return medal
+
+
+## چهره‌ی انتخابی بازیکن player، یا null.
+func _player_face(player: int) -> Texture2D:
+	if player == 0:
+		return Avatars.texture(AccountStore.load_from().avatar)
+	var online: OnlineSession = session as OnlineSession
+	return Avatars.texture(online.opponent_avatar) if online != null else _opponent_face()
 
 
 ## چهره‌ی حریفِ داستان (در بازپخش هم)، وگرنه null.

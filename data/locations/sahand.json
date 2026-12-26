@@ -1,0 +1,14 @@
+{
+	"id": "sahand",
+	"name_fa": "کوه سهند",
+	"text_fa": "سرمای سهند: همه‌ی کارت‌ها اینجا −۱",
+	"tile_fa": "همه‌ی کارت‌ها −۱",
+	"slots": 4,
+	"tags": [],
+	"rule": {
+		"trigger": "ongoing",
+		"effect": "add_power",
+		"target": "all_cards_this_location",
+		"amount": -1
+	}
+}

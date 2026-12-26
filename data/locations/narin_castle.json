@@ -1,0 +1,19 @@
+{
+	"id": "narin_castle",
+	"name_fa": "نارین‌قلعه‌ی میبد",
+	"text_fa": "کارت‌های ۶ فرّی اینجا +۳",
+	"tile_fa": "۶ فرّی‌ها +۳",
+	"slots": 4,
+	"tags": [
+		"desert"
+	],
+	"rule": {
+		"trigger": "ongoing",
+		"effect": "add_power",
+		"target": "all_cards_this_location",
+		"amount": 3,
+		"condition": {
+			"cost": 6
+		}
+	}
+}

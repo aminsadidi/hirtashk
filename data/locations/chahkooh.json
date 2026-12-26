@@ -1,0 +1,13 @@
+{
+	"id": "chahkooh",
+	"name_fa": "دره‌ی چاهکوه",
+	"text_fa": "قدرت کارت‌ها اینجا بالا نمی‌رود",
+	"tile_fa": "هیچ کارتی قوی‌تر نمی‌شود",
+	"slots": 4,
+	"tags": [],
+	"rule": {
+		"trigger": "ongoing",
+		"effect": "block_power_gain",
+		"target": "all_cards_this_location"
+	}
+}

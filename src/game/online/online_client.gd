@@ -106,6 +106,8 @@ var waiting: bool = false:
 var token: String = ""
 ## سرور «ورود با گوگل» دارد (در welcome می‌گوید).
 var google_login: bool = false
+## سرور چهره‌ی بازیکن را می‌شناسد (در welcome می‌گوید).
+var avatars: bool = false
 ## داده‌ی بازی روی سرور: {rev, sha, size}؛ خالی یعنی سرور قدیمی است (ContentUpdate).
 var content: Dictionary = {}
 
@@ -332,6 +334,9 @@ func handle_text(text: String) -> void:
 		"name_ok":
 			_store_profile(msg)
 			name_changed.emit()
+		"avatar_ok":
+			account.avatar_pending = str(msg.get("avatar", "")) != account.avatar
+			account.save()
 		"account_ok":
 			_store_profile(msg) # با رمز تازه، secret تازه هم می‌آید
 			account.auto_backup = true
@@ -400,8 +405,10 @@ func handle_text(text: String) -> void:
 func _on_welcome(msg: Dictionary) -> void:
 	content = msg["content"] if msg.get("content") is Dictionary else {}
 	google_login = msg.get("google_login") is bool and msg["google_login"]
+	avatars = msg.get("avatars") is bool and msg["avatars"]
 	_store_profile(msg)
 	_welcomed = true
+	_send_avatar(msg.get("profile"))
 	if msg.get("recoverable") is bool and msg["recoverable"] and not account.auto_backup:
 		account.auto_backup = true # کد یا گوگل دارد (مثلاً از نسخه‌ی قدیمی بازی)، پس دارایی‌هایش هم باید در ابر باشد
 		account.save()
@@ -459,6 +466,24 @@ func _on_error(code: String, text: String) -> void:
 
 
 ## profile (و در صورت وجود secret، یعنی پروفایل تازه، اعتبارنامه) را در حساب نگه می‌دارد و می‌نویسد.
+## بازیکن چهره‌ی تازه برداشت: همان لحظه روی گوشی می‌ماند و اگر وصل است به سرور هم می‌رود (وگرنه در اتصال بعدی).
+func choose_avatar(id: String) -> void:
+	if not Avatars.has(id) or id == account.avatar:
+		return
+	account.avatar = id
+	account.avatar_pending = true
+	account.save()
+	if _welcomed:
+		_send_avatar({})
+
+
+## چهره‌ی این گوشی را می‌فرستد اگر سرور آن را هنوز ندارد.
+func _send_avatar(profile: Variant) -> void:
+	var known: bool = profile is Dictionary and (profile as Dictionary).get("avatar") is String
+	if avatars and not account.avatar.is_empty() and (account.avatar_pending or not known):
+		send({"t": "set_avatar", "avatar": account.avatar})
+
+
 func _store_profile(msg: Dictionary) -> void:
 	var profile: Dictionary = AccountStore.clean_profile(msg.get("profile"))
 	var raw: Variant = msg.get("profile")
@@ -473,6 +498,7 @@ func _store_profile(msg: Dictionary) -> void:
 		return
 	if not profile.is_empty():
 		account.profile = profile
+		account.adopt_avatar(raw)
 	account.save()
 	profile_updated.emit()
 
@@ -484,6 +510,7 @@ func _on_recovered(msg: Dictionary) -> void:
 	account.auto_backup = true
 	account.restore_pending = true
 	account.profile = AccountStore.clean_profile(msg.get("profile"))
+	account.adopt_avatar(msg.get("profile"))
 	account.save()
 	profile_updated.emit()
 	recovered.emit()

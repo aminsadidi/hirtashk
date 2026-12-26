@@ -52,6 +52,7 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `get_recovery` | – | ask for this profile's recovery code |
 | `recover` | `code: string` (with or without dashes, any case) | take over a profile on a new device |
 | `set_name` | `name: string` | choose the display name (3-16 letters/digits, unique; once a day after the first choice) |
+| `set_avatar` | `avatar: string` (`[a-z][a-z0-9_]{1,23}`) | the face the player picked (`Avatars` in the game). Only when `welcome` had `avatars: true`. Answer `avatar_ok{avatar}`; shares the 10-a-minute limit of `set_name` |
 | `signup` | `name: string`, `key: string` (64 hex) | make this guest an account |
 | `login` | `name`, `key` | take over an account on a new phone |
 | `set_password` | `key`, optional `old: string` | new password; `old` is not needed right after `recover` |
@@ -96,7 +97,7 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `purchase_verified` | `sku`, `token`, `valid: bool`, `purchaseTime` (when valid) or `reason` (when not) | answer to `verify_purchase`. `reason` is one of `not_configured`, `not_found`, `not_purchased`, `token_used`, `unavailable`, `bad_request`. The server binds a valid token to the first profile (`pid`) that verifies it |
 | `queued` | – | waiting for an opponent |
 | `room_created` | `code` (6 chars) | your friend room is open; share the code |
-| `match_start` | `match_id`, `token` (for `resume`), `view`, `events`, `deadline_ms`, `opponent: {name, rating}` | match begins, turn 1 is open. The message is the same for a human and a server bot (the client is not told which; older servers also sent `vs_bot`, which the client ignores). `opponent` is the opponent's display name and current rating (for a bot: a generated name and a rating within 50 of yours); repeated on `resume`, not sent with `turn` |
+| `match_start` | `match_id`, `token` (for `resume`), `view`, `events`, `deadline_ms`, `opponent: {name, rating, avatar?}` | match begins, turn 1 is open. The message is the same for a human and a server bot (the client is not told which; older servers also sent `vs_bot`, which the client ignores). `opponent` is the opponent's display name and current rating (for a bot: a generated name and a rating within 50 of yours); repeated on `resume`, not sent with `turn` |
 | `opponent_locked` | `turn` | the opponent has submitted (no content) |
 | `opponent_status` | `connected: bool`, `grace_ms` (with `false`) | the opponent's socket dropped (30 s to `resume`) or returned; `match_start` on `resume` also carries `opponent_connected`. Additive: old clients ignore it |
 | `emote` | `id: int` | the opponent sent a ready-made phrase. Server bots never send one. Additive: old clients ignore it |

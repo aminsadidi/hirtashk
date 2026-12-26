@@ -29,6 +29,8 @@ var deadline_ms: int = 0
 ## نام و امتیاز حریف از match_start.opponent؛ خالی / -۱ = ناشناخته (سرور قدیمی).
 var opponent_name: String = ""
 var opponent_rating: int = -1
+## چهره‌ی حریف (Avatars)؛ خالی = انتخاب نکرده.
+var opponent_avatar: String = ""
 ## حریف الان وصل است (false = قطع شده و تا ۳۰ ثانیه فرصت دارد برگردد).
 var opponent_connected: bool = true
 ## امتیاز بازیکن پیش و پس از نبرد؛ rating_after = -۱ یعنی هنوز نرسیده یا نبرد امتیازی نبود.
@@ -108,6 +110,8 @@ func _load_opponent(raw: Variant) -> void:
 	var info: Dictionary = raw
 	if info.get("name") is String:
 		opponent_name = String(info["name"]).strip_edges().substr(0, 40)
+	if info.get("avatar") is String:
+		opponent_avatar = info["avatar"]
 	if info.get("rating") is float or info.get("rating") is int:
 		opponent_rating = int(info["rating"])
 

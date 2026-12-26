@@ -80,7 +80,7 @@ func test_shows_profile_after_welcome() -> void:
 	assert_str(_label("RatingLabel").text).contains("۱۰۴۰")
 	assert_str(_label("RecordLabel").text).is_equal("برد ۳، باخت ۲، مساوی ۱")
 	assert_bool(_button("BackupButton").disabled).is_false()
-	var avatar: CommanderMedallion = _label("NameLabel").get_parent().get_parent().get_node("Avatar")
+	var avatar: CommanderMedallion = _label("NameLabel").get_parent().get_parent().find_child("Avatar", true, false)
 	assert_float((avatar.material as ShaderMaterial).get_shader_parameter("ready")).is_equal(0.0)
 
 
@@ -285,6 +285,32 @@ func test_getting_the_code_saves_progress_at_once() -> void:
 	data.player.collection.coins += 1
 	PlayerData.save(data, SAVE)
 	assert_bool(CloudSave.due(stored, CloudSave.blob(SAVE))).is_true()
+
+
+func test_choosing_a_face_stays_on_the_phone_and_goes_to_the_server() -> void:
+	_open()
+	_button("FaceButton").pressed.emit()
+	assert_bool((_screen.find_child("FacePanel", true, false) as Control).visible).is_true()
+	_button("spinner").pressed.emit()
+	assert_bool((_screen.find_child("FacePanel", true, false) as Control).visible).is_false()
+	assert_dict(_fake.last("set_avatar")).is_empty() # این سرور قدیمی است و چهره را نمی‌شناسد
+	var stored: AccountStore = AccountStore.load_from(_screen.client.account.path)
+	assert_str(stored.avatar).is_equal("spinner")
+	assert_bool(stored.avatar_pending).is_true()
+	_recv('{"t":"welcome","v":1,"avatars":true,"profile":{"pid":"abc123def456","name":"کاوه","avatar":"tea","rating":1040,"wins":3,"losses":2,"draws":1}}')
+	assert_str(_fake.last("set_avatar")["avatar"]).is_equal("spinner")
+	_recv('{"t":"avatar_ok","avatar":"spinner"}')
+	assert_bool(_screen.client.account.avatar_pending).is_false()
+	_recv('{"t":"profile","profile":{"pid":"abc123def456","name":"کاوه","avatar":"tea","rating":1040,"wins":3,"losses":2,"draws":1}}')
+	assert_str(_screen.client.account.avatar).is_equal("tea")
+	_recv('{"t":"profile","profile":{"pid":"abc123def456","name":"کاوه","avatar":"unknown_face","rating":1040,"wins":3,"losses":2,"draws":1}}')
+	assert_str(_screen.client.account.avatar).is_equal("tea")
+
+
+func test_every_face_has_a_picture() -> void:
+	for id: String in Avatars.ids():
+		assert_object(Avatars.texture(id)).override_failure_message(id).is_not_null()
+	assert_object(Avatars.texture("")).is_null()
 
 
 func test_choosing_a_name() -> void:
