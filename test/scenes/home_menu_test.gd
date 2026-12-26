@@ -201,15 +201,25 @@ func test_first_start_opens_prologue_once_and_skips_daily() -> void:
 	assert_array(_opened).is_empty()
 
 
-func test_replay_tutorial_button_lives_on_the_cards_page() -> void:
+func test_cards_page_has_no_extra_buttons_and_replay_lives_in_settings() -> void:
 	var menu: HomeMenu = _home()
 	var runner: GdUnitSceneRunner = scene_runner(menu)
 	menu.page_content(HomeMenu.Page.CARDS)
-	var replay: Button = runner.find_child("TutorialButton", true, false)
-	assert_object(replay).is_not_null()
-	replay.pressed.emit()
-	assert_str(_opened[-1]).is_equal(HomeMenu.TUTORIAL_SCENE)
-	assert_bool(menu.is_ancestor_of(replay)).is_true()
+	assert_object(runner.find_child("BookButton", true, false)).is_null()
+	assert_object(runner.find_child("TutorialButton", true, false)).is_null()
+	var settings: Control = auto_free(load(HomeMenu.SETTINGS_SCENE).instantiate())
+	add_child(settings)
+	assert_object(settings.find_child("TutorialButton", true, false)).is_not_null()
+
+
+func test_hero_card_of_a_player_with_an_upgraded_card_has_its_name() -> void:
+	var d: SaveData = PlayerData.load(SAVE)
+	d.player.collection.cards["rostam"]["level"] = 2
+	PlayerData.save(d, SAVE)
+	var menu: HomeMenu = _home(true, false)
+	var runner: GdUnitSceneRunner = scene_runner(menu)
+	var hero: BoardCard = runner.find_child("HeroCard", true, false)
+	assert_str(hero._name_label.text).is_equal("رستم")
 
 
 func test_menu_panel_reaches_every_destination() -> void:
@@ -497,7 +507,7 @@ func test_a_purchase_survives_a_later_card_level_up() -> void:
 	assert_str((runner.find_child("GemsLabel") as Label).text).is_equal(Fa.digits(550)) # نوار بالا همان لحظه
 	menu.go_to_page(HomeMenu.Page.CARDS, false)
 	var cards: Control = _collection(menu)
-	cards.call("_open_detail", "rostam")
+	cards.call("_on_cell", "rostam")
 	cards.call("_do_level_up")
 	var after: SaveData = PlayerData.load(SAVE)
 	assert_int(after.player.gems).is_equal(550)
@@ -516,12 +526,12 @@ func test_started_chest_keeps_counting_after_a_deck_save() -> void:
 	free_slot.player.chests.start_unlock(1, NOW)
 	PlayerData.save(free_slot, SAVE)
 	await runner.simulate_frames(2)
-	_collection(menu).call("_save_deck")
+	_collection(menu).call("_keep")
 	assert_str(PlayerData.load(SAVE).player.chests.status(1, NOW)).is_equal("unlocking")
 
 
-## دسته‌ی کاملِ عوض‌شده با ورق زدن به خانه هم می‌ماند، نه فقط با دکمه‌ی ذخیره.
-func test_a_changed_deck_is_kept_when_leaving_the_cards_page() -> void:
+## عوض کردن کارت همان لحظه ذخیره می‌شود؛ ورق زدن یا بستن بازی چیزی را گم نمی‌کند.
+func test_a_changed_deck_is_saved_at_once() -> void:
 	_save_with_chests()
 	var d: SaveData = PlayerData.load(SAVE)
 	d.player.collection.add_card("arash")
@@ -530,17 +540,13 @@ func test_a_changed_deck_is_kept_when_leaving_the_cards_page() -> void:
 	var menu: HomeMenu = _home(true, false)
 	scene_runner(menu)
 	menu.go_to_page(HomeMenu.Page.CARDS, false)
-	var deck: Array[String] = Profile.STARTER.duplicate()
-	deck[0] = "arash"
-	_collection(menu).set("deck", deck)
-	menu.go_to_page(HomeMenu.Page.HOME, false)
-	assert_array(PlayerData.load(SAVE).deck).contains(["arash"])
-	menu.go_to_page(HomeMenu.Page.CARDS, false)
-	deck[1] = "arash"
-	deck[0] = Profile.STARTER[0]
-	_collection(menu).set("deck", deck)
-	menu.propagate_notification(NOTIFICATION_APPLICATION_PAUSED) # گوشی شاید بازی را ببندد
-	assert_str(PlayerData.load(SAVE).deck[1]).is_equal("arash")
+	_collection(menu).call("open_tab", "deck")
+	_collection(menu).call("_start_pick", 0)
+	menu.handle_back() # برگشت گوشی فقط فهرست جایگزین را می‌بندد
+	assert_int(menu.page).is_equal(HomeMenu.Page.CARDS)
+	_collection(menu).call("_start_pick", 0)
+	_collection(menu).call("_put_card", "arash")
+	assert_str(PlayerData.load(SAVE).deck[0]).is_equal("arash")
 
 
 ## دعوتی که وقتی پنجره‌ای باز است می‌رسد، با بسته شدن آن پرسیده می‌شود.

@@ -1,19 +1,13 @@
 extends SubScreen
-## «مجموعه»: شبکه‌ی همه‌ی کارت‌ها با ارتقا، و در تب «دسته» ویرایش دسته‌ی ۱۲ کارتی.
+## «مجموعه»: سه برگه؛ همه‌ی کارت‌ها با ارتقا، دسته‌ی ۱۲ کارتی (لمس کارت = عوض کردن) و فرمانده.
 
-const ERAS: Array = [["", "COLLECTION_ERA_ALL"], ["myth", "CARD_ERA_MYTH"], ["kings", "CARD_ERA_KINGS"], ["modern", "CARD_ERA_MODERN"]]
-## دسته: ۱۲ کارت کوچک در ۶ ستون (دو ردیف).
-const DECK_COLUMNS: int = 6
-const DECK_CARD_SCALE: float = 0.98
+const TABS: Array = [["cards", "COLLECTION_TAB_CARDS", "CardsTab"], ["deck", "COLLECTION_TAB_DECK", "DeckTab"], ["commander", "COLLECTION_TAB_COMMANDER", "CommanderTab"]]
+const SORTS: Array[String] = ["level_desc", "cost_asc"]
+const EMBEDDED_MARGIN: float = 10.0
 const NOTE_COLOR: Color = Color(1.0, 0.9, 0.65)
-## قرص شمار دسته: لبه‌ی فیروزه‌ای وقتی دسته کامل است، طلایی وقتی هنوز کارت کم دارد.
-const COUNT_BG: Color = Color(0.06, 0.06, 0.18)
-const COUNT_FULL: Color = Color(0.3, 0.8, 0.75)
-const COUNT_SHORT: Color = Color(0.95, 0.68, 0.3)
-const SUGGEST_FLASH: Color = Color(1.9, 1.7, 1.2)
-const COUNT_FONT: int = 32
-const SORT_UP: String = "▲"
-const SORT_DOWN: String = "▼"
+
+## جایزه‌ی «راه ارتقا» گرفته شد؛ خانه نمایش باز شدنش را نشان می‌دهد.
+signal road_taken(type: String, rewards: Dictionary)
 
 ## پیشرفت بازیکن (با player زنده)؛ اگر ست نشود از فایل خوانده می‌شود. save_path برای تست.
 var save: SaveData
@@ -21,14 +15,23 @@ var save_path: String = ""
 ## فایل تنظیمات (ترتیب فهرست در آن می‌ماند)؛ تست مسیر دیگری می‌دهد.
 var settings_path: String = SettingsStore.DEFAULT_PATH
 var db: ContentDb
-var cells: Dictionary = {}  # id -> CardCell (همیشه همه‌ی کارت‌ها؛ فیلتر فقط پنهان می‌کند)
-var deck_cells: Array[Button] = []
-var deck_cards: Array[BoardCard] = []
+var cells: Dictionary = {}  # id -> CardCell (همیشه همه‌ی کارت‌ها)
 var deck: Array[String] = []
-var _era: String = ""
+## برگه‌ی باز: cards، deck یا commander.
+var tab: String = "cards"
+## جای کارتی از دسته که دارد عوض می‌شود؛ ۱- یعنی هیچ.
+var picking: int = -1
+var tabs: SegmentBar
+var deck_view: DeckView
+var road: RoadBar
+var sort_button: Button
+var _sort: String = SORTS[0]
+var _count: Label
+var _sort_row: HBoxContainer
+var _pick_head: PanelContainer
+var _pick_card: BoardCard
+var _pick_text: Label
 var _wallet: Control
-var _deck_mode: bool = false
-var _commander_mode: bool = false
 ## تب «فرمانده»: id -> Button (فرمانده‌ها و نامه‌ها، با آخرین ساخت).
 var commander_buttons: Dictionary = {}
 var letter_buttons: Dictionary = {}
@@ -36,40 +39,17 @@ var room: CommanderRoom
 ## false = تست‌ها ذخیره را خودشان داده‌اند.
 var _from_file: bool = false
 var _seen_writes: int = -1
-var _era_buttons: Array[Button] = []
-## ترتیب فهرست: کلید «level» یا «cost» و جهت؛ پیش‌فرض سطح بالا اول.
-var _sort_key: String = "level"
-var _sort_desc: bool = true
-var sort_buttons: Dictionary = {}  # کلید -> Button
-var _sort_row: HBoxContainer
-var _sort_caption: Label
 var _taps: Array[TapScroll] = [] # نگه‌داشتن مرجع؛ وگرنه اتصال سیگنال با آزاد شدن شیء می‌میرد
-var _hint: Label
-var slot_buttons: Array[Button] = []
-var suggest_button: Button
-var copy_button: Button
-var paste_button: Button
 ## در تست‌ها جایگزین حافظه‌ی گوشی می‌شوند.
 var clipboard_write: Callable = DisplayServer.clipboard_set
 var clipboard_read: Callable = DisplayServer.clipboard_get
 
 @onready var _coins: Label = %Coins
-@onready var _cards_tab: Button = %CardsTab
-@onready var _deck_tab: Button = %DeckTab
-@onready var _commander_tab: Button = %CommanderTab
 @onready var _age: Label = %Age
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _commander_scroll: ScrollContainer = %CommanderScroll
 @onready var _commander_box: VBoxContainer = %CommanderBox
-@onready var _era_row: HBoxContainer = %EraRow
-@onready var _deck_box: VBoxContainer = %DeckBox
-@onready var _deck_grid: GridContainer = %DeckGrid
 @onready var _title_label: Label = %Title
-var _curve: DeckCurve
-
-@onready var _deck_count: Label = %DeckCount
-var _count_pill: PanelContainer
-@onready var _save_button: Button = %SaveButton
 @onready var _grid: GridContainer = %Grid
 @onready var _back: Button = %BackButton
 @onready var _detail: CardDetail = %Overlay
@@ -80,36 +60,22 @@ func _ready() -> void:
 	_from_file = save == null
 	_fresh()
 	deck = _saved_deck()
-	_count_pill = Pill.wrap(_deck_count, COUNT_BG, COUNT_SHORT)
-	_count_pill.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
-	_count_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_deck_count.add_theme_font_size_override("font_size", COUNT_FONT)
-	_curve = DeckCurve.new()
-	_count_pill.get_parent().add_child(_curve)
-	_count_pill.get_parent().move_child(_curve, 0)
-	_load_sort()
-	_hint = Label.new()
-	_hint.add_theme_font_size_override("font_size", 26)
-	_hint.add_theme_color_override("font_color", NOTE_COLOR)
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_deck_box.add_child(_hint)
-	_deck_box.move_child(_hint, 1)
-	_build_slots()
-	_build_eras()
-	_build_sort_row()
+	_sort = SORTS[1] if SettingsStore.load_from(settings_path).collection_sort.begins_with("cost") else SORTS[0]
+	if embedded: # حاشیه را خود خانه دارد؛ پهنا برای کارت‌های بزرگ‌تر
+		var column: Control = _scroll.get_parent()
+		column.offset_left = EMBEDDED_MARGIN
+		column.offset_right = -EMBEDDED_MARGIN
+		column.offset_top = EMBEDDED_MARGIN
+		column.offset_bottom = 0.0
+	_build_header()
+	_build_deck_view()
+	_build_pick_head()
 	_build_cells()
-	_build_deck_grid()
 	_taps.append(TapScroll.attach(_scroll, func() -> Array: return cells.values()))
 	TapScroll.pass_through(_commander_scroll)
-	_cards_tab.pressed.connect(_set_mode.bind(false))
-	_deck_tab.pressed.connect(_set_mode.bind(true))
-	_commander_tab.pressed.connect(_set_commander_mode)
-	_save_button.pressed.connect(_save_deck)
 	_detail.level_up_pressed.connect(_do_level_up)
 	_back.pressed.connect(go_back)
-	for b: Button in [_cards_tab, _deck_tab, _commander_tab, _save_button, _back]:
-		UiMotion.add_press_bounce(b)
+	UiMotion.add_press_bounce(_back)
 	_wallet = WalletPill.wrap(_coins)
 	_refresh()
 	UiMotion.play_intro([%Title, _wallet, _back])
@@ -139,106 +105,78 @@ func reload() -> void:
 	_refresh()
 
 
-## دسته‌ی کاملِ عوض‌شده با رفتن از صفحه هم می‌ماند.
-func keep_deck() -> void:
-	if deck != save.deck and PlayerData.deck_valid(deck, save.player.collection):
-		_save_deck()
+# ───────────────────────── ساختن بخش‌ها ─────────────────────────
+
+func _build_header() -> void:
+	var column: Node = _scroll.get_parent()
+	tabs = SegmentBar.new(TABS)
+	tabs.picked.connect(open_tab)
+	column.add_child(tabs)
+	column.move_child(tabs, _age.get_index() + 1)
+	road = RoadBar.new()
+	road.take_pressed.connect(_take_road)
+	column.add_child(road)
+	column.move_child(road, tabs.get_index() + 1)
+	_sort_row = HBoxContainer.new()
+	column.add_child(_sort_row)
+	column.move_child(_sort_row, road.get_index() + 1)
+	_count = HomeUi.label("", 28, NOTE_COLOR)
+	_count.name = "OwnedCount"
+	_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sort_row.add_child(_count)
+	sort_button = Button.new()
+	sort_button.name = "SortButton"
+	sort_button.flat = true
+	sort_button.custom_minimum_size = Vector2(0, 56)
+	sort_button.add_theme_font_size_override("font_size", 28)
+	sort_button.add_theme_color_override("font_color", HomeUi.TEAL)
+	sort_button.pressed.connect(_next_sort)
+	UiMotion.add_press_bounce(sort_button)
+	_sort_row.add_child(sort_button)
 
 
-## رفتن به برنامه‌ی دیگر: گوشی شاید بازی را همان‌جا ببندد.
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED and is_node_ready():
-		keep_deck()
+func _build_deck_view() -> void:
+	deck_view = DeckView.new()
+	var column: Node = _scroll.get_parent()
+	column.add_child(deck_view)
+	column.move_child(deck_view, _sort_row.get_index() + 1)
+	deck_view.slot_picked.connect(_pick_slot)
+	deck_view.card_pressed.connect(_start_pick)
+	deck_view.suggest_pressed.connect(_suggest_deck)
+	deck_view.copy_pressed.connect(_copy_deck_code)
+	deck_view.paste_pressed.connect(_paste_deck_code)
 
 
-## سه جای دسته و دکمه‌ی پیشنهاد، بالای کارت‌های دسته.
-func _build_slots() -> void:
+## سر برگه‌ی انتخاب: کارتی که می‌رود، یک پرسش روشن و «انصراف».
+func _build_pick_head() -> void:
+	_pick_head = PanelContainer.new()
+	_pick_head.add_theme_stylebox_override("panel", HomeUi.box(HomeUi.CALM, HomeUi.CALM_EDGE, 20, 2))
+	var column: Node = _scroll.get_parent()
+	column.add_child(_pick_head)
+	column.move_child(_pick_head, deck_view.get_index() + 1)
 	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	for i: int in SaveData.DECK_SLOTS:
-		var b: Button = _slot_button(tr("COLLECTION_DECK_SLOT_FMT") % Fa.digits(i + 1), row)
-		b.pressed.connect(_pick_slot.bind(i))
-		slot_buttons.append(b)
-	suggest_button = _slot_button(tr("COLLECTION_DECK_SUGGEST"), row)
-	suggest_button.size_flags_stretch_ratio = 1.5
-	suggest_button.pressed.connect(_suggest_deck)
-	_deck_box.add_child(row)
-	_deck_box.move_child(row, 0)
-
-
-func _copy_deck_code() -> void:
-	clipboard_write.call(tr("DECK_CODE_MESSAGE") % DeckCode.encode(deck))
-	Sfx.play("toggle")
-	_hint.text = tr("DECK_CODE_COPIED")
-
-
-## دسته‌ی دوست روی صفحه می‌آید؛ کارت‌هایی که بازیکن ندارد خالی می‌مانند و نامشان گفته می‌شود.
-func _paste_deck_code() -> void:
-	var ids: Array[String] = DeckCode.decode(str(clipboard_read.call()))
-	if ids.is_empty():
-		Sfx.play("error")
-		_hint.text = tr("DECK_CODE_BAD")
-		return
-	var missing: PackedStringArray = []
-	deck = []
-	for id: String in ids:
-		if save.player.collection.cards.has(id):
-			deck.append(id)
-		else:
-			missing.append((db.cards[id] as CardDef).name_fa)
-	Sfx.play("card_place")
-	_refresh()
-	if missing.is_empty():
-		_hint.text = tr("DECK_CODE_PASTED")
-	else:
-		_hint.text = tr("DECK_CODE_MISSING") % [Fa.digits(missing.size()), "، ".join(missing.slice(0, 3)) + ("..." if missing.size() > 3 else "")]
-
-
-func _slot_button(text: String, row: HBoxContainer) -> Button:
-	var b: Button = Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(0, 60)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.add_theme_font_size_override("font_size", 28)
-	UiMotion.add_press_bounce(b)
-	row.add_child(b)
-	return b
-
-
-## دسته‌ی کامل ذخیره می‌شود؛ دسته‌ی نیمه‌کاره به آخرین نسخه‌ی ذخیره‌شده‌اش برمی‌گردد.
-func _pick_slot(slot: int) -> void:
-	_fresh()
-	if slot == save.deck_slot:
-		return
-	if PlayerData.deck_valid(deck, save.player.collection):
-		save.deck = deck.duplicate()
-	save.select_deck(slot)
-	deck = _saved_deck()
-	PlayerData.save(save, save_path)
-	Sfx.play("tab")
-	_refresh()
-
-
-## پیشنهاد فقط روی صفحه می‌آید؛ با «ذخیره» یا رفتن از صفحه ماندگار می‌شود.
-func _suggest_deck() -> void:
-	deck = DeckBuilder.build(save.player.collection.cards.keys(), db.cards, DeckBuilder.load_strength())
-	Sfx.play("card_place")
-	_refresh()
-	for i: int in deck_cards.size(): # برق کوتاه، یکی پس از دیگری
-		deck_cards[i].modulate = SUGGEST_FLASH
-		deck_cards[i].create_tween().tween_property(deck_cards[i], "modulate", Color.WHITE, 0.3).set_delay(i * 0.04)
-	_hint.text = tr("COLLECTION_DECK_SUGGESTED")
-
-
-func _build_eras() -> void:
-	for i: int in ERAS.size():
-		var b: Button = Button.new()
-		b.text = tr(ERAS[i][1])
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 30)
-		b.pressed.connect(_set_era.bind(ERAS[i][0]))
-		_era_row.add_child(b)
-		_era_buttons.append(b)
+	row.add_theme_constant_override("separation", 18)
+	_pick_head.add_child(row)
+	var holder: Control = Control.new()
+	holder.custom_minimum_size = CardCell.FACE_SIZE + Vector2(10, 12)
+	row.add_child(holder)
+	_pick_card = CardCell.make_face(holder, 1.0)
+	_pick_card.position = Vector2(5, 6)
+	_pick_text = HomeUi.label("", 30, HomeUi.CREAM)
+	_pick_text.name = "PickText"
+	_pick_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pick_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_pick_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(_pick_text)
+	var cancel: Button = Button.new()
+	cancel.name = "PickCancel"
+	cancel.text = "MM_CANCEL"
+	cancel.custom_minimum_size = Vector2(150, 72)
+	cancel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cancel.add_theme_font_size_override("font_size", 28)
+	cancel.pressed.connect(_stop_pick)
+	UiMotion.add_press_bounce(cancel)
+	row.add_child(cancel)
 
 
 func _build_cells() -> void:
@@ -252,104 +190,31 @@ func _build_cells() -> void:
 		cells[id] = cell
 
 
-## دوازده جای دسته؛ جای خالی قاب کم‌رنگ دارد.
-func _build_deck_grid() -> void:
-	_deck_grid.columns = DECK_COLUMNS
-	var filled: StyleBoxEmpty = StyleBoxEmpty.new()
-	var empty: StyleBoxFlat = StyleBoxFlat.new()
-	empty.bg_color = Color(1, 1, 1, 0.04)
-	empty.border_color = Color(1, 0.8, 0.45, 0.35)
-	empty.set_border_width_all(2)
-	empty.set_corner_radius_all(10)
-	for i: int in SaveData.DECK_SIZE:
-		var d: Button = Button.new()
-		d.custom_minimum_size = Vector2(0, CardCell.FACE_SIZE.y * DECK_CARD_SCALE)
-		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		for state: String in CardCell.BUTTON_STATES:
-			d.add_theme_stylebox_override(state, empty if state == "disabled" else filled)
-		d.pressed.connect(_remove_from_deck.bind(i))
-		_deck_grid.add_child(d)
-		deck_cells.append(d)
-		var card: BoardCard = CardCell.make_face(d, DECK_CARD_SCALE)
-		d.resized.connect(func() -> void: card.position = Vector2((d.size.x - CardCell.FACE_SIZE.x * DECK_CARD_SCALE) / 2.0, 0.0))
-		deck_cards.append(card)
+# ───────────────────────── ترتیب و برگه‌ها ─────────────────────────
 
-
-func _load_sort() -> void:
-	var parts: PackedStringArray = SettingsStore.load_from(settings_path).collection_sort.split("_")
-	_sort_key = parts[0]
-	_sort_desc = parts[1] == "desc"
-
-
-## دو دکمه‌ی ترتیب: سطح و هزینه؛ لمس دوباره‌ی دکمه‌ی فعال جهت را برعکس می‌کند.
-func _build_sort_row() -> void:
-	_sort_row = HBoxContainer.new()
-	_sort_row.add_theme_constant_override("separation", 8)
-	_sort_row.custom_minimum_size = Vector2(0, 56)
-	_era_row.get_parent().add_child(_sort_row)
-	_era_row.get_parent().move_child(_sort_row, _deck_box.get_index() + 1) # کنار کارت‌هایی که مرتب می‌کند
-	var caption: Label = Label.new()
-	caption.text = tr("COLLECTION_SORT_BY")
-	caption.add_theme_font_size_override("font_size", 28)
-	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_sort_row.add_child(caption)
-	_sort_caption = caption
-	for key: String in ["level", "cost"]:
-		var b: Button = Button.new()
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 28)
-		b.pressed.connect(_set_sort.bind(key))
-		UiMotion.add_press_bounce(b)
-		_sort_row.add_child(b)
-		sort_buttons[key] = b
-	# در حالت دسته، کد دسته کنار مرتب‌سازی می‌نشیند تا فهرست کارت‌ها کوچک نشود
-	copy_button = _slot_button(tr("DECK_CODE_COPY"), _sort_row)
-	copy_button.pressed.connect(_copy_deck_code)
-	paste_button = _slot_button(tr("DECK_CODE_PASTE"), _sort_row)
-	paste_button.pressed.connect(_paste_deck_code)
-
-
-func _set_sort(key: String) -> void:
-	if key == _sort_key:
-		_sort_desc = not _sort_desc
-	else:
-		_sort_key = key
-		_sort_desc = key == "level" # سطح: بالا اول؛ هزینه: ارزان اول
+func _next_sort() -> void:
+	_sort = SORTS[(SORTS.find(_sort) + 1) % SORTS.size()]
 	var store: SettingsStore = SettingsStore.load_from(settings_path)
-	store.collection_sort = "%s_%s" % [_sort_key, "desc" if _sort_desc else "asc"]
+	store.collection_sort = _sort
 	store.save_to(settings_path)
+	Sfx.play("toggle")
+	_scroll.scroll_vertical = 0
 	_refresh()
 
 
-func _refresh_sort_buttons() -> void:
-	for key: String in sort_buttons:
-		var b: Button = sort_buttons[key]
-		var active: bool = key == _sort_key
-		var arrow: String = (SORT_DOWN if _sort_desc else SORT_UP) if active else ""
-		b.text = tr("COLLECTION_SORT_" + key.to_upper()) + (" " + arrow if active else "")
-		b.theme_type_variation = &"PrimaryButton" if active else &""
-
-
-## کارت‌های در دسترس بالا، قفل‌شده‌ها همیشه پایین؛ درون هر دسته طبق ترتیب انتخابی.
+## قفل‌شده‌ها همیشه پایین؛ در ترتیب سطح، کارت‌های آماده‌ی ارتقا اول می‌آیند.
 func ordered_ids() -> Array[String]:
 	var col: Collection = save.player.collection
+	var by_cost: bool = _sort == SORTS[1] or picking >= 0 # برای چیدن دسته هزینه مهم است
 	var ids: Array[String] = []
 	ids.assign(cells.keys())
-	ids.sort_custom(func(a: String, b: String) -> bool:
-		var owned_a: bool = col.owns(a)
-		if owned_a != col.owns(b):
-			return owned_a
-		var ca: CardDef = db.cards[a]
-		var cb: CardDef = db.cards[b]
-		var by_level: int = col.level_of(a) - col.level_of(b)
-		var by_cost: int = ca.cost - cb.cost
-		var first: int = by_level if _sort_key == "level" else by_cost
-		if first != 0:
-			return (first > 0) == _sort_desc
-		var second: int = by_cost if _sort_key == "level" else -by_level # گره: ارزان‌تر، یا سطح بالاتر
-		if second != 0:
-			return second < 0
-		return a < b)
+	var keys: Dictionary = {}
+	for id: String in ids:
+		var cost: int = (db.cards[id] as CardDef).cost
+		var ready: int = 0 if col.can_level_up(id) and not by_cost else 1
+		var level: int = -col.level_of(id)
+		keys[id] = [0 if col.owns(id) else 1, ready, cost if by_cost else level, level if by_cost else cost, id]
+	ids.sort_custom(func(a: String, b: String) -> bool: return keys[a] < keys[b])
 	return ids
 
 
@@ -362,65 +227,128 @@ func _apply_order() -> void:
 
 ## از بیرون (پس از کارت تازه): برگه‌ی دسته.
 func open_deck() -> void:
-	_set_mode(true)
+	open_tab("deck")
 
 
-func _set_mode(deck_mode: bool) -> void:
-	if deck_mode:
-		_era = "" # فیلتر دوره در حالت دسته نیست
-	_deck_mode = deck_mode
-	_commander_mode = false
+func open_tab(key: String) -> void:
+	tab = key
+	picking = -1
 	Sfx.play("tab")
+	deck_view.show_code(false)
 	_detail.hide()
-	_refresh()
-
-
-func _set_commander_mode() -> void:
-	_deck_mode = false
-	_commander_mode = true
-	Sfx.play("tab")
-	_detail.hide()
-	_refresh()
-
-
-func _set_era(era: String) -> void:
-	_era = era
-	Sfx.play("tab")
+	_scroll.scroll_vertical = 0
 	_refresh()
 
 
 func _on_cell(id: String) -> void:
-	if not _deck_mode:
-		_open_detail(id)
-	elif not save.player.collection.owns(id):
-		_open_detail(id) # قفل‌شده به دسته نمی‌آید؛ جزئیات و راه به‌دست‌آوردنش را می‌بیند
-	elif not deck.has(id) and deck.size() < SaveData.DECK_SIZE:
-		deck.append(id)
-		Sfx.play("card_place")
-		_refresh()
+	if picking < 0:
+		_detail.open(db.cards[id], save)
+	else:
+		_put_card(id)
 
 
-func _remove_from_deck(index: int) -> void:
-	if index < deck.size():
-		deck.remove_at(index)
-		Sfx.play("card_return")
-		_refresh()
+# ───────────────────────── دسته ─────────────────────────
+
+## کارت‌هایی که می‌شود به دسته آورد: داشته و بیرون از دسته.
+func _spare_cards() -> Array:
+	return save.player.collection.cards.keys().filter(func(id: String) -> bool: return db.cards.has(id) and not deck.has(id))
 
 
-func _save_deck() -> void:
-	_fresh()
-	if not PlayerData.deck_valid(deck, save.player.collection):
+## لمس یک کارت دسته: فهرست جایگزین‌ها باز می‌شود. جای خالی همان‌طور پر می‌شود.
+func _start_pick(index: int) -> void:
+	if _spare_cards().is_empty():
+		Sfx.play("error")
+		deck_view.hint.text = tr("COLLECTION_NO_SPARE")
 		return
-	save.deck = deck.duplicate()
+	picking = mini(index, deck.size())
 	Sfx.play("select")
-	PlayerData.save(save, save_path)
+	_scroll.scroll_vertical = 0
 	_refresh()
-	_deck_count.text += "  " + tr("COLLECTION_SAVED")
 
 
-func _open_detail(id: String) -> void:
-	_detail.open(db.cards[id], save)
+func _stop_pick() -> void:
+	picking = -1
+	Sfx.play("back")
+	_refresh()
 
+
+func _put_card(id: String) -> void:
+	if deck.has(id) or not save.player.collection.owns(id):
+		return
+	var at: int = picking
+	if at < deck.size():
+		deck[at] = id
+	else:
+		deck.append(id)
+	picking = -1
+	Sfx.play("card_place")
+	_keep()
+	_refresh()
+	deck_view.flash(at, 1)
+	if deck.size() == SaveData.DECK_SIZE:
+		deck_view.hint.text = tr("COLLECTION_DECK_SAVED")
+
+
+## دسته‌ی کامل همان لحظه ذخیره می‌شود؛ دسته‌ی نیمه‌کاره (کد دوستی که کارتش را نداری) تا کامل نشود نه.
+func _keep() -> void:
+	var wanted: Array[String] = deck.duplicate()
+	_fresh()
+	if PlayerData.deck_valid(wanted, save.player.collection):
+		save.deck = wanted
+		PlayerData.save(save, save_path)
+
+
+func _pick_slot(slot: int) -> void:
+	_fresh()
+	if slot == save.deck_slot:
+		return
+	save.select_deck(slot)
+	deck = _saved_deck()
+	PlayerData.save(save, save_path)
+	Sfx.play("tab")
+	_refresh()
+
+
+func _suggest_deck() -> void:
+	deck = DeckBuilder.build(save.player.collection.cards.keys(), db.cards, DeckBuilder.load_strength())
+	Sfx.play("card_place")
+	_keep()
+	_refresh()
+	deck_view.flash()
+	deck_view.hint.text = tr("COLLECTION_DECK_SUGGESTED")
+
+
+func _copy_deck_code() -> void:
+	clipboard_write.call(tr("DECK_CODE_MESSAGE") % DeckCode.encode(deck))
+	Sfx.play("toggle")
+	deck_view.hint.text = tr("DECK_CODE_COPIED")
+
+
+## دسته‌ی دوست روی صفحه می‌آید؛ کارت‌هایی که بازیکن ندارد خالی می‌مانند و نامشان گفته می‌شود.
+func _paste_deck_code() -> void:
+	var ids: Array[String] = DeckCode.decode(str(clipboard_read.call()))
+	if ids.is_empty():
+		Sfx.play("error")
+		deck_view.hint.text = tr("DECK_CODE_BAD")
+		return
+	var missing: PackedStringArray = []
+	deck = []
+	for id: String in ids:
+		if save.player.collection.cards.has(id):
+			deck.append(id)
+		else:
+			missing.append((db.cards[id] as CardDef).name_fa)
+	Sfx.play("card_place")
+	_keep()
+	_refresh()
+	deck_view.flash()
+	if missing.is_empty():
+		deck_view.hint.text = tr("DECK_CODE_PASTED")
+	else:
+		deck_view.hint.text = tr("DECK_CODE_MISSING") % [Fa.digits(missing.size()), "، ".join(missing.slice(0, 3)) + ("..." if missing.size() > 3 else "")]
+
+
+# ───────────────────────── ارتقا ─────────────────────────
 
 func _do_level_up() -> void:
 	_fresh()
@@ -447,57 +375,58 @@ func _celebrate_level_up(new_tier: bool, new_level: int) -> void:
 		TierUpScene.open(self, db.cards[_detail.card_id()], new_level - 1, new_level)
 
 
+func _take_road() -> void:
+	_fresh()
+	var rewards: Dictionary = UpgradeRoad.claim(save.missions, save.player)
+	if rewards.is_empty() or PlayerData.save(save, save_path) != OK:
+		return
+	_refresh()
+	road_taken.emit("pouch_s" if (rewards["cards"] as Array).is_empty() else "pack_s", rewards)
+
+
+# ───────────────────────── نمایش ─────────────────────────
+
 func _refresh() -> void:
 	var col: Collection = save.player.collection
+	var choosing: bool = tab == "deck" and picking >= 0
 	_coins.text = tr("COLLECTION_COINS_FMT") % Fa.digits(col.coins)
 	_age.text = tr("COLLECTION_AGE_FMT") % tr(HirtashkAge.key(save.wins, save.story_khan))
-	_cards_tab.theme_type_variation = &"PrimaryButton" if not _deck_mode and not _commander_mode else &""
-	_deck_tab.theme_type_variation = &"PrimaryButton" if _deck_mode else &""
-	_commander_tab.theme_type_variation = &"PrimaryButton" if _commander_mode else &""
-	_deck_box.visible = _deck_mode
-	_era_row.visible = not _commander_mode and not _deck_mode
-	_sort_row.visible = not _commander_mode
-	_sort_caption.visible = not _deck_mode
-	copy_button.visible = _deck_mode
-	paste_button.visible = _deck_mode
-	copy_button.disabled = deck.size() != SaveData.DECK_SIZE
-	_title_label.visible = not _deck_mode # در حالت دسته جا برای شبکه‌ی کارت‌ها
-	_wallet.visible = not _deck_mode
-	_age.visible = not _deck_mode
-	_scroll.visible = not _commander_mode
-	_commander_scroll.visible = _commander_mode
-	if _commander_mode:
+	tabs.select(tab)
+	road.visible = tab == "cards"
+	_sort_row.visible = tab == "cards"
+	deck_view.visible = tab == "deck" and not choosing
+	_pick_head.visible = choosing
+	_scroll.visible = tab == "cards" or choosing
+	_commander_scroll.visible = tab == "commander"
+	for node: CanvasItem in [_title_label, _wallet, _age]: # برگه‌ی دسته جا را برای کارت‌ها می‌خواهد
+		node.visible = tab != "deck"
+	if tab == "commander":
 		_build_commanders()
-	for i: int in _era_buttons.size():
-		_era_buttons[i].theme_type_variation = &"PrimaryButton" if ERAS[i][0] == _era else &""
-	for id: String in cells:
-		var cell: CardCell = cells[id]
-		cell.visible = _era == "" or cell.def.era == _era
-		cell.refresh(col, _deck_mode, deck.has(id))
-	_refresh_sort_buttons()
-	_apply_order()
-	for i: int in deck_cells.size():
-		var has: bool = i < deck.size()
-		deck_cells[i].disabled = not has
-		deck_cards[i].visible = has
-		if has:
-			var def: CardDef = db.cards[deck[i]]
-			if deck_cards[i].card_info.get("id", "") != def.id:
-				deck_cards[i].card_info = BoardCard.face_of(def, save.player.collection.level_of(def.id))
-				deck_cards[i].show_info()
-	for i: int in slot_buttons.size():
-		slot_buttons[i].theme_type_variation = &"PrimaryButton" if i == save.deck_slot else &""
-	var valid: bool = PlayerData.deck_valid(deck, col)
-	_deck_count.text = "%s/%s" % [Fa.digits(deck.size()), Fa.digits(SaveData.DECK_SIZE)]
-	var edge: Color = COUNT_FULL if deck.size() == SaveData.DECK_SIZE else COUNT_SHORT
-	(_count_pill.get_theme_stylebox("panel") as StyleBoxFlat).border_color = edge
-	_deck_count.add_theme_color_override("font_color", edge.lightened(0.6))
-	_save_button.disabled = not valid
-	_hint.text = tr("COLLECTION_DECK_HINT_FULL") if deck.size() >= SaveData.DECK_SIZE else tr("COLLECTION_DECK_HINT_FMT") % Fa.digits(SaveData.DECK_SIZE - deck.size())
-	var costs: Array[int] = []
-	for id: String in deck:
-		costs.append((db.cards[id] as CardDef).cost)
-	_curve.set_costs(costs)
+	elif tab == "deck":
+		deck_view.show_deck(deck, save.deck_slot, db, col)
+	if choosing:
+		_show_pick_head()
+	if _scroll.visible:
+		road.refresh(save.missions, save.player)
+		_count.text = tr("COLLECTION_OWNED_FMT") % [Fa.digits(cells.keys().filter(col.owns).size()), Fa.digits(cells.size())]
+		sort_button.text = "%s %s" % [tr("COLLECTION_SORT_BY"), tr("COLLECTION_SORT_COST" if _sort == SORTS[1] else "COLLECTION_SORT_LEVEL")]
+		for id: String in cells:
+			var cell: CardCell = cells[id]
+			cell.visible = not choosing or (col.owns(id) and not deck.has(id))
+			cell.refresh(col, choosing)
+		_apply_order()
+
+
+func _show_pick_head() -> void:
+	var leaving: bool = picking < deck.size()
+	(_pick_card.get_parent() as Control).visible = leaving
+	if not leaving:
+		_pick_text.text = tr("COLLECTION_PICK_EMPTY")
+		return
+	var def: CardDef = db.cards[deck[picking]]
+	_pick_card.card_info = BoardCard.face_of(def, save.player.collection.level_of(def.id))
+	_pick_card.show_info()
+	_pick_text.text = tr("COLLECTION_PICK_FMT") % def.name_fa
 
 
 ## تالار فرمانده را با وضعیت تازه از نو می‌سازد؛ فرمانده‌ای که دیده می‌شد همان می‌ماند.
@@ -546,10 +475,18 @@ func _save_choice() -> void:
 	_refresh()
 
 
-## وقتی جزئیات باز است، برگشت فقط آن را می‌بندد.
+## برگشت: اول پنجره‌ی جزئیات، بعد انتخاب جایگزین، بعد خود صفحه.
 func go_back() -> void:
+	if not close_layer():
+		super()
+
+
+## لایه‌ی باز روی صفحه را می‌بندد؛ false اگر چیزی باز نبود.
+func close_layer() -> bool:
 	if _detail.visible:
 		_detail.hide()
-		return
-	keep_deck()
-	super()
+		return true
+	if picking >= 0:
+		_stop_pick()
+		return true
+	return false

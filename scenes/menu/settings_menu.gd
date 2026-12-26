@@ -52,11 +52,26 @@ func _ready() -> void:
 		flush()
 		Sfx.play(PREVIEW_SFX))
 	_back_button.pressed.connect(go_back)
+	_add_tutorial_button()
 	UiMotion.add_press_bounce(_back_button)
 	for row: Control in [_music_slider.get_parent(), _sfx_slider.get_parent()]:
 		_frame_row(row)
 	_add_icons()
 	UiMotion.play_intro([_title, _panel, _back_button])
+
+
+## آموزش را هر وقت بخواهد دوباره می‌بیند.
+func _add_tutorial_button() -> void:
+	var replay: Button = Button.new()
+	replay.name = "TutorialButton"
+	replay.text = "HOME_REPLAY_TUTORIAL"
+	replay.custom_minimum_size = Vector2(0, 76)
+	replay.add_theme_font_size_override("font_size", 30)
+	replay.pressed.connect(func() -> void:
+		flush()
+		ScreenTransition.go(get_tree(), HomeMenu.TUTORIAL_SCENE))
+	UiMotion.add_press_bounce(replay)
+	_panel.add_sibling(replay)
 
 
 ## ردیف اسلایدر در همان قاب ردیف کلیدها، تا همه‌ی ردیف‌ها یک‌دست باشند.

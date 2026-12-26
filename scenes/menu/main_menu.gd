@@ -59,7 +59,8 @@ var _pages_root: Control
 var _page_roots: Array[Control] = []
 var _shop_dirty: bool = false
 var _cards: Control # صفحه‌ی کارت‌های جاسازی‌شده
-var _book_button: Button
+## درخواست دوستی منتظر جواب است (نقطه‌ی منو).
+var _friend_asks: bool = false
 var _top_bar: HomeTopBar
 var _tab_bar: HomeTabBar
 var _mode_bar: HomeModeBar
@@ -155,7 +156,8 @@ func _show_offer(offer: LightOffer) -> void:
 func _on_friend_news(msg: Dictionary) -> void:
 	var waiting: bool = FriendsScreen.entries(msg, "asks").size() > 0
 	_menu_popup.show_friend_asks(waiting)
-	_top_bar.show_menu_dot(waiting)
+	_friend_asks = waiting
+	_top_bar.show_menu_dot(waiting or _pages_ready())
 	_friend_news = msg
 	_ask_friend_call()
 
@@ -260,7 +262,7 @@ func _build_home_page(root: Control) -> void:
 	column.add_child(_build_showcase())
 	column.add_child(_build_battle_button())
 	_mode_bar = HomeModeBar.new()
-	_mode_bar.mode_pressed.connect(_on_mode_pressed)
+	_mode_bar.picked.connect(_on_mode_pressed)
 	column.add_child(_mode_bar)
 	chest_strip = HomeChestStrip.new()
 	chest_strip.chest_pressed.connect(_on_chest)
@@ -269,7 +271,9 @@ func _build_home_page(root: Control) -> void:
 
 func _build_showcase() -> Control:
 	var showcase: HomeShowcase = HomeShowcase.new()
-	showcase.setup(save.player.collection, PlayerData.content(), String(Festival.today(_now()).get("id", "")))
+	# کارت قهرمان فقط درون درخت می‌تواند خودش را پر کند؛ زودتر، خانه‌ی کسی که کارتی را ارتقا داده بی‌نوشته می‌ماند
+	showcase.ready.connect(func() -> void:
+		showcase.setup(save.player.collection, PlayerData.content(), String(Festival.today(_now()).get("id", ""))))
 	_puzzle = HomePuzzleMedal.new()
 	_puzzle.pressed.connect(_on_puzzle)
 	showcase.add_child(_puzzle)
@@ -379,8 +383,6 @@ func _apply_pos() -> void:
 
 
 func go_to_page(target: Page, animate: bool = true) -> void:
-	if page == Page.CARDS and target != Page.CARDS:
-		_keep_deck()
 	page = target
 	_ensure_page(target)
 	if target == Page.CARDS and is_instance_valid(_cards):
@@ -487,38 +489,16 @@ func _ensure_page(which: Page) -> void:
 
 
 func _build_cards_page(root: Control) -> void:
-	var column: VBoxContainer = VBoxContainer.new()
-	column.name = "CardsColumn"
-	root.add_child(column)
-	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	column.layout_direction = Control.LAYOUT_DIRECTION_RTL
-	column.add_theme_constant_override("separation", 6)
-	var replay: Button = Button.new()
-	replay.name = "TutorialButton"
-	replay.text = "HOME_REPLAY_TUTORIAL"
-	replay.theme_type_variation = &"SmallButton"
-	replay.custom_minimum_size = Vector2(0, 62)
-	replay.pressed.connect(_open.bind(TUTORIAL_SCENE))
-	UiMotion.add_press_bounce(replay)
-	var top: HBoxContainer = HBoxContainer.new()
-	top.add_theme_constant_override("separation", 10)
-	column.add_child(top)
-	_book_button = Button.new()
-	_book_button.name = "BookButton"
-	_book_button.text = "BOOK_TITLE"
-	_book_button.custom_minimum_size = Vector2(0, 62)
-	_book_button.add_theme_font_size_override("font_size", 24)
-	_book_button.theme_type_variation = &"PrimaryButton" if _pages_ready() else &"SmallButton"
-	_book_button.pressed.connect(_open.bind(BookScreen.PATH))
-	UiMotion.add_press_bounce(_book_button)
-	for b: Button in [_book_button, replay]:
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		top.add_child(b)
-	var holder: Control = Control.new()
-	holder.name = "CollectionHolder"
-	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(holder)
-	_cards = _embed(COLLECTION_SCENE, holder)
+	_cards = _embed(COLLECTION_SCENE, root)
+	_cards.connect("road_taken", _on_road_taken)
+
+
+## جایزه‌ی «راه ارتقا»: همان نمایش باز شدن بسته و کیسه.
+func _on_road_taken(type: String, rewards: Dictionary) -> void:
+	save = PlayerData.load(save_path)
+	last_rewards = rewards
+	_top_bar.show_wallet(save.player.collection.coins, save.player.gems)
+	_chest_popup.open(type, rewards)
 
 
 ## صحنه‌ی صفحه‌ی فرعی را داخل میزبان می‌گذارد: دکمه‌ی برگشت و پس‌زمینه‌ی خودش پنهان است (پس‌زمینه‌ی منو دیده می‌شود).
@@ -589,10 +569,8 @@ func _refresh_all() -> void:
 	_puzzle.show_solved(PuzzleRun.solved_today(save, _now()))
 	_refresh_chests()
 	_tab_bar.show_page(page)
-	var pages_ready: bool = _pages_ready()
-	if _book_button != null: # صفحه‌ی کارت‌ها دیرتر ساخته می‌شود
-		_book_button.theme_type_variation = &"PrimaryButton" if pages_ready else &"SmallButton"
-	_tab_bar.dots[Page.CARDS].visible = (_has_new_cards() or pages_ready) and page != Page.CARDS
+	_top_bar.show_menu_dot(_friend_asks or _pages_ready())
+	_tab_bar.dots[Page.CARDS].visible = (_has_new_cards() or bool(UpgradeRoad.next(save.missions, save.player)["ready"])) and page != Page.CARDS
 
 
 ## نمایه‌ی حساب آنلاین؛ خالی یعنی مهمان.
@@ -874,13 +852,7 @@ func _quit() -> void:
 	get_tree().quit()
 
 
-func _keep_deck() -> void:
-	if is_instance_valid(_cards):
-		_cards.call("keep_deck")
-
-
 func _open(scene_path: String) -> void:
-	_keep_deck()
 	if on_open.is_valid():
 		on_open.call(scene_path)
 		return
@@ -915,13 +887,9 @@ func handle_back() -> void:
 		_quit_popup.show()
 
 
-## پنجره‌ی جزئیات کارت در صفحه‌ی کارت‌ها باز است؟ بسته می‌شود.
+## جزئیات کارت یا انتخاب جایگزین در صفحه‌ی کارت‌ها باز است؟ بسته می‌شود.
 func _close_embedded_overlay() -> bool:
-	var overlay: Node = _page_roots[Page.CARDS].find_child("Overlay", true, false)
-	if overlay != null and (overlay as CanvasItem).visible:
-		(overlay as CanvasItem).hide()
-		return true
-	return false
+	return page == Page.CARDS and is_instance_valid(_cards) and _cards.call("close_layer")
 
 
 func _notification(what: int) -> void:

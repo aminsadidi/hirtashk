@@ -46,10 +46,7 @@ CHESTS_READY,آماده
 CHESTS_REWARDS,جایزه‌ها
 CHESTS_START_OPEN,بازگشایی
 CHESTS_TITLE,جایزه‌ها
-COLLECTION_CELL_FMT,سطح %s  ·  %s
-COLLECTION_CELL_READY_FMT,ارتقا!  ·  سطح %s
 COLLECTION_COINS_FMT,سکه: %s
-COLLECTION_ERA_ALL,همه
 COLLECTION_INFO_FMT,%s · %s
 COLLECTION_LEVEL_UP,ارتقا
 COLLECTION_NEW_TIER,چهره‌ی تازه‌ی پهلوان!
@@ -63,8 +60,6 @@ COLLECTION_PROGRESS_FMT,کارت: %s/%s   بها: %s سکه
 COLLECTION_REASON_COINS,سکه کافی نیست
 COLLECTION_REASON_COPIES,کارت کافی نیست
 COLLECTION_REASON_MAX,به بالاترین سطح رسیده
-COLLECTION_SAVE,ذخیره
-COLLECTION_SAVED,✓ ذخیره شد
 COLLECTION_TAB_CARDS,کارت‌ها
 COLLECTION_TAB_DECK,دسته
 COLLECTION_TITLE,مجموعه
@@ -179,16 +174,15 @@ STORY_CHAPTER_LOCKED,قفل: اول فصل قبل
 STORY_CHAPTER_PREV,فصل قبل
 STORY_CHAPTER_NEXT,فصل بعد
 TUTORIAL_DONE,آموزش تمام شد
-TUTORIAL_END_TURN,فرّ هر نوبت یکی بیشتر می‌شود؛ پایان نوبت را بزن
-TUTORIAL_FINISH,پهلوانان بیدار شدند. حالا خودت ادامه بده!
-TUTORIAL_LOCATIONS,هر سنگر پس از رو شدن، قانون خودش را دارد.
-TUTORIAL_PLAY,پهلوانی را به یاد بیاور: کارت را روی سنگر بکش
-TUTORIAL_RAJAZ,رجز گرو را دو برابر می‌کند؛ فقط وقتی جلویی بخوان.
-TUTORIAL_REVEAL,کارت‌ها هم‌زمان رو می‌شوند و قدرت ویژه‌شان همان‌جا کار می‌کند.
+TUTORIAL_END_TURN,خوب بود! حالا دکمه‌ی پایان نوبت را بزن.
+TUTORIAL_FINISH,نبرد شش نوبت است. حالا خودت ببر!
+TUTORIAL_LOCATIONS,هر سنگر قانونی دارد. رویش بزن تا بخوانی.
+TUTORIAL_PLAY,این کارت را بکش و روی سنگر بگذار.
+TUTORIAL_RAJAZ,رجز امتیاز نبرد را دو برابر می‌کند. وقتی جلویی بخوان.
+TUTORIAL_REVEAL,کارت‌ها رو شدند. قدرتشان در هر سنگر جمع می‌شود.
 TUTORIAL_SKIP,رد کردن
 TUTORIAL_START,شروع بازی!
 TUTORIAL_STEP_FMT,آموزش · گام %s از %s
-TUTORIAL_WIN,بعد از نوبت ۶، دو سنگر از سه را ببر.
 COLLECTION_TAB_COMMANDER,فرمانده
 COLLECTION_AGE_FMT,سن هیرتاشک: %s
 COLLECTION_LOCKED_FMT,پس از خوان %s
@@ -435,16 +429,15 @@ HOME_REPLAY_TUTORIAL,تماشای دوباره‌ی آموزش
 COLLECTION_SORT_BY,ترتیب:
 COLLECTION_SORT_LEVEL,سطح
 COLLECTION_SORT_COST,هزینه
-COLLECTION_LOCKED_CELL,قفل‌شده
 COLLECTION_LOCKED_NAME_FMT,%s  (قفل‌شده)
 COLLECTION_LOCKED_NOT_IN_DECK,تا به‌دستش نیاوری در دسته جا نمی‌گیرد
 COLLECTION_HOW_TO_GET_FMT,"هنوز این کارت را نداری. از بسته‌های کارت در می‌آید؛ شانس رده‌ی %s برای هر کارتِ داخل بسته دست‌کم ٪%s است."
 COLLECTION_PITY_FMT,"اگر %s بسته پشت‌سرهم کارتِ بی‌همتا نیاید، بسته‌ی بعدی حتماً یکی دارد."
 COLLECTION_DECK_SLOT_FMT,دسته‌ی %s
-COLLECTION_DECK_SUGGEST,پیشنهاد بده
-COLLECTION_DECK_SUGGESTED,قوی‌ترین چینش از کارت‌های خودت. اگر خواستی عوضش کن.
-COLLECTION_DECK_HINT_FULL,برای عوض کردن: اول یک کارت از دسته بردار
-COLLECTION_DECK_HINT_FMT,"%s کارت دیگر به دسته اضافه کن"
+COLLECTION_DECK_SUGGEST,پیشنهاد دسته
+COLLECTION_DECK_SUGGESTED,قوی‌ترین چینش از کارت‌های خودت. ذخیره شد.
+COLLECTION_DECK_HINT_FULL,کارتی را لمس کن تا عوضش کنی
+COLLECTION_DECK_HINT_FMT,%s جای خالی مانده؛ لمس کن تا پرش کنی
 FARMAN_WHEN,"فرمان فقط یک بار در هر بازی و رایگان است. هر نوبت می‌توانی بزنی؛ اثرش بعد از رو شدن کارت‌های همان نوبت اجرا می‌شود و کارت‌های همان نوبتت هم شامل می‌شوند."
 FARMAN_QUEUED_HINT,"فرمان ثبت شد و با پایان نوبت اجرا می‌شود. برای برداشتنش دکمه را دوباره بزن."
 HOME_MISSIONS_SHORT,مأموریت‌ها
@@ -628,7 +621,7 @@ DECK_CODE_COPY,کپی کد
 DECK_CODE_PASTE,چیدن از کد
 DECK_CODE_MESSAGE,دسته‌ی من در هیرتاشک: %s
 DECK_CODE_COPIED,کد کپی شد. برای دوستت بفرست تا همین دسته را بچیند.
-DECK_CODE_PASTED,دسته چیده شد. برای نگه داشتنش «ذخیره» را بزن.
+DECK_CODE_PASTED,دسته چیده و ذخیره شد
 DECK_CODE_MISSING,"%s کارت را هنوز نداری: %s"
 DECK_CODE_BAD,کد دسته پیدا نشد. اول پیامی را که کد در آن است کپی کن.
 RESULT_DECK_TEXT,از کارت‌های تازه‌ات دسته‌ی بهتری بچین؛ دسته‌ی قبلی هم می‌ماند.
@@ -756,3 +749,23 @@ FESTIVAL_SHORT_NOWRUZ,نوروز: هر نوبت یک فرّ بیشتر
 FESTIVAL_SHORT_TIRGAN,تیرگان: نوبت آخر سه فرّ بیشتر
 FESTIVAL_SHORT_MEHREGAN,مهرگان: اسطوره‌ها یک قدرت بیشتر
 FESTIVAL_SHORT_YALDA,یلدا: شروع با دو کارت بیشتر
+COLLECTION_CELL_READY,ارتقا بده
+COLLECTION_OWNED_FMT,%s از %s کارت
+COLLECTION_DECK_SAVED,عوض شد و ذخیره شد
+COLLECTION_NO_SPARE,هنوز کارت دیگری نداری. با هر برد کارت تازه می‌گیری.
+COLLECTION_PICK_FMT,کدام کارت جای %s بیاید؟
+COLLECTION_PICK_EMPTY,کدام کارت به دسته بیاید؟
+DECK_CODE,کد دسته
+ROAD_PRIZE_CARD,یک کارت تازه
+ROAD_PRIZE_COINS,سکه
+ROAD_PRIZE_GEMS,جم
+ROAD_LEFT_FMT,کارت‌هایت را ارتقا بده: %s قدم تا %s
+ROAD_READY_FMT,جایزه‌ی ارتقا رسید: %s
+ROAD_TAKE,بگیر
+ROAD_GAIN_FMT,این ارتقا %s قدم به جایزه‌ی بعدی نزدیکت می‌کند
+TUTORIAL_GOAL,سه سنگر هست. هر که دو تا ببرد، برنده است.
+TUTORIAL_COST,عدد سبز بهای کارت است؛ عدد سپر، قدرت آن.
+TUTORIAL_FARR,این فرّ توست؛ بهای کارت‌ها. هر نوبت یکی بیشتر می‌شود.
+TUTORIAL_PLAY_AGAIN,حالا فرّ بیشتری داری. یک کارت دیگر بگذار.
+TUTORIAL_END_AGAIN,دوباره پایان نوبت را بزن.
+TUTORIAL_FARMAN,این فرمان است؛ در هر نبرد فقط یک بار.

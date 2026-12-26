@@ -72,6 +72,11 @@ func show_info() -> void:
 	_back_art.material = CardLook.face_material(rarity, era, id, true)
 
 
+## وقتی نام جای دیگری درشت نوشته شده، روی چهره تکرار نمی‌شود.
+func hide_name() -> void:
+	_name_label.text = ""
+
+
 ## کارتی که با فرّ مانده بازی نمی‌شود کدر می‌شود و هزینه‌اش سرخ (مثل دکمه‌ی خاموش).
 func set_affordable(on: bool) -> void:
 	_front.modulate = Color.WHITE if on else UNAFFORDABLE
