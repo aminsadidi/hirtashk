@@ -2,7 +2,7 @@ extends SceneTree
 ## نبردهای تصادفی روی موتور؛ هر شکست با بذرش چاپ می‌شود.
 ## godot --headless --path . -s res://tools/engine_fuzz.gd -- FIRST_SEED SECONDS
 ## بررسی: ورودی دست نمی‌خورد، ذخیره‌ی JSON وسط نبرد نتیجه را عوض نمی‌کند، بازپخش یکی است، کارت گم یا تکراری نمی‌شود،
-## فرّ و ظرفیت رعایت می‌شود، حرکت نامعتبر رد می‌شود و هیچ چیزی را عوض نمی‌کند.
+## رویدادها قدم‌به‌قدم همان تخته‌ی آخر را می‌سازند (چیزی که بازیکن می‌بیند)، فرّ و ظرفیت رعایت می‌شود، حرکت نامعتبر رد می‌شود و هیچ چیزی را عوض نمی‌کند.
 
 var _bad: int = 0
 
@@ -48,10 +48,44 @@ func _game(db: ContentDb, game: int) -> void:
 		var again: TurnResult = RulesEngine.resolve_turn(loaded, acts[0], acts[1])
 		if JSON.stringify(again.state.to_dict()) != JSON.stringify(done.state.to_dict()):
 			_fail(game, s, "saved match plays differently")
+		_check_events(game, s, done)
 		s = done.state
 		_check(game, s)
 		if s.phase != MatchState.PHASE_ENDED and rng.range_int(0, 80) == 0:
 			s = RulesEngine.retreat(s, rng.range_int(0, 1)).state
+
+
+## تخته‌ای که بازیکن از روی رویدادها می‌بیند باید با وضعیت واقعی پایان نوبت یکی باشد.
+func _check_events(game: int, before: MatchState, done: TurnResult) -> void:
+	var shown: Dictionary = {} # uid -> [سنگر، قدرت]
+	for loc: int in 3:
+		for p: int in 2:
+			for c: CardInstance in before.locations[loc].cards[p]:
+				shown[c.uid] = [loc, c.power()]
+	for e: GameEvent in done.events:
+		var uid: int = int(e.data.get("uid", -1))
+		if e.type == "card_revealed":
+			var c: CardInstance = RulesEngine.find_in(before.players[int(e.data["player"])].hand, uid)
+			shown[uid] = [int(e.data["location"]), c.power_base]
+		elif ["power_changed", "card_moved", "card_revived", "card_hidden", "effect_blocked", "card_destroyed"].has(e.type) and not shown.has(uid):
+			_fail(game, before, "%s for a card that is not on the board" % e.type)
+		elif e.type == "power_changed":
+			if int(shown[uid][1]) + int(e.data["delta"]) != int(e.data["power"]):
+				_fail(game, before, "power jumps from %d by %d to %d" % [shown[uid][1], e.data["delta"], e.data["power"]])
+			shown[uid][1] = int(e.data["power"])
+		elif e.type == "card_revived":
+			shown[uid][1] = int(e.data["power"])
+		elif e.type == "card_moved":
+			shown[uid][0] = int(e.data["to"])
+		elif e.type == "card_destroyed" or e.type == "card_returned":
+			shown.erase(uid)
+	var real: Dictionary = {}
+	for loc: int in 3:
+		for p: int in 2:
+			for c: CardInstance in done.state.locations[loc].cards[p]:
+				real[c.uid] = [loc, c.power()]
+	if shown.size() != real.size() or not real.keys().all(func(uid: int) -> bool: return shown.get(uid) == real[uid]):
+		_fail(game, before, "the events show another board: %s, real %s" % [shown, real])
 
 
 func _config(rng: Pcg32, db: ContentDb) -> MatchConfig:

@@ -63,7 +63,7 @@ func test_gilan_forest_cards_cannot_be_destroyed() -> void:
 	ctx.location = 0
 	DestroyEffect.apply(ctx, {"effect": "destroy", "target": "enemy_cards_this_location"})
 	assert_bool(s.locations[0].cards[1].has(foe)).is_true()
-	assert_array(ctx.events).is_empty()
+	assert_array(ctx.events.map(func(e: GameEvent) -> String: return e.type)).contains_exactly(["effect_blocked"])
 
 
 func test_tange_pars_only_three_slots() -> void:

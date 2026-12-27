@@ -151,7 +151,7 @@ static func validate_actions(s: MatchState, p: int, actions: Array[PlayAction]) 
 	if total_cost(s, p, actions) > ps.farr:
 		return "over_budget"
 	if farman != null:
-		return Farman.validate(s, p, farman, played, per_loc, ps.hand.size() - played.size())
+		return Farman.validate(s, p, farman, played, per_loc, more_slots, ps.hand.size() - played.size())
 	return ""
 
 
@@ -335,7 +335,7 @@ static func _reveal(ctx: EffectContext, p: int, a: PlayAction) -> void:
 	ctx.source = c
 	ctx.owner = p
 	ctx.location = a.location
-	ctx.events.append(GameEvent.make("card_revealed", {"player": p, "uid": c.uid, "location": a.location}))
+	ctx.events.append(GameEvent.make("card_revealed", {"player": p, "uid": c.uid, "def_id": c.def_id, "location": a.location}))
 	var l: LocationState = ctx.state.locations[a.location]
 	var kept: Array[Dictionary] = []
 	for b: Dictionary in l.next_card_buffs:

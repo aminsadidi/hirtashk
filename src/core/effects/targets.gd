@@ -63,13 +63,6 @@ static func _at(ctx: EffectContext, loc: int, p: int) -> Array[CardInstance]:
 	return out
 
 
-static func _sum(pool: Array[CardInstance]) -> int:
-	var total: int = 0
-	for c: CardInstance in pool:
-		total += c.power()
-	return total
-
-
 static func _all(ctx: EffectContext, p: int) -> Array[CardInstance]:
 	var out: Array[CardInstance] = []
 	for loc: int in ctx.state.locations.size():
@@ -95,7 +88,7 @@ static func source_condition(ctx: EffectContext, cond: Dictionary) -> bool:
 		allies.erase(ctx.source)
 		if filter(ctx, allies, cond["ally_here"]).is_empty():
 			return false
-	if cond.get("behind_here", false) and _sum(_at(ctx, ctx.location, ctx.owner)) >= _sum(_at(ctx, ctx.location, 1 - ctx.owner)):
+	if cond.get("behind_here", false) and Ongoing.shown_power(ctx.state, _at(ctx, ctx.location, ctx.owner)) >= Ongoing.shown_power(ctx.state, _at(ctx, ctx.location, 1 - ctx.owner)):
 		return false
 	if cond.has("location_tag"):
 		var l: LocationState = ctx.state.locations[ctx.location]

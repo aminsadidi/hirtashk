@@ -12,7 +12,7 @@ static func ability(s: MatchState, p: int) -> Dictionary:
 
 
 ## کد خطا یا "". played = uid -> سنگرِ کارت‌هایی که بازیکن همین نوبت می‌گذارد.
-static func validate(s: MatchState, p: int, a: PlayAction, played: Dictionary, per_loc: Array[int], hand_after: int) -> String:
+static func validate(s: MatchState, p: int, a: PlayAction, played: Dictionary, per_loc: Array[int], more_slots: Array[int], hand_after: int) -> String:
 	var ps: PlayerState = s.players[p]
 	if ps.farman_used:
 		return "farman_used"
@@ -26,7 +26,9 @@ static func validate(s: MatchState, p: int, a: PlayAction, played: Dictionary, p
 			if ab["effect"] == "move":
 				if a.location < 0 or a.location >= s.locations.size() or a.location == loc:
 					return "bad_location"
-				if s.locations[a.location].cards[p].size() + per_loc[a.location] + 1 > RulesEngine.location_capacity(s, a.location, p):
+				if MoveEffect.locked(s, loc) or MoveEffect.locked(s, a.location):
+					return "location_locked"
+				if s.locations[a.location].cards[p].size() + per_loc[a.location] + 1 > RulesEngine.location_capacity(s, a.location, p, more_slots[a.location]):
 					return "location_full"
 		"chosen_card_enemy":
 			var c: CardInstance = RulesEngine.board_card(s, 1 - p, a.card_uid)
@@ -49,7 +51,10 @@ static func apply(ctx: EffectContext, p: int, a: PlayAction) -> void:
 	ctx.events.append(GameEvent.make("farman", {"player": p, "commander": s.players[p].commander_id, "target": a.card_uid}))
 	var target: String = ab.get("target", "")
 	if not target.begins_with("chosen_"):
+		var before: int = ctx.events.size()
 		EffectRegistry.apply(ctx, ab)
+		if ctx.events.size() == before: # هیچ کارتی اثر نگرفت
+			ctx.events.append(GameEvent.make("farman_fizzled", {"player": p}))
 		return
 	var side: int = 1 - p if target == "chosen_card_enemy" else p
 	var c: CardInstance = RulesEngine.board_card(s, side, a.card_uid)
@@ -57,8 +62,7 @@ static func apply(ctx: EffectContext, p: int, a: PlayAction) -> void:
 	match ab["effect"]:
 		"add_power":
 			if c != null:
-				AddPowerEffect.change(ctx, c, int(ab.get("amount", 0)))
-				ok = true
+				ok = AddPowerEffect.change(ctx, c, int(ab.get("amount", 0)))
 		"move":
 			ok = c != null and MoveEffect.move(ctx, c, a.location)
 		"hide_card":

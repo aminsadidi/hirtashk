@@ -8,7 +8,10 @@ static func apply(ctx: EffectContext, ab: Dictionary) -> void:
 	for c: CardInstance in Targets.cards(ctx, ab):
 		var loc: int = RulesEngine.location_of(s, c)
 		var hand: Array[CardInstance] = s.players[c.owner].hand
-		if loc < 0 or MoveEffect.locked(s, loc) or hand.size() >= RulesEngine.MAX_HAND:
+		if loc < 0:
+			continue
+		if MoveEffect.locked(s, loc) or hand.size() >= RulesEngine.MAX_HAND:
+			ctx.blocked(c, "locked" if MoveEffect.locked(s, loc) else "hand_full")
 			continue
 		s.locations[loc].cards[c.owner].erase(c)
 		reset(c)

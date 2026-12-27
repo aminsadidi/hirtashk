@@ -594,9 +594,10 @@ func _end_turn() -> void:
 
 func _show_events(events: Array[GameEvent]) -> void:
 	_renderer.stage_opponent(session, events)
+	_renderer.live_totals()
 	if _speed != null:
 		_speed.begin()
-	await EventAnimator.play(self, _renderer.cards, events, session.state.db)
+	await EventAnimator.play(self, _renderer.cards, events, session.state.db, _renderer)
 	if _speed != null and is_instance_valid(_speed):
 		_speed.finish()
 

@@ -83,12 +83,19 @@ func _set_glow(value: float) -> void:
 	slot_material.set_shader_parameter("glow", value)
 
 
-## مجموع قدرت کارت‌های روی این سمت.
+## مجموع قدرت کارت‌های پیدای این سمت با پیوند دوره؛ کارت حریف که هنوز رو نشده (شفاف) حساب نمی‌شود تا لو نرود.
 func get_total_power() -> int:
 	var total: int = 0
+	var eras: Dictionary = {}
 	for card: Card in _held_cards:
-		total += card.card_info.get("power", 0)
-	return total
+		if card.modulate.a <= 0.0 or card.card_info.get("hidden", false):
+			continue
+		total += int(card.card_info.get("power", 0))
+		var def: CardDef = card.card_info.get("def") as CardDef
+		var era: String = def.era if def != null else ""
+		eras[era] = int(eras.get(era, 0)) + 1
+	eras.erase("")
+	return total + (Ongoing.ERA_BOND_POWER if eras.values().any(func(n: int) -> bool: return n >= Ongoing.ERA_BOND_SIZE) else 0)
 
 
 func update_card_ui() -> void:

@@ -201,7 +201,15 @@ func clear_farman() -> void:
 func _farman_valid(target_uid: int, to_location: int) -> bool:
 	var trial: Array[PlayAction] = pending.duplicate()
 	trial.append(PlayAction.make_farman(target_uid, to_location))
-	return RulesEngine.validate_actions(state, 0, trial).is_empty()
+	if not RulesEngine.validate_actions(state, 0, trial).is_empty():
+		return false
+	return farman_needs_location() or _farman_works(trial)
+
+
+## فرمان یک‌بارمصرف نباید هدر برود: اگر الان روی هیچ کارتی اثر ندارد (قدرتش قفل است یا کارت مناسبی نیست) پذیرفته نمی‌شود.
+func _farman_works(trial: Array[PlayAction]) -> bool:
+	var r: TurnResult = RulesEngine.resolve_turn(state, trial, [])
+	return r.ok() and not r.events.any(func(e: GameEvent) -> bool: return e.type == "farman_fizzled")
 
 
 func _farman_pool(kind: String) -> Array[int]:

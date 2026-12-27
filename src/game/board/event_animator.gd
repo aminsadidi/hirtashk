@@ -13,7 +13,7 @@ const SETTLE_SECONDS: float = 0.22
 const SQUASH: Vector2 = Vector2(1.12, 0.88)
 const SHAKE_AGAIN: float = 0.12
 const BUZZ_DESTROY_MS: int = 40
-## رویدادهای جابه‌جایی کارت که فقط صدا دارند.
+## صدای رویدادهای جابه‌جایی کارت.
 const CARD_MOVE_SFX: Dictionary = {"card_moved": "card_move", "card_returned": "card_return", "card_hidden": "card_hide"}
 const BUZZ_REVEAL_MS: int = 15
 const BUZZ_RAJAZ_MS: int = 60
@@ -31,13 +31,23 @@ const HERO_COLORS: Dictionary = {
 	"kourosh": Color(1.0, 0.82, 0.35), "dariush": Color(0.72, 0.5, 1.0), "nader_shah": Color(1.0, 0.55, 0.2),
 	"amir_kabir": Color(0.35, 0.95, 0.8), "mirza_kuchak_khan": Color(0.45, 1.0, 0.5),
 }
+## اثری که انجام نشد: دلیلش روی کارت هدف دیده می‌شود.
+const BLOCKED_TEXT: Dictionary = {
+	"no_gain": "BLOCKED_NO_GAIN", "no_loss": "BLOCKED_NO_LOSS", "locked": "BLOCKED_LOCKED",
+	"hand_full": "BLOCKED_HAND_FULL", "no_room": "BLOCKED_NO_ROOM",
+}
+const SKIPPED_DRAW: Dictionary = {"hand_full": "DRAW_HAND_FULL", "deck_empty": "DRAW_DECK_EMPTY"}
+const BLOCKED_COLOR: Color = Color(1.0, 0.86, 0.45)
+const BLOCKED_WAIT: float = 0.45
+const TRAVEL_SECONDS: float = 0.35
+const LEAVE_RISE: float = 180.0
 const ME_COLOR: Color = Color(0.3, 0.85, 0.78)
 const OPP_COLOR: Color = Color(1.0, 0.42, 0.35)
 
 
 ## cards: uid -> BoardCard. تا پایان همه‌ی رویدادها منتظر می‌ماند. host باید Control باشد (لرزش و عدد شناور).
-## db (اختیاری): برای نام فرمانده در بنر فرمان.
-static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db: ContentDb = null) -> void:
+## db (اختیاری): برای نام فرمانده در بنر فرمان. renderer (اختیاری): کارت‌های جابه‌جاشده را همان لحظه به جای تازه می‌برد.
+static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db: ContentDb = null, renderer: BoardRenderer = null) -> void:
 	var ups: int = 0 # قوی شدن‌های پشت سر هم، هر بار یک پله زیرتر
 	for e: GameEvent in events:
 		if db != null and (e.type == "farman" or e.type == "farman_fizzled"):
@@ -57,6 +67,9 @@ static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db:
 			continue
 		if CARD_MOVE_SFX.has(e.type):
 			Sfx.play(CARD_MOVE_SFX[e.type])
+		if e.type == "draw_skipped" and int(e.data["player"]) == 0:
+			Juice.toast(host, TranslationServer.translate(SKIPPED_DRAW.get(str(e.data.get("reason", "")), "DRAW_HAND_FULL")), OPP_COLOR)
+			await host.get_tree().create_timer(TOAST_WAIT).timeout
 			continue
 		var card: BoardCard = cards.get(int(e.data.get("uid", -1))) as BoardCard
 		if card == null or not is_instance_valid(card):
@@ -77,8 +90,46 @@ static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db:
 				Juice.burst(host, card, Juice.DOWN_COLOR)
 				tween = host.create_tween()
 				tween.tween_property(card, "modulate:a", 0.0, STEP)
+			"card_revived":
+				card.set_power(int(e.data["power"]))
+				Juice.float_text(host, card, TranslationServer.translate("CARD_REVIVED"), ME_COLOR)
+				tween = _pulse(host, card)
+			"card_moved":
+				tween = _travel(host, card, renderer.move_to.bind(int(e.data["uid"]), int(e.data["player"]), int(e.data["to"]))) if renderer != null else null
+			"card_returned":
+				if renderer != null and int(e.data["player"]) == 0:
+					tween = _travel(host, card, renderer.move_to_hand.bind(int(e.data["uid"])))
+				else:
+					tween = _leave(host, card)
+			"card_hidden":
+				Juice.float_text(host, card, TranslationServer.translate("CARD_HIDDEN"), OPP_COLOR)
+				tween = _pulse(host, card)
+			"effect_blocked":
+				var text: String = BLOCKED_TEXT.get(str(e.data.get("reason", "")), "")
+				if text != "":
+					Juice.float_text(host, card, TranslationServer.translate(text), BLOCKED_COLOR)
+					tween = _pulse(host, card)
+					tween.tween_interval(BLOCKED_WAIT)
 		if tween != null:
 			await tween.finished
+		if renderer != null:
+			renderer.live_totals()
+
+
+## کارت برجسته می‌شود، به جای تازه می‌لغزد و می‌نشیند.
+static func _travel(host: Control, card: BoardCard, shift: Callable) -> Tween:
+	var tween: Tween = _pulse(host, card)
+	tween.tween_callback(shift)
+	tween.tween_interval(TRAVEL_SECONDS)
+	return tween
+
+
+## کارت حریف به دستش برمی‌گردد: بالا می‌رود و محو می‌شود.
+static func _leave(host: Control, card: BoardCard) -> Tween:
+	var tween: Tween = host.create_tween().set_parallel()
+	tween.tween_property(card, "global_position:y", card.global_position.y - LEAVE_RISE, TRAVEL_SECONDS).set_ease(Tween.EASE_IN)
+	tween.tween_property(card, "modulate:a", 0.0, TRAVEL_SECONDS).set_ease(Tween.EASE_IN)
+	return tween
 
 
 static func _change_power(host: Control, card: BoardCard, power: int, step: int = 0) -> Tween:
