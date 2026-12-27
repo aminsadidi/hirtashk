@@ -27,6 +27,7 @@ tap 571 150; sleep 8; shot missions; back 6; tap 92 615; sleep 9; shot puzzle; b
 
 echo "## change a card of the deck (the test player first gets three more cards)"
 deck() { save | python3 -c 'import json,sys; print(",".join(json.load(sys.stdin)["deck"]))'; }
+adb shell input keyevent KEYCODE_HOME; sleep 3 # left properly, so no "something went wrong" window next time
 adb shell am force-stop $pkg; sleep 2
 save | python3 -c 'import json,sys
 d=json.load(sys.stdin)
