@@ -47,7 +47,7 @@ read the player's own hand, the board and farr, so they keep working on a view.
 | `submit` | `turn: int`, `actions: [PlayAction dicts]` (`card_uid`, `location`, optional `farman: true`) | lock in this turn |
 | `rajaz` | `turn: int` | call rajaz (before submitting) |
 | `retreat` | – | give up the match |
-| `emote` | `id: int` (0-5) | send a ready-made phrase to the opponent; the texts live in the client. At most one every 2.5 s; anything else is dropped silently |
+| `emote` | `id: int` (0-7) | send a ready-made phrase to the opponent; the texts live in the client. At most one every 2.5 s; anything else is dropped silently |
 | `resume` | `token: string` | after reconnecting |
 | `get_recovery` | – | ask for this profile's recovery code |
 | `recover` | `code: string` (with or without dashes, any case) | take over a profile on a new device |
