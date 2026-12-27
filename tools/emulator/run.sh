@@ -58,6 +58,15 @@ else
 	. tools/emulator/scenario.sh
 fi
 
+# A game that keeps working behind other apps makes the whole phone slow. CPU ticks are 1/100 s.
+ticks() { adb shell cat "/proc/$1/stat" 2>/dev/null | tr -d '\r' | awk '{print $14 + $15}'; }
+adb shell input keyevent KEYCODE_HOME; sleep 6
+pid=$(adb shell pidof $pkg | tr -d '\r')
+if [ -n "$pid" ]; then
+	from=$(ticks "$pid"); sleep 20; to=$(ticks "$pid")
+	echo "behind other apps: $(((${to:-0} - ${from:-0}) / 20))% of one core"
+	if [ $((${to:-0} - ${from:-0})) -gt 100 ]; then echo "::error::the game keeps working in the background"; fail=1; fi
+fi
 adb shell dumpsys meminfo $pkg | grep -E "TOTAL|Graphics|Native Heap" | head -4
 # only our own process: other apps on the emulator crash now and then
 if grep -E "Process: $pkg|Fatal signal.*hirtashk|ANR in $pkg|SCRIPT ERROR" "$out/logcat.txt"; then echo "::error::the game crashed or logged a script error"; fail=1; fi

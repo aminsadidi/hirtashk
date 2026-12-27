@@ -38,7 +38,7 @@ func setup(card: CardDef, level: int, digits_font: Font) -> void:
 	for state: String in BUTTON_STATES:
 		add_theme_stylebox_override(state, _empty)
 	TapScroll.ignore_touch(self)
-	face = make_face(self, FACE_SCALE)
+	face = make_face(self, FACE_SCALE, true)
 	face.card_info = BoardCard.face_of(def, level)
 	face.show_info()
 	bar = ProgressBar.new()
@@ -75,10 +75,11 @@ func _place() -> void:
 
 
 ## چهره‌ی کارت درون یک میزبان؛ لمس را به میزبان می‌سپارد.
-static func make_face(host: Control, face_scale: float) -> BoardCard:
+static func make_face(host: Control, face_scale: float, small: bool = false) -> BoardCard:
 	var card: BoardCard = preload("res://scenes/board/board_card.tscn").instantiate()
 	card.theme = preload("res://assets/theme/board_theme.tres")
 	card.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	card.small_art = small
 	host.add_child(card)
 	ignore_mouse(card)
 	if not card.is_node_ready(): # میزبان هنوز در درخت نیست: _ready کارت لمس را دوباره برای خودش می‌گیرد

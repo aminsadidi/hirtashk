@@ -269,6 +269,8 @@ func _probe() -> void:
 
 ## بعد از برگشت اپ از پس‌زمینه سوکت شاید مرده باشد؛ همان لحظه می‌سنجیم، نه ۲۵ ثانیه بعد.
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
+		WsTransport.away = what == NOTIFICATION_APPLICATION_PAUSED
 	if what == NOTIFICATION_APPLICATION_RESUMED and can_send():
 		_probe()
 

@@ -33,11 +33,15 @@ var _shown_power: int = 0
 ## کجی آرام وقتی کارت در دست نیست (مثلاً کارت ویترین منوی اصلی که آرام می‌چرخد).
 var idle_tilt: Vector2 = Vector2.ZERO
 var _was_held: bool = false
+## کارت همیشه کوچک دیده می‌شود (شبکه و دسته)؛ نقاشی کم‌حجم می‌گیرد.
+var small_art: bool = false
 
 
 func _ready() -> void:
 	super._ready()
 	gui_input.connect(_on_card_input)
+	if small_art: # ده‌ها کارت ساکن؛ کار هر فریم فقط برای کارت زیر انگشت است
+		set_process(false)
 
 
 ## آنچه show_info برای نشان دادن یک کارت از بازی بیرون از نبرد می‌خواهد.
@@ -68,7 +72,7 @@ func show_info() -> void:
 	var def: CardDef = card_info.get("def") as CardDef
 	var era: String = def.era if def != null else ""
 	var id: String = card_info.get("id", "")
-	_face_art.material = CardLook.face_material(rarity, era, id, false, SettingsStore.light(), int(card_info.get("level", 1)))
+	_face_art.material = CardLook.face_material(rarity, era, id, false, SettingsStore.light(), int(card_info.get("level", 1)), small_art)
 	_back_art.material = CardLook.face_material(rarity, era, id, true)
 
 

@@ -61,6 +61,12 @@ static func has_art(path: String) -> bool:
 	return _art.has(_key(path)) or ResourceLoader.exists(path)
 
 
+## این تصویر از بسته‌ی دانلودی است، نه از خود بازی؟
+static func has_own(path: String) -> bool:
+	_ensure()
+	return _art.has(_key(path))
+
+
 static func texture(path: String) -> Texture2D:
 	_ensure()
 	var key: String = _key(path)

@@ -22,6 +22,7 @@ ErrorReporter="*res://src/game/diag/error_reporter.gd"
 ClockSync="*res://src/game/clock/clock_sync.gd"
 MusicPlayer="*res://src/game/audio/music.gd"
 SurfaceGuardNode="*res://src/platform/surface_guard.gd"
+FramePace="*res://src/platform/frame_pace.gd"
 
 [display]
 

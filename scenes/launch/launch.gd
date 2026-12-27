@@ -28,7 +28,7 @@ func _ready() -> void:
 	_warmup = ArtWarmup.new()
 	_warmup.loaded.connect(func(_path: String, _art: Texture2D) -> void: _painted += 1)
 	screen.add_child(_warmup) # با پرده می‌ماند تا خانه نقاشی‌ها را از حافظه بردارد
-	_warmup.start(paths)
+	_warmup.start(paths, true)
 
 
 func _process(delta: float) -> void:

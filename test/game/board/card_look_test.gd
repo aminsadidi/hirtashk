@@ -76,3 +76,11 @@ func test_board_passes_player_card_levels() -> void:
 	col.cards["rostam"]["level"] = 7
 	col.add_card("kaveh")
 	assert_dict(Board.card_levels(col)).is_equal({"rostam": 7, "kaveh": 1})
+
+
+## پشت کارت نقاشی نشان نمی‌دهد، پس نباید آن را در حافظه بیاورد.
+func test_the_back_of_a_card_holds_no_painting() -> void:
+	var back: ShaderMaterial = CardLook.face_material("legendary", "myth", "rostam", true)
+	assert_object(back.get_shader_parameter("art_texture")).is_null()
+	assert_object(back.get_shader_parameter("figure_texture")).is_null()
+	assert_object(CardLook.face_material("legendary", "myth", "rostam").get_shader_parameter("art_texture")).is_not_null()

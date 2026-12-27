@@ -178,7 +178,7 @@ func _build_tier_path(box: Control) -> void:
 		holder.custom_minimum_size = Vector2(100, 140) * TIER_CARD_SCALE
 		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.add_child(holder)
-		var card: BoardCard = CardCell.make_face(holder, TIER_CARD_SCALE)
+		var card: BoardCard = CardCell.make_face(holder, TIER_CARD_SCALE, true)
 		tier_cards.append(card)
 		var label: Label = Label.new()
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
