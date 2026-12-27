@@ -142,7 +142,8 @@ func _check(game: int, s: MatchState) -> void:
 			all.append_array(s.locations[loc].cards[p])
 			var size: int = s.locations[loc].cards[p].size()
 			# کارت‌های محدودکننده‌ی حریف فقط جلوی کارت تازه را می‌گیرند، پس سقف خود سنگر سنجیده می‌شود
-			var room: int = (s.db.locations[s.locations[loc].def_id] as LocationDef).slots + s.locations[loc].extra_slots[p]
+			# تنگه‌ی پارس تا رو نشده چهار خانه دارد
+			var room: int = maxi(RulesEngine.DEFAULT_SLOTS, (s.db.locations[s.locations[loc].def_id] as LocationDef).slots) + s.locations[loc].extra_slots[p]
 			if size > room:
 				_fail(game, s, "%s holds %d of %d" % [s.locations[loc].def_id, size, room])
 	for c: CardInstance in all:

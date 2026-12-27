@@ -343,6 +343,15 @@ func test_the_architect_slot_can_be_used_in_the_same_turn() -> void:
 	assert_int(r.state.locations[0].cards[0].size()).is_equal(5)
 
 
+## تنگه‌ی پارس تا رو نشده چهار خانه دارد؛ وگرنه پیش از نوبتش لو می‌رفت.
+func test_a_hidden_location_has_four_slots() -> void:
+	var s: MatchState = TestFixture.plain_board(3)
+	s.locations[2].def_id = "tange_pars"
+	assert_int(RulesEngine.location_capacity(s, 2, 0)).is_equal(3)
+	s.locations[2].revealed = false
+	assert_int(RulesEngine.location_capacity(s, 2, 0)).is_equal(4)
+
+
 func test_bagher_khan_bonds_with_sattar_khan() -> void:
 	var s: MatchState = TestFixture.plain_board(3)
 	var bagher: CardInstance = _put(s, 0, "bagher_khan", 0)

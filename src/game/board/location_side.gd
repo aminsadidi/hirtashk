@@ -129,6 +129,12 @@ func _update_target_positions() -> void:
 		_held_cards[i].move(global_position + _slot_offset(i), 0)
 
 
+## در ردیف فشرده کارت بعدی روی قبلی می‌آید تا سپر قدرت (گوشه‌ی چپ) همه دیده شود.
+func _update_target_z_index() -> void:
+	for i: int in _held_cards.size():
+		_held_cards[i].stored_z_index = i
+
+
 func _update_card_states() -> void:
 	for card: Card in _held_cards:
 		card.show_front = true

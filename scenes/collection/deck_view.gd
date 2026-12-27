@@ -169,6 +169,7 @@ func _build_area() -> void:
 	_tray.add_child(spare_scroll)
 	_spare_grid = GridContainer.new()
 	_spare_grid.columns = COLUMNS
+	_spare_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL # کارت کم هم از لبه‌ی راست شروع شود
 	_spare_grid.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
 	_spare_grid.add_theme_constant_override("h_separation", 0)
 	_spare_grid.add_theme_constant_override("v_separation", int(GAP))

@@ -401,7 +401,7 @@ static func card_cost(s: MatchState, c: CardInstance) -> int:
 ## تعداد خانه‌ی بازیکن p در سنگر loc (slots سنگر + خانه‌های اضافه‌ی او + more).
 static func location_capacity(s: MatchState, loc: int, p: int, more: int = 0) -> int:
 	var l: LocationState = s.locations[loc]
-	var def: LocationDef = s.db.locations.get(l.def_id) as LocationDef # نمای آنلاین: سنگر "hidden" تعریف ندارد
+	var def: LocationDef = s.db.locations.get(l.def_id) as LocationDef if l.revealed else null # سنگر پنهان چهار خانه نشان می‌دهد، نه راز خودش را
 	var cap: int = (def.slots if def != null else DEFAULT_SLOTS) + l.extra_slots[p] + more
 	for c: CardInstance in l.cards[1 - p]:
 		if not c.is_hidden(s.turn):
