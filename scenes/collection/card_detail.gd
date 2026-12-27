@@ -4,6 +4,7 @@ extends Control
 ## قاب و دکمه‌هایش در collection_screen.tscn (گره‌ی Overlay) است.
 
 signal level_up_pressed
+signal deck_pressed
 
 const REASONS: Dictionary = {"not_enough_copies": "COLLECTION_REASON_COPIES", "not_enough_coins": "COLLECTION_REASON_COINS", "max_level": "COLLECTION_REASON_MAX"}
 const DETAIL_CARD_SCALE: float = 1.9
@@ -17,6 +18,8 @@ const ABILITY_COLOR: Color = Color(1.0, 0.9, 0.65)
 var big_card: BoardCard
 var copies_bar: ProgressBar
 var tier_cards: Array[BoardCard] = []
+## «بگذار در دسته»، کنار «بستن»؛ فقط برای کارتی که داری و بیرون دسته است.
+var deck_button: Button
 
 var _def: CardDef
 var _holder: Control
@@ -37,15 +40,32 @@ var _keyword: Label
 func _ready() -> void:
 	_level_up.pressed.connect(level_up_pressed.emit)
 	_close.pressed.connect(hide)
-	for b: Button in [_level_up, _close]:
+	_build_deck_button()
+	for b: Button in [_level_up, _close, deck_button]:
 		UiMotion.add_press_bounce(b)
 
 
-func open(def: CardDef, save: SaveData) -> void:
+func open(def: CardDef, save: SaveData, in_deck: bool = false) -> void:
 	_def = def
+	deck_button.visible = save.player.collection.owns(def.id) and not in_deck
 	refresh(save)
 	show()
 	UiMotion.play_intro([_panel])
+
+
+func _build_deck_button() -> void:
+	var box: Node = _close.get_parent()
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	_close.reparent(row, false)
+	_close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	deck_button = Button.new()
+	deck_button.name = "DeckButton"
+	deck_button.text = "COLLECTION_TO_DECK"
+	deck_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	deck_button.pressed.connect(deck_pressed.emit)
+	row.add_child(deck_button)
 
 
 ## کارتی که پنجره نشان می‌دهد؛ پیش از نخستین باز شدن خالی.

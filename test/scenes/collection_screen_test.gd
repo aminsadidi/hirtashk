@@ -64,50 +64,137 @@ func test_not_enough_coins_reason() -> void:
 	assert_str((runner.find_child("Reason") as Label).text).is_equal("سکه کافی نیست")
 
 
+func _view(runner: GdUnitSceneRunner) -> DeckView:
+	return runner.scene().get("deck_view")
+
+
+func _edit(runner: GdUnitSceneRunner) -> DeckView:
+	runner.scene().call("open_tab", "deck")
+	_view(runner).edit_button.pressed.emit()
+	return _view(runner)
+
+
+## کارت id را بزن، «استفاده»، بعد کارت جای index را.
 func _swap(runner: GdUnitSceneRunner, index: int, id: String) -> void:
-	(runner.scene().get("deck_view") as DeckView).cells[index].pressed.emit()
-	(runner.scene().get("cells")[id] as Button).pressed.emit()
+	var view: DeckView = _edit(runner)
+	view.choose_spare(id)
+	view.use_chosen()
+	view.choose_index(index)
 
 
-func test_touching_a_deck_card_shows_only_the_cards_that_can_replace_it() -> void:
+## لمس واقعی، نه صدا زدن سیگنال: کارت روی دکمه یک بار لمس را می‌بلعید و هیچ تستی نفهمید.
+func _touch(runner: GdUnitSceneRunner, node: Control) -> void:
+	await await_idle_frame()
+	runner.simulate_mouse_move(node.get_global_rect().get_center())
+	await runner.await_input_processed()
+	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
+	await runner.await_input_processed()
+	runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)
+	await runner.await_input_processed()
+
+
+func test_a_finger_can_swap_a_card() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	_owned_extra(runner, ["arash", "takhti"])
 	runner.scene().call("open_tab", "deck")
-	assert_bool((runner.find_child("Scroll") as Control).visible).is_false()
-	(runner.scene().get("deck_view") as DeckView).cells[3].pressed.emit()
-	assert_str((runner.find_child("PickText", true, false) as Label).text).contains("رستم")
-	var cells: Dictionary = runner.scene().get("cells")
-	var shown: Array = cells.keys().filter(func(id: String) -> bool: return (cells[id] as Button).visible)
-	assert_array(shown).contains_exactly_in_any_order(["arash", "takhti"])
-	(runner.find_child("PickCancel", true, false) as Button).pressed.emit()
-	assert_int(int(runner.scene().get("picking"))).is_equal(-1)
-	assert_array(runner.scene().get("deck")).is_equal(Profile.STARTER)
+	var view: DeckView = _view(runner)
+	await _scroll_probe(runner)
+	assert_bool(view.spare_scroll.is_visible_in_tree()).is_false() # تا ویرایش زده نشده، فقط دسته
+	await _touch(runner, view.edit_button)
+	await _scroll_probe(runner)
+	var spare: DeckCell = view.spares["arash"]
+	assert_bool(spare.use.visible).is_false()
+	await _touch(runner, spare)
+	assert_bool(spare.use.is_visible_in_tree()).is_true()
+	await _touch(runner, spare.use)
+	assert_bool(view.using).is_true()
+	assert_str(view.hint.text).contains("آرش")
+	await _touch(runner, view.cells[3])
+	assert_bool(CardZoom.is_open(get_tree())).is_false()
+	assert_str((runner.scene().get("deck") as Array)[3]).is_equal("arash")
+	assert_bool(PlayerData.load(PATH).deck.has("arash")).is_true()
+	assert_bool(view.editing).is_true() # می‌شود کارت بعدی را هم عوض کرد
+	assert_bool((view.spares["rostam"] as DeckCell).visible).is_true()
 
 
-func test_back_closes_the_replacement_list_first() -> void:
+func test_a_card_can_be_dragged_onto_a_deck_card() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	_owned_extra(runner, ["arash"])
+	var view: DeckView = _edit(runner)
+	await _scroll_probe(runner)
+	await _scroll_probe(runner)
+	runner.simulate_mouse_move((view.spares["arash"] as Control).get_global_rect().get_center())
+	await runner.await_input_processed()
+	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
+	await runner.simulate_mouse_move_absolute(view.cells[5].get_global_rect().get_center(), 0.3)
+	runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)
+	await runner.await_input_processed()
+	assert_str((runner.scene().get("deck") as Array)[5]).is_equal("arash")
+
+
+func test_outside_editing_a_touch_explains_the_card() -> void:
+	var runner: GdUnitSceneRunner = _screen()
 	runner.scene().call("open_tab", "deck")
-	runner.scene().call("_start_pick", 0)
+	await _scroll_probe(runner)
+	await _touch(runner, _view(runner).cells[0])
+	assert_bool(CardZoom.is_open(get_tree())).is_true()
+	assert_bool(runner.scene().call("close_layer")).is_true()
+	await await_idle_frame()
+
+
+func test_the_deck_card_can_be_chosen_first() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	_owned_extra(runner, ["arash"])
+	var view: DeckView = _edit(runner)
+	view.choose_index(2)
+	assert_str(view.hint.text).contains("اسفندیار")
+	view.choose_spare("arash")
+	view.use_chosen()
+	assert_str((runner.scene().get("deck") as Array)[2]).is_equal("arash")
+
+
+func test_a_card_goes_to_the_deck_from_its_own_window() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	_owned_extra(runner, ["arash"])
+	var detail: CardDetail = runner.scene().get("_detail")
+	runner.scene().call("_on_cell", "kaveh")
+	assert_bool(detail.deck_button.visible).is_false() # در دسته است
+	runner.scene().call("_on_cell", "simorgh")
+	assert_bool(detail.deck_button.visible).is_false() # قفل است
+	runner.scene().call("_on_cell", "arash")
+	assert_bool(detail.deck_button.visible).is_true()
+	detail.deck_button.pressed.emit()
+	assert_bool(_view(runner).using).is_true()
+	_view(runner).choose_index(0)
+	assert_str((runner.scene().get("deck") as Array)[0]).is_equal("arash")
+
+
+func test_back_leaves_the_choice_then_the_editing() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	_owned_extra(runner, ["arash"])
+	var view: DeckView = _edit(runner)
+	view.choose_spare("arash")
 	runner.scene().call("go_back")
-	assert_bool((runner.scene().get("deck_view") as Control).visible).is_true()
+	assert_bool(view.has_choice()).is_false()
+	assert_bool(view.editing).is_true()
+	runner.scene().call("go_back")
+	assert_bool(view.editing).is_false()
+	assert_array(runner.scene().get("deck")).is_equal(Profile.STARTER)
 
 
 func test_without_a_spare_card_the_screen_says_so() -> void:
 	var runner: GdUnitSceneRunner = _screen()
-	runner.scene().call("open_tab", "deck")
-	var view: DeckView = runner.scene().get("deck_view")
-	view.cells[0].pressed.emit()
-	assert_bool(view.visible).is_true()
-	assert_str(view.hint.text).is_equal(tr("COLLECTION_NO_SPARE"))
+	var view: DeckView = _edit(runner)
+	assert_str(view.spare_note.text).is_equal(tr("COLLECTION_NO_SPARE"))
+	assert_bool(view.spare_scroll.visible).is_false()
 
 
 func test_deck_names_are_large_and_under_the_cards() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	runner.scene().call("open_tab", "deck")
 	var view: DeckView = runner.scene().get("deck_view")
-	assert_str(view.names[3].text).is_equal("رستم")
-	assert_int(view.names[3].get_theme_font_size("font_size")).is_greater_equal(24)
+	assert_str(view.cells[3].title.text).is_equal("رستم")
+	assert_int(view.cells[3].title.get_theme_font_size("font_size")).is_greater_equal(24)
 
 
 func test_upgrade_road_gives_a_card_and_tells_the_home() -> void:
@@ -385,12 +472,11 @@ func test_sort_choice_is_persisted_in_settings() -> void:
 func test_locked_card_cannot_be_added_to_the_deck() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	_owned_extra(runner, ["arash"])
-	runner.scene().call("open_tab", "deck")
 	_swap(runner, 0, "simorgh")
 	assert_array(runner.scene().get("deck")).is_equal(Profile.STARTER)
 
 
-func test_swapping_a_card_is_two_touches_and_saves_itself() -> void:
+func test_swapping_a_card_saves_itself() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	_owned_extra(runner, ["arash"])
 	runner.scene().call("open_tab", "deck")
@@ -412,6 +498,10 @@ func test_deck_page_fits_a_short_phone() -> void:
 	await await_idle_frame()
 	var view: DeckView = runner.scene().get("deck_view")
 	assert_float(view.suggest_button.get_global_rect().end.y).is_less_equal(1280.0)
+	view.set_editing(true)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_float(view.done_button.get_global_rect().end.y).is_less_equal(1280.0)
 
 
 func test_locked_detail_panel_fits_the_portrait_screen() -> void:
