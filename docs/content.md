@@ -44,7 +44,7 @@ Rarity: common / rare (soldiers), epic / legendary (heroes). Eras: `myth` اسط
 | javidan | جاویدان | soldier | common | kings | 2 | 3 | بار اول که نابود شود با قدرت ۱ برمی‌گردد |
 | sasanian_rider | سوار ساسانی | soldier | rare | kings | 3 | 4 | ورود: به سنگری با جای خالی بیشتر برو و +۱ |
 | elephant_rider | فیل‌سوار | soldier | rare | kings | 5 | 8 | - |
-| qaem_magham | قائم‌مقام فراهانی | hero | epic | modern | 1 | 1 | ورود: کارت بعدی‌ات −۱ فرّ |
+| qaem_magham | قائم‌مقام فراهانی | hero | epic | modern | 1 | 1 | ورود: کارت بعدی‌ات ۱ فرّ ارزان‌تر، همین نوبت هم |
 | sattar_khan | ستارخان | hero | epic | modern | 2 | 2 | پایدار: اگر تنها کارت تو در این سنگر باشد +۴ |
 | bagher_khan | باقرخان | hero | epic | modern | 2 | 3 | پیوند: کنار ستارخان هر دو +۲ |
 | takhti | غلامرضا تختی | hero | epic | modern | 2 | 2 | ورود: ضعیف‌ترین کارت تو در هر سنگر +۱ |
@@ -54,7 +54,7 @@ Rarity: common / rare (soldiers), epic / legendary (heroes). Eras: `myth` اسط
 | bibi_maryam | بی‌بی مریم بختیاری | hero | epic | modern | 4 | 5 | ورود: همه‌ی سربازهای تو در این سنگر +۱ |
 | chapar | چاپار | soldier | common | modern | 1 | 1 | ورود: یک کارت بکش |
 | jangali_fighter | مجاهد جنگلی | soldier | common | modern | 1 | 1 | پیوند: کنار میرزا کوچک‌خان +۲ |
-| mashruteh_fadai | فدایی مشروطه | soldier | common | modern | 2 | 2 | ورود: اگر ستارخان یا باقرخان در زمین باشد +۲ |
+| mashruteh_fadai | فدایی مشروطه | soldier | common | modern | 2 | 2 | ورود: اگر ستارخان یا باقرخانِ تو روی زمین باشد +۲ |
 | tangestani_rifleman | تفنگچی تنگستانی | soldier | common | modern | 2 | 3 | پایدار: در سنگر ساحلی +۲ |
 | topchi | توپچی | soldier | rare | modern | 4 | 5 | ورود: یک کارت حریف در سنگر کناری −۲ |
 

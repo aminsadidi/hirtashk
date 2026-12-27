@@ -108,9 +108,14 @@ func test_button_disabled_and_labelled_after_use() -> void:
 	var button: FarmanBar = board.find_child("FarmanButton", true, false) as FarmanBar
 	button.pressed.emit()
 	await await_millis(50)
+	assert_bool(session.farman_pending()).is_false() # زمین خالی: فرمان هدر نمی‌رود و دلیلش دیده می‌شود
+	assert_str(((board.find_children("*", "FarmanUi", true, false)[0] as FarmanUi)._hint_label).text).contains(tr("FARMAN_NOTHING"))
+	_play_first(board, session)
+	button.pressed.emit()
+	await await_millis(50)
 	assert_str(button.text).is_equal(tr("FARMAN_READY"))
 	(board.find_child("EndTurnButton", true, false) as Button).pressed.emit()
-	await await_millis(2500)
+	await await_millis(4500)
 	assert_bool(session.state.players[0].farman_used).is_true()
 	assert_bool(button.disabled).is_true()
 	assert_str(button.text).is_equal(tr("FARMAN_USED"))

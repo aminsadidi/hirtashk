@@ -33,8 +33,8 @@ Allowed when `phase` is `setup` or `resolved` and `turn < 6`, else error `wrong_
 
 Returns `""` or the **first** error code, checking actions in order; state is never changed.
 Per action, in this order: `bad_location` (index not 0..2), `duplicate_card` (same uid twice), `not_in_hand`,
-`location_forbidden` (see below), `location_full` (cards already there + this turn's plays there > slots + extra_slots[player]).
-After all actions: `over_budget` (sum of card costs > farr). Phase must be `action`, else `wrong_phase`.
+`location_forbidden` (see below), `location_full` (cards already there + this turn's plays there > slots + extra_slots[player] + `extra_slot` abilities of cards played there earlier in this list).
+After all actions: `over_budget` (`RulesEngine.total_cost` > farr). Costs count in play order: `PlayerState.discount` is taken off the first card; a played card with `next_card_discount` makes the very next card of the same list cheaper, and one with `cost_mod` on `cards_in_hand_mine` makes every matching later card cheaper. When a card with `next_card_discount` was followed by another card in the same turn its discount is spent: it adds nothing to `discount` and gives no `discount_added` event. Phase must be `action`, else `wrong_phase`.
 
 A hidden location has no rule effect: playing there is always allowed. A revealed location whose rule is
 `forbid_play` blocks plays when the current turn is in `rule.condition.turns`.
@@ -50,7 +50,7 @@ A hidden location has no rule effect: playing there is always allowed. A reveale
    appended to `locations[loc].cards[p]`. Face-down cards are not targets of any effect.
    Each location counts plays per player (`played[p]`); a card that is its owner's first play there is a "first card".
 4. Reveal: all actions of `first` in their order, then all actions of the other player. For each card:
-   1. Event `card_revealed {player, uid, location}`.
+   1. Event `card_revealed {player, uid, def_id, location}`.
    2. Pending "next card" buffs of this player on this location (`next_card_buffs`, oldest first) are applied
       to the card and removed (Kaveh). Buffs of the other player stay.
    3. Takht-e Jamshid (`first_card_each_side`, revealed location only): a "first card" gets `add_power amount`.
@@ -123,7 +123,7 @@ A rule is applied like an ability whose source is the location itself (`source =
 | damavand | ongoing `add_power` +2, `all_cards_this_location`, era myth | recompute |
 | takht_jamshid | +3 to each player's first card played here | reveal step 4.3 |
 | gilan_forest | `lock_cards`: cards here are not destroyed (later: not moved) | `destroy` |
-| tange_pars | `slots = 3` | validation |
+| tange_pars | `slots = 3` once revealed; every hidden location has 4 slots, so the player cannot tell where it is | validation |
 | bisotun | `double_ongoing`: `add_power` of **ongoing** card abilities whose source is here counts twice (bond does not) | recompute |
 | kavir_lut | `forbid_play` on turns 4 and 5 | validation (`location_forbidden`) |
 | persian_gulf | end of turn: cards here with **base** cost 1 get permanent +1 (both sides) | step 5 |
@@ -154,8 +154,10 @@ Only `add_power`, `block_power_gain` and `prevent_power_loss` take part in recom
 ## Commanders and farman (task 08)
 
 - A farman is a `PlayAction` with `farman = true` (`to_dict` adds `"farman": true` only then). `card_uid` = chosen card (0 = none), `location` = destination (Artemisia only). It is free and usable once per match (`PlayerState.farman_used`).
-- Validation, after the card plays (error codes): a second farman in the list or a used farman → `farman_used`. `chosen_card_mine`: a card of mine on the board or played in this list → else `bad_target`. Move: destination must exist and differ from the card's location (`bad_location`) and have room after this turn's plays (`location_full`). `chosen_card_enemy`: an enemy board card that is not hidden. `chosen_destroyed_card_mine`: in my graveyard, and the hand after this turn's plays must have room (`hand_full`).
-- Timing: after all cards of the turn are revealed and before end-of-turn location rules, in reveal order (first player's farman first). Event `farman {player, commander, target}`. If the target is gone by then (or a move is blocked), event `farman_fizzled {player}` and the farman is still used.
+- Validation, after the card plays (error codes): a second farman in the list or a used farman → `farman_used`. `chosen_card_mine`: a card of mine on the board or played in this list → else `bad_target`. Move: destination must exist and differ from the card's location (`bad_location`), neither side may be a `lock_cards` location (`location_locked`), and it needs room after this turn's plays, extra slots of this turn included (`location_full`). `chosen_card_enemy`: an enemy board card that is not hidden. `chosen_destroyed_card_mine`: in my graveyard, and the hand after this turn's plays must have room (`hand_full`).
+- Timing: after all cards of the turn are revealed and before end-of-turn location rules, in reveal order (first player's farman first). Event `farman {player, commander, target}`. If the target is gone by then (or a move is blocked), event `farman_fizzled {player}` and the farman is still used. The same event comes when no card's power changed (`block_power_gain`, or no matching card); the board does not let the player queue such a farman.
+- `effect_blocked {uid, source, reason}` (display only, from cards, never from location rules or a farman): the target could not be changed. Reasons: `no_gain`, `no_loss`, `locked`, `hand_full`, `no_room`.
+- Ongoing shares are kept as gains and losses: `block_power_gain` removes only the gains, `prevent_power_loss` only the losses.
 - Effects: hirtashk `add_power` +3 on the chosen card (permanent, via `AddPowerEffect.change`). pourya_vali `add_power` +1 on all my board cards with base cost ≤ 2 (normal `Targets`). artemisia `move` (`MoveEffect`: no move out of or into a `lock_cards` location or into a full one; event `card_moved {player, uid, from, to}`). gordafarid `hide_card`: `CardInstance.hidden_until = turn + duration_turns`; while `turn <= hidden_until` the card's power is not counted (nor for era bond), its abilities are off and it is not a target; event `card_hidden {uid, until_turn}`. zal `add_power` +1 on all my myth-era cards (normal `Targets`, condition era). The generic `return_destroyed` effect (unused by any commander now): the card leaves the graveyard and goes to hand (its power/cost mods were already reset on destroy); event `card_returned {player, uid}`.
 
 ## Letters (Hirtashk's farman)
@@ -170,8 +172,8 @@ Only `add_power`, `block_power_gain` and `prevent_power_loss` take part in recom
 All 39 cards are in `data/cards/`. New pieces:
 
 - Targets: `strongest_enemy_this_location` (highest current power, tie = first placed), `weakest_mine_each_location` (one per location, lowest power, tie = first placed). Filter `power` = current power equal.
-- Source conditions: `ally_here` {filter} (another revealed card of mine here matching era/kind/...), `behind_here` (sum of my revealed cards' power here < enemy's, no bond), `location_tag` (this location is revealed and has the tag), `card_mine_on_board` [ids] (another of my revealed cards anywhere).
-- Effects: `set_power` (change to make power = amount, through `AddPowerEffect.change`), `move` with `to` = `random_other_location` (rng over allowed locations) or `most_empty_location` (most free slots, strictly more than now, tie = lower index); moves never leave or enter a `lock_cards` location or a full one. `return_to_hand` (not from a `lock_cards` location, not into a full hand; card resets to base). `extra_slot` (+amount slots for the owner here, `slot_added`). `next_card_discount` (`PlayerState.discount`: subtracted from the total cost of the next action list with at least one card, then cleared on resolve). `delayed_power` (adds `MatchState.pending` entry; at the start of end-of-turn of the next turn, +amount if the card is still there and its owner placed no card there that turn). `limit_enemy_slots` (ongoing: enemy capacity at this location = min(capacity, amount); cards already there stay).
+- Source conditions: `ally_here` {filter} (another revealed card of mine here matching era/kind/...), `behind_here` (sum of my revealed cards' power here < enemy's, era bond included, as shown on the board), `location_tag` (this location is revealed and has the tag), `card_mine_on_board` [ids] (another of my revealed cards anywhere).
+- Effects: `set_power` (change to make power = amount, through `AddPowerEffect.change`), `move` with `to` = `random_other_location` (rng over allowed locations) or `most_empty_location` (most free slots, strictly more than now, tie = lower index); moves never leave or enter a `lock_cards` location or a full one. `return_to_hand` (not from a `lock_cards` location, not into a full hand; card resets to base). `extra_slot` (+amount slots for the owner here, `slot_added`). `next_card_discount` (the owner's next card is cheaper, in the same turn or later; see `RulesEngine.total_cost` above. `PlayerState.discount` holds what is left for a later turn). `delayed_power` (adds `MatchState.pending` entry; at the start of end-of-turn of the next turn, +amount if the card is still there and its owner placed no card there that turn). `limit_enemy_slots` (ongoing: enemy capacity at this location = min(capacity, amount); cards already there stay).
 - Destroy: `revive_once` (first time, the card stays with power = amount, `card_revived`, `CardInstance.used = true`). Otherwise the card leaves the board (reset to base, `card_destroyed`); if its owner has a revealed, unused `return_first_destroyed` card (Simorgh; first in location 0..2, placement order) and room in hand, it goes to hand (`card_returned`, Simorgh `used`), else graveyard. Hidden cards' abilities don't apply.
 
 ## Golden matches (task 10)

@@ -76,8 +76,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_button() -> void:
 	if _busy or _session == null: # لمس زودتر از رسیدن جلسه
 		return
+	var ready: bool = _session.can_farman() and not targeting.is_targeting()
 	targeting.press_button()
 	_redraw_and_note()
+	if ready and targeting.mode == FarmanTargeting.Mode.IDLE:
+		_show_info(tr("FARMAN_NOTHING"))
 
 
 ## فرمان که در صف نشست، چند ثانیه توضیحش و راه برداشتنش دیده می‌شود.

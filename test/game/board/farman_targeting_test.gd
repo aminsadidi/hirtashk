@@ -20,6 +20,9 @@ func test_no_target_commander_queues_immediately_and_toggles() -> void:
 	var s: MatchSession = _session("pourya_vali")
 	var t: FarmanTargeting = FarmanTargeting.new(s)
 	t.press_button()
+	assert_int(t.mode).is_equal(Mode.IDLE) # هنوز کارتی روی زمین نیست
+	_play_card(s)
+	t.press_button()
 	assert_int(t.mode).is_equal(Mode.QUEUED)
 	assert_bool(s.farman_pending()).is_true()
 	t.press_button()

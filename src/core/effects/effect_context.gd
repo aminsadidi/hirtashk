@@ -12,3 +12,11 @@ var location: int = 0
 var unrevealed: Dictionary = {}
 ## uid کارت‌هایی که این نوبت اولین کارت صاحبشان در آن سنگر بودند (تخت جمشید).
 var first_here: Dictionary = {}
+## uid کارت‌هایی که صاحبشان همین نوبت پس از آن‌ها کارت دیگری گذاشته (تخفیف قائم‌مقام همان‌جا خرج شده).
+var followed: Dictionary = {}
+
+
+## اثر یک کارت روی c انجام نشد؛ reason: no_gain، no_loss، locked، hand_full یا no_room (فقط برای نمایش).
+func blocked(c: CardInstance, reason: String) -> void:
+	if source != null:
+		events.append(GameEvent.make("effect_blocked", {"uid": c.uid, "source": source.uid, "reason": reason}))

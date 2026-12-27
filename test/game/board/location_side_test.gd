@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## LocationSide: حداکثر ۴ کارت، سمت حریف نمی‌پذیرد، مجموع قدرت.
+## LocationSide: چهار خانه (با معمار تا ۶)، سمت حریف نمی‌پذیرد، مجموع قدرت.
 
 const BOARD: String = "res://scenes/board/board.tscn"
 
@@ -9,15 +9,27 @@ func _fill(board: Board, side: LocationSide, ids: Array[String]) -> void:
 		board.card_manager.card_factory.create_card(card_id, side)
 
 
-func test_side_rejects_fifth_card() -> void:
+## کارت پنجم (خانه‌ی اضافه‌ی معمار تخت جمشید) جا می‌شود و هیچ کارتی از ستون بیرون نمی‌زند؛ هفتمی نه.
+func test_side_makes_room_for_the_extra_slot() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(BOARD)
 	var board: Board = runner.scene() as Board
 	var side: LocationSide = (board.locations[0] as LocationColumn).player_side
 	_fill(board, side, ["kaveh", "rakhsh", "chapar", "topchi"])
-	assert_int(side.get_card_count()).is_equal(4)
-	var fifth: Card = board.card_manager.card_factory.create_card("rostam", side)
-	assert_object(fifth).is_null()
-	assert_int(side.get_card_count()).is_equal(4)
+	assert_float(side._slot_offset(1).x).is_equal(LocationSide.SLOT_SIZE.x + LocationSide.SLOT_GAP)
+	_fill(board, side, ["rostam", "arash"])
+	assert_int(side.get_card_count()).is_equal(6)
+	for i: int in 6:
+		assert_float(side._slot_offset(i).x + LocationSide.SLOT_SIZE.x).is_less_equal(side.size.x)
+		assert_float(side._slot_offset(i).y + LocationSide.SLOT_SIZE.y).is_less_equal(side.size.y)
+	assert_object(board.card_manager.card_factory.create_card("sohrab", side)).is_null()
+
+
+func test_closed_slots_are_not_shown() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(BOARD)
+	var side: LocationSide = ((runner.scene() as Board).locations[0] as LocationColumn).player_side
+	for want: int in [2, 3, 4, 5]:
+		side.set_capacity(want)
+		assert_int(side.get_node("Slots").get_children().filter(func(c: Node) -> bool: return (c as Control).visible).size()).is_equal(want)
 
 
 func test_opponent_side_rejects_player_drops() -> void:

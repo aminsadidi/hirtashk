@@ -21,9 +21,24 @@ skip_intro() { sleep 25; shot intro; back 14; shot tutorial; back 26; shot home;
 echo "## first start"; start; skip_intro; shot home_free; note first
 
 echo "## pages"
-tap 120 1538; sleep 8; shot cards; tap 357 328; sleep 5; shot deck; tap 137 328; sleep 5; shot commander; back 6
+tap 120 1538; sleep 8; shot cards; tap 360 144; sleep 5; shot deck; tap 142 144; sleep 5; shot commander; back 6
 tap 600 1538; sleep 8; shot shop; back 6; tap 360 1538; sleep 2
 tap 571 150; sleep 8; shot missions; back 6; tap 92 615; sleep 9; shot puzzle; back 4; tap 239 863; sleep 12; shot home_again
+
+echo "## change a card of the deck (the test player first gets three more cards)"
+deck() { save | python3 -c 'import json,sys; print(",".join(json.load(sys.stdin)["deck"]))'; }
+adb shell input keyevent KEYCODE_HOME; sleep 3 # left properly, so no "something went wrong" window next time
+adb shell am force-stop $pkg; sleep 2
+save | python3 -c 'import json,sys
+d=json.load(sys.stdin)
+for c in ("simorgh","takhti","arash"): d["profile"]["collection"]["cards"].setdefault(c,{"copies":0,"level":1})
+print(json.dumps(d))' > "$out/save_more.json"
+adb shell "cat > /data/data/$pkg/files/save.json" < "$out/save_more.json"
+start; sleep 25; before=$(deck); tap 120 1538; sleep 6; tap 360 144; sleep 4; tap 360 1327; sleep 5; shot deck_edit
+tap 585 765; sleep 3; shot deck_chosen; tap 585 864; sleep 3; tap 517 322; sleep 4; shot deck_changed; after=$(deck)
+echo "deck before $before"; echo "deck after  $after"
+[ -n "$after" ] && [ "$before" != "$after" ] || { echo "::error::a touch did not change the deck"; fail=1; }
+back 3; back 3; tap 360 1538; sleep 3
 
 echo "## match against the phone"
 tap 360 1224; sleep 1; tap 360 1102; sleep 16; shot offline; turns 2 offline
