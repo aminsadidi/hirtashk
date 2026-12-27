@@ -13,6 +13,8 @@ const HOLD_SECONDS: float = 0.45
 
 ## کارتی که در فهرست لغزان است کشیده نمی‌شود.
 var drags: bool = true
+## کشیدن در هر جهت کارت را برمی‌دارد (ویرایش دسته)؛ وگرنه افقی مال ورق زدن است.
+var any_way: bool = false
 var _host: Control
 var _down: Vector2 = Vector2.ZERO
 var _pressing: bool = false
@@ -66,7 +68,7 @@ func _move(at: Vector2) -> void:
 	if delta.length() <= TapScroll.TAP_SLOP:
 		return
 	_pressing = false
-	if drags and absf(delta.y) > absf(delta.x):
+	if drags and (any_way or absf(delta.y) > absf(delta.x)):
 		_dragging = true
 		_host.accept_event()
 		drag_started.emit()

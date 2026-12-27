@@ -192,3 +192,13 @@ Decks with any single card now win 47.5% to 52.7% and no card is flagged. `data/
 ## Six new locations (data revision 4)
 
 3000 greedy-bot matches (seeds 1000..4000, `tools/balance_sim.gd`), side ahead there wins the match: sahand 72.0%, chahkooh 70.8%, gahar 68.4%, lavan 65.7%, shushtar_mills 64.2%, narin_castle 60.8%. The older ones are between about 60% and 72%, so nothing stands out. A first version of narin_castle (closed on turn 6) gave 79.7% and was dropped. Seat 0 wins 50.0%.
+
+## Same-turn discounts and slots, Bibi Maryam (data revision 5, 27 December 2026)
+
+Rule change: `qaem_magham` and `tahmineh` now make later cards of the same turn cheaper, and the extra slot of `persepolis_architect` can be used in the turn it is played.
+
+36,000 HardBot matches on GitHub (`sim/balance-3`, 72,000 decks, ±0.7 points per card): decks holding any single card win 47.2% to 52.1%. Highest: chapar 52.1%, qaem_magham 51.8%, ayyar 51.7%, rostam and takhti 51.5%. Lowest: bibi_maryam 47.2%, then kaveh 48.5%. No pair of cards wins more than 1.7 points above what its two cards give. Commanders: 47.8% (zal) to 54.5% (hirtashk with the default letter). Locations: 61.9% to 70.5% for the side ahead there.
+
+About 1,600 matches between built decks (one idea each, HardBot on both sides), win rate against random decks: rostam and myth 68%, kings 65%, discounts 51%, modern 44%, expensive cards only 43%, cheap cards only 15%. The two best are even against each other (51% to 49%).
+
+Change: bibi_maryam power 5 to 6. Nothing else was touched; small differences between cards are wanted.

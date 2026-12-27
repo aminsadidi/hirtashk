@@ -113,6 +113,12 @@ func set_editing(on: bool) -> void:
 	edit_button.visible = not on
 	done_button.visible = on
 	_tray.visible = on
+	for cell: DeckCell in cells:
+		cell.touch.any_way = on
+	if on:
+		_grid.add_to_group(OWN_SWIPE)
+	elif _grid.is_in_group(OWN_SWIPE):
+		_grid.remove_from_group(OWN_SWIPE)
 	_grid.columns = EDIT_COLUMNS if on else COLUMNS
 	_area.custom_minimum_size.y = EDIT_ROWS * (_row_height(MIN_SCALE) + GAP) + MIN_TRAY if on else ROWS * (_row_height(MIN_SCALE) + GAP)
 	show_code(false)
