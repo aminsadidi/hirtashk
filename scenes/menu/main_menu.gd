@@ -472,7 +472,7 @@ func _preload_pages() -> void:
 	var warmup: ArtWarmup = ArtWarmup.new() # نقاشی‌ها در پس‌زمینه؛ خود صفحه بعد از آن بی‌مکث ساخته می‌شود
 	warmup.finished.connect(_ensure_page.bind(Page.CARDS))
 	add_child(warmup)
-	warmup.start(ArtWarmup.paths_for(save.player.collection))
+	warmup.start(ArtWarmup.paths_for(save.player.collection), true)
 
 
 func _ensure_page(which: Page) -> void:
@@ -513,6 +513,7 @@ func _embed(path: String, parent: Control) -> Control:
 	screen.set("save_path", save_path)
 	if "now" in screen:
 		screen.set("now", now)
+	(screen.get_node("Background") as CanvasItem).visible = false
 	parent.add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for hidden: String in ["Background", "BackButton", "Title", "Ornament", "Age"]:

@@ -28,6 +28,11 @@ jobs:
         run: >-
           godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0
           res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://test --ignoreHeadlessMode
+      # تستی که فقط سیگنال دکمه را می‌فرستد نمی‌بیند چیزی روی دکمه را گرفته است.
+      - name: A touch reaches every button
+        run: |
+          godot --headless --path . -s res://tools/touch_check.gd -- 720 1600 2>&1 | tee touch.txt | grep -E "COVERED|TOUCH" || true
+          grep -q "covered 0$" touch.txt
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v4

@@ -56,7 +56,7 @@ static func framed(base: StyleBox, rarity: String) -> StyleBox:
 
 ## ماده‌ی شیدر تازه برای چهره‌ی یک کارت (هر کارت ماده‌ی خودش را دارد).
 ## light: جلوه‌های سبک (بدون برق و هاله)؛ پیش‌فرض از تنظیمات بازیکن.
-static func face_material(rarity: String, era: String, card_id: String, back: bool = false, light: bool = SettingsStore.light(), level: int = 1) -> ShaderMaterial:
+static func face_material(rarity: String, era: String, card_id: String, back: bool = false, light: bool = SettingsStore.light(), level: int = 1, small: bool = false) -> ShaderMaterial:
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = FACE_SHADER
 	mat.set_shader_parameter("is_back", back)
@@ -75,7 +75,9 @@ static func face_material(rarity: String, era: String, card_id: String, back: bo
 	var tier: int = art_tier(level)
 	mat.set_shader_parameter("tier", tier)
 	mat.set_shader_parameter("tier_fx", not light)
-	var art: Texture2D = tier_art(card_id, tier, "bg")
+	if back: # پشت کارت نقاشی ندارد؛ بار کردنش حافظه را دو برابر می‌کرد و هنگام رو شدن کارت مکث می‌ساخت
+		return mat
+	var art: Texture2D = tier_art(card_id, tier, "bg", small)
 	if art == null:
 		art = art_for(card_id)
 	mat.set_shader_parameter("has_art", art != null)
@@ -85,7 +87,7 @@ static func face_material(rarity: String, era: String, card_id: String, back: bo
 	var fig_tier: int = figure_tier(card_id, tier)
 	mat.set_shader_parameter("has_figure", fig_tier > 0)
 	if fig_tier > 0:
-		mat.set_shader_parameter("figure_texture", tier_art(card_id, fig_tier, "fg"))
+		mat.set_shader_parameter("figure_texture", tier_art(card_id, fig_tier, "fg", small))
 		var out: bool = breaks_out(fig_tier)
 		mat.set_shader_parameter("break_out", out)
 		if not out:
@@ -119,9 +121,11 @@ static func art_tier(level: int) -> int:
 
 ## تصویر یک لایه («bg» یا «fg») برای این رده؛ اگر رده‌ی بالا هنوز تصویر ندارد، رده‌ی پایین‌تر.
 ## نام‌ها: رده‌ی ۱ <id>_bg.png و <id>_fg.png، رده‌های بالاتر <id>_t<n>_bg.png و <id>_t<n>_fg.png.
-static func tier_art(card_id: String, tier: int, layer: String) -> Texture2D:
+static func tier_art(card_id: String, tier: int, layer: String, small: bool = false) -> Texture2D:
 	var path: String = tier_art_path(card_id, tier, layer)
-	return ContentFiles.texture(path) if path != "" else null
+	if path == "":
+		return null
+	return SmallArt.texture(path) if small else ContentFiles.texture(path)
 
 
 static func tier_art_path(card_id: String, tier: int, layer: String) -> String:

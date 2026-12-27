@@ -4,6 +4,8 @@ extends OnlineTransport
 ## فقط همان رشته می‌ماند و بازی (دکمه‌ها، «برگشت»، نبرد با ربات) یخ نمی‌زند. رشته‌ی اصلی هیچ‌وقت برای آن صبر نمی‌کند.
 
 const STEP_MSEC: int = 10
+## بازی پشت برنامه‌های دیگر است: رشته فقط اتصال را زنده نگه می‌دارد و گوشی را بیدار نمی‌کند.
+const AWAY_STEP_MSEC: int = 250
 ## پس از close این‌قدر برای رساندن آخرین پیام‌ها و خداحافظی فرصت دارد.
 const GOODBYE_MSEC: int = 1500
 ## هنگام بسته شدن بازی حداکثر این‌قدر برای رشته‌ها صبر می‌شود.
@@ -56,7 +58,7 @@ class Link extends RefCounted:
 					peer.close()
 				elif Time.get_ticks_msec() - closed_at > GOODBYE_MSEC:
 					return
-			OS.delay_msec(STEP_MSEC)
+			OS.delay_msec(AWAY_STEP_MSEC if WsTransport.away and not leave else STEP_MSEC)
 
 	func _set_state(to: int) -> void:
 		lock.lock()
@@ -68,6 +70,9 @@ class Link extends RefCounted:
 static var _threads: Array[Thread] = []
 ## اتصال هر رشته، هم‌ردیف با _threads.
 static var _links: Array[Link] = []
+
+## خانه یا نبرد پشت برنامه‌ی دیگری است (OnlineClient می‌گوید).
+static var away: bool = false
 
 var _link: Link
 

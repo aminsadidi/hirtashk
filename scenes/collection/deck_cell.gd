@@ -38,7 +38,7 @@ func _init() -> void:
 	_ring.add_theme_stylebox_override("panel", _ring_style)
 	_ring.hide()
 	add_child(_ring)
-	card = CardCell.make_face(self, 1.0)
+	card = CardCell.make_face(self, 1.0, true)
 	title = HomeUi.label("", NAME_FONT, HomeUi.CREAM) # نام روی چهره برای این اندازه ریز است
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -169,7 +169,7 @@ func _build_area() -> void:
 	_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ghost.hide()
 	add_child(_ghost)
-	_ghost_card = CardCell.make_face(_ghost, 1.0)
+	_ghost_card = CardCell.make_face(_ghost, 1.0, true)
 
 
 func _listen(cell: DeckCell) -> void:

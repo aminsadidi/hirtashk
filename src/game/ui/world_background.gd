@@ -4,6 +4,8 @@ extends ColorRect
 
 
 func _ready() -> void:
+	if not visible: # صفحه‌ای که درون خانه نشسته آسمان خودش را نشان نمی‌دهد؛ بافتش هم ساخته نشود
+		return
 	SkyLook.apply(material as ShaderMaterial)
 	if SettingsStore.light():
 		(material as ShaderMaterial).set_shader_parameter("detail", 0.0)
