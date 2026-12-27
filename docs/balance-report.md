@@ -202,3 +202,5 @@ Rule change: `qaem_magham` and `tahmineh` now make later cards of the same turn 
 About 1,600 matches between built decks (one idea each, HardBot on both sides), win rate against random decks: rostam and myth 68%, kings 65%, discounts 51%, modern 44%, expensive cards only 43%, cheap cards only 15%. The two best are even against each other (51% to 49%).
 
 Change: bibi_maryam power 5 to 6. Nothing else was touched; small differences between cards are wanted.
+
+Check after the change (36,000 more matches, `sim/balance-4`): bibi_maryam 48.2%, all cards 48.2% to 52.1%, commanders 48.0% to 53.8%. Nothing else changed. The later fixes of protected gains, Yaqub and farman checks touch rare positions and were not simulated again.
