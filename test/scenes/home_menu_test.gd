@@ -536,11 +536,15 @@ func test_a_changed_deck_is_saved_at_once() -> void:
 	scene_runner(menu)
 	menu.go_to_page(HomeMenu.Page.CARDS, false)
 	_collection(menu).call("open_tab", "deck")
-	_collection(menu).call("_start_pick", 0)
-	menu.handle_back() # برگشت گوشی فقط فهرست جایگزین را می‌بندد
+	var view: DeckView = _collection(menu).get("deck_view")
+	view.set_editing(true)
+	menu.handle_back() # برگشت گوشی فقط ویرایش را می‌بندد
+	assert_bool(view.editing).is_false()
 	assert_int(menu.page).is_equal(HomeMenu.Page.CARDS)
-	_collection(menu).call("_start_pick", 0)
-	_collection(menu).call("_put_card", "arash")
+	view.set_editing(true)
+	view.choose_spare("arash")
+	view.use_chosen()
+	view.choose_index(0)
 	assert_str(PlayerData.load(SAVE).deck[0]).is_equal("arash")
 
 

@@ -1,5 +1,5 @@
 extends SubScreen
-## «مجموعه»: سه برگه؛ همه‌ی کارت‌ها با ارتقا، دسته‌ی ۱۲ کارتی (لمس کارت = عوض کردن) و فرمانده.
+## «مجموعه»: سه برگه؛ همه‌ی کارت‌ها با ارتقا، دسته‌ی ۱۲ کارتی (DeckView) و فرمانده.
 
 const TABS: Array = [["cards", "COLLECTION_TAB_CARDS", "CardsTab"], ["deck", "COLLECTION_TAB_DECK", "DeckTab"], ["commander", "COLLECTION_TAB_COMMANDER", "CommanderTab"]]
 const SORTS: Array[String] = ["level_desc", "cost_asc"]
@@ -19,8 +19,6 @@ var cells: Dictionary = {}  # id -> CardCell (همیشه همه‌ی کارت‌
 var deck: Array[String] = []
 ## برگه‌ی باز: cards، deck یا commander.
 var tab: String = "cards"
-## جای کارتی از دسته که دارد عوض می‌شود؛ ۱- یعنی هیچ.
-var picking: int = -1
 var tabs: SegmentBar
 var deck_view: DeckView
 var road: RoadBar
@@ -28,9 +26,6 @@ var sort_button: Button
 var _sort: String = SORTS[0]
 var _count: Label
 var _sort_row: HBoxContainer
-var _pick_head: PanelContainer
-var _pick_card: BoardCard
-var _pick_text: Label
 var _wallet: Control
 ## تب «فرمانده»: id -> Button (فرمانده‌ها و نامه‌ها، با آخرین ساخت).
 var commander_buttons: Dictionary = {}
@@ -69,11 +64,11 @@ func _ready() -> void:
 		column.offset_bottom = 0.0
 	_build_header()
 	_build_deck_view()
-	_build_pick_head()
 	_build_cells()
 	_taps.append(TapScroll.attach(_scroll, func() -> Array: return cells.values()))
 	TapScroll.pass_through(_commander_scroll)
 	_detail.level_up_pressed.connect(_do_level_up)
+	_detail.deck_pressed.connect(_bring_to_deck)
 	_back.pressed.connect(go_back)
 	UiMotion.add_press_bounce(_back)
 	_wallet = WalletPill.wrap(_coins)
@@ -141,42 +136,10 @@ func _build_deck_view() -> void:
 	column.add_child(deck_view)
 	column.move_child(deck_view, _sort_row.get_index() + 1)
 	deck_view.slot_picked.connect(_pick_slot)
-	deck_view.card_pressed.connect(_start_pick)
+	deck_view.swap_asked.connect(_put_card)
 	deck_view.suggest_pressed.connect(_suggest_deck)
 	deck_view.copy_pressed.connect(_copy_deck_code)
 	deck_view.paste_pressed.connect(_paste_deck_code)
-
-
-## سر برگه‌ی انتخاب: کارتی که می‌رود، یک پرسش روشن و «انصراف».
-func _build_pick_head() -> void:
-	_pick_head = PanelContainer.new()
-	_pick_head.add_theme_stylebox_override("panel", HomeUi.box(HomeUi.CALM, HomeUi.CALM_EDGE, 20, 2))
-	var column: Node = _scroll.get_parent()
-	column.add_child(_pick_head)
-	column.move_child(_pick_head, deck_view.get_index() + 1)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
-	_pick_head.add_child(row)
-	var holder: Control = Control.new()
-	holder.custom_minimum_size = CardCell.FACE_SIZE + Vector2(10, 12)
-	row.add_child(holder)
-	_pick_card = CardCell.make_face(holder, 1.0)
-	_pick_card.position = Vector2(5, 6)
-	_pick_text = HomeUi.label("", 30, HomeUi.CREAM)
-	_pick_text.name = "PickText"
-	_pick_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_pick_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_pick_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	row.add_child(_pick_text)
-	var cancel: Button = Button.new()
-	cancel.name = "PickCancel"
-	cancel.text = "MM_CANCEL"
-	cancel.custom_minimum_size = Vector2(150, 72)
-	cancel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	cancel.add_theme_font_size_override("font_size", 28)
-	cancel.pressed.connect(_stop_pick)
-	UiMotion.add_press_bounce(cancel)
-	row.add_child(cancel)
 
 
 func _build_cells() -> void:
@@ -205,7 +168,7 @@ func _next_sort() -> void:
 ## قفل‌شده‌ها همیشه پایین؛ در ترتیب سطح، کارت‌های آماده‌ی ارتقا اول می‌آیند.
 func ordered_ids() -> Array[String]:
 	var col: Collection = save.player.collection
-	var by_cost: bool = _sort == SORTS[1] or picking >= 0 # برای چیدن دسته هزینه مهم است
+	var by_cost: bool = _sort == SORTS[1]
 	var ids: Array[String] = []
 	ids.assign(cells.keys())
 	var keys: Dictionary = {}
@@ -232,8 +195,9 @@ func open_deck() -> void:
 
 func open_tab(key: String) -> void:
 	tab = key
-	picking = -1
 	Sfx.play("tab")
+	if deck_view.editing or deck_view.has_choice():
+		deck_view.set_editing(false)
 	deck_view.show_code(false)
 	_detail.hide()
 	_scroll.scroll_vertical = 0
@@ -241,46 +205,29 @@ func open_tab(key: String) -> void:
 
 
 func _on_cell(id: String) -> void:
-	if picking < 0:
-		_detail.open(db.cards[id], save)
-	else:
-		_put_card(id)
+	_detail.open(db.cards[id], save, deck.has(id))
 
 
 # ───────────────────────── دسته ─────────────────────────
 
-## کارت‌هایی که می‌شود به دسته آورد: داشته و بیرون از دسته.
-func _spare_cards() -> Array:
-	return save.player.collection.cards.keys().filter(func(id: String) -> bool: return db.cards.has(id) and not deck.has(id))
+## از پنجره‌ی کارت: برگه‌ی دسته باز می‌شود و همین کارت آماده است؛ یک لمس تا رفتن به دسته.
+func _bring_to_deck() -> void:
+	var id: String = _detail.card_id()
+	open_deck()
+	deck_view.set_editing(true)
+	deck_view.choose_spare(id)
+	deck_view.use_chosen()
+	deck_view.reveal_spare(id)
 
 
-## لمس یک کارت دسته: فهرست جایگزین‌ها باز می‌شود. جای خالی همان‌طور پر می‌شود.
-func _start_pick(index: int) -> void:
-	if _spare_cards().is_empty():
-		Sfx.play("error")
-		deck_view.hint.text = tr("COLLECTION_NO_SPARE")
-		return
-	picking = mini(index, deck.size())
-	Sfx.play("select")
-	_scroll.scroll_vertical = 0
-	_refresh()
-
-
-func _stop_pick() -> void:
-	picking = -1
-	Sfx.play("back")
-	_refresh()
-
-
-func _put_card(id: String) -> void:
+## at برابر اندازه‌ی دسته = جای خالی.
+func _put_card(at: int, id: String) -> void:
 	if deck.has(id) or not save.player.collection.owns(id):
 		return
-	var at: int = picking
 	if at < deck.size():
 		deck[at] = id
 	else:
 		deck.append(id)
-	picking = -1
 	Sfx.play("card_place")
 	_keep()
 	_refresh()
@@ -388,15 +335,13 @@ func _take_road() -> void:
 
 func _refresh() -> void:
 	var col: Collection = save.player.collection
-	var choosing: bool = tab == "deck" and picking >= 0
 	_coins.text = tr("COLLECTION_COINS_FMT") % Fa.digits(col.coins)
 	_age.text = tr("COLLECTION_AGE_FMT") % tr(HirtashkAge.key(save.wins, save.story_khan))
 	tabs.select(tab)
 	road.visible = tab == "cards"
 	_sort_row.visible = tab == "cards"
-	deck_view.visible = tab == "deck" and not choosing
-	_pick_head.visible = choosing
-	_scroll.visible = tab == "cards" or choosing
+	deck_view.visible = tab == "deck"
+	_scroll.visible = tab == "cards"
 	_commander_scroll.visible = tab == "commander"
 	for node: CanvasItem in [_title_label, _wallet, _age]: # برگه‌ی دسته جا را برای کارت‌ها می‌خواهد
 		node.visible = tab != "deck"
@@ -404,29 +349,14 @@ func _refresh() -> void:
 		_build_commanders()
 	elif tab == "deck":
 		deck_view.show_deck(deck, save.deck_slot, db, col)
-	if choosing:
-		_show_pick_head()
 	if _scroll.visible:
 		road.refresh(save.missions, save.player)
 		_count.text = tr("COLLECTION_OWNED_FMT") % [Fa.digits(cells.keys().filter(col.owns).size()), Fa.digits(cells.size())]
 		sort_button.text = "%s %s" % [tr("COLLECTION_SORT_BY"), tr("COLLECTION_SORT_COST" if _sort == SORTS[1] else "COLLECTION_SORT_LEVEL")]
 		for id: String in cells:
 			var cell: CardCell = cells[id]
-			cell.visible = not choosing or (col.owns(id) and not deck.has(id))
-			cell.refresh(col, choosing)
+			cell.refresh(col)
 		_apply_order()
-
-
-func _show_pick_head() -> void:
-	var leaving: bool = picking < deck.size()
-	(_pick_card.get_parent() as Control).visible = leaving
-	if not leaving:
-		_pick_text.text = tr("COLLECTION_PICK_EMPTY")
-		return
-	var def: CardDef = db.cards[deck[picking]]
-	_pick_card.card_info = BoardCard.face_of(def, save.player.collection.level_of(def.id))
-	_pick_card.show_info()
-	_pick_text.text = tr("COLLECTION_PICK_FMT") % def.name_fa
 
 
 ## تالار فرمانده را با وضعیت تازه از نو می‌سازد؛ فرمانده‌ای که دیده می‌شد همان می‌ماند.
@@ -475,7 +405,7 @@ func _save_choice() -> void:
 	_refresh()
 
 
-## برگشت: اول پنجره‌ی جزئیات، بعد انتخاب جایگزین، بعد خود صفحه.
+## برگشت: اول پنجره‌ی جزئیات، بعد انتخاب نیمه‌کاره، بعد خود صفحه.
 func go_back() -> void:
 	if not close_layer():
 		super()
@@ -486,7 +416,12 @@ func close_layer() -> bool:
 	if _detail.visible:
 		_detail.hide()
 		return true
-	if picking >= 0:
-		_stop_pick()
+	if CardZoom.close_open(get_tree()):
+		return true
+	if tab == "deck" and deck_view.has_choice():
+		deck_view.clear_choice()
+		return true
+	if tab == "deck" and deck_view.editing:
+		deck_view.set_editing(false)
 		return true
 	return false

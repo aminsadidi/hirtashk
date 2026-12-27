@@ -435,8 +435,8 @@ COLLECTION_PITY_FMT,"اگر %s بسته پشت‌سرهم کارتِ بی‌هم
 COLLECTION_DECK_SLOT_FMT,دسته‌ی %s
 COLLECTION_DECK_SUGGEST,پیشنهاد دسته
 COLLECTION_DECK_SUGGESTED,قوی‌ترین چینش از کارت‌های خودت. ذخیره شد.
-COLLECTION_DECK_HINT_FULL,کارتی را لمس کن تا عوضش کنی
-COLLECTION_DECK_HINT_FMT,%s جای خالی مانده؛ لمس کن تا پرش کنی
+COLLECTION_DECK_HINT_FULL,این دسته را به نبرد می‌بری
+COLLECTION_DECK_HINT_FMT,%s جای خالی مانده؛ با ویرایش پرش کن
 FARMAN_WHEN,"فرمان فقط یک بار در هر بازی و رایگان است. هر نوبت می‌توانی بزنی؛ اثرش بعد از رو شدن کارت‌های همان نوبت اجرا می‌شود و کارت‌های همان نوبتت هم شامل می‌شوند."
 FARMAN_QUEUED_HINT,"فرمان ثبت شد و با پایان نوبت اجرا می‌شود. برای برداشتنش دکمه را دوباره بزن."
 HOME_MISSIONS_SHORT,مأموریت‌ها
@@ -758,8 +758,8 @@ COLLECTION_CELL_READY,ارتقا بده
 COLLECTION_OWNED_FMT,%s از %s کارت
 COLLECTION_DECK_SAVED,عوض شد و ذخیره شد
 COLLECTION_NO_SPARE,هنوز کارت دیگری نداری. با هر برد کارت تازه می‌گیری.
-COLLECTION_PICK_FMT,کدام کارت جای %s بیاید؟
-COLLECTION_PICK_EMPTY,کدام کارت به دسته بیاید؟
+COLLECTION_PICK_FMT,%s می‌رود؛ کارت تازه را از پایین بزن
+COLLECTION_PICK_EMPTY,کارت تازه را از پایین بزن
 DECK_CODE,کد دسته
 ROAD_PRIZE_CARD,یک کارت تازه
 ROAD_PRIZE_COINS,سکه
@@ -779,3 +779,12 @@ MM_ERR_NOBODY,الان حریفی پیدا نشد؛ دوباره تلاش کن
 MM_ERR_CONTENT,داده‌ی تازه‌ی بازی نرسید؛ دوباره تلاش کن
 MM_UPDATING,چند لحظه صبر کن…
 MM_UPDATING_HINT,داده‌ی تازه‌ی بازی دریافت می‌شود
+COLLECTION_PICK_OUT_FMT,%s می‌آید؛ کارتی را که برود از بالا بزن
+COLLECTION_DRAG_HINT,روی کارتی رهایش کن تا جایشان عوض شود
+COLLECTION_SPARE_FMT,کارت‌های دیگرت (%s)
+COLLECTION_TO_DECK,بگذار در دسته
+COLLECTION_DECK_HINT_EDIT,کارتی را که می‌خواهی از پایین بزن
+COLLECTION_DECK_EDIT,ویرایش دسته
+COLLECTION_DECK_DONE,تمام شد
+COLLECTION_USE,استفاده
+COLLECTION_USE_HINT,«استفاده» را بزن تا به دسته بیاید

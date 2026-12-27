@@ -81,6 +81,8 @@ static func make_face(host: Control, face_scale: float) -> BoardCard:
 	card.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	host.add_child(card)
 	ignore_mouse(card)
+	if not card.is_node_ready(): # میزبان هنوز در درخت نیست: _ready کارت لمس را دوباره برای خودش می‌گیرد
+		card.ready.connect(ignore_mouse.bind(card))
 	card.can_be_interacted_with = false
 	card.size = FACE_SIZE
 	card.scale = Vector2.ONE * face_scale
@@ -109,14 +111,13 @@ static func round_style(color: Color) -> StyleBoxFlat:
 	return s
 
 
-## وضعیت تازه‌ی کارت. choosing: هنگام انتخاب جایگزین فقط چهره مهم است و نوار پنهان می‌شود.
-func refresh(col: Collection, choosing: bool) -> void:
+## وضعیت تازه‌ی کارت.
+func refresh(col: Collection) -> void:
 	var owned: bool = col.owns(def.id)
-	bar.visible = owned and not choosing
+	bar.visible = owned
 	lock.visible = not owned
 	modulate = Color.WHITE if owned else LOCKED_FACE
-	var foot: float = 20.0 if choosing else BAR_GAP + BAR_SIZE.y + 12.0
-	custom_minimum_size = Vector2(0, TOP + FACE_SIZE.y * FACE_SCALE + foot)
+	custom_minimum_size = Vector2(0, TOP + FACE_SIZE.y * FACE_SCALE + BAR_GAP + BAR_SIZE.y + 12.0)
 	if not owned:
 		return
 	var lv: int = col.level_of(def.id)

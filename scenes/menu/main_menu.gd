@@ -417,7 +417,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var at: Vector2 = (event as InputEventMouseButton).global_position
 		if (event as InputEventMouseButton).pressed:
-			_pressing = _host.get_global_rect().has_point(at)
+			_pressing = _host.get_global_rect().has_point(at) and not _on_own_swipe(at)
 			_press = at
 			_swiping = false
 		else:
@@ -434,6 +434,12 @@ func _input(event: InputEvent) -> void:
 			_pos = clampf(float(page) - delta.x / _host.size.x, 0.0, 2.0)
 			_apply_pos()
 			get_viewport().set_input_as_handled()
+
+
+## فهرست افقی کارت‌ها خودش کشیده می‌شود، نه صفحه.
+func _on_own_swipe(at: Vector2) -> bool:
+	return get_tree().get_nodes_in_group(DeckView.OWN_SWIPE).any(func(n: Node) -> bool:
+		return (n as Control).is_visible_in_tree() and (n as Control).get_global_rect().has_point(at))
 
 
 func _begin_swipe() -> void:
