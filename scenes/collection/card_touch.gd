@@ -1,7 +1,7 @@
 class_name CardTouch
 extends RefCounted
 ## لمس یک کارت در صفحه‌ی دسته: لمس کوتاه، نگه‌داشتن، یا کشیدن رو به بالا و پایین.
-## کشیدن افقی مال لغزاندن فهرست و ورق زدن خانه است و دست نمی‌خورد.
+## کشیدن افقی مال ورق زدن خانه است و دست نمی‌خورد.
 
 signal tapped
 signal held
@@ -11,6 +11,8 @@ signal dropped(at: Vector2)
 
 const HOLD_SECONDS: float = 0.45
 
+## کارتی که در فهرست لغزان است کشیده نمی‌شود.
+var drags: bool = true
 var _host: Control
 var _down: Vector2 = Vector2.ZERO
 var _pressing: bool = false
@@ -64,7 +66,7 @@ func _move(at: Vector2) -> void:
 	if delta.length() <= TapScroll.TAP_SLOP:
 		return
 	_pressing = false
-	if absf(delta.y) > absf(delta.x):
+	if drags and absf(delta.y) > absf(delta.x):
 		_dragging = true
 		_host.accept_event()
 		drag_started.emit()

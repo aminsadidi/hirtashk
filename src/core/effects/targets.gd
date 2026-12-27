@@ -33,16 +33,16 @@ static func cards(ctx: EffectContext, ab: Dictionary) -> Array[CardInstance]:
 		"cards_in_hand_mine":
 			pool = ctx.state.players[me].hand.duplicate()
 		"strongest_enemy_this_location":
-			pool = _filter(ctx, _at(ctx, here, foe), ab.get("condition", {}))
+			pool = filter(ctx, _at(ctx, here, foe), ab.get("condition", {}))
 			pool = _extreme(pool, true)
 		"weakest_mine_each_location":
 			for loc: int in ctx.state.locations.size():
-				pool.append_array(_extreme(_filter(ctx, _at(ctx, loc, me), ab.get("condition", {})), false))
+				pool.append_array(_extreme(filter(ctx, _at(ctx, loc, me), ab.get("condition", {})), false))
 		_:
 			assert(false, "unknown target: " + target)
 	if not source_condition(ctx, ab.get("condition", {})):
 		return []
-	pool = _filter(ctx, pool, ab.get("condition", {}))
+	pool = filter(ctx, pool, ab.get("condition", {}))
 	if target.begins_with("random_") and not pool.is_empty():
 		var pick: CardInstance = pool[ctx.state.rng.range_int(0, pool.size() - 1)]
 		pool = [pick]
@@ -93,7 +93,7 @@ static func source_condition(ctx: EffectContext, cond: Dictionary) -> bool:
 	if cond.has("ally_here"):
 		var allies: Array[CardInstance] = _at(ctx, ctx.location, ctx.owner)
 		allies.erase(ctx.source)
-		if _filter(ctx, allies, cond["ally_here"]).is_empty():
+		if filter(ctx, allies, cond["ally_here"]).is_empty():
 			return false
 	if cond.get("behind_here", false) and _sum(_at(ctx, ctx.location, ctx.owner)) >= _sum(_at(ctx, ctx.location, 1 - ctx.owner)):
 		return false
@@ -125,7 +125,7 @@ static func source_condition(ctx: EffectContext, cond: Dictionary) -> bool:
 
 
 ## شرط‌های پشتیبانی‌شده: era, kind, card_id, cost (هزینه‌ی پایه برابر), cost_max (هزینه‌ی پایه حداکثر)، power (قدرت فعلی برابر).
-static func _filter(ctx: EffectContext, pool: Array[CardInstance], cond: Dictionary) -> Array[CardInstance]:
+static func filter(ctx: EffectContext, pool: Array[CardInstance], cond: Dictionary) -> Array[CardInstance]:
 	if cond.is_empty():
 		return pool
 	var out: Array[CardInstance] = []

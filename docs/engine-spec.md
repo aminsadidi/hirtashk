@@ -33,8 +33,8 @@ Allowed when `phase` is `setup` or `resolved` and `turn < 6`, else error `wrong_
 
 Returns `""` or the **first** error code, checking actions in order; state is never changed.
 Per action, in this order: `bad_location` (index not 0..2), `duplicate_card` (same uid twice), `not_in_hand`,
-`location_forbidden` (see below), `location_full` (cards already there + this turn's plays there > slots + extra_slots[player]).
-After all actions: `over_budget` (sum of card costs > farr). Phase must be `action`, else `wrong_phase`.
+`location_forbidden` (see below), `location_full` (cards already there + this turn's plays there > slots + extra_slots[player] + `extra_slot` abilities of cards played there earlier in this list).
+After all actions: `over_budget` (`RulesEngine.total_cost` > farr). Costs count in play order: `PlayerState.discount` is taken off the first card; a played card with `next_card_discount` makes the very next card of the same list cheaper, and one with `cost_mod` on `cards_in_hand_mine` makes every matching later card cheaper. When a card with `next_card_discount` was followed by another card in the same turn its discount is spent: it adds nothing to `discount` and gives no `discount_added` event. Phase must be `action`, else `wrong_phase`.
 
 A hidden location has no rule effect: playing there is always allowed. A revealed location whose rule is
 `forbid_play` blocks plays when the current turn is in `rule.condition.turns`.

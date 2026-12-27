@@ -124,7 +124,7 @@ static func validate_actions(s: MatchState, p: int, actions: Array[PlayAction]) 
 	var ps: PlayerState = s.players[p]
 	var seen: Dictionary = {}
 	var per_loc: Array[int] = [0, 0, 0]
-	var total_cost: int = 0
+	var more_slots: Array[int] = [0, 0, 0]
 	var played: Dictionary = {}
 	var farman: PlayAction = null
 	for a: PlayAction in actions:
@@ -144,17 +144,69 @@ static func validate_actions(s: MatchState, p: int, actions: Array[PlayAction]) 
 		if not location_allows_play(s, a.location):
 			return "location_forbidden"
 		per_loc[a.location] += 1
-		if s.locations[a.location].cards[p].size() + per_loc[a.location] > location_capacity(s, a.location, p):
+		if s.locations[a.location].cards[p].size() + per_loc[a.location] > location_capacity(s, a.location, p, more_slots[a.location]):
 			return "location_full"
-		total_cost += card_cost(s, card)
+		more_slots[a.location] += _slots_added(s, card)
 		played[a.card_uid] = a.location
-	if not played.is_empty():
-		total_cost = maxi(0, total_cost - ps.discount)
-	if total_cost > ps.farr:
+	if total_cost(s, p, actions) > ps.farr:
 		return "over_budget"
 	if farman != null:
 		return Farman.validate(s, p, farman, played, per_loc, ps.hand.size() - played.size())
 	return ""
+
+
+## فرّی که این حرکت‌ها به ترتیب گذاشتن می‌برند. کارتی که کارت‌های بعدی را ارزان می‌کند (قائم‌مقام، تهمینه)
+## در همان نوبت هم روی کارت‌های بعد از خودش حساب می‌شود.
+static func total_cost(s: MatchState, p: int, actions: Array[PlayAction]) -> int:
+	var ps: PlayerState = s.players[p]
+	var ctx: EffectContext = EffectContext.new()
+	ctx.state = s
+	var discount: int = ps.discount
+	var cheaper: Array[Dictionary] = []
+	var total: int = 0
+	for a: PlayAction in actions:
+		var c: CardInstance = find_in(ps.hand, a.card_uid) if not a.farman else null
+		if c == null:
+			continue
+		var cost: int = card_cost(s, c)
+		for ab: Dictionary in cheaper:
+			if not Targets.filter(ctx, [c], ab.get("condition", {})).is_empty():
+				cost += int(ab.get("amount", 0))
+		total += maxi(0, cost - discount)
+		discount = 0
+		for ab: Dictionary in _on_reveal_abilities(s, c):
+			if ab["effect"] == "next_card_discount":
+				discount += int(ab.get("amount", 1))
+			elif ab["effect"] == "cost_mod" and ab.get("target", "") == "cards_in_hand_mine":
+				cheaper.append(ab)
+	return total
+
+
+## گنجایش سنگر loc برای p با خانه‌هایی که کارت‌های همین نوبت اضافه می‌کنند.
+static func planned_capacity(s: MatchState, loc: int, p: int, actions: Array[PlayAction]) -> int:
+	var more: int = 0
+	for a: PlayAction in actions:
+		var c: CardInstance = find_in(s.players[p].hand, a.card_uid) if not a.farman and a.location == loc else null
+		if c != null:
+			more += _slots_added(s, c)
+	return location_capacity(s, loc, p, more)
+
+
+## خانه‌ای که این کارت با ورودش به سنگر خودش اضافه می‌کند (معمار تخت جمشید)؛ کارت بعدی همان نوبت هم در آن جا می‌شود.
+static func _slots_added(s: MatchState, c: CardInstance) -> int:
+	var more: int = 0
+	for ab: Dictionary in _on_reveal_abilities(s, c):
+		if ab["effect"] == "extra_slot":
+			more += int(ab.get("amount", 1))
+	return more
+
+
+static func _on_reveal_abilities(s: MatchState, c: CardInstance) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var def: CardDef = s.db.cards.get(c.def_id) as CardDef
+	if def != null:
+		out.assign(def.abilities.filter(func(ab: Dictionary) -> bool: return ab["trigger"] == "on_reveal"))
+	return out
 
 
 ## حل نوبت: اعتبارسنجی هر دو، گذاشتن کارت‌ها، رو کردن به ترتیب و اجرای on_reveal. ترتیب دقیق: docs/engine-spec.md.
@@ -173,6 +225,7 @@ static func resolve_turn(state: MatchState, actions_p0: Array[PlayAction], actio
 	ctx.state = s
 	ctx.events = r.events
 	for p: int in 2:
+		var before: int = -1
 		for a: PlayAction in actions[p]:
 			if a.farman:
 				continue
@@ -185,6 +238,9 @@ static func resolve_turn(state: MatchState, actions_p0: Array[PlayAction], actio
 				ctx.first_here[c.uid] = true
 			ctx.unrevealed[c.uid] = true
 			s.players[p].discount = 0
+			if before >= 0:
+				ctx.followed[before] = true
+			before = c.uid
 	for p: int in [first, 1 - first]:
 		for a: PlayAction in actions[p]:
 			if not a.farman:
@@ -342,11 +398,11 @@ static func card_cost(s: MatchState, c: CardInstance) -> int:
 	return 0 if def == null else maxi(0, def.cost + c.cost_mod)
 
 
-## تعداد خانه‌ی بازیکن p در سنگر loc (slots سنگر + خانه‌های اضافه‌ی او).
-static func location_capacity(s: MatchState, loc: int, p: int) -> int:
+## تعداد خانه‌ی بازیکن p در سنگر loc (slots سنگر + خانه‌های اضافه‌ی او + more).
+static func location_capacity(s: MatchState, loc: int, p: int, more: int = 0) -> int:
 	var l: LocationState = s.locations[loc]
 	var def: LocationDef = s.db.locations.get(l.def_id) as LocationDef # نمای آنلاین: سنگر "hidden" تعریف ندارد
-	var cap: int = (def.slots if def != null else DEFAULT_SLOTS) + l.extra_slots[p]
+	var cap: int = (def.slots if def != null else DEFAULT_SLOTS) + l.extra_slots[p] + more
 	for c: CardInstance in l.cards[1 - p]:
 		if not c.is_hidden(s.turn):
 			for ab: Dictionary in (s.db.cards[c.def_id] as CardDef).abilities:

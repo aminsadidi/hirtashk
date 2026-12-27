@@ -117,19 +117,42 @@ func test_a_finger_can_swap_a_card() -> void:
 	assert_bool((view.spares["rostam"] as DeckCell).visible).is_true()
 
 
-func test_a_card_can_be_dragged_onto_a_deck_card() -> void:
+func test_a_deck_card_can_be_dragged_onto_another() -> void:
 	var runner: GdUnitSceneRunner = _screen()
 	_owned_extra(runner, ["arash"])
 	var view: DeckView = _edit(runner)
 	await _scroll_probe(runner)
 	await _scroll_probe(runner)
-	runner.simulate_mouse_move((view.spares["arash"] as Control).get_global_rect().get_center())
+	runner.simulate_mouse_move(view.cells[5].get_global_rect().get_center())
 	await runner.await_input_processed()
 	runner.simulate_mouse_button_press(MOUSE_BUTTON_LEFT)
-	await runner.simulate_mouse_move_absolute(view.cells[5].get_global_rect().get_center(), 0.3)
+	await runner.simulate_mouse_move_absolute((view.spares["arash"] as Control).get_global_rect().get_center(), 0.3)
 	runner.simulate_mouse_button_release(MOUSE_BUTTON_LEFT)
 	await runner.await_input_processed()
 	assert_str((runner.scene().get("deck") as Array)[5]).is_equal("arash")
+
+
+## با کارت زیاد: چند ردیف زیر هم، و انگشت رو به بالا فهرست را می‌لغزاند بی آن‌که کارتی عوض شود.
+func test_many_spare_cards_stand_in_rows_and_scroll_down() -> void:
+	var runner: GdUnitSceneRunner = _screen()
+	_owned_extra(runner, PlayerData.content().cards.keys())
+	var before: Array = (runner.scene().get("deck") as Array).duplicate()
+	var view: DeckView = _edit(runner)
+	await _scroll_probe(runner)
+	await _scroll_probe(runner)
+	var ids: Array[String] = view.spare_ids()
+	var first: Rect2 = (view.spares[ids[0]] as Control).get_global_rect()
+	assert_float((view.spares[ids[4]] as Control).global_position.y).is_greater(first.end.y - 1.0)
+	assert_float((view.spares[ids[3]] as Control).global_position.y).is_equal(first.position.y)
+	assert_float(view.spare_scroll.size.y).is_greater(first.size.y) # بیش از یک ردیف دیده می‌شود
+	var from: Vector2 = view.spare_scroll.get_global_rect().get_center()
+	await runner.simulate_screen_touch_press(0, from)
+	await runner.simulate_screen_touch_drag_absolute(0, from + Vector2(0, -260), 0.3)
+	runner.simulate_screen_touch_release(0)
+	await runner.await_input_processed()
+	assert_int(view.spare_scroll.scroll_vertical).is_greater(100)
+	assert_array(runner.scene().get("deck")).is_equal(before)
+	assert_str(view.chosen_id).is_empty()
 
 
 func test_outside_editing_a_touch_explains_the_card() -> void:

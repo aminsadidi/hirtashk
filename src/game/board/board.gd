@@ -91,6 +91,7 @@ func _ready() -> void:
 	_farman.setup(_farman_button, _renderer, locations)
 	_farman.targeting_changed.connect(_apply_locks)
 	hand.can_take = _can_move
+	hand.on_board = _pointer_on_board
 	hand.card_returned.connect(_on_card_returned)
 	_end_turn_button.pressed.connect(end_turn_pressed.emit)
 	_end_turn_button.pressed.connect(_end_turn)
@@ -492,11 +493,20 @@ func _on_card_played(card: Card, loc: int) -> void:
 ## کارت گذاشته‌شده‌ی این نوبت دوباره به دست آمد.
 func _on_card_returned(card: Card) -> void:
 	_free_card_history()
+	var before: int = session.pending.size()
 	if session.unplay(_uid_of(card)):
 		Sfx.play("card_return")
+		if session.pending.size() < before - 1: # کارتی که به این یکی بند بود هم برمی‌گردد
+			_render()
 		_after_pending_change()
 	else:
 		_render()
+
+
+## انگشت روی یکی از سه ستون است؟ بیرون از آن‌ها، کارت گذاشته‌شده به دست برمی‌گردد.
+func _pointer_on_board() -> bool:
+	var at: Vector2 = get_global_mouse_position()
+	return locations.any(func(column: Node) -> bool: return (column as Control).get_global_rect().has_point(at))
 
 
 ## کارت روی سنگر رها شد ولی جا نگرفت؛ دلیلش را کوتاه می‌گوید (رها کردن روی همان سنگر خودِ کارت بی‌صدا برمی‌گردد).
@@ -508,16 +518,11 @@ func _on_drop_rejected(card: Card, loc: int) -> void:
 		return
 	Sfx.play("invalid")
 	var key: String = "BOARD_DROP_INVALID"
-	if (locations[loc] as LocationColumn).player_side.get_card_count() >= mini(LocationSide.MAX_CARDS, RulesEngine.location_capacity(session.state, loc, 0)):
+	if (locations[loc] as LocationColumn).player_side.get_card_count() >= session.slots_in(loc):
 		key = "BOARD_DROP_FULL"
-	elif not session.is_pending(uid) and not session.can_afford(_card_cost(uid)):
+	elif not session.is_pending(uid) and not session.can_afford(uid):
 		key = "BOARD_DROP_FARR"
 	_say(tr(key))
-
-
-func _card_cost(uid: int) -> int:
-	var ci: CardInstance = RulesEngine.find_in(session.state.players[0].hand, uid)
-	return RulesEngine.card_cost(session.state, ci) if ci != null else 0
 
 
 ## فریم‌ورک برای هر رها کردن یک HistoryElement (از نوع Object، بدون شمارش مرجع) می‌سازد و هرگز آزاد نمی‌کند؛
@@ -740,10 +745,16 @@ func _show_farr() -> void:
 	if hand is BattleHand:
 		for card: Card in (hand as BattleHand).cards():
 			if card is BoardCard:
-				var affordable: bool = session.can_afford(int(card.card_info.get("cost", 0)))
+				var uid: int = _uid_of(card)
+				if uid >= 0:
+					(card as BoardCard).show_cost(session.next_cost(uid))
+				var affordable: bool = session.can_afford(uid)
 				playable = playable or affordable
 				# در حین نبرد دست قفل است؛ کم‌رنگ‌کردنش فقط دست را مرده نشان می‌دهد.
 				(card as BoardCard).set_affordable(_busy or affordable)
+	for i: int in locations.size():
+		(locations[i] as LocationColumn).player_side.set_capacity(session.slots_in(i))
+		(locations[i] as LocationColumn).opponent_side.set_capacity(RulesEngine.location_capacity(session.state, i, 1))
 	set_farr(left, session.state.players[0].farr, not playable)
 	_show_deck_left()
 

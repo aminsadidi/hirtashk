@@ -35,7 +35,7 @@ for c in ("simorgh","takhti","arash"): d["profile"]["collection"]["cards"].setde
 print(json.dumps(d))' > "$out/save_more.json"
 adb shell "cat > /data/data/$pkg/files/save.json" < "$out/save_more.json"
 start; sleep 25; before=$(deck); tap 120 1538; sleep 6; tap 360 144; sleep 4; tap 360 1327; sleep 5; shot deck_edit
-tap 447 1207; sleep 3; shot deck_chosen; tap 447 1305; sleep 3; tap 277 350; sleep 4; shot deck_changed; after=$(deck)
+tap 585 765; sleep 3; shot deck_chosen; tap 585 864; sleep 3; tap 517 322; sleep 4; shot deck_changed; after=$(deck)
 echo "deck before $before"; echo "deck after  $after"
 [ -n "$after" ] && [ "$before" != "$after" ] || { echo "::error::a touch did not change the deck"; fail=1; }
 back 3; back 3; tap 360 1538; sleep 3

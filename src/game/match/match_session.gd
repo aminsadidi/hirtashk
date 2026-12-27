@@ -76,6 +76,7 @@ func play(uid: int, loc: int) -> bool:
 
 
 ## بازگرداندن کارت به دست؛ false اگر در حرکت‌های این نوبت نبود.
+## کارتی که جا یا ارزانی‌اش را از این کارت داشت هم برمی‌گردد (آخری اول).
 func unplay(uid: int) -> bool:
 	if _thinking:
 		return false
@@ -83,7 +84,7 @@ func unplay(uid: int) -> bool:
 	if i < 0:
 		return false
 	pending.remove_at(i)
-	_drop_invalid_farman()
+	_drop_invalid()
 	return true
 
 
@@ -224,29 +225,35 @@ func _farman_pool(kind: String) -> Array[int]:
 	return uids
 
 
-## اگر برداشتن کارت فرمان را بی‌اعتبار کرد، فرمان هم برداشته می‌شود.
-func _drop_invalid_farman() -> void:
-	if farman_pending() and not RulesEngine.validate_actions(state, 0, pending).is_empty():
-		clear_farman()
+## اگر برداشتن کارت حرکت‌های دیگر را بی‌اعتبار کرد، اول فرمان و بعد کارت‌های آخر برداشته می‌شوند.
+func _drop_invalid() -> void:
+	if RulesEngine.validate_actions(state, 0, pending).is_empty():
+		return
+	clear_farman()
+	while not pending.is_empty() and not RulesEngine.validate_actions(state, 0, pending).is_empty():
+		pending.pop_back()
 
 
 ## فرّ باقی‌مانده‌ی بازیکن در این نوبت پس از حرکت‌های pending.
 func farr_left() -> int:
-	return maxi(0, state.players[0].farr - maxi(0, _spent() - state.players[0].discount))
+	return maxi(0, state.players[0].farr - RulesEngine.total_cost(state, 0, pending))
 
 
-## کارتی با این هزینه الان با فرّ می‌خواند؟ (با تخفیف قائم‌مقام، همان حساب موتور)
-func can_afford(cost: int) -> bool:
-	return maxi(0, _spent() + cost - state.players[0].discount) <= state.players[0].farr
+## کارت دست اگر همین حالا گذاشته شود چند فرّ می‌برد (با تخفیف کارت‌های قبلی، همان حساب موتور).
+func next_cost(uid: int) -> int:
+	var trial: Array[PlayAction] = pending.duplicate()
+	trial.append(PlayAction.make(uid, 0))
+	return RulesEngine.total_cost(state, 0, trial) - RulesEngine.total_cost(state, 0, pending)
 
 
-func _spent() -> int:
-	var total: int = 0
-	for a: PlayAction in pending:
-		var c: CardInstance = RulesEngine.find_in(state.players[0].hand, a.card_uid) if not a.farman else null
-		if c != null:
-			total += RulesEngine.card_cost(state, c)
-	return total
+## خانه‌های من در این سنگر، با خانه‌ای که کارت‌های همین نوبت اضافه می‌کنند.
+func slots_in(loc: int) -> int:
+	return RulesEngine.planned_capacity(state, loc, 0, pending)
+
+
+## این کارت الان با فرّ می‌خواند؟
+func can_afford(uid: int) -> bool:
+	return next_cost(uid) <= farr_left()
 
 
 ## نوبت فرستاده شده و منتظر حریف یا فکر بات هستیم (نه انیمیشن).

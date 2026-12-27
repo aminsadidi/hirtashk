@@ -2,7 +2,8 @@ class_name DeckView
 extends VBoxContainer
 ## برگه‌ی «دسته»: دوازده کارت دسته و دکمه‌ی «ویرایش دسته».
 ## در ویرایش، کارت‌های دیگر بازیکن پایین می‌آیند: کارت را بزن، همان‌جا «استفاده»، بعد کارتی را که برود از بالا بزن.
-## کشیدن یک کارت روی دیگری هم همین کار را می‌کند. بیرون از ویرایش لمس، و در ویرایش نگه‌داشتن = توضیح کارت.
+## پایین چند ردیف است و بالا و پایین می‌لغزد؛ دسته در ویرایش جمع‌وجورتر می‌شود تا برای انتخاب جا باشد.
+## کشیدن کارت دسته روی یکی از پایینی‌ها هم عوضشان می‌کند. بیرون از ویرایش لمس، و در ویرایش نگه‌داشتن = توضیح کارت.
 
 signal slot_picked(slot: int)
 ## کارت id به جای index دسته بیاید؛ index برابر اندازه‌ی دسته = جای خالی.
@@ -13,16 +14,22 @@ signal paste_pressed
 
 const COLUMNS: int = 4
 const ROWS: int = 3
+const EDIT_COLUMNS: int = 6
+const EDIT_ROWS: int = 2
+const EDIT_FONT: int = 22
+const BAR_ROOM: float = 14.0 # نوار لغزش
 const MAX_SCALE: float = 1.42
 const MIN_SCALE: float = 0.88
 const GAP: float = 10.0
+## کمترین جای فهرست پایین: یک ردیف کامل و کمی از بعدی.
+const MIN_TRAY: float = 330.0
 const SPARE_HEAD: float = 40.0
 const BADGE_ROOM: float = 14.0 # نشان هزینه از بالای کارت بیرون می‌زند و لبه‌ی فهرست می‌بریدش
 const MAX_GAP: float = 40.0
 const NOTE_COLOR: Color = Color(1.0, 0.9, 0.65)
 const GHOST_LIFT: float = 1.12
 const GHOST_Z: int = 60
-## خانه در این جا ورق نمی‌خورد؛ کشیدن افقی مال فهرست است.
+## خانه در این جا ورق نمی‌خورد؛ لغزاندن کج انگشت صفحه را عوض نکند.
 const OWN_SWIPE: StringName = &"own_swipe"
 
 var slots: SegmentBar
@@ -51,13 +58,14 @@ var _col: Collection
 var _area: Control
 var _grid: GridContainer
 var _tray: Panel
-var _spare_row: HBoxContainer
+var _spare_grid: GridContainer
 var _main_row: HBoxContainer
 var _code_row: HBoxContainer
 var _ghost: Control
 var _ghost_card: BoardCard
 var _target: DeckCell
 var _scale: float = MAX_SCALE
+var _spare_scale: float = MAX_SCALE
 
 
 func _init() -> void:
@@ -105,7 +113,8 @@ func set_editing(on: bool) -> void:
 	edit_button.visible = not on
 	done_button.visible = on
 	_tray.visible = on
-	_area.custom_minimum_size.y = _height_for(MIN_SCALE) if on else ROWS * (_row_height(MIN_SCALE) + GAP)
+	_grid.columns = EDIT_COLUMNS if on else COLUMNS
+	_area.custom_minimum_size.y = EDIT_ROWS * (_row_height(MIN_SCALE) + GAP) + MIN_TRAY if on else ROWS * (_row_height(MIN_SCALE) + GAP)
 	show_code(false)
 	if on:
 		Sfx.play("tab")
@@ -113,7 +122,7 @@ func set_editing(on: bool) -> void:
 		clear_choice()
 	_fit()
 	if on:
-		_scroll_to_start()
+		spare_scroll.scroll_vertical = 0
 
 
 func _finish() -> void:
@@ -156,13 +165,14 @@ func _build_area() -> void:
 	_tray.add_child(spare_note)
 	spare_scroll = ScrollContainer.new()
 	spare_scroll.name = "SpareScroll"
-	spare_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	spare_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	spare_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_tray.add_child(spare_scroll)
-	_spare_row = HBoxContainer.new()
-	_spare_row.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
-	_spare_row.add_theme_constant_override("separation", 0)
-	spare_scroll.add_child(_spare_row)
+	_spare_grid = GridContainer.new()
+	_spare_grid.columns = COLUMNS
+	_spare_grid.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
+	_spare_grid.add_theme_constant_override("h_separation", 0)
+	_spare_grid.add_theme_constant_override("v_separation", int(GAP))
+	spare_scroll.add_child(_spare_grid)
 	_ghost = Control.new()
 	_ghost.top_level = true
 	_ghost.z_index = GHOST_Z
@@ -203,28 +213,27 @@ func _row_height(s: float) -> float:
 	return CardCell.FACE_SIZE.y * s + DeckCell.NAME_HEIGHT
 
 
-func _tray_height(s: float) -> float:
-	return SPARE_HEAD + _row_height(s) + 22.0
-
-
-func _height_for(s: float) -> float:
-	return ROWS * (_row_height(s) + GAP) + _tray_height(s)
-
-
 func _fit() -> void:
-	var fixed: float = _height_for(0.0) if editing else ROWS * (_row_height(0.0) + GAP)
-	_scale = clampf((_area.size.y - fixed) / ((ROWS + (1 if editing else 0)) * CardCell.FACE_SIZE.y), MIN_SCALE, MAX_SCALE)
-	var width: float = _area.size.x / COLUMNS
+	var rows: int = EDIT_ROWS if editing else ROWS
+	_scale = clampf((_area.size.y / ROWS - _row_height(0.0) - GAP) / CardCell.FACE_SIZE.y, MIN_SCALE, MAX_SCALE)
+	if editing:
+		_scale = clampf((_area.size.x / EDIT_COLUMNS - GAP) / CardCell.FACE_SIZE.x, MIN_SCALE, _scale)
+	_spare_scale = clampf((_spare_width() - GAP * 1.5) / CardCell.FACE_SIZE.x, MIN_SCALE, MAX_SCALE)
 	for cell: DeckCell in cells:
 		cell.fit(_scale, 0.0, 0.0)
+		cell.title.add_theme_font_size_override("font_size", EDIT_FONT if editing else DeckCell.NAME_FONT)
 	for id: String in spares:
-		(spares[id] as DeckCell).fit(_scale, width - 10.0, BADGE_ROOM)
+		(spares[id] as DeckCell).fit(_spare_scale, _spare_width(), BADGE_ROOM)
 	var gap: float = GAP if editing else clampf(_area.size.y / ROWS - _row_height(_scale), GAP, MAX_GAP)
 	_grid.add_theme_constant_override("v_separation", int(gap))
-	_put(_grid, Vector2.ZERO, Vector2(_area.size.x, ROWS * _row_height(_scale) + (ROWS - 1) * gap))
-	_put(_tray, Vector2(0, _grid.size.y + GAP), Vector2(_area.size.x, _tray_height(_scale)))
-	_put(spare_scroll, Vector2(8, SPARE_HEAD), Vector2(_tray.size.x - 16, _row_height(_scale) + BADGE_ROOM))
+	_put(_grid, Vector2.ZERO, Vector2(_area.size.x, rows * _row_height(_scale) + (rows - 1) * gap))
+	_put(_tray, Vector2(0, _grid.size.y + GAP), Vector2(_area.size.x, maxf(_area.size.y - _grid.size.y - GAP, 0.0)))
+	_put(spare_scroll, Vector2(8, SPARE_HEAD), Vector2(_tray.size.x - 16, maxf(_tray.size.y - SPARE_HEAD - 8.0, 0.0)))
 	_fit_note()
+
+
+func _spare_width() -> float:
+	return (_area.size.x - 16.0 - BAR_ROOM) / COLUMNS
 
 
 ## اول اندازه، بعد جا: چیزی که راست‌به‌چپ است با بزرگ شدن به چپ رشد می‌کند و جایش می‌پرد.
@@ -262,37 +271,25 @@ func spare_ids() -> Array[String]:
 
 
 func _show_spares() -> void:
-	var bar: HScrollBar = spare_scroll.get_h_scroll_bar()
-	var at_start: bool = bar.value >= bar.max_value - bar.page - 4.0
 	var ids: Array[String] = spare_ids()
 	for id: String in spares:
 		(spares[id] as DeckCell).visible = ids.has(id)
 	for i: int in ids.size():
 		if not spares.has(ids[i]):
 			var cell: DeckCell = DeckCell.new()
-			_spare_row.add_child(cell)
-			cell.fit(_scale, _area.size.x / COLUMNS - 10.0, BADGE_ROOM)
+			_spare_grid.add_child(cell)
+			cell.touch.drags = false # کشیدن رو به بالا و پایین این‌جا فهرست را می‌لغزاند
+			cell.fit(_spare_scale, _spare_width(), BADGE_ROOM)
 			_listen(cell)
 			cell.use.pressed.connect(use_chosen)
 			spares[ids[i]] = cell
 		var spare: DeckCell = spares[ids[i]]
 		spare.show_card(ids[i], _db, _col)
 		if spare.get_index() != i:
-			_spare_row.move_child(spare, i)
+			_spare_grid.move_child(spare, i)
 	spare_scroll.visible = not ids.is_empty()
 	spare_note.text = tr("COLLECTION_NO_SPARE") if ids.is_empty() else tr("COLLECTION_SPARE_FMT") % Fa.digits(ids.size())
 	_fit_note()
-	if at_start:
-		_scroll_to_start()
-
-
-## فهرست راست‌به‌چپ است؛ آغازش لبه‌ی راست است.
-func _scroll_to_start() -> void:
-	for i: int in 2:
-		if is_inside_tree():
-			await get_tree().process_frame
-	if is_layout_rtl():
-		spare_scroll.scroll_horizontal = int(spare_scroll.get_h_scroll_bar().max_value)
 
 
 func clear_choice() -> void:
@@ -304,7 +301,7 @@ func clear_choice() -> void:
 	if missing > 0:
 		hint.text = tr("COLLECTION_DECK_HINT_FMT") % Fa.digits(missing)
 	else:
-		hint.text = tr("COLLECTION_DECK_HINT_EDIT") if editing else tr("COLLECTION_DECK_HINT_FULL")
+		hint.text = tr("COLLECTION_DECK_HINT_EDIT") if editing and spare_scroll.visible else tr("COLLECTION_DECK_HINT_FULL")
 
 
 func has_choice() -> bool:
@@ -365,6 +362,8 @@ func choose_spare(id: String) -> void:
 	using = false
 	_mark()
 	hint.text = tr("COLLECTION_USE_HINT")
+	if spares.has(id):
+		spare_scroll.ensure_control_visible(spares[id]) # دکمه‌ی «استفاده» پایین کارت زیر لبه نماند
 	Sfx.play("select")
 
 

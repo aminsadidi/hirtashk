@@ -27,6 +27,8 @@ static func apply(ctx: EffectContext, ab: Dictionary) -> bool:
 			ctx.state.locations[ctx.location].extra_slots[ctx.owner] += amount
 			ctx.events.append(GameEvent.make("slot_added", {"player": ctx.owner, "location": ctx.location, "amount": amount}))
 		"next_card_discount":
+			if ctx.source != null and ctx.followed.has(ctx.source.uid):
+				return true # کارت بعدی همین نوبت آمده و ارزان حساب شده
 			ctx.state.players[ctx.owner].discount += int(ab.get("amount", 1))
 			ctx.events.append(GameEvent.make("discount_added", {"player": ctx.owner, "amount": int(ab.get("amount", 1))}))
 		"delayed_power":

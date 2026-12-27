@@ -12,6 +12,7 @@ const LEAN_PER_SPEED: float = 0.0009
 const LIFT_SCALE: float = 1.12
 const COUNT_SECONDS: float = 0.35
 const UNAFFORDABLE: Color = Color(0.7, 0.7, 0.78)
+const COST_CHEAPER: Color = Color(0.55, 1.0, 0.6)
 const COST_SHORT: Color = Color(1.0, 0.45, 0.4)
 
 @onready var _name_label: Label = %NameLabel
@@ -81,13 +82,24 @@ func hide_name() -> void:
 	_name_label.text = ""
 
 
+## هزینه‌ی همین لحظه (با تخفیف کارت‌های قبلی).
+func show_cost(cost: int) -> void:
+	card_info["cost"] = cost
+	_cost_label.text = Fa.digits(cost)
+
+
 ## کارتی که با فرّ مانده بازی نمی‌شود کدر می‌شود و هزینه‌اش سرخ (مثل دکمه‌ی خاموش).
 func set_affordable(on: bool) -> void:
 	_front.modulate = Color.WHITE if on else UNAFFORDABLE
 	var mat: ShaderMaterial = _face_art.material as ShaderMaterial
 	if mat != null:
 		mat.set_shader_parameter("dim", 0.0 if on else 1.0)
-	_cost_label.add_theme_color_override("font_color", Color.WHITE if on else COST_SHORT)
+	_cost_label.add_theme_color_override("font_color", (COST_CHEAPER if _is_cheaper() else Color.WHITE) if on else COST_SHORT)
+
+
+func _is_cheaper() -> bool:
+	var def: CardDef = card_info.get("def") as CardDef
+	return def != null and int(card_info.get("cost", 0)) < def.cost
 
 
 ## نام کوتاه یک خط درشت؛ نام بلند دو خط می‌شود، نه ریز.
