@@ -2,6 +2,7 @@
 # Writes release values into the CI checkout only (never committed): Myket public key and server URL into
 # project.godot, version code/name into export_presets.cfg and application/config/version.
 # POSIX sh + awk only (the godot-ci image has no python).
+# RELEASE_VERSION (like 1.0.0, optional) wins over both: the "version" box of a run by hand.
 # Env: MYKET_PUBLIC_KEY, SERVER_URL, GITHUB_RUN_NUMBER (required), GITHUB_REF_NAME (tag like v0.2.0, optional;
 # without it the last number of version/name becomes the run number: 1.0.0 -> 1.0.17, so error reports tell builds apart).
 set -eu
@@ -28,6 +29,9 @@ case "${GITHUB_REF_NAME:-}" in
 		echo "$name" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || name=""
 		;;
 esac
+if [ -n "${RELEASE_VERSION:-}" ]; then
+	name="$RELEASE_VERSION" # a wrong form is refused below
+fi
 if [ -z "$name" ]; then
 	name="$(sed -n 's/^version\/name="\([0-9]*\.[0-9]*\)\..*/\1/p' export_presets.cfg).$GITHUB_RUN_NUMBER"
 fi
