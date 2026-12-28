@@ -27,6 +27,8 @@ var _new_card: BoardCard
 var _edge: Control
 var _bg_mat: ShaderMaterial
 var _labels: Array[Control] = []
+var _id: String = ""
+var _tier: int = 1
 
 
 ## صحنه را روی host (تمام‌صفحه) می‌گذارد و پخش می‌کند.
@@ -43,6 +45,8 @@ static func open(host: Control, def: CardDef, old_level: int, new_level: int) ->
 func _build(def: CardDef, old_level: int, new_level: int) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var tier: int = CardLook.art_tier(new_level)
+	_id = def.id
+	_tier = tier
 	var bg: ColorRect = ColorRect.new()
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bg_mat = ShaderMaterial.new()
@@ -69,15 +73,15 @@ func _build(def: CardDef, old_level: int, new_level: int) -> void:
 	_clip.size = Vector2(CARD_SIZE.x, 0)
 	_stage.add_child(_clip)
 	_new_card = _card(def, new_level)
-	_new_card.position = Vector2(0, -CARD_SIZE.y)
 	_clip.add_child(_new_card)
+	_new_card.position = Vector2(0, -CARD_SIZE.y) # پس از پیوستن؛ پیش از آن گودو در فارسی x را آینه می‌کرد و چهره‌ی تازه بیرون کادر می‌افتاد
 	# لبه‌ی نور: هاله‌ی پهن کم‌رنگ و خط باریک داغ
 	_edge = Control.new()
 	_edge.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_edge.position = Vector2(-6.0, CARD_SIZE.y)
 	_edge.modulate.a = 0.0
 	_stage.add_child(_edge)
+	_edge.position = Vector2(-6.0, CARD_SIZE.y)
 	for band: Vector2 in [Vector2(9.0, 0.3), Vector2(4.0, 0.6), Vector2(1.2, 1.0)]:
 		var line: ColorRect = ColorRect.new()
 		line.layout_direction = Control.LAYOUT_DIRECTION_LTR
@@ -150,6 +154,8 @@ func _play() -> void:
 	t.tween_property(_stage, "scale", big, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property(_labels[1], "modulate:a", 1.0, 0.3)
 	t.parallel().tween_method(_set_bg.bind("power"), 1.0, 0.7, 0.6)
+	t.tween_callback(_enter_the_field)
+	t.tween_interval(TierEntrance.TURN_SECONDS * 2.0 + TierEntrance.leap_seconds(_id, _tier))
 	t.tween_property(_labels[2], "modulate:a", 1.0, 0.4)
 	t.tween_callback(func() -> void: finished = true)
 
@@ -181,6 +187,14 @@ func _impact() -> void:
 	Juice.burst(self, proxy)
 	proxy.queue_free()
 	Haptics.buzz(50)
+
+
+## همان ورودی که از این به بعد در نبرد می‌بیند.
+func _enter_the_field() -> void:
+	for c: Node in _stage.get_children(): # چهره‌ی قدیم دیگر پشتش پیدا نشود
+		if c is BoardCard:
+			(c as BoardCard).hide()
+	TierEntrance.show_off(self, _new_card, _tier)
 
 
 func _gui_input(event: InputEvent) -> void:

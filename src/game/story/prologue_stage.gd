@@ -1,13 +1,13 @@
 class_name PrologueStage
 extends Control
-## یازده نمای مقدمه‌ی داستان، از زبان سیمرغ. هر نما فقط تابعی از زمان خودش است (show_at)، پس می‌شود به هر لحظه پرید و موسیقی را هم‌زمان نگه داشت.
+## دوازده نمای مقدمه‌ی داستان، از زبان سیمرغ. هر نما فقط تابعی از زمان خودش است (show_at)، پس می‌شود به هر لحظه پرید و موسیقی را هم‌زمان نگه داشت.
 
-enum Shot { WAKE, SIMORGH, HEROES, CAVE, THIEF, GRIEF, FORGOTTEN, TAKEN, FEATHER, BORN, TITLE }
+enum Shot { SORROW, THIEF, GREY, HEROES, FORGOTTEN, FEATHER, SIMORGH, ENTRUST, CAVE, TAKEN, BORN, TITLE }
 
 ## آغاز هر نما روی خط زمان داستان (ثانیه)؛ جای موسیقی هر خط در prologue.gd است.
-const STARTS: Array[float] = [0.0, 10.0, 16.0, 22.0, 32.0, 52.0, 72.0, 80.0, 88.0, 100.0, 112.0]
-const ENDS: float = 122.0
-const CUTS: Array[String] = ["rostam", "arash", "kourosh"]
+const STARTS: Array[float] = [0.0, 10.0, 30.0, 40.0, 46.0, 54.0, 64.0, 70.0, 82.0, 92.0, 100.0, 116.0]
+const ENDS: float = 126.0
+const CUTS: Array[String] = ["arash", "kourosh", "sohrab"]
 const CUT_SECONDS: float = 2.0
 const PAGES: Array[String] = ["rostam", "arash", "kourosh", "amir_kabir", "sohrab", "mirza_kuchak_khan", "tahmineh", "bibi_maryam"]
 ## جای ورق‌ها در هوا بالای کتاب: مرکز و پهنا به کسر صفحه، و عمق.
@@ -15,8 +15,8 @@ const PAGE_SPOTS: Array[Vector4] = [Vector4(0.5, 0.2, 0.3, 0.9), Vector4(0.2, 0.
 ## نقش پایانی: همه‌ی پهلوانان گرد هم (نام، مرکز، پهنا، عمق) از دور به نزدیک.
 const GROUP: Array[Array] = [["tahmineh", Vector2(0.17, 0.42), 0.62, 0.3], ["mirza_kuchak_khan", Vector2(0.86, 0.43), 0.6, 0.3], ["amir_kabir", Vector2(0.13, 0.53), 0.66, 0.5], ["kourosh", Vector2(0.88, 0.54), 0.68, 0.5], ["arash", Vector2(0.27, 0.6), 0.72, 0.7], ["sohrab", Vector2(0.76, 0.61), 0.7, 0.7], ["rostam", Vector2(0.52, 0.47), 0.9, 0.6], ["hirtashk", Vector2(0.5, 0.63), 0.84, 0.95]]
 ## چند لایه‌ی اول هر نما پشت پرتوهای نورند.
-const BACK_LAYERS: Array[int] = [1, 1, 3, 1, 2, 1, 1, 1, 1, 2, 2]
-## کسانی که غمشان را به دزد می‌دهند: یادشان مثل سایه‌ای طلایی از شهر برمی‌خیزد و به دست او می‌رسد.
+const BACK_LAYERS: Array[int] = [1, 2, 2, 3, 1, 1, 1, 1, 1, 1, 2, 2]
+## کسانی که خاطره‌هایشان را به دیوِ فراموشی می‌دهند: یادشان مثل سایه‌ای طلایی از شهر برمی‌خیزد و به دست او می‌رسد.
 const MOURNERS: Array[String] = ["tahmineh", "chapar", "bibi_maryam", "javidan", "ayyar", "persepolis_architect"]
 ## سهم کمی از نور که از روی پیکره‌ها هم رد می‌شود.
 const FRONT_LIGHT: float = 0.16
@@ -63,12 +63,13 @@ func show_at(story: float, ambient: float = -1.0) -> void:
 	_rays_mat.set_shader_parameter("clock", time)
 	_air_mat.set_shader_parameter("flash", Color(0, 0, 0, 0))
 	match shot:
-		Shot.WAKE: _wake(t, time)
+		Shot.SORROW: _sorrow(t, time)
+		Shot.GREY: _grey(t, time)
 		Shot.SIMORGH: _simorgh(t, time)
 		Shot.HEROES: _heroes(t, time)
 		Shot.CAVE: _cave(t, time)
 		Shot.THIEF: _thief(t, time)
-		Shot.GRIEF: _grief(t, time)
+		Shot.ENTRUST: _entrust(t, time)
 		Shot.FORGOTTEN: _forgotten(t, time)
 		Shot.TAKEN: _taken(t, time)
 		Shot.FEATHER: _feather(t, time)
@@ -92,12 +93,13 @@ func _build(next: int) -> void:
 	add_child(ground)
 	ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	match shot:
-		Shot.WAKE:
-			_add("bg", _card("simorgh", "_bg.jpg"), 0.25)
-			_add("child", _prologue("hirtashk_fg.webp"), 0.9, Vector2(0.52, 0.5), 1.3).fx("sway", 0.012)
-			(_layers["child"] as CinemaLayer).fx("fade_bottom", 1.0)
-			_add("feather", _prologue("feather.webp"), 1.0, Vector2(0.5, 0.4), 0.5)
-			_particles(Color(1.0, 0.58, 0.18), 70, Vector2(0.1, -1), 190.0, Vector2(0.5, 0.66))
+		Shot.SORROW:
+			_add("bg", load(ART + "tales/worm_village_house.webp") as Texture2D, 0.3)
+			_particles(Color(0.55, 0.6, 0.85), 46, Vector2(-1, 0.25), 90.0, Vector2(0.5, 0.45))
+		Shot.GREY:
+			for id: String in ["yalda", "nowruz"]:
+				_add(id, load(ART + "festival/" + id + ".jpg") as Texture2D, 0.3)
+			_particles(Color(0.72, 0.76, 0.88), 60, Vector2(1, -0.35), 200.0, Vector2(0.5, 0.5))
 		Shot.SIMORGH:
 			_add("bg", _card("simorgh", "_bg.jpg"), 0.25)
 			_add("fg", _card("simorgh", "_fg.webp"), 0.9, Vector2(0.5, 0.45), 1.24).fx("sway", 0.012)
@@ -127,14 +129,14 @@ func _build(next: int) -> void:
 				_memory(_add("soul%d" % i, _card(MOURNERS[i], "_fg.webp"), 1.0, Vector2(0.5, 0.9), 0.5))
 			_add("near", _location("white_div_cave", "_near.webp"), 1.0, Vector2(0.5, 0.66), 2.4).fx("grade", Color(0.2, 0.16, 0.36))
 			_particles(Color(0.62, 0.42, 1.0), 40, Vector2(-1, -0.4), 220.0, Vector2(0.5, 0.6))
-		Shot.GRIEF:
-			_add("bg", _card("rostam", "_bg.jpg"), 0.2)
-			_add("thief", _prologue("farr_thief_fg.webp"), 0.55, Vector2(0.78, 0.3), 1.0).fx("sway", 0.008)
-			_add("rostam", _card("rostam", "_fg.webp"), 0.8, Vector2(0.36, 0.52), 1.2).fx("sway", 0.003)
-			for key: String in ["thief", "rostam"]:
+		Shot.ENTRUST:
+			_add("bg", _card("simorgh", "_bg.jpg"), 0.2)
+			_ghost(_add("wings", _card("simorgh", "_fg.webp"), 0.35, Vector2(0.5, 0.24), 1.3))
+			_add("rostam", _card("rostam", "_fg.webp"), 0.7, Vector2(0.36, 0.48), 1.25).fx("sway", 0.003)
+			_add("child", _prologue("hirtashk_fg.webp"), 0.95, Vector2(0.74, 0.6), 0.72).fx("sway", 0.008)
+			for key: String in ["rostam", "child"]:
 				(_layers[key] as CinemaLayer).fx("fade_bottom", 1.0)
-			_add("memory", load(ART + "story/c3_khan_7.jpg") as Texture2D, 0.6).fx("halo", 1.0)
-			_particles(Color(0.7, 0.62, 1.0), 40, Vector2(-1, -0.4), 90.0, Vector2(0.5, 0.5))
+			_particles(GOLD, 40, Vector2(0, -1), 90.0, Vector2(0.6, 0.6))
 		Shot.FORGOTTEN:
 			_add("bg", _card("rostam", "_bg.jpg"), 0.25)
 			_add("fg", _card("rostam", "_fg.webp"), 0.9, Vector2(0.5, 0.52), 1.4).fx("ember", Color(0.42, 0.48, 0.68))
@@ -147,11 +149,9 @@ func _build(next: int) -> void:
 			_add("book", _prologue("book.webp"), 0.8, Vector2(0.5, 0.63), 0.98)
 			_particles(GOLD, 40, Vector2(0, -1), 60.0, Vector2(0.5, 0.6))
 		Shot.FEATHER:
-			_add("bg", _card("simorgh", "_bg.jpg"), 0.25)
-			_add("fg", _card("simorgh", "_fg.webp"), 0.7, Vector2(0.5, 0.42), 1.24).fx("sway", 0.012)
+			_add("bg", _card("rostam", "_bg.jpg"), 0.25)
+			_add("fg", _card("rostam", "_fg.webp"), 0.7, Vector2(0.5, 0.46), 1.4).fx("sway", 0.004)
 			(_layers["fg"] as CinemaLayer).fx("fade_bottom", 1.0)
-			for i: int in MOURNERS.size():
-				_memory(_add("soul%d" % i, _card((["rostam", "arash", "kourosh", "tahmineh", "sohrab", "amir_kabir"] as Array[String])[i], "_fg.webp"), 1.0, Vector2(0.5, 0.5), 0.42))
 			_add("feather", _prologue("feather.webp"), 1.0, Vector2(0.5, 0.5), 0.5)
 			_particles(Color(1.0, 0.58, 0.18), 90, Vector2(0.1, -1), 330.0, Vector2(0.5, 0.62))
 		Shot.BORN:
@@ -264,7 +264,7 @@ func _particles(color: Color, amount: int, direction: Vector2, speed: float, fro
 ## همه‌ی نقاشی‌های مقدمه؛ پیش از آمدن هر نما در پس‌زمینه بار می‌شوند تا لمس مکث نیندازد.
 static func art_paths() -> Array[String]:
 	var out: Array[String] = []
-	for id: String in ["simorgh", "rostam", "arash", "kourosh"]:
+	for id: String in ["simorgh", "rostam", "arash", "kourosh", "sohrab"]:
 		out.append_array([ART + "cards/" + id + "_bg.jpg", ART + "cards/" + id + "_fg.webp"])
 	for g: Array in GROUP:
 		if g[0] != "hirtashk" and not out.has(ART + "cards/" + g[0] + "_fg.webp"):
@@ -272,7 +272,7 @@ static func art_paths() -> Array[String]:
 	for id: String in MOURNERS:
 		if not out.has(ART + "cards/" + id + "_fg.webp"):
 			out.append(ART + "cards/" + id + "_fg.webp")
-	out.append_array([ART + "cards/sattar_khan_bg.jpg", ART + "story/c3_khan_7.jpg"])
+	out.append_array([ART + "cards/sattar_khan_bg.jpg", ART + "tales/worm_village_house.webp", ART + "festival/nowruz.jpg", ART + "festival/yalda.jpg"])
 	for id: String in ["white_div_cave", "damavand"]:
 		out.append_array([ART + "locations/" + id + ".jpg", ART + "locations/" + id + "_near.webp"])
 	for file: String in ["book.webp", "feather.webp", "farr_thief_bg.jpg", "farr_thief_fg.webp", "white_div_fg.webp", "zahhak_fg.webp", "hirtashk_fg.webp"]:
@@ -300,30 +300,36 @@ static func _page(id: String) -> Texture2D:
 
 # ───────────────────────── نماها ─────────────────────────
 
-## سیاهی، اخگر، و پری که تهِ سوختنش است؛ از گرمای آن هیرتاشک چشم باز می‌کند. دوربین از چهره‌اش عقب می‌رود.
-func _wake(t: float, time: float) -> void:
-	var warm: float = _soft((t - 0.6) / 2.6)
-	var wide: float = _soft((t - 5.0) / 3.0)
-	(_layers["bg"] as CinemaLayer).fx("grade", Color(0.03, 0.02, 0.06).lerp(Color(0.5, 0.36, 0.42), warm * 0.5 + wide * 0.5))
-	var child: CinemaLayer = _layers["child"]
-	child.at = Vector2(0.52, lerpf(0.68, 0.5, wide) + sin(time * 1.1) * 0.003)
-	child.zoom = lerpf(1.75, 1.0, wide)
-	child.fx("grade", Color(0.02, 0.015, 0.04).lerp(Color(1.05, 0.72, 0.5), warm).lerp(Color(1.06, 0.98, 0.92), wide))
-	child.fx("lift", Color(0.16, 0.06, 0.0) * warm * (0.8 + 0.2 * sin(time * 4.0)) * (1.0 - wide))
-	var feather: CinemaLayer = _layers["feather"]
-	var gone: float = _soft(t / 4.4)
-	feather.at = Vector2(0.5 + sin(t * 1.3) * 0.05, lerpf(0.2, 0.4, gone))
-	feather.rotation = sin(t * 1.1) * 0.25
-	feather.modulate.a = clampf(t / 0.6, 0.0, 1.0)
-	feather.fx("lift", Color(0.5, 0.2, 0.03) * (0.8 + 0.2 * sin(time * 6.0)))
-	feather.fx("burn", lerpf(0.35, 1.0, gone))
-	feather.visible = gone < 0.99
-	_camera(Vector2.ZERO, 1.0 + (1.0 - _soft(t / 8.0)) * 0.06, time)
-	_air_set(Vector2(0.5, 0.66), Color(1.0, 0.55, 0.2), 0.25 + 0.55 * warm, Color(1.0, 0.45, 0.2), 0.2 + 0.2 * warm, 0.85)
-	_flash(INK, 1.0 - t / 1.2)
+## شبِ یک خانه‌ی غم‌زده: دوربین آرام به پنجره‌ی روشنش نزدیک می‌شود.
+func _sorrow(t: float, time: float) -> void:
+	var seen: float = _soft(t / 2.4)
+	var near: float = _soft((t - 4.6) / 4.4)
+	var bg: CinemaLayer = _layers["bg"]
+	bg.fx("grade", Color(0.03, 0.03, 0.08).lerp(Color(0.5, 0.48, 0.78), seen).lerp(Color(0.36, 0.36, 0.66), near))
+	bg.fx("grey", 0.25 + 0.2 * near)
+	bg.zoom = lerpf(1.0, 1.3, near)
+	bg.at = Vector2(0.5, lerpf(0.5, 0.44, near))
+	_camera(Vector2.ZERO, 1.0 + minf(t, 10.0) * 0.008, time)
+	_air_set(Vector2(0.5, 0.5), Color(1.0, 0.7, 0.4), 0.25 + 0.15 * near, Color(0.36, 0.4, 0.75), 0.6, 0.9)
+	_flash(INK, 1.0 - t / 1.4)
 
 
-## گوینده پیدا می‌شود: سیمرغ، زنده و سالم، بال می‌گشاید.
+## صبحِ بی‌خاطره: سفره‌ی هفت‌سین رنگش می‌رود، بعد شبِ یلدا هم.
+func _grey(t: float, time: float) -> void:
+	var swap: float = _soft((t - 5.0) / 1.0)
+	for id: String in ["nowruz", "yalda"]:
+		var local: float = t if id == "nowruz" else t - 5.0
+		var gone: float = _soft((local - 1.0) / 2.8)
+		var l: CinemaLayer = _layers[id]
+		l.fx("grey", gone)
+		l.fx("grade", Color.WHITE.lerp(Color(0.5, 0.53, 0.68), gone))
+	(_layers["nowruz"] as CinemaLayer).modulate.a = 1.0 - swap
+	_camera(Vector2(lerpf(-0.03, 0.03, t / 10.0), 0.0), 1.0 + minf(t, 10.0) * 0.012, time)
+	_air_set(Vector2(0.6, 0.2), Color(0.8, 0.82, 1.0), 0.3, Color(0.5, 0.55, 0.72), 0.45, 0.75)
+	_flash(Color(1.0, 0.97, 0.9), 1.0 - t / 0.8)
+
+
+## سیمرغ از آتش پر می‌رسد و بال می‌گشاید.
 func _simorgh(t: float, time: float) -> void:
 	var open: float = _out(t / 1.6)
 	var fg: CinemaLayer = _layers["fg"]
@@ -367,6 +373,10 @@ func _heroes(t: float, time: float) -> void:
 		(_layers["fg%d" % i] as CanvasItem).visible = i == cut
 	var fg: CinemaLayer = _layers["fg%d" % cut]
 	fg.at = Vector2(0.5 + side * slam * 0.5, 0.47)
+	var lost: float = _soft((u - 0.9) / 0.95) # نامش که گفته نشود، رنگش می‌رود
+	for part: String in ["fg%d" % cut, "bg%d" % cut]:
+		(_layers[part] as CinemaLayer).fx("grey", lost)
+		(_layers[part] as CinemaLayer).fx("grade", Color.WHITE.lerp(Color(0.6, 0.63, 0.8), lost))
 	_camera(Vector2(side * lerpf(-0.035, 0.035, u / CUT_SECONDS), 0.0) + _shake(u, 0.4, 0.012), 1.0 + slam * 0.35 + u * 0.035, time)
 	_show_name((PlayerData.content().cards[CUTS[cut]] as CardDef).name_fa, u, side)
 	_air_set(Vector2(0.5 - side * 0.35, 0.16), Color(1.0, 0.8, 0.5), 0.6, Color(1.0, 0.72, 0.45), 0.25, 0.6)
@@ -421,31 +431,23 @@ func _thief(t: float, time: float) -> void:
 		_flash(INK, 1.0 - t / 0.5)
 
 
-## دزد با رستم نمی‌جنگد. زیر گوشش می‌ایستد، سنگین‌ترین یادش را پیدا می‌کند (سهراب)، و رستم خودش آن را می‌دهد.
-## ۰ رسیدن دزد، ۴ یادِ سهراب همه‌ی صحنه را می‌گیرد، ۹ میان آن دو کوچک می‌شود، ۱۳ به دست دزد می‌رود.
-func _grief(t: float, time: float) -> void:
-	var near: float = _soft(t / 3.0)
-	var seen: float = _soft((t - 4.0) / 1.4)
-	var offer: float = _soft((t - 9.0) / 1.6)
-	var given: float = _soft((t - 13.4) / 2.4)
-	(_layers["bg"] as CinemaLayer).fx("grade", Color(0.46, 0.42, 0.72))
+## رستم کودک را به سیمرغ می‌سپارد. ۰ رستم تنهاست، ۱ کودک در نور پیدا می‌شود، ۶ رستم کم‌رنگ می‌شود و کودک روشن می‌ماند.
+func _entrust(t: float, time: float) -> void:
+	var here: float = _soft((t - 1.0) / 1.8)
+	var fade: float = _soft((t - 6.0) / 4.0)
+	(_layers["bg"] as CinemaLayer).fx("grade", Color(0.62, 0.58, 0.85).lerp(Color(0.45, 0.45, 0.7), fade))
+	(_layers["wings"] as CinemaLayer).modulate.a = 0.4 + 0.1 * sin(time * 1.1)
 	var rostam: CinemaLayer = _layers["rostam"]
-	rostam.at = Vector2(0.36, 0.52 + given * 0.02 + sin(time * 0.9) * 0.002)
-	rostam.fx("grade", Color(0.82, 0.8, 0.98).lerp(Color(0.62, 0.62, 0.85), given))
-	rostam.fx("grey", 0.3 * near + 0.35 * given)
-	var thief: CinemaLayer = _layers["thief"]
-	thief.at = Vector2(lerpf(1.1, 0.78, near), 0.29 + sin(time * 1.3) * 0.004)
-	thief.modulate.a = near
-	thief.fx("grade", Color(0.1, 0.08, 0.2).lerp(Color(0.8, 0.72, 1.0), near * 0.6 + offer * 0.4))
-	var memory: CinemaLayer = _layers["memory"]
-	memory.modulate.a = seen * (1.0 - _soft((given - 0.55) / 0.45))
-	memory.visible = memory.modulate.a > 0.01
-	memory.zoom = lerpf(lerpf(1.08, 0.98, seen), 0.42, offer) * lerpf(1.0, 0.3, given)
-	memory.at = Vector2(0.5, 0.45).lerp(Vector2(0.62, 0.58), offer).lerp(Vector2(0.72, 0.36), given) + Vector2(0, sin(time * 1.1) * 0.004)
-	memory.fx("lift", Color(0.35, 0.22, 0.08) * (offer * 0.35 + given))
-	_camera(Vector2.ZERO, 1.0 + minf(t, 16.0) * 0.006, time)
-	_air_set(Vector2(0.44, 0.4), Color(0.72, 0.56, 1.0).lerp(Color(1.0, 0.7, 0.4), offer * (1.0 - given)), 0.3 + offer * 0.3, Color(0.4, 0.34, 0.75), 0.5, 0.8)
-	_flash(INK, 1.0 - t / 0.7)
+	rostam.at.y = 0.48 + sin(time * 0.9) * 0.002
+	rostam.fx("grey", 0.35 + 0.6 * fade)
+	rostam.fx("grade", Color(0.95, 0.92, 1.0).lerp(Color(0.6, 0.62, 0.82), fade))
+	var child: CinemaLayer = _layers["child"]
+	child.modulate.a = here
+	child.at.y = lerpf(0.64, 0.6, here) + sin(time * 1.1) * 0.003
+	child.fx("lift", Color(0.5, 0.34, 0.12) * (1.0 - here) + Color(0.08, 0.05, 0.01) * fade)
+	_camera(Vector2(lerpf(0.0, 0.03, fade), 0.0), 1.0 + minf(t, 12.0) * 0.007, time)
+	_air_set(Vector2(0.72, 0.5), GOLD, 0.35 + 0.4 * here, Color(0.5, 0.5, 0.85), 0.35, 0.8)
+	_flash(INK, 1.0 - t / 0.6)
 
 
 func _forgotten(t: float, time: float) -> void:
@@ -467,8 +469,7 @@ static func _smoulder(amount: float, time: float) -> float:
 	return clampf(amount + sin(time * 1.4) * 0.018 * minf(amount * 6.0, 1.0), 0.0, 1.0)
 
 
-## سیمرغ می‌رسد؛ آتش از ۳ درمی‌گیرد.
-## دزد بالای دفتر می‌رسد؛ نور دفتر اول چهره‌اش را روشن می‌کند و بعد با او می‌رود و غار خاموش می‌شود.
+## دیوِ فراموشی بالای دفتر می‌رسد؛ نور دفتر اول چهره‌اش را روشن می‌کند و بعد با او می‌رود و غار خاموش می‌شود.
 func _taken(t: float, time: float) -> void:
 	var lift: float = _soft((t - 1.4) / 1.6)
 	var away: float = _soft((t - 3.2) / 2.0)
@@ -490,35 +491,26 @@ func _taken(t: float, time: float) -> void:
 	_flash(INK, 1.0 - t / 0.6)
 
 
-## سیمرغ یک پر از بالش می‌کَند (۰)، یادِ پهلوانان در آن جمع می‌شود (۲) و فقط همان پر می‌سوزد (۵٫۵). خودش سالم تماشا می‌کند.
+## رستم آخرین پرِ سیمرغ را بالا می‌آورد (۰) و آتش می‌زند (۴).
 func _feather(t: float, time: float) -> void:
-	var pluck: float = _soft(t / 1.8)
-	var fire: float = t - 5.5
+	var raise: float = _soft(t / 2.0)
+	var fire: float = t - 4.0
 	var hot: float = _soft(fire / 1.0)
 	var fg: CinemaLayer = _layers["fg"]
-	fg.at = Vector2(0.5, 0.4 + sin(time * 1.8) * 0.006)
-	fg.fx("grade", Color.WHITE.lerp(Color(1.0, 0.72, 0.5), hot * 0.6))
-	(_layers["bg"] as CinemaLayer).fx("grade", Color(0.6, 0.64, 0.85).lerp(Color(0.8, 0.5, 0.4), hot))
-	for i: int in MOURNERS.size():
-		var l: CinemaLayer = _layers["soul%d" % i]
-		var k: float = clampf((t - 1.8 - i * 0.35) / 1.9, 0.0, 1.0)
-		var turn: float = TAU * i / MOURNERS.size() + k * 1.6
-		l.at = Vector2(0.5, 0.57) + Vector2(cos(turn) * 0.4, sin(turn) * 0.24) * (1.0 - k * k)
-		l.zoom = lerpf(1.0, 0.15, k * k)
-		l.modulate.a = minf(1.0, minf(k * 5.0, (1.0 - k) * 4.0))
-		l.visible = l.modulate.a > 0.01
+	fg.at.y = 0.46 + sin(time * 0.9) * 0.002
+	fg.fx("grey", 0.75 - 0.4 * hot)
+	fg.fx("grade", Color(0.66, 0.66, 0.85).lerp(Color(1.05, 0.78, 0.55), hot))
+	(_layers["bg"] as CinemaLayer).fx("grade", Color(0.45, 0.46, 0.68).lerp(Color(0.6, 0.38, 0.34), hot))
 	var feather: CinemaLayer = _layers["feather"]
-	feather.at = Vector2(lerpf(0.2, 0.5, pluck), lerpf(0.3, 0.59, pluck) + sin(time * 1.5) * 0.006)
-	feather.zoom = lerpf(0.35, 1.0, pluck)
-	feather.rotation = lerpf(-0.9, 0.0, pluck) + sin(time * 0.9) * 0.05
-	feather.modulate.a = clampf(t / 0.4, 0.0, 1.0)
-	var full: float = _soft((t - 2.6) / 2.4)
-	feather.fx("lift", Color(0.4, 0.26, 0.06) * full * (0.75 + 0.25 * sin(time * 3.0)) + Color(0.3, 0.1, 0.0) * hot)
+	feather.at = Vector2(0.5, lerpf(0.8, 0.56, raise) + sin(time * 1.5) * 0.006)
+	feather.rotation = sin(time * 0.9) * 0.05
+	feather.modulate.a = clampf(t / 0.6, 0.0, 1.0)
+	feather.fx("lift", Color(0.4, 0.26, 0.06) * raise * (0.6 + 0.25 * sin(time * 3.0)) + Color(0.3, 0.1, 0.0) * hot)
 	feather.fx("burn", _smoulder(_soft((fire - 0.3) / 3.4) * 0.62, time))
 	_camera(_shake(fire, 0.5, 0.008), 1.0 + minf(maxf(0.0, fire), 5.0) * 0.012, time)
 	if _dust != null:
 		_dust.modulate.a = hot
-	_air_set(Vector2(0.5, 0.54), GOLD.lerp(Color(1.0, 0.5, 0.16), hot), 0.35 + full * 0.35 + hot * 0.5, Color(1.0, 0.55, 0.25), 0.2 + 0.25 * hot, 0.75)
+	_air_set(Vector2(0.5, 0.54), GOLD.lerp(Color(1.0, 0.5, 0.16), hot), 0.3 + hot * 0.75, Color(1.0, 0.55, 0.25), 0.2 + 0.25 * hot, 0.8)
 	_flash(INK, 1.0 - t / 0.5)
 	if fire > 0.0 and fire < 0.4:
 		_flash(Color(1.0, 0.75, 0.4), 0.55 - fire / 0.4)

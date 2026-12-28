@@ -57,8 +57,14 @@ func test_new_month_pays_what_was_left_and_starts_over() -> void:
 	s = MonthPath.state(missions, p, DEY_1 + 30 * DAY)
 	assert_int(s["points"]).is_equal(0)
 	assert_array(s["claimed"]).is_empty()
-	assert_int(p.gems - gems).is_equal(2)
-	assert_int(p.collection.coins - coins).is_equal(30 + 30 + 20 + 20)
+	var bag: Dictionary = ChestRoll.POUCHES["pouch_s"] # کیسه‌ی پله‌ی پنجم همان‌جا باز می‌شود: سکه‌ی خودش یا به‌ندرت زمرد
+	var extra: int = p.collection.coins - coins - (30 + 30 + 20)
+	if extra == 0:
+		assert_int(p.gems - gems).is_equal(2 + int(bag["gems"]))
+	else:
+		assert_int(p.gems - gems).is_equal(2)
+		assert_int(extra).is_between(int(bag["min"]), int(bag["max"]))
+	gems = p.gems - 2
 	MonthPath.state(missions, p, DEY_1 + 30 * DAY)
 	assert_int(p.gems - gems).is_equal(2) # دوباره داده نمی‌شود
 
@@ -89,3 +95,20 @@ func test_state_survives_saving_and_drops_garbage() -> void:
 func test_days_left_counts_today() -> void:
 	assert_int(MonthPath.days_left(DEY_1)).is_equal(30)
 	assert_int(MonthPath.days_left(DEY_1 + 29 * DAY)).is_equal(1)
+
+
+## گزارش بازیکن: کیسه‌ی خوان دوم با چهار جای پر گرفته نمی‌شد.
+func test_a_pouch_is_paid_at_once_even_with_full_slots() -> void:
+	var p: Profile = _profile()
+	while p.chests.add("pack_s"):
+		pass
+	var s: Dictionary = MonthPath.state({}, p, DEY_1)
+	s["points"] = 9999
+	for step: int in MonthPath.REWARDS.size():
+		if not ChestRoll.POUCHES.has(MonthPath.REWARDS[step].get("chest", "")):
+			continue
+		var coins: int = p.collection.coins
+		var gems: int = p.gems
+		assert_str(MonthPath.claim(s, step, p)).is_equal("")
+		assert_bool(p.collection.coins > coins or p.gems > gems).is_true()
+		assert_str(MonthPath.status(s, step)).is_equal("claimed")

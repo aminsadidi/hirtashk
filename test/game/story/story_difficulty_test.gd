@@ -8,9 +8,9 @@ func before_test() -> void:
 	_d = StoryDifficulty.load_default()
 
 
-func test_config_loads_and_ladder_starts_at_level_one() -> void:
+func test_config_loads_and_a_new_player_starts_at_the_start_level() -> void:
 	assert_object(_d).is_not_null()
-	assert_int(_d.effective_skill(0)).is_equal(_d.elo_of(1))
+	assert_int(_d.effective_skill(0)).is_equal(_d.elo_of(_d.start_level))
 	assert_int(_d.elo_of(10)).is_greater(_d.elo_of(1))
 
 
@@ -39,7 +39,7 @@ func test_boss_is_slow_with_floor_and_cap() -> void:
 	assert_int(_d.boss_level(6, mid, 1)).is_equal(6)
 	assert_int(_d.boss_level(6, mid, 2)).is_equal(5)
 	assert_int(_d.boss_level(6, mid, 4)).is_equal(4)
-	assert_int(_d.boss_level(6, mid, 50)).is_equal(4)
+	assert_int(_d.boss_level(6, mid, 50)).is_equal(6 - _d.boss_max_drop) # هیچ‌کس پشت باس گیر نمی‌کند
 	assert_int(_d.boss_level(6, _d.skill_max, 0)).is_equal(7)
 	assert_int(_d.boss_level(10, _d.skill_max, 0)).is_equal(10)
 	assert_int(_d.boss_level(1, mid, 50)).is_equal(1)
@@ -75,7 +75,7 @@ func test_old_save_loads_with_defaults() -> void:
 	assert_int(s.story_skill).is_equal(0)
 	assert_int(s.story_streak).is_equal(0)
 	assert_dict(s.boss_losses).is_empty()
-	assert_int(_d.effective_skill(s.story_skill)).is_equal(_d.elo_of(1))
+	assert_int(_d.effective_skill(s.story_skill)).is_equal(_d.elo_of(_d.start_level))
 
 
 func test_save_round_trip_and_sanitising() -> void:
@@ -101,7 +101,7 @@ func test_make_bot_is_expert_with_chosen_level() -> void:
 	assert_int((bot as ExpertBot).profile.level).is_equal(story.level_for(6, 6, save))
 	save.story_skill = _d.skill_max
 	save.story_streak = _d.streak_cap
-	assert_int(story.level_for(6, 6, save)).is_equal(story.base_level(6) + 3)
+	assert_int(story.level_for(6, 6, save)).is_equal(mini(story.base_level(6) + 3, BotProfile.MAX_LEVEL))
 	save.story_skill = _d.skill_min
 	save.story_streak = -_d.streak_cap
 	assert_int(story.level_for(6, 6, save)).is_equal(story.base_level(6) - 3)
@@ -129,7 +129,7 @@ func test_personality_is_seeded_and_fixed_when_given() -> void:
 func test_apply_result_updates_hidden_state() -> void:
 	var save: SaveData = SaveData.new()
 	StoryRun.apply_result(save, 2, true, 3, false)
-	assert_int(save.story_skill).is_greater(_d.elo_of(1))
+	assert_int(save.story_skill).is_greater(_d.elo_of(_d.start_level))
 	assert_int(save.story_streak).is_equal(1)
 	StoryRun.apply_result(save, 7, false, 6, true)
 	StoryRun.apply_result(save, 7, false, 6, true)
@@ -157,3 +157,88 @@ func test_story_validation_of_new_fields() -> void:
 		var story: StoryData = StoryData.load_index(i)
 		assert_array(story.errors).is_empty()
 		assert_bool(story.is_boss(7)).is_true()
+
+
+func test_edge_shrinks_with_losses_so_nobody_gets_stuck() -> void:
+	assert_int(_d.edge_for(3, false, 0, 0)).is_equal(3)
+	assert_int(_d.edge_for(3, false, 4, 0)).is_equal(3)
+	assert_int(_d.edge_for(3, false, -2, 0)).is_equal(1)
+	assert_int(_d.edge_for(3, false, -4, 0)).is_equal(0)
+	assert_int(_d.edge_for(2, true, -4, 1)).is_equal(1)
+	assert_int(_d.edge_for(2, true, 0, 9)).is_equal(0)
+
+
+## فصل اول بی‌برتری و آسان است؛ هر فصل از قبلی سخت‌تر می‌شود.
+func test_every_chapter_is_harder_than_the_one_before() -> void:
+	var before: int = -1
+	for ch: int in StoryData.chapter_paths().size():
+		var story: StoryData = StoryData.load_index(ch)
+		assert_array(story.errors).is_empty()
+		var level: int = 0
+		var edge: int = 0
+		for n: int in range(1, StoryData.KHAN_COUNT + 1):
+			level += story.base_level(n)
+			edge += story.edge_for(n, ch * StoryData.KHAN_COUNT + n, SaveData.new())
+		if ch == 0:
+			assert_int(edge).is_equal(0)
+		assert_int(level + edge).is_greater(before)
+		before = level + edge
+
+
+func test_edge_is_validated() -> void:
+	assert_array(StoryData._check_difficulty("x", {"level": 4, "edge": 3}, null)).is_empty()
+	assert_array(StoryData._check_difficulty("x", {"level": 4, "edge": 6}, null)).has_size(1)
+	assert_array(StoryData._check_difficulty("x", {"level": 4, "edge": -1}, null)).has_size(1)
+	assert_array(StoryData._check_difficulty("x", {"level": 4, "edge": "2"}, null)).has_size(1)
+
+
+func test_a_khan_opens_the_next_only_after_its_last_stage() -> void:
+	var save: SaveData = SaveData.new()
+	StoryRun.apply_result(save, 1, true, 0, false, 3)
+	StoryRun.apply_result(save, 1, false, 0, false, 3) # باخت میدان برده‌شده را پس نمی‌گیرد
+	assert_int(save.story_stage).is_equal(1)
+	StoryRun.apply_result(save, 1, true, 0, false, 3)
+	assert_int(save.story_khan).is_equal(0)
+	assert_int(StoryRun.just_stage).is_equal(1)
+	assert_int(SaveData.from_dict(save.to_dict()).story_stage).is_equal(2)
+	StoryRun.apply_result(save, 1, true, 0, false, 3)
+	assert_int(save.story_khan).is_equal(1)
+	assert_int(save.story_stage).is_equal(0)
+	StoryRun.just_stage = 0
+	StoryRun.just_won = 0
+
+
+func test_golden_round_goes_in_order_and_pays_once() -> void:
+	var save: SaveData = SaveData.new()
+	assert_bool(StoryRun.is_gold(save, 1)).is_false()
+	save.story_khan = SaveData.MAX_KHAN
+	assert_int(StoryRun.apply_result(save, 2, true)).is_equal(0)
+	assert_int(StoryRun.apply_result(save, 1, true)).is_equal(StoryRun.GOLD_GEMS)
+	assert_int(StoryRun.apply_result(save, 1, true)).is_equal(0)
+	assert_int(save.story_gold).is_equal(1)
+	save.story_gold = 6
+	assert_int(StoryRun.apply_result(save, 7, true, 0, true)).is_equal(StoryRun.BOSS_GEMS)
+	assert_int(SaveData.from_dict(save.to_dict()).story_gold).is_equal(7)
+	save.story_gold = SaveData.MAX_KHAN
+	assert_bool(StoryRun.is_gold(save, SaveData.MAX_KHAN + 1)).is_false()
+
+
+## دسته‌ی هر میدان ۱۲ کارت متفاوت دارد، میدان‌های یک خوان تکرار هم نیستند و آخری خودِ حریف خوان است.
+func test_every_stage_has_a_valid_and_different_foe() -> void:
+	var total: int = 0
+	for ch: int in StoryData.chapter_paths().size():
+		var story: StoryData = StoryData.load_index(ch)
+		for n: int in range(1, StoryData.KHAN_COUNT + 1):
+			var seen: Array = []
+			total += story.stages(n)
+			for stage: int in story.stages(n):
+				var foe: Dictionary = story.foe(n, stage)
+				assert_int((foe["deck"] as Array).size()).is_equal(MatchConfig.DECK_SIZE)
+				assert_int(StoryData._unique(foe["deck"])).is_equal(MatchConfig.DECK_SIZE)
+				var key: Array = (foe["deck"] as Array).duplicate()
+				key.sort()
+				assert_bool(seen.has(key)).is_false()
+				seen.append(key)
+				assert_str(StoryRun.foe_title(story, n, stage)).is_not_empty()
+			assert_array(story.foe(n, story.stages(n) - 1)["deck"]).is_equal(story.khans[n - 1]["deck"])
+	assert_int(total).is_greater_equal(70)

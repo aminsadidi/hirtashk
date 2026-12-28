@@ -48,6 +48,8 @@ var _replay: Button
 @onready var _panel: PanelContainer = %Panel
 @onready var _intro_title: Label = %IntroTitle
 @onready var _intro_text: Label = %IntroText
+@onready var _stage_text: Label = %StageText
+@onready var _edge_text: Label = %EdgeText
 @onready var _win_text: Label = %WinText
 @onready var _fight: Button = %FightButton
 @onready var _close: Button = %CloseButton
@@ -58,7 +60,7 @@ func _ready() -> void:
 		save = SaveStore.load_from(StoryRun.save_path)
 	_age.text = tr("STORY_AGE_FMT") % tr(HirtashkAge.key(save.wins, save.story_khan))
 	if chapter < 0:
-		chapter = mini(StoryData.chapter_of(save.story_khan + 1), _chapter_count() - 1)
+		chapter = mini(StoryData.chapter_of(_front()), _chapter_count() - 1)
 	_trail = TrailLine.new()
 	_trail.source = _path
 	add_child(_trail)
@@ -80,8 +82,17 @@ func _ready() -> void:
 	UiMotion.play_intro(items)
 	var won: int = StoryRun.just_won
 	StoryRun.just_won = 0
+	var stage: int = StoryRun.just_stage
+	StoryRun.just_stage = 0
 	if won > 0 and won == save.story_khan:
 		_talk.call_deferred(won, StoryDialogue.AFTER)
+	elif stage > 0 and stage == save.story_khan + 1: # میدان بعدیِ همین خوان، بی‌لمس اضافه
+		_open_intro.call_deferred(StoryData.local_khan(stage))
+
+
+## خوانی که نوبت بازی‌اش است: خوان بعدیِ داستان، و پس از پایان داستان خوان بعدیِ دورِ زرین.
+func _front() -> int:
+	return (save.story_gold if save.story_khan >= SaveData.MAX_KHAN else save.story_khan) + 1
 
 
 ## «تماشای داستان»: مقدمه را دوباره پخش می‌کند؛ در فصل اول جای «فصل قبل» می‌نشیند تا ردیف قرینه بماند.
@@ -166,10 +177,10 @@ func _style(b: Button, n: int) -> void:
 		b.add_theme_font_size_override("font_size", 56)
 	b.disabled = not StoryData.is_unlocked(g, save)
 	var state: String = "locked"
-	if g <= save.story_khan:
+	if g <= save.story_khan and g != _front():
 		b.modulate = TEAL.lerp(Color.WHITE, 0.5)
 		state = "done"
-	elif g == save.story_khan + 1:
+	elif g == _front():
 		b.theme_type_variation = &"PrimaryButton"
 		UiMotion.nudge.call_deferred(b, true)
 		state = "current"
@@ -275,8 +286,34 @@ func _add_art(b: Button, n: int, state: String) -> void:
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	label.offset_left = 14.0
 	label.offset_right = -((BADGE_BOSS if n == BOSS else BADGE) + 22.0)
+	if state == "current":
+		_add_stage_line(frame, label, n)
 	for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(c, Color.TRANSPARENT)
+
+
+## زیر نام خوان جاری: «میدان ۲ از ۳» یا «دورِ زرین».
+func _add_stage_line(frame: Control, title: Label, n: int) -> void:
+	var text: String = _stage_line(n)
+	if text.is_empty():
+		return
+	var line: Label = title.duplicate()
+	line.name = "StageLine"
+	line.text = text
+	line.add_theme_font_size_override("font_size", 26)
+	line.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	frame.add_child(line)
+	line.offset_bottom = -8.0
+	title.offset_bottom = -30.0
+
+
+func _stage_line(n: int) -> String:
+	var g: int = _global(n)
+	if StoryRun.is_gold(save, g):
+		return tr("STORY_GOLD")
+	if g != save.story_khan + 1 or story.stages(n) < 2:
+		return ""
+	return tr("STORY_STAGE_FMT") % [Fa.digits(StoryRun.stage_of(save, g, story.stages(n)) + 1), Fa.digits(story.stages(n))]
 
 
 ## ستاره‌ی شماره در ابتدای دکمه (سمت راست)؛ متن از آن فاصله می‌گیرد.
@@ -303,6 +340,18 @@ func _open_intro(n: int) -> void:
 	_intro_text.text = str(k["intro_fa"])
 	_win_text.text = str(k["win_fa"]) if _global(n) <= save.story_khan else ""
 	_win_text.visible = _global(n) <= save.story_khan
+	var stage: int = StoryRun.stage_of(save, _global(n), story.stages(n))
+	var last: bool = stage == story.stages(n) - 1
+	var gold: bool = StoryRun.is_gold(save, _global(n))
+	_stage_text.text = _stage_line(n)
+	if gold:
+		_stage_text.text = tr("STORY_GOLD_FMT") % Fa.digits(StoryRun.BOSS_GEMS if story.is_boss(n) else StoryRun.GOLD_GEMS)
+	elif not _stage_text.text.is_empty():
+		_stage_text.text += "\n" + tr("STORY_FOE_FMT") % StoryRun.foe_title(story, n, stage)
+	_stage_text.visible = not _stage_text.text.is_empty()
+	var edge: int = story.edge_for(n, _global(n), save, last, gold)
+	_edge_text.visible = edge > 0
+	_edge_text.text = tr("STORY_EDGE_ONE") if edge == 1 else tr("STORY_EDGE_FMT") % Fa.digits(edge)
 	_show_intro_art(n)
 	_show_intro_badge(n)
 	_style_boss_intro(n == BOSS)
@@ -392,7 +441,7 @@ func _start_khan() -> void:
 	StoryRun.current_khan = g
 	var fight: Callable = func() -> void: ScreenTransition.go(get_tree(), BOARD_SCENE)
 	# گفت‌وگو فقط پیش از نخستین برد، و در هر اجرای بازی یک بار (تلاش دوباره مستقیم به نبرد می‌رود)
-	if g > save.story_khan and not _heard.has(g) and _talk(g, StoryDialogue.BEFORE, fight):
+	if g > save.story_khan and save.story_stage == 0 and not _heard.has(g) and _talk(g, StoryDialogue.BEFORE, fight):
 		_heard[g] = true
 	else:
 		fight.call()

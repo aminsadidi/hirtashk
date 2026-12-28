@@ -14,6 +14,9 @@ const MAX_BOSS_LOSSES: int = 1000
 
 ## Total khans cleared across all story chapters (0..21; chapter 2 = 8..14, chapter 3 = 15..21).
 var story_khan: int = 0
+## میدان‌های برده‌شده‌ی خوانِ بعدی (هر خوان چند میدان دارد) و خوان‌های برده‌شده‌ی «دورِ زرین» پس از پایان داستان.
+var story_stage: int = 0
+var story_gold: int = 0
 var wins: int = 0
 var losses: int = 0
 ## Profile.to_dict() (کلکسیون، صندوق‌ها، ...)؛ خالی یعنی هنوز ساخته نشده.
@@ -72,7 +75,7 @@ func _slots_dict() -> Array:
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "story_khan": story_khan, "wins": wins, "losses": losses,
+	return {"version": VERSION, "story_khan": story_khan, "story_stage": story_stage, "story_gold": story_gold, "wins": wins, "losses": losses,
 		"profile": profile.duplicate(true), "deck": deck.duplicate(),
 		"deck_slots": _slots_dict(), "deck_slot": deck_slot,
 		"tutorial_done": tutorial_done, "missions": missions.duplicate(true),
@@ -86,6 +89,8 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> SaveData:
 	var s: SaveData = SaveData.new()
 	s.story_khan = clampi(_int_or(d.get("story_khan"), 0), 0, MAX_KHAN)
+	s.story_stage = clampi(_int_or(d.get("story_stage"), 0), 0, StoryData.MAX_STAGES - 1)
+	s.story_gold = clampi(_int_or(d.get("story_gold"), 0), 0, MAX_KHAN)
 	s.wins = maxi(_int_or(d.get("wins"), 0), 0)
 	s.losses = maxi(_int_or(d.get("losses"), 0), 0)
 	if d.get("profile") is Dictionary:

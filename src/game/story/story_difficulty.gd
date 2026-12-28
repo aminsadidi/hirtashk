@@ -115,6 +115,11 @@ func level_for(base: int, is_boss: bool, skill: int, streak: int, boss_losses: i
 	return boss_level(base, skill, boss_losses) if is_boss else normal_level(base, skill, streak)
 
 
+## برتری فر حریف (چند نوبت آخر): هر باخت پیاپی یک نوبت از آن کم می‌کند تا کسی گیر نکند.
+func edge_for(base: int, is_boss: bool, streak: int, boss_losses: int) -> int:
+	return maxi(0, base - (boss_losses if is_boss else maxi(0, -streak)))
+
+
 ## مهارت تازه پس از نبرد با سطحی که واقعاً بازی شد (Elo با K بزرگ برای عادی، کوچک برای باس).
 func updated_skill(skill: int, played_level: int, won: bool, is_boss: bool) -> int:
 	var cur: int = effective_skill(skill)

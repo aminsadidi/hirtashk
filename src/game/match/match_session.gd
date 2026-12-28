@@ -12,6 +12,8 @@ var rajaz_called: bool = false
 var story: bool = false
 ## شناسه‌ی جشن (Festival) اگر این نبرد قانون جشن دارد.
 var festival: String = ""
+## در چند نوبت آخر، حریف یک فر بیشتر دارد (خوان‌های سخت داستان، StoryData.edge_for)؛ ۰ = برابر.
+var foe_edge: int = 0
 
 ## وضعیت از بیرون عوض شد (فقط آنلاین)؛ تخته دوباره نمایش می‌دهد.
 @warning_ignore("unused_signal")
@@ -42,6 +44,12 @@ static func start(seed_value: int, deck: Array[String], bot_deck: Array[String],
 	session.state = b.state
 	session.bot = opponent if opponent != null else GreedyBot.new()
 	return session
+
+
+## پیش از شروع نوبت بعد: اگر آن نوبت جزو edge نوبت آخر است، بازیکن ۱ یک فر بیشتر می‌گیرد.
+static func give_edge(s: MatchState, edge: int) -> void:
+	if s.turn + 1 > RulesEngine.LAST_TURN - edge:
+		s.players[1].farr_next += 1
 
 
 ## جلسه‌ی تازه (نوبت ۱) را به نبرد جشن تبدیل می‌کند.
@@ -415,6 +423,7 @@ func _apply_decision(decision: Dictionary) -> Array[GameEvent]:
 	state = r.state
 	events.append_array(r.events)
 	if state.phase != MatchState.PHASE_ENDED:
+		give_edge(state, foe_edge)
 		var b: TurnResult = RulesEngine.begin_turn(state)
 		if b.ok():
 			state = b.state

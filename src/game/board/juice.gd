@@ -20,6 +20,7 @@ const JOLT_REACH: float = 1100.0
 const JOLT_SPEED: float = 5200.0
 const BANNER_COLOR: Color = Color(1.0, 0.8, 0.38)
 const BANNER_HOLD: float = 0.7
+const NOTE_HOLD: float = 1.6
 
 const NUMBER_FONT: Font = preload("res://assets/fonts/lalezar/Lalezar-Regular.ttf")
 const NUMBER_SIZE: int = 62
@@ -248,7 +249,8 @@ static func spark_texture() -> Texture2D:
 
 
 ## نوار اریب تمام‌عرض که از راست وارد می‌شود، کمی می‌ماند و به چپ می‌رود (مثل «نوبت ۵»).
-static func sweep_banner(host: Control, text: String, color: Color = BANNER_COLOR) -> void:
+## note (اختیاری): توضیح یک‌خطی زیر عنوان؛ نوار با آن بیشتر می‌ماند تا خوانده شود.
+static func sweep_banner(host: Control, text: String, color: Color = BANNER_COLOR, note: String = "") -> void:
 	var strip: PanelContainer = PanelContainer.new()
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	strip.z_index = 62
@@ -268,7 +270,19 @@ static func sweep_banner(host: Control, text: String, color: Color = BANNER_COLO
 	label.theme_type_variation = &"TurnLabel"
 	label.add_theme_font_size_override("font_size", 62)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	strip.add_child(label)
+	if note == "":
+		strip.add_child(label)
+	else:
+		label.add_theme_font_size_override("font_size", 50)
+		var column: VBoxContainer = VBoxContainer.new()
+		column.add_theme_constant_override("separation", -4)
+		strip.add_child(column)
+		column.add_child(label)
+		var line: Label = Label.new()
+		line.text = note
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.add_theme_font_size_override("font_size", 34)
+		column.add_child(line)
 	host.add_child(strip)
 	strip.custom_minimum_size = Vector2(host.size.x * 1.1, 0)
 	strip.reset_size()
@@ -277,7 +291,7 @@ static func sweep_banner(host: Control, text: String, color: Color = BANNER_COLO
 	strip.position = Vector2(host.size.x, y)
 	var tween: Tween = strip.create_tween()
 	tween.tween_property(strip, "position:x", home, 0.28).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tween.tween_property(strip, "position:x", home - 24.0, BANNER_HOLD).set_trans(Tween.TRANS_LINEAR)
+	tween.tween_property(strip, "position:x", home - 24.0, BANNER_HOLD if note == "" else NOTE_HOLD).set_trans(Tween.TRANS_LINEAR)
 	tween.tween_property(strip, "position:x", -strip.size.x, 0.24).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 	tween.tween_callback(strip.queue_free)
 
