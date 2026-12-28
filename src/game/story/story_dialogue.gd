@@ -29,6 +29,7 @@ var index: int = -1
 var _lines: Array = []
 var _characters: Dictionary = {}
 var _sides: Dictionary = {}
+var _right: Array = [] # کسانی که در این خوان سمت راست می‌ایستند
 var _figures: Dictionary = {} # شناسه → CinemaLayer
 var _on_side: Dictionary = {} # سمت → شناسه‌ی حاضر
 var _back: CinemaLayer
@@ -73,6 +74,7 @@ static func open(host: Control, khan: int, moment: String) -> StoryDialogue:
 	d.z_index = 50
 	d._lines = lines
 	d._characters = table()["characters"]
+	d._right = ((table()["khans"] as Dictionary)[str(khan)] as Dictionary).get("right", [])
 	host.add_child(d)
 	d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	d.size = host.size
@@ -112,13 +114,13 @@ func _build(khan: int) -> void:
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.3)
 
 
-## هر شخصیت یک سمت می‌گیرد: هیرتاشک همیشه راست؛ بی او، دو نفر روبه‌روی هم.
+## هر شخصیت یک سمت می‌گیرد: هیرتاشک همیشه راست؛ بی او، دو نفر روبه‌روی هم. «right» خوان، حریفِ گفت‌وگو را هم راست می‌نشاند.
 func _seat(id: String) -> void:
 	if _figures.has(id):
 		return
 	var with_hero: bool = _lines.any(func(l: Array) -> bool: return l[0] == HERO)
 	var side: int = -1
-	if id == HERO or (not with_hero and _figures.size() % 2 == 1):
+	if id == HERO or id in _right or (not with_hero and _figures.size() % 2 == 1):
 		side = 1
 	var info: Dictionary = _characters[id]
 	var l: CinemaLayer = CinemaLayer.make(self, load(ART_DIR + str(info["art"])) as Texture2D, 0.6, Vector2(SIDE_X[side], 0.45), 1.12)

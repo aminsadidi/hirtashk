@@ -24,7 +24,7 @@ func test_every_line_has_a_known_speaker_text_and_art() -> void:
 		assert_bool(int(khan) >= 1 and int(khan) <= SaveData.MAX_KHAN).is_true()
 		assert_bool(ResourceLoader.exists(StoryDialogue.ART_DIR + str(table["khans"][khan]["back"]))).is_true()
 		for moment: String in table["khans"][khan]:
-			if moment == "back":
+			if moment in ["back", "right"]:
 				continue
 			assert_bool(moment in [StoryDialogue.BEFORE, StoryDialogue.AFTER]).is_true()
 			for line: Array in table["khans"][khan][moment]:
@@ -66,7 +66,7 @@ func test_every_dialogue_fits_its_panel_on_a_short_phone() -> void:
 	var table: Dictionary = StoryDialogue.table()
 	for khan: String in table["khans"]:
 		for moment: String in table["khans"][khan]:
-			if moment == "back":
+			if moment in ["back", "right"]:
 				continue
 			var d: StoryDialogue = StoryDialogue.open(_host(), int(khan), moment)
 			for i: int in (table["khans"][khan][moment] as Array).size():
@@ -105,6 +105,19 @@ func test_no_figure_is_cut_by_the_side_of_its_painting() -> void:
 			for y: int in range(0, int(img.get_height() * 0.75), 4):
 				solid += int(img.get_pixel(x, y).a > 0.3)
 			assert_int(solid).override_failure_message("%s: cut at x=%d" % [id, x]).is_less(4)
+
+
+## رستم و سهراب اوج داستان‌اند: سه روز نبرد، فریب، مهره و نوشدارو باید گفته شود و پدر و پسر روبه‌روی هم بایستند.
+func test_rostam_and_sohrab_is_told_in_full_and_face_to_face() -> void:
+	var told: String = ""
+	for moment: String in [StoryDialogue.BEFORE, StoryDialogue.AFTER]:
+		for line: Array in StoryDialogue.lines_for(21, moment):
+			told += str(line[1]) + "\n"
+		var d: StoryDialogue = StoryDialogue.open(_host(), 21, moment)
+		assert_int(d._sides["sohrab"]).is_equal(1)
+		assert_int(d._sides["rostam" if moment == StoryDialogue.BEFORE else "rostam_grief"]).is_equal(-1)
+	for beat: String in ["هجیر", "روزِ اول", "روزِ دوم", "روزِ سوم", "رسم", "مُهره", "نوشدارو"]:
+		assert_str(told).contains(beat)
 
 
 ## گرز گاوسر در خوان ۱۲ ساخته می‌شود؛ پیش از آن چهره‌ی گرزدار فریدون نباید بیاید. کاوه هم تا درفشش را نساخته، نیزه ندارد.
