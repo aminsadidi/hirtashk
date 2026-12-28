@@ -53,8 +53,9 @@ static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db:
 	for e: GameEvent in events:
 		if db != null and (e.type == "farman" or e.type == "farman_fizzled"):
 			Sfx.play("farman_fizzled" if e.type == "farman_fizzled" else "farman")
-			FarmanBanner.show(host, FarmanBanner.text_for(e, db))
-			await host.get_tree().create_timer(STEP).timeout
+			var note: String = FarmanBanner.note_for(e, db)
+			FarmanBanner.show(host, FarmanBanner.text_for(e, db), note)
+			await host.get_tree().create_timer(STEP if note == "" else Juice.NOTE_HOLD).timeout # بازیکن اول بخواند، بعد اثرش را ببیند
 			continue
 		if e.type == "reveal_order":
 			var me_first: bool = int(e.data.get("first", 0)) == 0

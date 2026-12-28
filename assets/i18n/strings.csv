@@ -80,6 +80,12 @@ CONTACT_PENDING,به‌زودی
 CONTACT_PHONE,تلفن پشتیبانی
 CONTACT_TITLE,تماس با ما
 FARMAN_BANNER_FMT,فرمان %s!
+FARMAN_BANNER_OPP_FMT,فرمان حریف: %s
+FARMAN_DID_ARTEMISIA,یک کارتش را به سنگر دیگری می‌برد
+FARMAN_DID_GORDAFARID,یک کارتِ تو سه نوبت از کار می‌افتد
+FARMAN_DID_HIRTASHK,به کارتش قدرت اضافه می‌دهد
+FARMAN_DID_POURYA_VALI,کارت‌های ارزانش +۱ قدرت می‌گیرند
+FARMAN_DID_ZAL,کارت‌های اسطوره‌ای‌اش +۱ قدرت می‌گیرند
 FARMAN_BTN_FMT,فرمان: %s
 FARMAN_CANCEL,لغو فرمان
 FARMAN_DESC_ARTEMISIA,"یک کارت روی زمینِ خودت را انتخاب می‌کنی و به سنگر دیگری که جا دارد می‌بری (سنگر قفل‌شده نمی‌شود)"
