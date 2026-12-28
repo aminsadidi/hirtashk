@@ -1,4 +1,4 @@
-// Store page pictures (1080x1920) from real game screens.
+// The store page picture 8-sahne-bazi (slide 1_battle; 1080x1920) from real game screens. Pictures 1-7 were composed from the same paintings and cards.
 // Usage: node tools/brand/store_shots.cjs RAW_DIR OUT_DIR   (RAW_DIR holds the 720x1600 screenshots named below)
 const { chromium } = require('playwright');
 const fs = require('fs');
