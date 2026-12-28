@@ -6,7 +6,8 @@
   },
   "simorgh": {
    "name_fa": "سیمرغ",
-   "art": "cards/simorgh_fg.webp"
+   "art": "cards/simorgh_fg.webp",
+   "cut": "left"
   },
   "thief": {
    "name_fa": "دیوِ فراموشی",
@@ -22,7 +23,8 @@
   },
   "gordafarid": {
    "name_fa": "گردآفرید",
-   "art": "prologue/gordafarid_fg.webp"
+   "art": "prologue/gordafarid_fg.webp",
+   "cut": "left"
   },
   "rostam": {
    "name_fa": "رستم",
@@ -30,7 +32,8 @@
   },
   "sohrab": {
    "name_fa": "سهراب",
-   "art": "cards/sohrab_fg.webp"
+   "art": "cards/sohrab_fg.webp",
+   "cut": "right"
   },
   "kaveh": {
    "name_fa": "کاوه‌ی آهنگر",

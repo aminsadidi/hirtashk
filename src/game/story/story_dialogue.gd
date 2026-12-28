@@ -122,6 +122,8 @@ func _seat(id: String) -> void:
 		side = 1
 	var info: Dictionary = _characters[id]
 	var l: CinemaLayer = CinemaLayer.make(self, load(ART_DIR + str(info["art"])) as Texture2D, 0.6, Vector2(SIDE_X[side], 0.45), 1.12)
+	# نقاشی‌ای که یک پهلویش بریده است (شال سهراب) آینه می‌شود تا بریدگی بیرون صفحه بیفتد، نه وسط آن
+	l.flip_h = str(info.get("cut", "")) == ("right" if side < 0 else "left")
 	l.fx("fade_bottom", 1.0)
 	l.fx("sway", 0.006)
 	l.fx("grey", 1.0 if info.get("grey", false) else 0.0)

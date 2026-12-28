@@ -93,6 +93,33 @@ func test_every_khan_of_the_seven_labours_is_told_before_and_after() -> void:
 			assert_bool(StoryDialogue.lines_for(khan, moment).any(func(l: Array) -> bool: return l.size() > 2)).is_true()
 
 
+## شال سهراب در نقاشی نصفه است؛ لبه‌ی بریده باید بیرون صفحه بیفتد، نه وسط آن.
+func test_cut_side_of_a_painting_never_faces_the_middle() -> void:
+	var table: Dictionary = StoryDialogue.table()
+	for id: String in table["characters"]:
+		var img: Image = (load(StoryDialogue.ART_DIR + str(table["characters"][id]["art"])) as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		var cut: String = str(table["characters"][id].get("cut", ""))
+		for side: String in ["left", "right"]:
+			var x: int = 2 if side == "left" else img.get_width() - 3
+			var solid: int = 0
+			for y: int in range(0, int(img.get_height() * 0.75), 4):
+				solid += int(img.get_pixel(x, y).a > 0.3)
+			if solid * 4.0 / (img.get_height() * 0.75) > 0.08:
+				assert_str(cut).override_failure_message("%s: %s" % [id, side]).is_equal(side)
+	var host: Control = auto_free(Control.new()) as Control
+	add_child(host)
+	host.size = Vector2(720, 1280)
+	for khan: int in range(1, 29):
+		var d: StoryDialogue = StoryDialogue.open(host, khan, StoryDialogue.BEFORE)
+		for id: String in d._figures:
+			var c: String = str(table["characters"][id].get("cut", ""))
+			var inner: String = "right" if d._sides[id] < 0 else "left"
+			assert_bool((d._figures[id] as CinemaLayer).flip_h).is_equal(c == inner)
+		d.free()
+
+
 ## گرز گاوسر در خوان ۱۲ ساخته می‌شود؛ پیش از آن چهره‌ی گرزدار فریدون نباید بیاید. کاوه هم تا درفشش را نساخته، نیزه ندارد.
 func test_heroes_do_not_hold_what_they_do_not_have_yet() -> void:
 	for khan: int in range(1, 13):
