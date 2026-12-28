@@ -34,7 +34,7 @@ func test_three_locations_two_sides_four_slots() -> void:
 	assert_int(board.locations.size()).is_equal(3)
 	for column: LocationColumn in board.locations:
 		for side: LocationSide in [column.opponent_side, column.player_side]:
-			assert_int(side.get_node("Slots").get_child_count()).is_equal(LocationSide.MAX_CARDS)
+			assert_int(side.get_node("Slots").get_children().filter(func(c: Node) -> bool: return (c as Control).visible).size()).is_equal(LocationSide.MAX_CARDS)
 
 
 func test_attach_renders_hand_and_location_names() -> void:

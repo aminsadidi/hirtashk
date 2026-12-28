@@ -12,7 +12,8 @@ const POWER_EFFECTS: Array[String] = ["add_power", "block_power_gain", "prevent_
 
 ## power_ongoing همه‌ی کارت‌های روی زمین را از نو می‌سازد و برای هر تغییر رویداد power_changed می‌دهد.
 static func recompute(ctx: EffectContext) -> void:
-	var bonus: Dictionary = {}       # uid -> int
+	var gain: Dictionary = {}        # uid -> int (جمع سهم‌های مثبت)
+	var loss: Dictionary = {}        # uid -> int (جمع سهم‌های منفی)
 	var no_gain: Dictionary = {}     # uid -> true
 	var no_loss: Dictionary = {}     # uid -> true
 	for item: Array in _abilities(ctx):
@@ -20,17 +21,15 @@ static func recompute(ctx: EffectContext) -> void:
 		for t: CardInstance in Targets.cards(item[0], ab):
 			match ab["effect"]:
 				"add_power":
-					bonus[t.uid] = bonus.get(t.uid, 0) + int(ab.get("amount", 0)) * int(item[2])
+					var amount: int = int(ab.get("amount", 0)) * int(item[2])
+					var part: Dictionary = gain if amount > 0 else loss
+					part[t.uid] = part.get(t.uid, 0) + amount
 				"block_power_gain":
 					no_gain[t.uid] = true
 				"prevent_power_loss":
 					no_loss[t.uid] = true
 	for c: CardInstance in _cards(ctx):
-		var value: int = bonus.get(c.uid, 0)
-		if value > 0 and no_gain.has(c.uid):
-			value = 0
-		if value < 0 and no_loss.has(c.uid):
-			value = 0
+		var value: int = (0 if no_gain.has(c.uid) else int(gain.get(c.uid, 0))) + (0 if no_loss.has(c.uid) else int(loss.get(c.uid, 0)))
 		if value != c.power_ongoing:
 			var delta: int = value - c.power_ongoing
 			c.power_ongoing = value
@@ -48,11 +47,14 @@ static func allows(ctx: EffectContext, c: CardInstance, delta: int) -> bool:
 
 ## مجموع قدرت بازیکن p در سنگر loc، به‌علاوه‌ی پیوند دوره (۳ کارت یا بیشتر از یک دوره = +۳).
 static func location_power(s: MatchState, loc: int, p: int) -> int:
+	return shown_power(s, s.locations[loc].cards[p].filter(func(c: CardInstance) -> bool: return not c.is_hidden(s.turn)))
+
+
+## عددی که کنار سنگر دیده می‌شود: جمع قدرت این کارت‌ها با پیوند دوره‌شان.
+static func shown_power(s: MatchState, pool: Array) -> int:
 	var total: int = 0
 	var eras: Dictionary = {}
-	for c: CardInstance in s.locations[loc].cards[p]:
-		if c.is_hidden(s.turn):
-			continue
+	for c: CardInstance in pool:
 		total += c.power()
 		var era: String = (s.db.cards[c.def_id] as CardDef).era
 		eras[era] = eras.get(era, 0) + 1

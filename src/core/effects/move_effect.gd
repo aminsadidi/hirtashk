@@ -14,6 +14,7 @@ static func apply(ctx: EffectContext, ab: Dictionary) -> void:
 			if _can(s, c, from, loc):
 				options.append(loc)
 		if options.is_empty():
+			ctx.blocked(c, "locked" if locked(s, from) else "no_room")
 			continue
 		var to: int = -1
 		if ab.get("to", "") == "most_empty_location":

@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# پروژه خصوصی است و زمان رایگان محدود: push تازه‌ی یک PR اجرای قبلی همان PR را لغو می‌کند.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   GODOT_VERSION: "4.8"
 
@@ -40,6 +45,7 @@ jobs:
           name: test-report
           path: reports/
           if-no-files-found: ignore
+          retention-days: 1
 
   android:
     name: APK آزمایشی
@@ -102,6 +108,7 @@ jobs:
           name: hirtashk-test-apk-arm64
           path: build/hirtashk-test-arm64.apk
           if-no-files-found: error
+          retention-days: 1
       # همه‌ی گوشی‌ها (۳۲ و ۶۴ بیتی)، حدود ۲۵ مگابایت بزرگ‌تر
       - name: Upload APK for every phone
         uses: actions/upload-artifact@v4
@@ -109,3 +116,4 @@ jobs:
           name: hirtashk-test-apk
           path: build/hirtashk-test.apk
           if-no-files-found: error
+          retention-days: 1

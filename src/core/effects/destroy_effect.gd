@@ -13,7 +13,10 @@ static func apply(ctx: EffectContext, ab: Dictionary) -> void:
 static func destroy(ctx: EffectContext, c: CardInstance) -> void:
 	var s: MatchState = ctx.state
 	var loc: int = RulesEngine.location_of(s, c)
-	if loc < 0 or MoveEffect.locked(s, loc):
+	if loc < 0:
+		return
+	if MoveEffect.locked(s, loc):
+		ctx.blocked(c, "locked")
 		return
 	var revive: Dictionary = _ability(s, c, "revive_once")
 	if not revive.is_empty() and not c.used:

@@ -74,6 +74,16 @@ func test_tahmineh_discounts_sohrab_in_hand() -> void:
 	assert_int(RulesEngine.card_cost(r.state, inhand)).is_equal(3)
 
 
+## تهمینه و سهراب در یک نوبت: سهراب همان‌جا یک فرّ ارزان‌تر است.
+func test_tahmineh_discounts_sohrab_in_the_same_turn() -> void:
+	var s: MatchState = TestFixture.plain_board(5)
+	var t: CardInstance = _give(s, 0, "tahmineh")
+	var sohrab: CardInstance = _give(s, 0, "sohrab")
+	s.players[0].farr = 5
+	assert_str(RulesEngine.validate_actions(s, 0, _play([[t.uid, 0], [sohrab.uid, 0]]))).is_empty()
+	assert_str(RulesEngine.validate_actions(s, 0, _play([[sohrab.uid, 0], [t.uid, 0]]))).is_equal("over_budget")
+
+
 func test_simorgh_returns_first_destroyed_card_to_hand_once() -> void:
 	var s: MatchState = TestFixture.plain_board(3)
 	var simorgh: CardInstance = _put(s, 0, "simorgh", 1)
@@ -302,6 +312,44 @@ func test_qaem_magham_discounts_next_turn_total() -> void:
 	assert_str(RulesEngine.validate_actions(s2, 0, acts)).is_empty()
 	var s3: MatchState = RulesEngine.resolve_turn(s2, acts, _none()).state
 	assert_int(s3.players[0].discount).is_equal(0)
+
+
+func test_qaem_magham_discount_is_spent_on_the_next_card_of_the_same_turn() -> void:
+	var s: MatchState = TestFixture.plain_board(4)
+	var q: CardInstance = _give(s, 0, "qaem_magham")
+	var four: CardInstance = _give(s, 0, "topchi")
+	var one: CardInstance = _give(s, 0, "chapar")
+	s.players[0].farr = 4
+	assert_str(RulesEngine.validate_actions(s, 0, _play([[four.uid, 0], [q.uid, 0]]))).is_equal("over_budget")
+	assert_str(RulesEngine.validate_actions(s, 0, _play([[q.uid, 0], [four.uid, 0], [one.uid, 0]]))).is_equal("over_budget")
+	var acts: Array[PlayAction] = _play([[q.uid, 0], [four.uid, 1]])
+	var r: TurnResult = RulesEngine.resolve_turn(s, acts, _none())
+	assert_str(r.error).is_empty()
+	assert_int(r.state.players[0].discount).is_equal(0) # همین نوبت خرج شد
+	s.players[0].farr = 5
+	assert_int(RulesEngine.resolve_turn(s, _play([[four.uid, 1], [q.uid, 0]]), _none()).state.players[0].discount).is_equal(1)
+
+
+func test_the_architect_slot_can_be_used_in_the_same_turn() -> void:
+	var s: MatchState = TestFixture.plain_board(4)
+	for id: String in ["chapar", "kaveh", "rakhsh"]:
+		_put(s, 0, id, 0)
+	s.players[0].farr = 9
+	var a: CardInstance = _give(s, 0, "persepolis_architect")
+	var b: CardInstance = _give(s, 0, "takhti")
+	assert_str(RulesEngine.validate_actions(s, 0, _play([[b.uid, 0], [a.uid, 0]]))).is_equal("location_full")
+	var r: TurnResult = RulesEngine.resolve_turn(s, _play([[a.uid, 0], [b.uid, 0]]), _none())
+	assert_str(r.error).is_empty()
+	assert_int(r.state.locations[0].cards[0].size()).is_equal(5)
+
+
+## تنگه‌ی پارس تا رو نشده چهار خانه دارد؛ وگرنه پیش از نوبتش لو می‌رفت.
+func test_a_hidden_location_has_four_slots() -> void:
+	var s: MatchState = TestFixture.plain_board(3)
+	s.locations[2].def_id = "tange_pars"
+	assert_int(RulesEngine.location_capacity(s, 2, 0)).is_equal(3)
+	s.locations[2].revealed = false
+	assert_int(RulesEngine.location_capacity(s, 2, 0)).is_equal(4)
 
 
 func test_bagher_khan_bonds_with_sattar_khan() -> void:

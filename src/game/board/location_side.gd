@@ -1,7 +1,7 @@
 @tool
 class_name LocationSide
 extends CardContainer
-## یک سمت از یک سنگر: حداکثر ۴ کارت در شبکه‌ی ۲×۲.
+## یک سمت از یک سنگر: ۴ کارت در شبکه‌ی ۲×۲؛ با خانه‌ی اضافه (معمار تخت جمشید) سه تا در هر ردیف، کمی روی هم.
 
 ## وقتی مجموع قدرت کارت‌های این سمت عوض شد.
 signal power_changed(total: int)
@@ -11,6 +11,7 @@ signal card_played(card: Card)
 signal drop_rejected(card: Card)
 
 const MAX_CARDS: int = 4
+const MOST_CARDS: int = 6
 const SLOT_SIZE: Vector2 = Vector2(100, 140)
 const SLOT_GAP: float = 8.0
 const SLOT_SHADER: Shader = preload("res://assets/shaders/slot_inlay.gdshader")
@@ -27,6 +28,7 @@ var can_drop: Callable
 ## یک ماده برای هر چهار خانه، تا روشن کردنشان یک تنظیم باشد.
 var slot_material: ShaderMaterial
 var _glow: float = 0.0
+var _capacity: int = MAX_CARDS
 ## (کارت) -> bool؛ کارت‌های این سمت فقط وقتی true بدهد کشیده می‌شوند (کارت‌های گذاشته‌شده‌ی همین نوبت). بدون آن همه قفل‌اند.
 var can_move: Callable
 
@@ -38,15 +40,36 @@ func _ready() -> void:
 	slot_material.set_shader_parameter("glow", 0.0)
 	if not accepts_player_drops:
 		slot_material.set_shader_parameter("tint", OPPONENT_TINT)
-	for i: int in MAX_CARDS:
+	for i: int in MOST_CARDS:
+		if i >= $Slots.get_child_count():
+			var more: Panel = Panel.new()
+			more.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			more.theme_type_variation = &"SlotPanel"
+			$Slots.add_child(more)
 		var slot: Control = $Slots.get_child(i)
-		slot.position = _slot_offset(i)
 		slot.size = SLOT_SIZE
 		var inlay: ColorRect = ColorRect.new()
 		inlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		inlay.material = slot_material
 		inlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 		slot.add_child(inlay)
+	_place_slots()
+
+
+## گنجایش این سمت در همین لحظه: خانه‌ی بسته (آریوبرزن، تنگ پارس) دیده نمی‌شود و خانه‌ی اضافه پیدا می‌شود.
+func set_capacity(slots: int) -> void:
+	if slots == _capacity:
+		return
+	_capacity = slots
+	_place_slots()
+	_update_target_positions()
+
+
+func _place_slots() -> void:
+	for i: int in $Slots.get_child_count():
+		var slot: Control = $Slots.get_child(i)
+		slot.visible = i < maxi(_capacity, _held_cards.size())
+		slot.position = _slot_offset(i)
 
 
 ## خانه‌های خالی هنگام کشیدن کارت طلایی و تپنده می‌شوند.
@@ -60,12 +83,19 @@ func _set_glow(value: float) -> void:
 	slot_material.set_shader_parameter("glow", value)
 
 
-## مجموع قدرت کارت‌های روی این سمت.
+## مجموع قدرت کارت‌های پیدای این سمت با پیوند دوره؛ کارت حریف که هنوز رو نشده (شفاف) حساب نمی‌شود تا لو نرود.
 func get_total_power() -> int:
 	var total: int = 0
+	var eras: Dictionary = {}
 	for card: Card in _held_cards:
-		total += card.card_info.get("power", 0)
-	return total
+		if card.modulate.a <= 0.0 or card.card_info.get("hidden", false):
+			continue
+		total += int(card.card_info.get("power", 0))
+		var def: CardDef = card.card_info.get("def") as CardDef
+		var era: String = def.era if def != null else ""
+		eras[era] = int(eras.get(era, 0)) + 1
+	eras.erase("")
+	return total + (Ongoing.ERA_BOND_POWER if eras.values().any(func(n: int) -> bool: return n >= Ongoing.ERA_BOND_SIZE) else 0)
 
 
 func update_card_ui() -> void:
@@ -97,12 +127,19 @@ func _card_can_be_added(cards: Array) -> bool:
 	for card: Card in cards:
 		if not _held_cards.has(card):
 			new_count += 1
-	return _held_cards.size() + new_count <= MAX_CARDS
+	return _held_cards.size() + new_count <= MOST_CARDS
 
 
 func _update_target_positions() -> void:
+	_place_slots()
 	for i: int in _held_cards.size():
 		_held_cards[i].move(global_position + _slot_offset(i), 0)
+
+
+## در ردیف فشرده کارت بعدی روی قبلی می‌آید تا سپر قدرت (گوشه‌ی چپ) همه دیده شود.
+func _update_target_z_index() -> void:
+	for i: int in _held_cards.size():
+		_held_cards[i].stored_z_index = i
 
 
 func _update_card_states() -> void:
@@ -127,7 +164,9 @@ func get_target_pose_for(card: Card) -> Dictionary:
 
 
 func _slot_offset(index: int) -> Vector2:
-	var row: int = floori(index / 2.0)
+	var per_row: int = 2 if maxi(_capacity, _held_cards.size()) <= MAX_CARDS else 3
+	var row: int = floori(index / float(per_row))
 	if fill_from_bottom:
-		row = floori((MAX_CARDS - 1) / 2.0) - row
-	return Vector2(index % 2, row) * (SLOT_SIZE + Vector2(SLOT_GAP, SLOT_GAP))
+		row = 1 - row
+	var step: Vector2 = SLOT_SIZE + Vector2(SLOT_GAP, SLOT_GAP)
+	return Vector2(index % per_row * step.x / (per_row - 1), row * step.y)

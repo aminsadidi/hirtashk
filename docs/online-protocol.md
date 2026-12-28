@@ -203,6 +203,8 @@ gets a fresh anonymous profile on each connection.
 `already_submitted`, `bad_token`, `server_full`, `too_many_connections`, `rate_limited` (socket is then closed, except for `recover` attempts),
 `idle_timeout` (closed), `queue_full`, `bad_code`, `too_large`, `room_not_found` (also `cancel_room` without a room), `room_full`, `room_expired`.
 
+`bad_turn` with an older turn than the server's is sent right after a fresh `match_start` (same fields as after `resume`), so a phone that missed a turn catches up.
+
 `match_end` with `reason: "server_shutdown"` has `winner: -1`: the server is restarting, the match has no result (the client must not
 count a win, loss or draw).
 

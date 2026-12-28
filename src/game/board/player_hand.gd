@@ -8,6 +8,8 @@ signal card_returned(card: Card)
 
 ## (کارت) -> bool؛ کارتی که از تخته می‌آید فقط وقتی true بدهد پذیرفته می‌شود.
 var can_take: Callable
+## () -> bool؛ انگشت روی سنگرهاست؟ کارتی که از تخته برداشته شده بیرون از آن‌ها هر جا رها شود به دست برمی‌گردد.
+var on_board: Callable
 ## قفل: هیچ کارتی کشیده یا پذیرفته نمی‌شود (نوبت در حال حل، فرمان، پایان مسابقه).
 var locked: bool = false:
 	set(value):
@@ -20,6 +22,8 @@ func check_card_can_be_dropped(cards: Array) -> bool:
 		return false
 	if not has_card(cards[0]) and can_take.is_valid() and not can_take.call(cards[0]):
 		return false
+	if not has_card(cards[0]) and on_board.is_valid() and not on_board.call():
+		return _card_can_be_added(cards)
 	return super.check_card_can_be_dropped(cards)
 
 

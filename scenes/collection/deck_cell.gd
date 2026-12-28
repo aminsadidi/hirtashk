@@ -26,7 +26,7 @@ static var _ring_style: StyleBoxFlat
 func _init() -> void:
 	layout_direction = Control.LAYOUT_DIRECTION_LTR # جای نام و کارت از لبه‌ی چپ حساب می‌شود
 	focus_mode = Control.FOCUS_NONE
-	mouse_filter = Control.MOUSE_FILTER_PASS # کشیدن افقی به فهرست هم می‌رسد
+	mouse_filter = Control.MOUSE_FILTER_PASS # کشیدن به فهرست هم می‌رسد
 	add_theme_font_size_override("font_size", 64)
 	if _frame == null:
 		_frame = HomeUi.box(Color(1, 1, 1, 0.05), Color(1, 0.8, 0.45, 0.45), 14, 3)
@@ -43,6 +43,7 @@ func _init() -> void:
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.clip_text = true
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	add_child(title)
 	use = Button.new()
 	use.theme_type_variation = &"PrimaryButton"
@@ -71,8 +72,9 @@ func _place() -> void:
 	_ring.size = face + Vector2.ONE * RING * 2.0
 	use.size = Vector2(size.x, USE_HEIGHT)
 	use.position = Vector2(0.0, _top + face.y + NAME_HEIGHT - USE_HEIGHT)
-	title.position = Vector2(-6.0, _top + face.y + 2.0)
-	title.size = Vector2(size.x + 12.0, NAME_HEIGHT)
+	var room: float = 6.0 if _top == 0.0 else -4.0 # در فهرست پایین نام‌های بلند به هم نچسبند
+	title.position = Vector2(-room, _top + face.y + 2.0)
+	title.size = Vector2(size.x + room * 2.0, NAME_HEIGHT)
 
 
 ## id خالی = جای خالی دسته: قاب کم‌رنگ با نشان +.

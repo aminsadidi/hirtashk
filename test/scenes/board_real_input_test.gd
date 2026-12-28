@@ -131,6 +131,41 @@ func test_pending_card_dragged_back_to_hand() -> void:
 	_assert_clean(board)
 
 
+## رها کردن هر جای بیرون از سنگرها هم کارت را به دست برمی‌گرداند، نه فقط درست روی کارت‌های دست.
+func test_pending_card_dropped_off_the_board_returns_to_hand() -> void:
+	var ctx: Array = await _setup()
+	var runner: GdUnitSceneRunner = ctx[0]
+	var board: Board = ctx[1]
+	var session: MatchSession = ctx[2]
+	var card: BoardCard = _node(board, 0)
+	await _drag(runner, _center(card), _side_center(board, 1))
+	var under: float = (board.locations[0] as Control).get_global_rect().end.y
+	await _drag(runner, _center(card), Vector2(30, under + 8.0))
+	assert_bool(session.pending.is_empty()).is_true()
+	assert_bool(board.hand.has_card(card)).is_true()
+	_assert_clean(board)
+
+
+## پایان نوبت زده شد: کارت روی سنگر می‌ماند و دیگر به دست برنمی‌گردد.
+func test_after_the_turn_ends_the_card_stays() -> void:
+	var ctx: Array = await _setup()
+	var runner: GdUnitSceneRunner = ctx[0]
+	var board: Board = ctx[1]
+	var session: MatchSession = ctx[2]
+	var card: BoardCard = _node(board, 0)
+	var uid: int = int(card.card_info["uid"])
+	await _drag(runner, _center(card), _side_center(board, 1))
+	board._end_turn()
+	assert_bool(card.can_be_interacted_with).is_false()
+	assert_bool(board.hand.check_card_can_be_dropped([card])).is_false()
+	while session.state.turn < 2 or board._busy:
+		await get_tree().process_frame
+	assert_object(RulesEngine.board_card(session.state, 0, uid)).is_not_null()
+	await _drag(runner, _center(board._renderer.cards[uid]), _hand_center(board))
+	assert_bool(board.hand.has_card(board._renderer.cards[uid])).is_false()
+	_assert_clean(board)
+
+
 func test_hold_still_opens_zoom_without_stuck_card_and_next_drag_works() -> void:
 	var ctx: Array = await _setup()
 	var runner: Variant = ctx[0]

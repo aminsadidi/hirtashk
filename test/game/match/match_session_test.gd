@@ -175,8 +175,6 @@ func test_discount_counts_in_the_farr_left() -> void:
 	var s: MatchSession = MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
 	var me: PlayerState = s.state.players[0]
 	me.discount = 1
-	assert_bool(s.can_afford(me.farr + 1)).is_true()
-	assert_bool(s.can_afford(me.farr + 2)).is_false()
 	me.farr = 5
 	var c: CardInstance = me.hand[0]
 	var cost: int = RulesEngine.card_cost(s.state, c)
@@ -184,4 +182,50 @@ func test_discount_counts_in_the_farr_left() -> void:
 	assert_int(s.farr_left()).is_equal(5 - maxi(0, cost - 1))
 	for other: CardInstance in me.hand:
 		if other.uid != c.uid:
-			assert_bool(s.can_afford(RulesEngine.card_cost(s.state, other))).is_equal(s.can_play(other.uid, 1))
+			assert_bool(s.can_afford(other.uid)).is_equal(s.can_play(other.uid, 1))
+
+
+func _hand_card(s: MatchSession, id: String) -> CardInstance:
+	var c: CardInstance = CardInstance.new()
+	c.uid = s.state.next_uid
+	s.state.next_uid += 1
+	c.def_id = id
+	c.power_base = (s.state.db.cards[id] as CardDef).power
+	s.state.players[0].hand.append(c)
+	return c
+
+
+## قائم‌مقام گذاشته شد: کارت بعدیِ همان نوبت یک فرّ ارزان‌تر است و پس گرفتنش آن را برمی‌گرداند.
+func test_qaem_magham_makes_the_next_card_of_this_turn_cheaper() -> void:
+	var s: MatchSession = MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
+	s.state.players[0].farr = 4
+	var q: CardInstance = _hand_card(s, "qaem_magham")
+	var four: CardInstance = _hand_card(s, "topchi")
+	assert_int(s.next_cost(four.uid)).is_equal(4)
+	assert_bool(s.play(q.uid, 0)).is_true()
+	assert_int(s.farr_left()).is_equal(3)
+	assert_int(s.next_cost(four.uid)).is_equal(3)
+	assert_bool(s.play(four.uid, 1)).is_true()
+	assert_int(s.farr_left()).is_equal(0)
+	assert_bool(s.unplay(q.uid)).is_true()
+	assert_bool(s.is_pending(four.uid)).is_true()
+	assert_int(s.farr_left()).is_equal(0)
+
+
+## کارتی که در خانه‌ی اضافه‌ی معمار نشسته، با پس گرفتن معمار به دست برمی‌گردد.
+func test_taking_the_architect_back_frees_the_extra_slot() -> void:
+	var s: MatchSession = MatchSession.start(3, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
+	s.state.players[0].farr = 20
+	s.state.locations[0].def_id = "gahar"
+	var cards: Array[CardInstance] = []
+	for id: String in ["persepolis_architect", "chapar", "kaveh", "takhti", "rakhsh"]:
+		cards.append(_hand_card(s, id))
+		assert_bool(s.play(cards[-1].uid, 0)).is_true()
+	assert_int(s.slots_in(0)).is_equal(5)
+	assert_bool(s.can_play(_hand_card(s, "sattar_khan").uid, 0)).is_false()
+	assert_bool(s.unplay(cards[1].uid)).is_true()
+	assert_int(s.pending.size()).is_equal(4)
+	assert_bool(s.play(cards[1].uid, 0)).is_true()
+	assert_bool(s.unplay(cards[0].uid)).is_true()
+	assert_int(s.pending.size()).is_equal(4)
+	assert_bool(RulesEngine.validate_actions(s.state, 0, s.pending).is_empty()).is_true()

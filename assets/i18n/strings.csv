@@ -793,3 +793,13 @@ COLLECTION_DECK_EDIT,ویرایش دسته
 COLLECTION_DECK_DONE,تمام شد
 COLLECTION_USE,استفاده
 COLLECTION_USE_HINT,«استفاده» را بزن تا به دسته بیاید
+FARMAN_NOTHING,الان روی هیچ کارتی اثر ندارد. اول کارت مناسبش را روی زمین بگذار.
+BLOCKED_NO_GAIN,قدرت بالا نمی‌رود
+BLOCKED_NO_LOSS,قدرت کم نمی‌شود
+BLOCKED_LOCKED,قفل است
+BLOCKED_HAND_FULL,دستش پر است
+BLOCKED_NO_ROOM,جا نیست
+CARD_REVIVED,زنده شد!
+CARD_HIDDEN,پنهان شد
+DRAW_HAND_FULL,دستت پر است؛ کارت تازه نکشیدی
+DRAW_DECK_EMPTY,کارت‌های دسته‌ات تمام شد

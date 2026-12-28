@@ -5,6 +5,8 @@ extends RefCounted
 const SHAKE_SECONDS: float = 0.2
 const SHAKE_PIXELS: float = 6.0
 const POP_SECONDS: float = 0.8
+const TEXT_SIZE: int = 32
+const TEXT_SECONDS: float = 1.1
 const POP_RISE: float = 70.0
 const UP_COLOR: Color = Color(0.45, 1.0, 0.5)
 const DOWN_COLOR: Color = Color(1.0, 0.4, 0.4)
@@ -71,6 +73,29 @@ static func float_number(host: Control, card: Control, delta: int) -> Label:
 	# پیدا بماند تا خوانده شود، بعد تند محو شود تا روی نوار نوبت بعد نماند (کل ۰٫۸ ثانیه)
 	tween.tween_property(label, "modulate:a", 0.0, POP_SECONDS * 0.4).set_delay(POP_SECONDS * 0.6)
 	tween.chain().tween_callback(label.queue_free)
+	return label
+
+
+## نوشته‌ی کوتاه شناور روی کارت (مثلاً «قفل است»)، همیشه درون صفحه.
+static func float_text(host: Control, card: Control, text: String, color: Color) -> Label:
+	var label: Label = Label.new()
+	label.text = text
+	label.z_index = 61
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	label.add_theme_font_override("font", NUMBER_FONT)
+	label.add_theme_font_size_override("font_size", TEXT_SIZE)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	label.add_theme_constant_override("outline_size", 12)
+	host.add_child(label)
+	label.reset_size()
+	var middle: Vector2 = card.global_position + card.size * card.scale * 0.5 - host.global_position
+	label.position = Vector2(clampf(middle.x - label.size.x * 0.5, 8.0, maxf(8.0, host.size.x - label.size.x - 8.0)), middle.y - label.size.y * 0.5)
+	var tween: Tween = label.create_tween()
+	tween.tween_property(label, "position:y", label.position.y + POP_RISE * 0.3, TEXT_SECONDS).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, TEXT_SECONDS * 0.3).set_delay(TEXT_SECONDS * 0.7)
+	tween.tween_callback(label.queue_free)
 	return label
 
 

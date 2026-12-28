@@ -87,6 +87,8 @@ func test_pourya_vali_needs_no_target() -> void:
 	var s: MatchSession = _session("pourya_vali")
 	assert_array(s.farman_candidates()).is_empty()
 	assert_bool(s.can_farman()).is_true()
+	assert_bool(s.set_farman(0, 0)).is_false()
+	s.play(_cheap_card(s).uid, 0)
 	assert_bool(s.set_farman(0, 0)).is_true()
 	assert_bool(s.farman_pending()).is_true()
 	s.end_turn()

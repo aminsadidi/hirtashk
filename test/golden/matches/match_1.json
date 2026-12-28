@@ -77,7 +77,7 @@
 							"def_id": "bibi_maryam",
 							"hidden_until": 0,
 							"owner": 0,
-							"power_base": 5,
+							"power_base": 6,
 							"power_mods": 0,
 							"power_ongoing": 0,
 							"uid": 10,
@@ -197,17 +197,6 @@
 							"power_ongoing": 0,
 							"uid": 4,
 							"used": false
-						},
-						{
-							"cost_mod": 0,
-							"def_id": "simorgh",
-							"hidden_until": 0,
-							"owner": 0,
-							"power_base": 5,
-							"power_mods": 0,
-							"power_ongoing": 2,
-							"uid": 3,
-							"used": false
 						}
 					],
 					[
@@ -231,7 +220,7 @@
 				],
 				"next_card_buffs": [],
 				"played": [
-					2,
+					1,
 					1
 				],
 				"revealed": true
@@ -305,6 +294,17 @@
 						"power_ongoing": 0,
 						"uid": 9,
 						"used": false
+					},
+					{
+						"cost_mod": 0,
+						"def_id": "simorgh",
+						"hidden_until": 0,
+						"owner": 0,
+						"power_base": 5,
+						"power_mods": 0,
+						"power_ongoing": 0,
+						"uid": 3,
+						"used": false
 					}
 				]
 			},
@@ -367,7 +367,7 @@
 						"def_id": "bibi_maryam",
 						"hidden_until": 0,
 						"owner": 1,
-						"power_base": 5,
+						"power_base": 6,
 						"power_mods": 0,
 						"power_ongoing": 0,
 						"uid": 19,
@@ -498,10 +498,6 @@
 				{
 					"card_uid": 10,
 					"location": 0
-				},
-				{
-					"card_uid": 3,
-					"location": 2
 				}
 			],
 			"p1": [
