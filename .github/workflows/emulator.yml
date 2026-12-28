@@ -67,8 +67,8 @@ jobs:
         with:
           name: probe-apk
           path: build/hirtashk-probe-x86_64.apk
-          retention-days: 3
           if-no-files-found: error
+          retention-days: 1
 
   play:
     name: "${{ matrix.scenario }}، اندروید ${{ matrix.android }}، ${{ matrix.phone }}"
@@ -157,4 +157,4 @@ jobs:
         with:
           name: emulator-${{ matrix.scenario }}-${{ matrix.api }}-${{ matrix.size }}
           path: out
-          retention-days: 14
+          retention-days: 3

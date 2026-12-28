@@ -5,7 +5,7 @@
 
 ## شروع
 
-- **با push (بدون API):** `git push origin HEAD:refs/heads/sim/run-<هرچه>` (مثلاً `sim/run-1`). با مقدارهای پیش‌فرض کامل اجرا می‌شود.
+- **push یک شاخه دیگر آن را اجرا نمی‌کند:** پروژه خصوصی است و یک اجرای کامل چند برابر زمان رایگان ماه (۲۰۰۰ دقیقه) می‌برد. اگر لازم شد، با `workflow_dispatch` و عددهای کوچک.
 - **با dispatch:** Actions ← Heavy simulation ← Run workflow؛ ورودی‌ها: `seeds_per_pair`، `cf_max_sims`، `balance_matches`،
   `load_phases`، `load_phase_sec`، `load_url`، `load_max_conns`، `skip_load`.
 

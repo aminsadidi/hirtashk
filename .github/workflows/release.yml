@@ -82,3 +82,4 @@ jobs:
           name: hirtashk-release-apk
           path: build/*.apk
           if-no-files-found: error
+          retention-days: 5

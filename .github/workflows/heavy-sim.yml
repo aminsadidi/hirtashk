@@ -1,7 +1,7 @@
 name: Heavy simulation
 
 # شبیه‌سازی سنگین: کالیبراسیون بات‌ها (قدرت کامل و سقف CF)، بالانس کارت‌ها، و تست بار Cloudflare.
-# فقط با دست اجرا می‌شود: workflow_dispatch یا push یک شاخه‌ی sim/run-<هرچه>. روی PR و main اجرا نمی‌شود.
+# فقط با دست اجرا می‌شود (workflow_dispatch)؛ در پروژه‌ی خصوصی چند برابر زمان رایگان ماه را مصرف می‌کند. روی PR و main اجرا نمی‌شود.
 # نتیجه: artifact + شاخه‌ی sim-results (پوشه‌ی runs/<run_id>/summary.md). راهنما: docs/heavy-sim.md
 on:
   workflow_dispatch:
@@ -30,10 +30,6 @@ on:
       skip_load:
         description: "skip the load test (true/false)"
         default: "false"
-  push:
-    branches:
-      - "sim/run-**"
-      - "sim/balance-**"
 
 permissions:
   contents: read
@@ -79,6 +75,7 @@ jobs:
           name: load-${{ matrix.runner }}
           path: load-${{ matrix.runner }}*.json
           if-no-files-found: warn
+          retention-days: 5
 
   # ---- Elo بات‌ها با قدرت کامل ----
   bots:
@@ -102,6 +99,7 @@ jobs:
         with:
           name: cal-${{ matrix.shard }}
           path: cal-${{ matrix.shard }}.json
+          retention-days: 5
 
   # ---- همان مقایسه با سقف شبیه‌سازی مثل Cloudflare (سطح ۷..۱۰ + Hard + Greedy برای لنگر) ----
   bots_cfcap:
@@ -127,6 +125,7 @@ jobs:
         with:
           name: cfcap-${{ matrix.shard }}
           path: cfcap-${{ matrix.shard }}.json
+          retention-days: 5
 
   # ---- بالانس: مسابقه‌های تصادفی Hard در برابر Hard ----
   balance:
@@ -149,6 +148,7 @@ jobs:
         with:
           name: balance-${{ matrix.shard }}
           path: records_${{ matrix.shard }}.json
+          retention-days: 5
 
   # ---- جمع‌بندی با خود Godot (merge) ----
   merge:
@@ -196,6 +196,7 @@ jobs:
           name: merged
           path: out/
           if-no-files-found: warn
+          retention-days: 5
 
   # ---- خلاصه و انتشار (artifact + شاخه‌ی sim-results) ----
   aggregate:
@@ -257,6 +258,7 @@ jobs:
         with:
           name: heavy-sim-result
           path: result/
+          retention-days: 5
       - name: Publish to branch sim-results
         env:
           RUN_ID: ${{ github.run_id }}
