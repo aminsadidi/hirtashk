@@ -16,7 +16,7 @@ func test_new_art_fills_the_card_and_settles() -> void:
 	assert_int(cards.size()).is_equal(2)
 	assert_int(int((cards[0] as BoardCard).card_info["level"])).is_equal(3)
 	assert_int(int((cards[1] as BoardCard).card_info["level"])).is_equal(4)
-	await await_millis(int((TierUpScene.ENTER_SECONDS + TierUpScene.CHARGE_SECONDS + TierUpScene.WIPE_SECONDS + 1.4) * 1000.0))
+	await await_millis(int((TierUpScene.ENTER_SECONDS + TierUpScene.CHARGE_SECONDS + TierUpScene.WIPE_SECONDS + TierEntrance.TURN_SECONDS * 2.0 + 1.4) * 1000.0))
 	assert_bool(scene.finished).is_true()
 	var clip: Control = (cards[1] as Node).get_parent() as Control
 	assert_float(clip.size.y).is_equal_approx(TierUpScene.CARD_SIZE.y, 0.01)
@@ -34,3 +34,14 @@ func test_tap_closes() -> void:
 	tap.pressed = true
 	scene._gui_input(tap)
 	assert_bool(scene.is_queued_for_deletion()).is_true()
+
+
+## چهره‌ی تازه باید درست روی چهره‌ی قدیم باز شود (یک بار بیرون از کادر افتاده بود و هیچ‌کس نمی‌دیدش).
+func test_new_face_opens_exactly_over_the_old_one() -> void:
+	var host: Control = auto_free(Control.new()) as Control
+	host.size = Vector2(720, 1280)
+	add_child(host)
+	var s: TierUpScene = TierUpScene.open(host, PlayerData.content().cards["rostam"], 3, 4)
+	s._wipe(1.0)
+	assert_vector(s._clip.position + s._new_card.position).is_equal(Vector2.ZERO)
+	assert_float(s._edge.position.x).is_equal(-6.0)

@@ -2,6 +2,7 @@ class_name StoryDialogue
 extends Control
 ## گفت‌وگوی شخصیت‌ها پیش یا پس از خوان‌های مهم، روی منظره‌ی همان خوان.
 ## لمس اول متن را کامل می‌کند و لمس بعدی خط بعد را می‌آورد؛ متن‌ها در data/story/dialogues.json است.
+## خطی که عضو سوم دارد «قصه» است: گوینده دیده نمی‌شود و همان نقاشی، روشن و بزرگ، صفحه را می‌گیرد.
 
 signal finished
 
@@ -20,6 +21,9 @@ const SIDE_X: Dictionary = {1: 0.7, -1: 0.3} # هیرتاشک راست، دیگ�
 ## لبه‌ی پایین کادر؛ متن بلندتر کادر را رو به بالا بزرگ می‌کند و از صفحه‌ی گوشی کوتاه بیرون نمی‌زند.
 const PANEL_BOTTOM: float = 0.906
 const PANEL_HEIGHT: float = 330.0
+const SCENE_WIDTH: float = 1.14
+const SCENE_TOP: float = 24.0 # بیرون از لبه، تا با حرکت دوربین لبه‌ی بالا پیدا نشود
+const SCENE_MIN_HEIGHT: float = 0.7 # نقاشی افقی هم دست‌کم تا پشت کادر متن می‌رسد
 
 var index: int = -1
 var _lines: Array = []
@@ -28,6 +32,9 @@ var _sides: Dictionary = {}
 var _figures: Dictionary = {} # شناسه → CinemaLayer
 var _on_side: Dictionary = {} # سمت → شناسه‌ی حاضر
 var _back: CinemaLayer
+var _scenes: Dictionary = {} # مسیر نقاشی → CinemaLayer
+var _scene: String = "" # نقاشی قصه‌ای که الان دیده می‌شود
+var _scene_clock: float = 0.0
 var _name_label: Label
 var _text: Label
 var _panel: PanelContainer
@@ -85,7 +92,11 @@ func _build(khan: int) -> void:
 		_back = CinemaLayer.make(self, load(art) as Texture2D, 0.2)
 		_back.fx("grade", Color(0.42, 0.38, 0.62)) # پس‌زمینه تاریک، تا چهره‌ها جلو بیایند
 	for line: Array in _lines:
-		_seat(line[0])
+		if line.size() > 2:
+			_hang(str(line[2]))
+	for line: Array in _lines:
+		if line.size() < 3:
+			_seat(line[0])
 	_build_panel()
 	var skip: Button = Button.new()
 	skip.text = "PROLOGUE_SKIP"
@@ -117,6 +128,40 @@ func _seat(id: String) -> void:
 	l.modulate.a = 0.0
 	_figures[id] = l
 	_sides[id] = side
+
+
+## نقاشی یک خطِ قصه را می‌آویزد (پنهان، تا نوبتش برسد).
+func _hang(art: String) -> void:
+	if _scenes.has(art) or not ResourceLoader.exists(ART_DIR + art):
+		return
+	var tex: Texture2D = load(ART_DIR + art) as Texture2D
+	var aspect: float = float(tex.get_width()) / tex.get_height()
+	var width: float = maxf(SCENE_WIDTH, SCENE_MIN_HEIGHT * size.y * aspect / size.x)
+	var l: CinemaLayer = CinemaLayer.make(self, tex, 0.4, Vector2(0.5, 0.5), width)
+	l.at.y = (l.size.y * 0.5 - SCENE_TOP) / size.y
+	l.fx("fade_bottom", 1.0)
+	l.modulate.a = 0.0
+	l.visible = false
+	_scenes[art] = l
+
+
+## نقاشی قصه را عوض می‌کند؛ "" یعنی گفت‌وگوی چهره‌ها.
+func _show_scene(art: String) -> void:
+	if art == _scene:
+		return
+	_scene = art
+	_scene_clock = 0.0
+	for key: String in _scenes:
+		var l: CinemaLayer = _scenes[key]
+		var on: bool = key == art
+		if on:
+			l.visible = true
+		elif not l.visible:
+			continue
+		var t: Tween = l.create_tween()
+		t.tween_property(l, "modulate:a", 1.0 if on else 0.0, 0.5)
+		if not on:
+			t.tween_callback(func() -> void: l.visible = _scene == key)
 
 
 func _build_panel() -> void:
@@ -182,6 +227,13 @@ func next() -> void:
 	_typing = create_tween()
 	_typing.tween_property(_text, "visible_ratio", 1.0, _text.text.length() / LETTERS_PER_SECOND)
 	_typing.tween_property(_hint, "modulate:a", 1.0, 0.2)
+	var tale: String = str(_lines[index][2]) if (_lines[index] as Array).size() > 2 else ""
+	_show_scene(tale)
+	if not tale.is_empty():
+		for other: String in _figures:
+			(_figures[other] as CinemaLayer).create_tween().tween_property(_figures[other], "modulate:a", 0.0, 0.3)
+		_on_side.clear()
+		return
 	_on_side[_sides[id]] = id
 	# جلوترین چهره گوینده است
 	move_child(_figures[id], _panel.get_index() - 1)
@@ -209,6 +261,11 @@ func _process(delta: float) -> void:
 	var camera: Vector2 = Vector2.ZERO if SettingsStore.light() else Vector2(sin(_clock * 0.4) * 0.012, cos(_clock * 0.31) * 0.006)
 	if _back != null:
 		_back.frame(size, camera, 1.0 + minf(_clock * 0.004, 0.08), _clock)
+	_scene_clock += delta
+	for key: String in _scenes:
+		var l: CinemaLayer = _scenes[key]
+		if l.visible: # دوربین آرام جلو می‌رود
+			l.frame(size, camera, 1.0 + (minf(_scene_clock * 0.012, 0.16) if key == _scene else 0.16), _clock)
 	for id: String in _figures:
 		(_figures[id] as CinemaLayer).frame(size, camera, 1.0, _clock)
 

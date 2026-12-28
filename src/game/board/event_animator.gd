@@ -38,6 +38,7 @@ const OPP_COLOR: Color = Color(1.0, 0.42, 0.35)
 ## cards: uid -> BoardCard. تا پایان همه‌ی رویدادها منتظر می‌ماند. host باید Control باشد (لرزش و عدد شناور).
 ## db (اختیاری): برای نام فرمانده در بنر فرمان.
 static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db: ContentDb = null) -> void:
+	var leapt: bool = false # پرش پهلوان رده‌ی ۴ در هر دور رو شدن یک بار است تا نبرد کند نشود
 	var ups: int = 0 # قوی شدن‌های پشت سر هم، هر بار یک پله زیرتر
 	for e: GameEvent in events:
 		if db != null and (e.type == "farman" or e.type == "farman_fizzled"):
@@ -65,7 +66,9 @@ static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db:
 		match e.type:
 			"card_revealed":
 				ups = 0
-				tween = _reveal(host, card, cards)
+				var can_leap: bool = not leapt and card.modulate.a < 1.0 and TierEntrance.leap_seconds(str(card.card_info.get("id", "")), CardLook.art_tier(int(card.card_info.get("level", 1)))) > 0.0
+				tween = _reveal(host, card, cards, can_leap)
+				leapt = leapt or can_leap
 			"power_changed":
 				if int(e.data["power"]) > int(card.card_info.get("power", 0)):
 					ups += 1
@@ -91,9 +94,9 @@ static func _change_power(host: Control, card: BoardCard, power: int, step: int 
 
 
 ## کارت پنهان می‌چرخد و رو می‌شود، لحظه‌ای بالا در هوا می‌ماند، بعد روی سنگر می‌کوبد (کمی پهن می‌شود و برمی‌گردد).
-## شدت ضربه با رده‌ی کارت بالا می‌رود: رده‌ی ۳ نور طلایی و جرقه‌ی دوبل، رده‌ی ۴ موج ضربه و لرزش بیشتر.
+## شکوه ورود با رده‌ی کارت بالا می‌رود؛ شرحش در TierEntrance.
 ## کارت دیده‌شده فقط ضربان می‌زند.
-static func _reveal(host: Control, card: BoardCard, cards: Dictionary = {}) -> Tween:
+static func _reveal(host: Control, card: BoardCard, cards: Dictionary = {}, can_leap: bool = true) -> Tween:
 	if card.modulate.a >= 1.0:
 		return _pulse(host, card)
 	var hero: String = Sfx.hero_id(str(card.card_info.get("id", "")))
@@ -109,11 +112,18 @@ static func _reveal(host: Control, card: BoardCard, cards: Dictionary = {}) -> T
 	tween.tween_property(card, "scale", Vector2(lift, lift), REVEAL_SECONDS * 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(card, "rotation", 0.0, REVEAL_SECONDS * 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.set_parallel(false)
+	# رده‌ی کارت: چرخ سه‌بعدی، و در رده‌ی آخر پریدن پهلوان به میدان
+	TierEntrance.add_spin(tween, card, lift, tier)
+	var show: float = TierEntrance.leap_seconds(str(card.card_info.get("id", "")), tier) if can_leap else 0.0
+	if show > 0.0:
+		tween.tween_callback(TierEntrance.leap.bind(host, card, tier))
+		tween.tween_interval(show)
+	show += TierEntrance.TURN_SECONDS * TierEntrance.turns(tier)
 	if hero == "":
 		Sfx.play("card_reveal")
 		tween.tween_interval(HANG_SECONDS)
 	else:
-		Juice.veil(host, LIFT_Z - 1, HERO_VEIL, REVEAL_SECONDS * 0.6 + HERO_HANG + SLAM_SECONDS)
+		Juice.veil(host, LIFT_Z - 1, HERO_VEIL, REVEAL_SECONDS * 0.6 + show + HERO_HANG + SLAM_SECONDS)
 		var before_hit: float = HERO_HIT_AT - SLAM_SECONDS
 		tween.tween_interval(HERO_HANG - before_hit)
 		tween.tween_callback(Sfx.play.bind(hero))
@@ -134,10 +144,9 @@ static func _impact(host: Control, card: BoardCard, tier: int) -> void:
 	Juice.flash_screen(host, Juice.FLASH_COLOR, 0.1 + 0.03 * tier)
 	Haptics.buzz(BUZZ_REVEAL_MS * tier)
 	Juice.shake(host)
-	if tier >= 3:
-		Juice.burst(host, card, Juice.GOLD_COLOR)
+	if tier >= 2:
+		TierEntrance.hit(host, card, tier)
 	if tier >= 4:
-		Juice.flash_ring(host, card)
 		host.get_tree().create_timer(SHAKE_AGAIN).timeout.connect(Juice.shake.bind(host))
 
 
@@ -158,6 +167,8 @@ static func _hero_impact(host: Control, card: BoardCard, tier: int, cards: Dicti
 	Juice.burst(host, card, color)
 	Juice.burst(host, card, Juice.GOLD_COLOR if tier >= 3 else color.lightened(0.35))
 	Juice.flash_ring(host, card, color)
+	if tier >= 3:
+		TierEntrance.pillar(host, card, color.lightened(0.2))
 	Haptics.buzz(BUZZ_RAJAZ_MS)
 	Juice.shake(host, HERO_SHAKE)
 	for other: Variant in cards.values():

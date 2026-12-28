@@ -8,9 +8,9 @@ func before_test() -> void:
 	_d = StoryDifficulty.load_default()
 
 
-func test_config_loads_and_ladder_starts_at_level_one() -> void:
+func test_config_loads_and_a_new_player_starts_at_the_start_level() -> void:
 	assert_object(_d).is_not_null()
-	assert_int(_d.effective_skill(0)).is_equal(_d.elo_of(1))
+	assert_int(_d.effective_skill(0)).is_equal(_d.elo_of(_d.start_level))
 	assert_int(_d.elo_of(10)).is_greater(_d.elo_of(1))
 
 
@@ -39,7 +39,7 @@ func test_boss_is_slow_with_floor_and_cap() -> void:
 	assert_int(_d.boss_level(6, mid, 1)).is_equal(6)
 	assert_int(_d.boss_level(6, mid, 2)).is_equal(5)
 	assert_int(_d.boss_level(6, mid, 4)).is_equal(4)
-	assert_int(_d.boss_level(6, mid, 50)).is_equal(4)
+	assert_int(_d.boss_level(6, mid, 50)).is_equal(6 - _d.boss_max_drop) # هیچ‌کس پشت باس گیر نمی‌کند
 	assert_int(_d.boss_level(6, _d.skill_max, 0)).is_equal(7)
 	assert_int(_d.boss_level(10, _d.skill_max, 0)).is_equal(10)
 	assert_int(_d.boss_level(1, mid, 50)).is_equal(1)
@@ -75,7 +75,7 @@ func test_old_save_loads_with_defaults() -> void:
 	assert_int(s.story_skill).is_equal(0)
 	assert_int(s.story_streak).is_equal(0)
 	assert_dict(s.boss_losses).is_empty()
-	assert_int(_d.effective_skill(s.story_skill)).is_equal(_d.elo_of(1))
+	assert_int(_d.effective_skill(s.story_skill)).is_equal(_d.elo_of(_d.start_level))
 
 
 func test_save_round_trip_and_sanitising() -> void:
@@ -101,7 +101,7 @@ func test_make_bot_is_expert_with_chosen_level() -> void:
 	assert_int((bot as ExpertBot).profile.level).is_equal(story.level_for(6, 6, save))
 	save.story_skill = _d.skill_max
 	save.story_streak = _d.streak_cap
-	assert_int(story.level_for(6, 6, save)).is_equal(story.base_level(6) + 3)
+	assert_int(story.level_for(6, 6, save)).is_equal(mini(story.base_level(6) + 3, BotProfile.MAX_LEVEL))
 	save.story_skill = _d.skill_min
 	save.story_streak = -_d.streak_cap
 	assert_int(story.level_for(6, 6, save)).is_equal(story.base_level(6) - 3)
@@ -129,7 +129,7 @@ func test_personality_is_seeded_and_fixed_when_given() -> void:
 func test_apply_result_updates_hidden_state() -> void:
 	var save: SaveData = SaveData.new()
 	StoryRun.apply_result(save, 2, true, 3, false)
-	assert_int(save.story_skill).is_greater(_d.elo_of(1))
+	assert_int(save.story_skill).is_greater(_d.elo_of(_d.start_level))
 	assert_int(save.story_streak).is_equal(1)
 	StoryRun.apply_result(save, 7, false, 6, true)
 	StoryRun.apply_result(save, 7, false, 6, true)
