@@ -271,7 +271,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready() and BackGuard.fresh(self):
 		leave()
 	elif what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_RESUMED] and _bed != null:
 		for p: AudioStreamPlayer in [_player, _bed]:
