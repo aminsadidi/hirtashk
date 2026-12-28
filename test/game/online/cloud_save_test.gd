@@ -32,6 +32,8 @@ func _rich() -> SaveData:
 	p.skies.assign(Skies.ALL.keys() if typeof(Skies.ALL) == TYPE_DICTIONARY else Skies.ALL)
 	p.sky = p.skies[-1]
 	d.story_khan = 20
+	d.story_stage = 2
+	d.story_gold = 5
 	d.wins = 150
 	d.losses = 60
 	d.tutorial_done = true

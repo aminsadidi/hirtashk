@@ -617,7 +617,11 @@ func _battle_hint() -> String:
 	var khan: int = save.story_khan + 1
 	var chapters: int = StoryData.chapter_paths().size()
 	if khan > chapters * StoryData.KHAN_COUNT:
+		if save.story_gold < SaveData.MAX_KHAN:
+			return tr("HOME_BATTLE_SUB_GOLD_FMT") % [Fa.digits(save.story_gold + 1), Fa.digits(SaveData.MAX_KHAN)]
 		return tr("HOME_BATTLE_SUB_DONE")
+	if save.story_stage > 0:
+		return tr("HOME_BATTLE_SUB_STAGE_FMT") % [Fa.digits(StoryData.chapter_of(khan) + 1), Fa.digits(StoryData.local_khan(khan)), Fa.digits(save.story_stage + 1)]
 	return tr("HOME_BATTLE_SUB_FMT") % [Fa.digits(StoryData.chapter_of(khan) + 1), Fa.digits(StoryData.local_khan(khan))]
 
 

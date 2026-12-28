@@ -2,6 +2,12 @@ class_name StoryData
 extends RefCounted
 ## بارگذاری و اعتبارسنجی فصل داستان از JSON؛ خطاها پیام خوانا هستند و کرش نمی‌کنند.
 
+## هر خوان چند میدان پشت سر هم دارد؛ آخری حریف اصلی است و پیش از آن همراهانش می‌آیند.
+const MAX_STAGES: int = 4
+## دورِ زرین (پس از پایان داستان): هر خوان با حریفِ در اوج توان.
+const GOLD_LEVEL: int = 10
+const GOLD_EDGE: int = 2
+const MAX_EDGE: int = 5 # نوبت ۱ همیشه برابر است
 const CHAPTERS: String = "res://data/story/chapters.json"
 const CHAPTER_1: String = "res://data/story/chapter_1.json"
 ## تعداد خوان هر فصل؛ story_khan شمارش کل خوان‌های تمام‌شده در همه‌ی فصل‌هاست (فصل ۲ = خوان ۸ تا ۱۴، فصل ۳ = ۱۵ تا ۲۱).
@@ -116,6 +122,12 @@ static func _check_difficulty(tag: String, k: Dictionary, catalog: BotCatalog) -
 	var lv: Variant = k.get("level")
 	if not (lv is int or (lv is float and float(lv) == floorf(lv))) or int(lv) < 1 or int(lv) > BotProfile.MAX_LEVEL:
 		errs.append("%s: level باید ۱ تا %d باشد" % [tag, BotProfile.MAX_LEVEL])
+	var edge: Variant = k.get("edge", 0)
+	if not (edge is int or (edge is float and float(edge) == floorf(edge))) or int(edge) < 0 or int(edge) > MAX_EDGE:
+		errs.append("%s: edge باید ۰ تا %d باشد" % [tag, MAX_EDGE])
+	var st: Variant = k.get("stages", 1)
+	if not (st is int or (st is float and float(st) == floorf(st))) or int(st) < 1 or int(st) > MAX_STAGES:
+		errs.append("%s: stages باید ۱ تا %d باشد" % [tag, MAX_STAGES])
 	if k.has("boss") and not k["boss"] is bool:
 		errs.append("%s: boss باید بولین باشد" % tag)
 	if k.has("personality") and catalog != null:
@@ -153,6 +165,31 @@ func base_level(n: int) -> int:
 	return int(khans[n - 1]["level"])
 
 
+func stages(n: int) -> int:
+	return int(khans[n - 1].get("stages", 1))
+
+
+## حریف میدانِ stage (از ۰) خوان n: میدان آخر خودِ خوان است؛ پیش از آن، همراهان با نیمی از دسته‌ی او و نیمی از دسته‌ی
+## خوانی دیگر از همین فصل، و با فرمانده و سنگرهای همان خوان، تا هر میدان نبرد تازه‌ای باشد. {"deck", "commander", "locations"}
+func foe(n: int, stage: int) -> Dictionary:
+	var own: Dictionary = khans[n - 1]
+	if stage >= stages(n) - 1:
+		return {"deck": own["deck"], "commander": own["commander"], "locations": own["locations"]}
+	var ally: Dictionary = khans[(n + stage) % KHAN_COUNT]
+	var deck: Array = []
+	for i: int in MatchConfig.DECK_SIZE:
+		if (i % 2 == stage) if stage < 2 else i * 2 < MatchConfig.DECK_SIZE: # نیمه‌ی جفت، نیمه‌ی تاق، نیمه‌ی اول
+			deck.append(own["deck"][i])
+	# اول کارت‌هایی که حریف اصلی ندارد: از دسته‌ی همراه، بعد خوان‌های بعدترِ فصل؛ وگرنه میدان‌ها شبیه هم می‌شدند
+	var fresh: Array = []
+	for step: int in KHAN_COUNT:
+		fresh.append_array(khans[(n + stage + step) % KHAN_COUNT]["deck"])
+	for id: Variant in fresh.filter(func(c: Variant) -> bool: return not own["deck"].has(c)) + (own["deck"] as Array):
+		if deck.size() < MatchConfig.DECK_SIZE and not deck.has(id):
+			deck.append(id)
+	return {"deck": deck, "commander": ally["commander"], "locations": ally["locations"]}
+
+
 func is_boss(n: int) -> bool:
 	return khans[n - 1].get("boss", false) == true
 
@@ -165,11 +202,24 @@ func difficulty() -> StoryDifficulty:
 
 
 ## سطح این نبرد برای خوان محلی n و خوان کل global_khan، بر پایه‌ی مهارت پنهان ذخیره؛ بدون جدول معتبر همان سطح پایه.
-func level_for(n: int, global_khan: int, save: SaveData) -> int:
+## last = میدان آخر (حریف اصلی)؛ همراهان یک سطح پایین‌ترند.
+func level_for(n: int, global_khan: int, save: SaveData, last: bool = true, gold: bool = false) -> int:
 	var d: StoryDifficulty = difficulty()
+	var base: int = GOLD_LEVEL if gold else (base_level(n) if last else maxi(base_level(n) - 1, 1))
 	if d == null:
-		return base_level(n)
-	return d.level_for(base_level(n), is_boss(n), save.story_skill, save.story_streak, int(save.boss_losses.get(str(global_khan), 0)))
+		return base
+	return d.level_for(base, is_boss(n) and last, save.story_skill, save.story_streak, int(save.boss_losses.get(str(global_khan), 0)))
+
+
+## در چند نوبت آخرِ این نبرد حریف یک فر بیشتر دارد (۰ = هیچ)؛ با باخت‌های پیاپی کم می‌شود.
+func edge_for(n: int, global_khan: int, save: SaveData, last: bool = true, gold: bool = false) -> int:
+	var d: StoryDifficulty = difficulty()
+	var base: int = int(khans[n - 1].get("edge", 0)) if last else 0
+	if gold:
+		base = mini(base + GOLD_EDGE, MAX_EDGE)
+	if d == null:
+		return base
+	return d.edge_for(base, is_boss(n), save.story_streak, int(save.boss_losses.get(str(global_khan), 0)))
 
 
 ## شخصیت خوان n: مقدار داده یا انتخاب قطعی با بذر.

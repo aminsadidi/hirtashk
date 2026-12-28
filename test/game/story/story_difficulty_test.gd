@@ -157,3 +157,88 @@ func test_story_validation_of_new_fields() -> void:
 		var story: StoryData = StoryData.load_index(i)
 		assert_array(story.errors).is_empty()
 		assert_bool(story.is_boss(7)).is_true()
+
+
+func test_edge_shrinks_with_losses_so_nobody_gets_stuck() -> void:
+	assert_int(_d.edge_for(3, false, 0, 0)).is_equal(3)
+	assert_int(_d.edge_for(3, false, 4, 0)).is_equal(3)
+	assert_int(_d.edge_for(3, false, -2, 0)).is_equal(1)
+	assert_int(_d.edge_for(3, false, -4, 0)).is_equal(0)
+	assert_int(_d.edge_for(2, true, -4, 1)).is_equal(1)
+	assert_int(_d.edge_for(2, true, 0, 9)).is_equal(0)
+
+
+## فصل اول بی‌برتری و آسان است؛ هر فصل از قبلی سخت‌تر می‌شود.
+func test_every_chapter_is_harder_than_the_one_before() -> void:
+	var before: int = -1
+	for ch: int in StoryData.chapter_paths().size():
+		var story: StoryData = StoryData.load_index(ch)
+		assert_array(story.errors).is_empty()
+		var level: int = 0
+		var edge: int = 0
+		for n: int in range(1, StoryData.KHAN_COUNT + 1):
+			level += story.base_level(n)
+			edge += story.edge_for(n, ch * StoryData.KHAN_COUNT + n, SaveData.new())
+		if ch == 0:
+			assert_int(edge).is_equal(0)
+		assert_int(level + edge).is_greater(before)
+		before = level + edge
+
+
+func test_edge_is_validated() -> void:
+	assert_array(StoryData._check_difficulty("x", {"level": 4, "edge": 3}, null)).is_empty()
+	assert_array(StoryData._check_difficulty("x", {"level": 4, "edge": 6}, null)).has_size(1)
+	assert_array(StoryData._check_difficulty("x", {"level": 4, "edge": -1}, null)).has_size(1)
+	assert_array(StoryData._check_difficulty("x", {"level": 4, "edge": "2"}, null)).has_size(1)
+
+
+func test_a_khan_opens_the_next_only_after_its_last_stage() -> void:
+	var save: SaveData = SaveData.new()
+	StoryRun.apply_result(save, 1, true, 0, false, 3)
+	StoryRun.apply_result(save, 1, false, 0, false, 3) # باخت میدان برده‌شده را پس نمی‌گیرد
+	assert_int(save.story_stage).is_equal(1)
+	StoryRun.apply_result(save, 1, true, 0, false, 3)
+	assert_int(save.story_khan).is_equal(0)
+	assert_int(StoryRun.just_stage).is_equal(1)
+	assert_int(SaveData.from_dict(save.to_dict()).story_stage).is_equal(2)
+	StoryRun.apply_result(save, 1, true, 0, false, 3)
+	assert_int(save.story_khan).is_equal(1)
+	assert_int(save.story_stage).is_equal(0)
+	StoryRun.just_stage = 0
+	StoryRun.just_won = 0
+
+
+func test_golden_round_goes_in_order_and_pays_once() -> void:
+	var save: SaveData = SaveData.new()
+	assert_bool(StoryRun.is_gold(save, 1)).is_false()
+	save.story_khan = SaveData.MAX_KHAN
+	assert_int(StoryRun.apply_result(save, 2, true)).is_equal(0)
+	assert_int(StoryRun.apply_result(save, 1, true)).is_equal(StoryRun.GOLD_GEMS)
+	assert_int(StoryRun.apply_result(save, 1, true)).is_equal(0)
+	assert_int(save.story_gold).is_equal(1)
+	save.story_gold = 6
+	assert_int(StoryRun.apply_result(save, 7, true, 0, true)).is_equal(StoryRun.BOSS_GEMS)
+	assert_int(SaveData.from_dict(save.to_dict()).story_gold).is_equal(7)
+	save.story_gold = SaveData.MAX_KHAN
+	assert_bool(StoryRun.is_gold(save, SaveData.MAX_KHAN + 1)).is_false()
+
+
+## دسته‌ی هر میدان ۱۲ کارت متفاوت دارد، میدان‌های یک خوان تکرار هم نیستند و آخری خودِ حریف خوان است.
+func test_every_stage_has_a_valid_and_different_foe() -> void:
+	var total: int = 0
+	for ch: int in StoryData.chapter_paths().size():
+		var story: StoryData = StoryData.load_index(ch)
+		for n: int in range(1, StoryData.KHAN_COUNT + 1):
+			var seen: Array = []
+			total += story.stages(n)
+			for stage: int in story.stages(n):
+				var foe: Dictionary = story.foe(n, stage)
+				assert_int((foe["deck"] as Array).size()).is_equal(MatchConfig.DECK_SIZE)
+				assert_int(StoryData._unique(foe["deck"])).is_equal(MatchConfig.DECK_SIZE)
+				var key: Array = (foe["deck"] as Array).duplicate()
+				key.sort()
+				assert_bool(seen.has(key)).is_false()
+				seen.append(key)
+				assert_str(StoryRun.foe_title(story, n, stage)).is_not_empty()
+			assert_array(story.foe(n, story.stages(n) - 1)["deck"]).is_equal(story.khans[n - 1]["deck"])
+	assert_int(total).is_greater_equal(70)

@@ -180,6 +180,15 @@ SHOP_STATUS_UNAVAILABLE_GENERIC,فروشگاه در دسترس نیست
 SHOP_TITLE,فروشگاه
 STORY_BATTLE,نبرد
 STORY_KHAN_FMT,خوان %s: %s
+STORY_EDGE_ONE,حریف نیرومند: در نوبت آخر یک فرّ بیشتر از تو دارد
+STORY_EDGE_FMT,حریف نیرومند: در %s نوبت آخر یک فرّ بیشتر از تو دارد
+STORY_STAGE_FMT,میدان %s از %s
+STORY_FOE_FMT,حریف: %s
+STORY_FOE_1,پیش‌قراولان
+STORY_FOE_2,نگهبانانِ راه
+STORY_FOE_3,سردارِ سپاه
+STORY_GOLD,دورِ زرین
+STORY_GOLD_FMT,دورِ زرین: حریف در اوج توان، جایزه %s زمرد
 STORY_CHAPTER_FMT,فصل %s از %s
 STORY_CHAPTER_LOCKED,قفل: اول فصل قبل
 STORY_CHAPTER_PREV,فصل قبل
@@ -455,6 +464,8 @@ HOME_EVENT_TITLE,رویداد هفته
 HOME_EVENT_BONUS_FMT,هر برد %s سکه جایزه
 HOME_BATTLE_SUB_FMT,فصل %s، خوان %s
 HOME_BATTLE_SUB_DONE,همه‌ی خوان‌ها را فتح کردی
+HOME_BATTLE_SUB_GOLD_FMT,دورِ زرین، خوان %s از %s
+HOME_BATTLE_SUB_STAGE_FMT,فصل %s، خوان %s، میدان %s
 HOME_BATTLE_SUB_OFFLINE,بدون اینترنت، هر وقت خواستی
 HOME_BATTLE_SUB_ONLINE,نبرد امتیازی، لیگ هر ماه
 REWARD_PACK_S,بسته‌ی فیروزه
@@ -578,6 +589,8 @@ PATH_TAKE,بگیر
 PATH_TAKEN,گرفته شد
 PATH_POINTS_FMT,%s امتیاز
 PATH_GEMS_FMT,%s زمرد
+PATH_GOT_GEMS_FMT,%s زمرد گرفتی!
+PATH_GOT_PACK,بسته‌ی کارت به صفحه‌ی جایزه‌ها رفت
 PATH_NO_SLOT,جای جایزه‌ها پر است؛ اول یکی را باز کن
 SKY_TITLE,آسمان بازی
 SKY_NIGHT,شب لاجورد

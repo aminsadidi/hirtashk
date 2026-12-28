@@ -135,6 +135,15 @@ theme_type_variation = &"HeadingLabel"
 theme_override_font_sizes/font_size = 56
 horizontal_alignment = 1
 
+[node name="StageText" type="Label" parent="Overlay/Panel/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.45, 1)
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="IntroText" type="Label" parent="Overlay/Panel/Box"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -142,6 +151,15 @@ size_flags_vertical = 3
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="EdgeText" type="Label" parent="Overlay/Panel/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.62, 0.45, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="WinText" type="Label" parent="Overlay/Panel/Box"]
