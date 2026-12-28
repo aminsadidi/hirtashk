@@ -3,7 +3,7 @@
 # project.godot, version code/name into export_presets.cfg and application/config/version.
 # POSIX sh + awk only (the godot-ci image has no python).
 # Env: MYKET_PUBLIC_KEY, SERVER_URL, GITHUB_RUN_NUMBER (required), GITHUB_REF_NAME (tag like v0.2.0, optional;
-# without it the last number of version/name becomes the run number: 0.1.0 -> 0.1.7, so error reports tell builds apart).
+# without it the last number of version/name becomes the run number: 1.0.0 -> 1.0.17, so error reports tell builds apart).
 set -eu
 
 # set_key FILE KEY VALUE: replace the line KEY=... with KEY="VALUE" (value escaped for Godot strings); fail if absent.
