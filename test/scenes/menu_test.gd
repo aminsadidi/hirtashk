@@ -67,12 +67,13 @@ func test_main_menu_buttons() -> void:
 		assert_int(button.pressed.get_connections().size()).is_greater_equal(1)
 
 
-func test_contact_screen_shows_pending_without_network() -> void:
+func test_contact_screen_shows_support_ways_without_network() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(CONTACT)
 	var email: Label = runner.find_child("EmailValue")
 	var phone: Label = runner.find_child("PhoneValue")
 	assert_str(email.text).is_equal(SupportInfo.display(SupportInfo.EMAIL))
 	assert_str(phone.text).is_equal(SupportInfo.display(SupportInfo.PHONE))
+	assert_bool(phone.visible).is_equal(not SupportInfo.PHONE.is_empty())
 
 
 func test_contact_email_row_opens_mail_app_and_empty_phone_does_not() -> void:

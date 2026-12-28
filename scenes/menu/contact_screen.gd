@@ -30,7 +30,11 @@ func _ready() -> void:
 	UiMotion.add_press_bounce(_about_button)
 	UiMotion.add_press_bounce(_back_button)
 	_make_row($Column/Panel/Body/EmailLabel, _email_value, "mail", SupportInfo.link("mailto:", SupportInfo.EMAIL))
-	_make_row($Column/Panel/Body/PhoneLabel, _phone_value, "phone", SupportInfo.link("tel:", SupportInfo.PHONE))
+	if SupportInfo.PHONE.is_empty():  # تا شماره‌ای نیست، ردیف تلفن هم نیست
+		$Column/Panel/Body/PhoneLabel.hide()
+		_phone_value.hide()
+	else:
+		_make_row($Column/Panel/Body/PhoneLabel, _phone_value, "phone", SupportInfo.link("tel:", SupportInfo.PHONE))
 	if not OnlineClient.server_url().is_empty():
 		_add_feedback_button()
 	UiMotion.play_intro([_title, _panel, _about_button, _back_button])
