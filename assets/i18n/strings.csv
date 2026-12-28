@@ -806,6 +806,7 @@ BLOCKED_LOCKED,قفل است
 BLOCKED_HAND_FULL,دستش پر است
 BLOCKED_NO_ROOM,جا نیست
 CARD_REVIVED,زنده شد!
+CARD_MOVED,می‌رود به سنگر دیگر
 CARD_HIDDEN,پنهان شد
 DRAW_HAND_FULL,دستت پر است؛ کارت تازه نکشیدی
 DRAW_DECK_EMPTY,کارت‌های دسته‌ات تمام شد

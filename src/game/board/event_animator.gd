@@ -99,6 +99,7 @@ static func play(host: Control, cards: Dictionary, events: Array[GameEvent], db:
 				Juice.float_text(host, card, TranslationServer.translate("CARD_REVIVED"), ME_COLOR)
 				tween = _pulse(host, card)
 			"card_moved":
+				Juice.float_text(host, card, TranslationServer.translate("CARD_MOVED"), ME_COLOR if int(e.data["player"]) == 0 else OPP_COLOR)
 				tween = _travel(host, card, renderer.move_to.bind(int(e.data["uid"]), int(e.data["player"]), int(e.data["to"]))) if renderer != null else null
 			"card_returned":
 				if renderer != null and int(e.data["player"]) == 0:
