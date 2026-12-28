@@ -238,5 +238,6 @@ func test_back_key_in_the_tutorial_does_not_ask_to_retreat() -> void:
 	tutorial.set("_leaving", true) # خودِ رفتن به خانه اینجا آزمایش نمی‌شود
 	var runner: GdUnitSceneRunner = scene_runner(tutorial)
 	await await_millis(300)
+	BackGuard.reset()
 	tutorial.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	assert_bool((runner.find_child("RetreatDialog") as Window).visible).is_false()

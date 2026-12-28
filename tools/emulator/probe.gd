@@ -16,6 +16,12 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
+## هر «بازگشت» که به بازی می‌رسد در لاگ می‌ماند؛ یک فشار دکمه باید فقط یک خط بسازد.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		print("probe: back at %d ms, frame %d" % [Time.get_ticks_msec(), Engine.get_process_frames()])
+
+
 func _process(delta: float) -> void:
 	_wait -= delta
 	if _wait > 0.0:

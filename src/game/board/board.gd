@@ -906,7 +906,7 @@ func again_scene() -> String:
 ## بازگشت اندروید: اول بزرگ‌نما بسته می‌شود، بعد کشیدنِ در جریان لغو می‌شود، بعد انتخاب هدف فرمان؛
 ## وسط بازی پنجره‌ی عقب‌نشینی باز/بسته می‌شود؛ بعد از پایان بازی خروج.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and BackGuard.fresh(self):
 		if CardZoom.close_open(get_tree()) or LocationZoom.close_open(get_tree()) or (is_instance_valid(_result_screen) and _result_screen.close_card()):
 			return
 		if _renderer.is_dragging():

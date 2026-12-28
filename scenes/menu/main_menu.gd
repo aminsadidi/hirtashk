@@ -890,7 +890,7 @@ func _close_embedded_overlay() -> bool:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and BackGuard.fresh(self):
 		handle_back()
 
 
