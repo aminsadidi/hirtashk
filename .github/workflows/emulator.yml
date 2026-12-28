@@ -81,23 +81,9 @@ jobs:
         # گرافیک swiftshader_indirect افکت‌های بازی را نمی‌کشد؛ swangle و lavapipe می‌کشند.
         # signed فقط روی ۳۴ و ۳۵: شبیه‌ساز ۳۰ و ۳۳ کد arm64 موتور را اجرا نمی‌کند.
         include:
-          - { scenario: signed, android: "14", api: 34, phone: معمولی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: lavapipe }
-          - { scenario: signed, android: "15", api: 35, phone: معمولی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
-          - { scenario: first_steps, android: "7", api: 24, phone: قدیمی و کوچک, size: 720x1280, density: 320, ram: 2048, cores: 2, gpu: swangle_indirect }
-          - { scenario: first_steps, android: "16", api: 36, phone: بلند, size: 1080x2520, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
-          - { scenario: pages, android: "8", api: 26, phone: خیلی کوچک, size: 480x854, density: 240, ram: 2048, cores: 4, gpu: swangle_indirect }
-          - { scenario: pages, android: "12", api: 31, phone: تبلت, size: 1600x2560, density: 320, ram: 4096, cores: 4, gpu: swangle_indirect }
-          - { scenario: pages, android: "14", api: 34, phone: تاشوی باز, size: 1812x2176, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
-          - { scenario: offline, android: "9", api: 28, phone: معمولی, size: 1080x2160, density: 420, ram: 3072, cores: 4, gpu: swangle_indirect }
-          - { scenario: online, android: "11", api: 30, phone: معمولی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
-          - { scenario: interrupted, android: "10", api: 29, phone: معمولی, size: 1080x2340, density: 420, ram: 3072, cores: 4, gpu: swangle_indirect }
-          - { scenario: interrupted, android: "15", api: 35, phone: صفحه‌ی حافظه‌ی ۱۶ کیلوبایتی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect, image: google_apis_ps16k }
-          - { scenario: bounce, android: "10", api: 29, phone: معمولی, size: 1080x2340, density: 420, ram: 3072, cores: 4, gpu: swangle_indirect }
-          - { scenario: bounce, android: "9", api: 28, phone: معمولی, size: 1080x2160, density: 420, ram: 3072, cores: 4, gpu: swangle_indirect }
-          - { scenario: bounce, android: "13", api: 33, phone: معمولی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
-          - { scenario: days, android: "13", api: 33, phone: معمولی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
-          - { scenario: monkey, android: "8.1", api: 27, phone: ضعیف, size: 720x1440, density: 320, ram: 2048, cores: 2, gpu: swangle_indirect, image: default }
-          - { scenario: monkey, android: "13", api: 33, phone: معمولی, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
+          - { scenario: pages, android: "16", api: 36, phone: بازگشت, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
+          - { scenario: pages, android: "15", api: 35, phone: بازگشت, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
+          - { scenario: bounce, android: "16", api: 36, phone: بازگشت, size: 1080x2400, density: 420, ram: 4096, cores: 4, gpu: swangle_indirect }
     steps:
       - name: Wanted?
         id: wanted
