@@ -84,3 +84,28 @@ func test_the_back_of_a_card_holds_no_painting() -> void:
 	assert_object(back.get_shader_parameter("art_texture")).is_null()
 	assert_object(back.get_shader_parameter("figure_texture")).is_null()
 	assert_object(CardLook.face_material("legendary", "myth", "rostam").get_shader_parameter("art_texture")).is_not_null()
+
+
+func test_hero_grows_out_of_the_card_with_every_tier() -> void:
+	for head: float in [0.0, 0.07, 0.28]: # سر در نقاشی‌ها جاهای گوناگون است، بیرون‌زدگی یکی
+		var top: Array[float] = []
+		var wide: Array[float] = []
+		for tier: int in [2, 3, 4]:
+			var r: Vector4 = CardLook.figure_rect(tier, head)
+			top.append(r.y + head * r.w)
+			wide.append(r.z)
+			assert_float(r.y + r.w).is_greater_equal(CardLook.FIGURE_FOOT - 0.01)
+			assert_float(r.w / r.z).is_equal_approx(1.5, 0.001)
+		assert_float(top[0]).is_between(0.0, 10.0) # از طاق رد شده، درون کارت
+		assert_float(top[1]).is_less(0.0)
+		assert_float(top[2]).is_less(top[1])
+		assert_bool(wide[0] < wide[1] and wide[1] < wide[2]).is_true()
+
+
+## کارتی که هنوز نقاشی رده‌ی بالا ندارد هم با ارتقا از قاب بیرون می‌زند.
+func test_card_without_new_art_still_breaks_out() -> void:
+	var low: ShaderMaterial = CardLook.face_material("common", "modern", "jangali_fighter", false, true, 1)
+	var top: ShaderMaterial = CardLook.face_material("common", "modern", "jangali_fighter", false, true, 10)
+	assert_float((low.get_shader_parameter("figure_rect") as Vector4).y).is_greater(0.0)
+	assert_float((top.get_shader_parameter("figure_rect") as Vector4).y).is_less(-CardLook.MARGIN)
+	assert_float(top.get_shader_parameter("margin")).is_equal(CardLook.BREAK_OUT_MARGIN)

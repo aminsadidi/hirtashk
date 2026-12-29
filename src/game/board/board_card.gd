@@ -81,6 +81,13 @@ func show_info() -> void:
 	var id: String = card_info.get("id", "")
 	_face_art.material = CardLook.face_material(rarity, era, id, false, SettingsStore.light(), int(card_info.get("level", 1)), small_art)
 	_back_art.material = CardLook.face_material(rarity, era, id, true)
+	var room: float = (_face_art.material as ShaderMaterial).get_shader_parameter("margin") if _has_figure() else CardLook.MARGIN
+	_face_art.position = -Vector2.ONE * room
+	_face_art.size = CARD_SIZE + Vector2.ONE * room * 2.0
+
+
+func _has_figure() -> bool:
+	return (_face_art.material as ShaderMaterial).get_shader_parameter("has_figure") == true
 
 
 ## وقتی نام جای دیگری درشت نوشته شده، روی چهره تکرار نمی‌شود.

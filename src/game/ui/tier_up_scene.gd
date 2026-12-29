@@ -16,8 +16,8 @@ const WIPE_SECONDS: float = 1.0
 const SFX_HIT_AT: float = 0.8 # ضربه‌ی صدای ارتقا این‌قدر بعد از شروعش است
 const EDGE_COLOR: Color = Color(1.0, 0.86, 0.5)
 const TITLE_COLOR: Color = Color(1.0, 0.82, 0.36)
-## رنگ نور هر رده (۱ تا ۴): مس، فیروزه، طلا، لاجورد-طلا.
-const TIER_GLOW: Array[Color] = [Color(0.9, 0.6, 0.4), Color(0.4, 0.9, 0.85), Color(1.0, 0.75, 0.3), Color(1.0, 0.62, 0.2)]
+## رنگ نور هر رده (۱ تا ۴): مس، طلای روشن، طلا، طلای گرم.
+const TIER_GLOW: Array[Color] = [Color(0.9, 0.6, 0.4), Color(1.0, 0.88, 0.6), Color(1.0, 0.75, 0.3), Color(1.0, 0.62, 0.2)]
 
 ## پایان نمایش (برای تست و کنترل)
 var finished: bool = false

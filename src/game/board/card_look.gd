@@ -9,6 +9,12 @@ const BREAK_OUT_TIER: int = 3
 ## جای پهلوانِ داخل قاب (پنجره‌ی طاق، نسبت ۲:۳): x, y, w, h.
 const FIGURE_IN_FRAME: Vector4 = Vector4(9.0, 10.0, 82.0, 123.0)
 const MAX_TIER: int = 4
+## اندازه‌ی پهلوان از رده‌ی ۲ به بعد: [پهنا، جای سر] به پیکسل کارت. سر رده‌ی ۲ از طاق رد می‌شود، ۳ و ۴ از خود کارت.
+const FIGURE_BY_TIER: Dictionary = {2: [90.0, 5.0], 3: [104.0, -9.0], 4: [116.0, -16.0]}
+const FIGURE_FOOT: float = 126.0 # پایین نقاشی زیر سایه‌ی نام پنهان می‌ماند
+## حاشیه‌ی دور کارت برای سایه، ستاره و پهلوانی که بیرون زده.
+const MARGIN: float = 14.0
+const BREAK_OUT_MARGIN: float = 20.0
 const FACE_SHADER: Shader = preload("res://assets/shaders/card_face.gdshader")
 const ART_DIR: String = "res://assets/art/cards/"
 ## پس‌زمینه jpg (بی‌شفافیت، کم‌حجم)، پهلوان webp با شفافیت (سبزش پیش‌تر پاک شده)، png برای تصویرهای قدیمی.
@@ -88,10 +94,8 @@ static func face_material(rarity: String, era: String, card_id: String, back: bo
 	mat.set_shader_parameter("has_figure", fig_tier > 0)
 	if fig_tier > 0:
 		mat.set_shader_parameter("figure_texture", tier_art(card_id, fig_tier, "fg", small))
-		var out: bool = breaks_out(fig_tier)
-		mat.set_shader_parameter("break_out", out)
-		if not out:
-			mat.set_shader_parameter("figure_rect", FIGURE_IN_FRAME)
+		mat.set_shader_parameter("margin", margin_of(tier))
+		mat.set_shader_parameter("figure_rect", figure_rect(tier, FigureTops.of(tier_art_path(card_id, fig_tier, "fg"))))
 	return mat
 
 
@@ -142,6 +146,20 @@ static func figure_tier(card_id: String, tier: int) -> int:
 		if art_path(card_id, ("_" if t == 1 else "_t%d_" % t) + "fg") != "":
 			return t
 	return 0
+
+
+## جای نقاشی پهلوان (نسبت ۲:۳)؛ head: سرش از کجای نقاشی شروع می‌شود. همه‌ی پهلوان‌ها به یک اندازه بیرون می‌زنند.
+static func figure_rect(tier: int, head: float) -> Vector4:
+	if not FIGURE_BY_TIER.has(tier):
+		return FIGURE_IN_FRAME
+	var top: float = FIGURE_BY_TIER[tier][1]
+	var high: float = maxf(FIGURE_BY_TIER[tier][0] * 1.5, (FIGURE_FOOT - top) / (1.0 - head))
+	var wide: float = high / 1.5
+	return Vector4(50.0 - wide * 0.5, top - head * high, wide, high)
+
+
+static func margin_of(tier: int) -> float:
+	return BREAK_OUT_MARGIN if breaks_out(tier) else MARGIN
 
 
 ## پهلوان کارت‌های سطح پایین داخل قاب می‌ماند؛ بیرون زدن از قاب پاداش رده‌ی ۳ و ۴ است.

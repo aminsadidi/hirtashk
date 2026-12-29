@@ -24,7 +24,7 @@ const GAP: float = 10.0
 ## کمترین جای فهرست پایین: یک ردیف کامل و کمی از بعدی.
 const MIN_TRAY: float = 330.0
 const SPARE_HEAD: float = 40.0
-const BADGE_ROOM: float = 14.0 # نشان هزینه از بالای کارت بیرون می‌زند و لبه‌ی فهرست می‌بریدش
+const BADGE_ROOM: float = 24.0 # نشان هزینه از بالای کارت بیرون می‌زند و لبه‌ی فهرست می‌بریدش
 const MAX_GAP: float = 40.0
 const NOTE_COLOR: Color = Color(1.0, 0.9, 0.65)
 const GHOST_LIFT: float = 1.12

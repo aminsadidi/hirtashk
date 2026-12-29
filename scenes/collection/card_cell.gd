@@ -6,7 +6,7 @@ const RARITY_COLORS: Dictionary = {"common": Color(1, 0.96, 0.86), "rare": Color
 	"epic": Color(0.85, 0.65, 1.0), "legendary": Color(1, 0.8, 0.3)}
 const FACE_SIZE: Vector2 = Vector2(100, 140)
 const FACE_SCALE: float = 1.76
-const TOP: float = 14.0
+const TOP: float = 34.0 # سر پهلوانی که از کارت بیرون زده زیر لبه‌ی فهرست نماند
 const BAR_SIZE: Vector2 = Vector2(176.0, 36.0)
 const BAR_GAP: float = 16.0 # زیر سپر قدرت که از پایین کارت بیرون زده
 const BAR_BACK: Color = Color(0.06, 0.07, 0.18, 0.95)
