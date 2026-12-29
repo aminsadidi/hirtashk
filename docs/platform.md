@@ -16,11 +16,9 @@ Screen: `scenes/shop/shop_screen.tscn` (menu button «فروشگاه»).
 
 | SKU | Type | Contents |
 |---|---|---|
-| `coins_small` | consumable | 100 coins |
-| `coins_large` | consumable | 600 coins |
+| `coins_small` / `coins_medium` / `coins_large` / `coins_huge` | consumable | 150 / 330 / 720 / 2000 coins; the first purchase of each gives double (`Store.FIRST_BUY`, kept in `Profile.first_buys`) |
 | `month_card` | consumable | 50 gems now + 10 gems a day for 30 days (missed days add up; buying again extends) |
-| `gems_small` | consumable | 100 gems |
-| `gems_large` | consumable | 550 gems |
+| `gems_small` / `gems_medium` / `gems_large` / `gems_huge` | consumable | 60 / 130 / 270 / 700 gems; first purchase double, same rule |
 | `gold_chest` | consumable | one gold chest (purchase refused before paying if all 4 slots are full) |
 | `starter_pack` | non-consumable (one-time) | 300 coins + 1 silver chest (also needs a free slot) |
 

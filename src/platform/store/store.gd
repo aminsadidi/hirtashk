@@ -9,22 +9,33 @@ signal status_changed(code: String)
 signal prices_changed
 
 const COINS_SMALL: String = "coins_small"
+const COINS_MEDIUM: String = "coins_medium"
 const COINS_LARGE: String = "coins_large"
+const COINS_HUGE: String = "coins_huge"
 const GOLD_CHEST: String = "gold_chest"
 const STARTER_PACK: String = "starter_pack"
 const GEMS_SMALL: String = "gems_small"
+const GEMS_MEDIUM: String = "gems_medium"
 const GEMS_LARGE: String = "gems_large"
+const GEMS_HUGE: String = "gems_huge"
 const MONTH_CARD: String = "month_card"
-const ORDER: Array[String] = [STARTER_PACK, MONTH_CARD, GEMS_SMALL, GEMS_LARGE, COINS_SMALL, COINS_LARGE, GOLD_CHEST]
+const ORDER: Array[String] = [STARTER_PACK, MONTH_CARD, GEMS_SMALL, GEMS_MEDIUM, GEMS_LARGE, GEMS_HUGE,
+	COINS_SMALL, COINS_MEDIUM, COINS_LARGE, COINS_HUGE, GOLD_CHEST]
+## خرید اول هر بسته‌ی سکه و زمرد چند برابر داده می‌شود.
+const FIRST_BUY: int = 2
 const ALREADY_OWNED_CODE: int = 7
 
 ## نام (کلید متن)، سکه، جم، نوع صندوق و مصرفی بودن هر محصول. عددها داده‌اند، نه منطق.
 const PRODUCTS: Dictionary = {
-	GEMS_SMALL: {"name": "SHOP_NAME_GEMS_SMALL", "coins": 0, "gems": 100, "chest": "", "consumable": true},
-	GEMS_LARGE: {"name": "SHOP_NAME_GEMS_LARGE", "coins": 0, "gems": 550, "chest": "", "consumable": true},
+	GEMS_SMALL: {"name": "SHOP_NAME_GEMS_SMALL", "coins": 0, "gems": 60, "chest": "", "consumable": true, "first": true},
+	GEMS_MEDIUM: {"name": "SHOP_NAME_GEMS_MEDIUM", "coins": 0, "gems": 130, "chest": "", "consumable": true, "first": true},
+	GEMS_LARGE: {"name": "SHOP_NAME_GEMS_LARGE", "coins": 0, "gems": 270, "chest": "", "consumable": true, "first": true},
+	GEMS_HUGE: {"name": "SHOP_NAME_GEMS_HUGE", "coins": 0, "gems": 700, "chest": "", "consumable": true, "first": true},
 	MONTH_CARD: {"name": "SHOP_NAME_MONTH_CARD", "coins": 0, "gems": 50, "chest": "", "consumable": true, "month": true},
-	COINS_SMALL: {"name": "SHOP_NAME_COINS_SMALL", "coins": 100, "gems": 0, "chest": "", "consumable": true},
-	COINS_LARGE: {"name": "SHOP_NAME_COINS_LARGE", "coins": 600, "gems": 0, "chest": "", "consumable": true},
+	COINS_SMALL: {"name": "SHOP_NAME_COINS_SMALL", "coins": 150, "gems": 0, "chest": "", "consumable": true, "first": true},
+	COINS_MEDIUM: {"name": "SHOP_NAME_COINS_MEDIUM", "coins": 330, "gems": 0, "chest": "", "consumable": true, "first": true},
+	COINS_LARGE: {"name": "SHOP_NAME_COINS_LARGE", "coins": 720, "gems": 0, "chest": "", "consumable": true, "first": true},
+	COINS_HUGE: {"name": "SHOP_NAME_COINS_HUGE", "coins": 2000, "gems": 0, "chest": "", "consumable": true, "first": true},
 	GOLD_CHEST: {"name": "SHOP_NAME_GOLD_CHEST", "coins": 0, "gems": 0, "chest": "pack_l", "consumable": true},
 	STARTER_PACK: {"name": "SHOP_NAME_STARTER_PACK", "coins": 300, "gems": 0, "chest": "pack_m", "consumable": false},
 }
@@ -75,13 +86,23 @@ static func grant(sku: String, profile: Profile, now: int = -1) -> Dictionary:
 	if not PRODUCTS.has(sku) or not fits(sku, profile):
 		return {}
 	var product: Dictionary = PRODUCTS[sku]
-	profile.collection.coins += int(product["coins"])
-	profile.gems += int(product["gems"])
+	var times: int = first_times(sku, profile)
+	if times > 1:
+		profile.first_buys.append(sku)
+	var coins: int = int(product["coins"]) * times
+	var gems: int = int(product["gems"]) * times
+	profile.collection.coins += coins
+	profile.gems += gems
 	if product.get("month", false):
 		MonthCard.add(profile, now if now >= 0 else GameClock.now())
 	if product["chest"] != "":
 		profile.chests.add(product["chest"])
-	return {"coins": int(product["coins"]), "gems": int(product["gems"]), "chest": product["chest"]}
+	return {"coins": coins, "gems": gems, "chest": product["chest"]}
+
+
+## خرید بعدیِ sku چند برابر داده می‌شود: FIRST_BUY بار اول بسته‌های سکه و زمرد، وگرنه ۱.
+static func first_times(sku: String, profile: Profile) -> int:
+	return FIRST_BUY if PRODUCTS[sku].get("first", false) and not profile.first_buys.has(sku) else 1
 
 
 ## آیا جایزه‌ی sku جا می‌شود (صندوق به جایگاه خالی نیاز دارد).
@@ -110,10 +131,10 @@ static func amount_of(price: String) -> int:
 
 ## بسته‌ی بزرگ نسبت به خرید همان مقدار با بسته‌ی کوچک چند درصد ارزان‌تر است؛ از قیمت‌های واقعی مایکت، ۰ اگر نباشد.
 func saving_percent(sku: String) -> int:
-	var small: String = {GEMS_LARGE: GEMS_SMALL, COINS_LARGE: COINS_SMALL}.get(sku, "")
-	if small == "":
+	if not PRODUCTS[sku].get("first", false) or sku in [GEMS_SMALL, COINS_SMALL]:
 		return 0
-	var unit: String = "gems" if sku == GEMS_LARGE else "coins"
+	var unit: String = "gems" if int(PRODUCTS[sku]["gems"]) > 0 else "coins"
+	var small: String = GEMS_SMALL if unit == "gems" else COINS_SMALL
 	var full: float = float(amount_of(price_of(small))) * float(PRODUCTS[sku][unit]) / float(PRODUCTS[small][unit])
 	var paid: int = amount_of(price_of(sku))
 	return maxi(floori((1.0 - paid / full) * 100.0 + 0.001), 0) if full > 0.0 and paid > 0 else 0

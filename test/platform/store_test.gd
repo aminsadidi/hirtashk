@@ -44,19 +44,46 @@ func _fill_chests() -> void:
 
 func test_grant_per_sku() -> void:
 	var p: Profile = Profile.new_profile(1, PlayerData.content())
-	assert_dict(Store.grant(Store.COINS_SMALL, p)).is_equal({"coins": 100, "gems": 0, "chest": ""})
-	assert_dict(Store.grant(Store.COINS_LARGE, p)).is_equal({"coins": 600, "gems": 0, "chest": ""})
-	assert_int(p.collection.coins).is_equal(700)
+	p.first_buys.assign(Store.ORDER) # هدیه‌ی خرید اول جدا آزموده می‌شود
+	assert_dict(Store.grant(Store.COINS_SMALL, p)).is_equal({"coins": 150, "gems": 0, "chest": ""})
+	assert_dict(Store.grant(Store.COINS_LARGE, p)).is_equal({"coins": 720, "gems": 0, "chest": ""})
+	assert_int(p.collection.coins).is_equal(870)
 	assert_dict(Store.grant(Store.GOLD_CHEST, p)).is_equal({"coins": 0, "gems": 0, "chest": "pack_l"})
 	assert_str(p.chests.slots[0]["type"]).is_equal("pack_l")
 	assert_dict(Store.grant(Store.STARTER_PACK, p)).is_equal({"coins": 300, "gems": 0, "chest": "pack_m"})
-	assert_int(p.collection.coins).is_equal(1000)
+	assert_int(p.collection.coins).is_equal(1170)
 	assert_str(p.chests.slots[1]["type"]).is_equal("pack_m")
 	assert_dict(Store.grant("nope", p)).is_empty()
 	var before: int = p.gems
-	assert_dict(Store.grant(Store.GEMS_SMALL, p)).is_equal({"coins": 0, "gems": 100, "chest": ""})
-	assert_dict(Store.grant(Store.GEMS_LARGE, p)).is_equal({"coins": 0, "gems": 550, "chest": ""})
-	assert_int(p.gems).is_equal(before + 650)
+	assert_dict(Store.grant(Store.GEMS_SMALL, p)).is_equal({"coins": 0, "gems": 60, "chest": ""})
+	assert_dict(Store.grant(Store.GEMS_LARGE, p)).is_equal({"coins": 0, "gems": 270, "chest": ""})
+	assert_int(p.gems).is_equal(before + 330)
+
+
+func test_first_purchase_of_each_pack_is_doubled_once() -> void:
+	store.buy(Store.GEMS_SMALL)
+	assert_int(_profile().gems).is_equal(120)
+	store.buy(Store.GEMS_SMALL)
+	assert_int(_profile().gems).is_equal(180)
+	store.buy(Store.GEMS_HUGE) # هر بسته خرید اول خودش را دارد
+	assert_int(_profile().gems).is_equal(1580)
+	store.buy(Store.STARTER_PACK)
+	assert_int(_profile().collection.coins).is_equal(300)
+	assert_array(_profile().first_buys).is_equal([Store.GEMS_SMALL, Store.GEMS_HUGE])
+	# ذخیره‌ی قدیمی بی‌این فهرست هم خوانده می‌شود
+	var old: Dictionary = _profile().to_dict()
+	old.erase("first_buys")
+	assert_array(Profile.from_dict(old, PlayerData.content()).first_buys).is_empty()
+
+
+func test_bigger_packs_give_more_for_the_money() -> void:
+	store.prices = {Store.GEMS_SMALL: "49900", Store.GEMS_MEDIUM: "99900", Store.GEMS_LARGE: "199000", Store.GEMS_HUGE: "489000",
+		Store.COINS_SMALL: "49900", Store.COINS_MEDIUM: "99900", Store.COINS_LARGE: "199000", Store.COINS_HUGE: "489000"}
+	for line: Array in [[Store.GEMS_MEDIUM, Store.GEMS_LARGE, Store.GEMS_HUGE], [Store.COINS_MEDIUM, Store.COINS_LARGE, Store.COINS_HUGE]]:
+		var last: int = 0
+		for sku: String in line:
+			assert_int(store.saving_percent(sku)).is_greater(last)
+			last = store.saving_percent(sku)
 
 
 func test_grant_refuses_chest_when_full_without_changes() -> void:
@@ -66,13 +93,13 @@ func test_grant_refuses_chest_when_full_without_changes() -> void:
 	assert_dict(Store.grant(Store.GOLD_CHEST, p)).is_empty()
 	assert_dict(Store.grant(Store.STARTER_PACK, p)).is_empty()
 	assert_int(p.collection.coins).is_equal(0)
-	assert_dict(Store.grant(Store.COINS_SMALL, p)).is_equal({"coins": 100, "gems": 0, "chest": ""})
+	assert_dict(Store.grant(Store.COINS_SMALL, p)).is_equal({"coins": 300, "gems": 0, "chest": ""})
 
 
 func test_buy_grants_and_consumes() -> void:
 	store.buy(Store.COINS_LARGE)
 	assert_array(statuses).is_equal(["purchasing", "success"])
-	assert_int(_profile().collection.coins).is_equal(600)
+	assert_int(_profile().collection.coins).is_equal(1440)
 	assert_int(fake.consumed.size()).is_equal(1)
 	assert_array(fake.owned).is_empty()
 
@@ -81,7 +108,7 @@ func test_same_token_twice_grants_once() -> void:
 	fake.fixed_token = "tok-1"
 	store.buy(Store.COINS_SMALL)
 	store.buy(Store.COINS_SMALL)
-	assert_int(_profile().collection.coins).is_equal(100)
+	assert_int(_profile().collection.coins).is_equal(300)
 	assert_array(statuses).is_equal(["purchasing", "success", "purchasing", "success"])
 	assert_bool(PurchaseLedger.load_from(LEDGER).has("tok-1")).is_true()
 
@@ -173,11 +200,11 @@ func test_crash_between_profile_save_and_ledger_save_neither_double_grants_nor_l
 	data.add_granted("tok-crash")
 	PlayerData.save(data, SAVE)
 	assert_str(await store.process(Store.COINS_SMALL, "tok-crash")).is_equal("success")
-	assert_int(_profile().collection.coins).is_equal(100)
+	assert_int(_profile().collection.coins).is_equal(300)
 	assert_bool(PurchaseLedger.load_from(LEDGER).has("tok-crash")).is_true()
 	# و خرابی پیش از ذخیره‌ی پروفایل: هیچ رکوردی نیست، جایزه بعداً کامل می‌رسد
 	assert_str(await store.process(Store.COINS_SMALL, "tok-fresh")).is_equal("success")
-	assert_int(_profile().collection.coins).is_equal(200)
+	assert_int(_profile().collection.coins).is_equal(450)
 
 
 func test_busy_during_recovery_and_buy_is_not_started() -> void:
@@ -193,7 +220,7 @@ func test_busy_during_recovery_and_buy_is_not_started() -> void:
 	slow.finish()
 	assert_bool(s.is_busy()).is_false()
 	s.buy(Store.COINS_SMALL)
-	assert_int(_profile().collection.coins).is_equal(100)
+	assert_int(_profile().collection.coins).is_equal(300)
 
 
 func test_restore_during_recovery_still_reports_a_status() -> void:
@@ -222,7 +249,7 @@ func test_restore_does_not_regrant_processed_consumable() -> void:
 	store.buy(Store.COINS_SMALL)
 	fake.owned = [{"sku": Store.COINS_SMALL, "token": "tok-2"}] # مصرف نشده بود
 	store.restore()
-	assert_int(_profile().collection.coins).is_equal(100)
+	assert_int(_profile().collection.coins).is_equal(300)
 	assert_array(fake.owned).is_empty() # فقط مصرف شد
 	assert_str(statuses[-1]).is_equal("nothing_to_restore")
 
@@ -231,7 +258,7 @@ func test_restore_grants_unprocessed_paid_consumable_once() -> void:
 	fake.owned = [{"sku": Store.COINS_SMALL, "token": "pending-1"}]
 	store.restore()
 	store.restore()
-	assert_int(_profile().collection.coins).is_equal(100)
+	assert_int(_profile().collection.coins).is_equal(300)
 
 
 ## verifier آزمایشی: حکم هر توکن از verdicts (پیش‌فرض default)، ثبت فراخوانی‌ها و در صورت gated بودن انتظار برای release.
@@ -263,7 +290,7 @@ func test_valid_verdict_grants_and_consumes() -> void:
 	store.buy(Store.COINS_LARGE)
 	assert_array(statuses).is_equal(["purchasing", "success"])
 	assert_array(v.calls).is_equal(["coins_large:fake-1"])
-	assert_int(_profile().collection.coins).is_equal(600)
+	assert_int(_profile().collection.coins).is_equal(1440)
 	assert_int(fake.consumed.size()).is_equal(1)
 
 
@@ -271,7 +298,7 @@ func test_unknown_verdict_still_grants() -> void:
 	_store_with(PurchaseVerifier.UNKNOWN)
 	store.buy(Store.COINS_SMALL)
 	assert_array(statuses).is_equal(["purchasing", "success"])
-	assert_int(_profile().collection.coins).is_equal(100)
+	assert_int(_profile().collection.coins).is_equal(300)
 	assert_int(fake.consumed.size()).is_equal(1)
 
 
@@ -303,7 +330,7 @@ func test_already_granted_token_skips_the_server() -> void:
 	store.buy(Store.COINS_SMALL)
 	store.buy(Store.COINS_SMALL)
 	assert_array(v.calls).is_equal(["coins_small:tok-1"])
-	assert_int(_profile().collection.coins).is_equal(100)
+	assert_int(_profile().collection.coins).is_equal(300)
 	# توکنِ فقط در پروفایل ثبت‌شده (خرابی پیش از دفتر) هم به سرور نمی‌رود
 	var data: SaveData = PlayerData.load(SAVE)
 	Store.grant(Store.COINS_SMALL, data.player)
@@ -327,7 +354,7 @@ func test_busy_while_verifying_blocks_buy_and_restore() -> void:
 	v.release.emit()
 	assert_array(statuses).is_equal(["purchasing", "success"])
 	assert_bool(store.is_busy()).is_false()
-	assert_int(_profile().collection.coins).is_equal(100)
+	assert_int(_profile().collection.coins).is_equal(300)
 
 
 func test_recover_verifies_owned_items_one_by_one() -> void:
@@ -352,7 +379,7 @@ func test_recover_verifies_owned_items_one_by_one() -> void:
 	assert_bool(store.is_busy()).is_true()
 	v.release.emit()
 	assert_bool(store.is_busy()).is_false()
-	assert_int(_profile().collection.coins).is_equal(700)
+	assert_int(_profile().collection.coins).is_equal(1740)
 	assert_str(statuses[-1]).is_equal("restored")
 	assert_int(fake.consumed.size()).is_equal(2)
 	assert_int(fake.owned.size()).is_equal(1) # توکن رد‌شده در مایکت می‌ماند

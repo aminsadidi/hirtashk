@@ -151,8 +151,10 @@ SETTINGS_TITLE,تنظیمات
 SHOP_COINS_FMT,سکه‌ها: %s
 SHOP_CONTENT_CHEST_FMT,%s
 SHOP_CONTENT_COINS_FMT,%s سکه
-SHOP_NAME_COINS_LARGE,۶۰۰ سکه
-SHOP_NAME_COINS_SMALL,۱۰۰ سکه
+SHOP_NAME_COINS_SMALL,۱۵۰ سکه
+SHOP_NAME_COINS_MEDIUM,۳۳۰ سکه
+SHOP_NAME_COINS_LARGE,۷۲۰ سکه
+SHOP_NAME_COINS_HUGE,۲۰۰۰ سکه
 SHOP_NAME_GOLD_CHEST,بسته‌ی یاقوت
 SHOP_NAME_STARTER_PACK,بسته‌ی شروع
 SHOP_NAME_MONTH_CARD,هدیه‌ی سیمرغ
@@ -161,6 +163,7 @@ SHOP_CONTENT_MONTH_FMT,"%s زمرد همین حالا
 روزِ نیامده نمی‌سوزد"
 SHOP_CARD_LEFT_FMT,%s روز مانده
 SHOP_CARD_CLAIM_FMT,بگیر: %s زمرد
+SHOP_FIRST_FMT,خرید اول دو برابر: %s
 SHOP_SAVING_FMT,٪%s ارزان‌تر
 SHOP_NO_PRICE,—
 SHOP_ONCE,فقط یک‌بار
@@ -476,8 +479,10 @@ REWARD_POUCH_M,کیسه‌ی زر
 REWARD_CARDS_FMT,%s کارت
 REWARD_FLOOR_FMT,"، دست‌کم یکی %s"
 REWARD_COINS_FMT,"%s تا %s سکه، به‌ندرت زمرد"
-SHOP_NAME_GEMS_SMALL,۱۰۰ زمرد
-SHOP_NAME_GEMS_LARGE,۵۵۰ زمرد
+SHOP_NAME_GEMS_SMALL,۶۰ زمرد
+SHOP_NAME_GEMS_MEDIUM,۱۳۰ زمرد
+SHOP_NAME_GEMS_LARGE,۲۷۰ زمرد
+SHOP_NAME_GEMS_HUGE,۷۰۰ زمرد
 SHOP_CONTENT_GEMS,برای باز کردن فوری جایزه‌ها
 SKIP_SHORT,زودتر
 SKIP_WAIT,صبر می‌کنم

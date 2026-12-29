@@ -57,6 +57,7 @@ func test_bigger_coin_offer_shows_a_taller_stack() -> void:
 	assert_int(script.coin_count(100)).is_equal(1)
 	assert_int(script.coin_count(300)).is_equal(2)
 	assert_int(script.coin_count(600)).is_equal(3)
+	assert_int(script.coin_count(2000)).is_equal(4)
 	var runner: GdUnitSceneRunner = _runner()
 	var line: Control = _button(runner, Store.COINS_LARGE).get_parent()
 	var stack: Control = line.find_child("CoinStack", false, false)
@@ -69,10 +70,20 @@ func test_big_packs_show_the_real_saving_from_the_store_prices() -> void:
 	var runner: GdUnitSceneRunner = _runner()
 	var store: Store = runner.scene().get("store")
 	assert_int(store.saving_percent(Store.GEMS_LARGE)).is_equal(0) # قیمت آزمایشی عدد ندارد
-	store.prices = {Store.GEMS_SMALL: "۵۰٬۰۰۰ تومان", Store.GEMS_LARGE: "220,000 تومان"}
+	store.prices = {Store.GEMS_SMALL: "۵۰٬۰۰۰ تومان", Store.GEMS_LARGE: "180,000 تومان"}
 	assert_int(store.saving_percent(Store.GEMS_LARGE)).is_equal(20)
 	store.prices[Store.GEMS_LARGE] = "۹۰۰٬۰۰۰ تومان" # گران‌تر از بسته‌ی کوچک: هیچ ادعایی نمی‌شود
 	assert_int(store.saving_percent(Store.GEMS_LARGE)).is_equal(0)
+
+
+func test_first_purchase_gift_is_shown_until_it_is_used() -> void:
+	var runner: GdUnitSceneRunner = _runner()
+	var note: Label = (runner.scene().get("rows") as Dictionary)[Store.GEMS_SMALL]["note"]
+	assert_bool(note.visible).is_true()
+	assert_str(note.text).is_equal("خرید اول دو برابر: ۱۲۰")
+	_button(runner, Store.GEMS_SMALL).pressed.emit()
+	assert_int(PlayerData.load(SAVE).player.gems).is_equal(120)
+	assert_bool(note.visible).is_false()
 
 
 func test_month_card_button_buys_then_gives_the_daily_gems() -> void:
@@ -104,8 +115,8 @@ func test_successful_purchase_updates_coins() -> void:
 	var runner: GdUnitSceneRunner = _runner()
 	_button(runner, Store.COINS_LARGE).pressed.emit()
 	assert_str(_status(runner)).is_equal("خرید موفق")
-	assert_str((runner.find_child("CoinsLabel") as Label).text).is_equal("سکه‌ها: ۶۰۰")
-	assert_int(PlayerData.load(SAVE).player.collection.coins).is_equal(600)
+	assert_str((runner.find_child("CoinsLabel") as Label).text).is_equal("سکه‌ها: ۱۴۴۰")
+	assert_int(PlayerData.load(SAVE).player.collection.coins).is_equal(1440)
 
 
 func test_cancelled_purchase() -> void:

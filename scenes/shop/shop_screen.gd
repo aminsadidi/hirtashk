@@ -14,8 +14,8 @@ const BUY_SIZE: Vector2 = Vector2(190, 68)
 const OFFER_BRIGHT: Color = Color(1.22, 1.18, 1.1)
 const OFFER_PULSE: float = 1.1
 const STACK_STEP: Vector2 = Vector2(14, 12)
-const COINS_PER_STACK_STEP: int = 250
-const GEMS_PER_STACK_STEP: int = 225
+const COINS_PER_STACK_STEP: int = 300
+const GEMS_PER_STACK_STEP: int = 120
 
 const GREEN: Color = Color(0.6, 1.0, 0.8)
 const SHADE: Color = Color(0.04, 0.03, 0.12)
@@ -195,7 +195,7 @@ func _text(content: String, font_size: int, color: Color) -> Label:
 	return l
 
 
-## روزهای مانده‌ی کارت ماه یا تخفیف واقعی بسته‌ی بزرگ.
+## روزهای مانده‌ی کارت ماه یا هدیه‌ی خرید اول و بعد از آن تخفیف واقعی بسته‌ی بزرگ.
 func _note() -> Label:
 	var l: Label = _text("", 24, GREEN)
 	l.name = "Note"
@@ -234,7 +234,7 @@ static func _product_icon(product: Dictionary) -> Control:
 	stack.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var gems: int = int(product["gems"])
-	var count: int = coin_count(int(product["coins"])) if gems == 0 else clampi(1 + gems / GEMS_PER_STACK_STEP, 1, 3)
+	var count: int = coin_count(int(product["coins"])) if gems == 0 else clampi(1 + gems / GEMS_PER_STACK_STEP, 1, 4)
 	var side: float = ICON_SIZE.y - STACK_STEP.y * (count - 1)
 	for i in count:
 		var coin: Control = RewardTile.coin() if gems == 0 else RewardTile.gem()
@@ -247,9 +247,9 @@ static func _product_icon(product: Dictionary) -> Control:
 	return stack
 
 
-## چند سکه در نماد: بسته‌ی بزرگ‌تر = توده‌ی بلندتر (۱ تا ۳)، تا ارزش‌ها از هم پیدا باشند.
+## چند سکه در نماد: بسته‌ی بزرگ‌تر = توده‌ی بلندتر (۱ تا ۴)، تا ارزش‌ها از هم پیدا باشند.
 static func coin_count(coins: int) -> int:
-	return clampi(1 + coins / COINS_PER_STACK_STEP, 1, 3)
+	return clampi(1 + coins / COINS_PER_STACK_STEP, 1, 4)
 
 
 ## بسته‌ی شروع: قاب طلایی پهن با درخشش.
@@ -297,9 +297,13 @@ func _refresh() -> void:
 		button.disabled = is_owned or not store.is_available()
 		var note: Label = rows[sku]["note"]
 		var saving: int = store.saving_percent(sku)
-		if saving > 0:
+		var times: int = Store.first_times(sku, player)
+		if times > 1:
+			var product: Dictionary = Store.PRODUCTS[sku]
+			note.text = tr("SHOP_FIRST_FMT") % Fa.digits((int(product["gems"]) + int(product["coins"])) * times)
+		elif saving > 0:
 			note.text = tr("SHOP_SAVING_FMT") % Fa.digits(saving)
-		note.visible = saving > 0
+		note.visible = times > 1 or saving > 0
 		if sku == Store.MONTH_CARD:
 			_refresh_card(player, button, note)
 	_restore.disabled = not store.is_available()
