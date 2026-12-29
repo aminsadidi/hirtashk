@@ -21,7 +21,7 @@ Nothing secret is in the repo. The workflow reads these from GitHub
 | `ANDROID_KEYSTORE_BASE64` | secret | the release keystore file, base64-encoded |
 | `ANDROID_KEY_ALIAS` | secret | the key alias inside the keystore |
 | `ANDROID_KEY_PASSWORD` | secret | the keystore/key password (use the same one for both) |
-| `MYKET_PUBLIC_KEY` | secret | RSA public key from the Myket developer panel (shop works only with it) |
+| `MYKET_PUBLIC_KEY` | in `release.yml` | RSA public key from the Myket developer panel (shop works only with it; not a secret, it ships in the APK) |
 | `SERVER_URL` | variable (optional) | online server address; without it the build uses `wss://play.botikamin.ir`, like the test APK |
 
 ## Make the keystore once

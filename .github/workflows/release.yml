@@ -29,7 +29,8 @@ jobs:
       KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      MYKET_PUBLIC_KEY: ${{ secrets.MYKET_PUBLIC_KEY }}
+      # Public by design (it ships inside every APK): it only checks Myket's signature on a purchase.
+      MYKET_PUBLIC_KEY: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwkkOXmz+Yfk5AbIVxEkq2Z3Yk8XO48mZNwG0J3ER1D0xLf1Oi6AF91FKaKm8F5s3wJf1l/4J1Wwbd1OKODXzjgVNujQMCgvJ7lIdvvywuSPLa2FtZVvfk1pBG072R7CxODO+pyNigsVtAeIhyZypZCVmLvKIyOhD0Tr/kEvk1gwIDAQAB
       SERVER_URL: ${{ vars.SERVER_URL || 'wss://play.botikamin.ir' }}
     steps:
       - uses: actions/checkout@v4

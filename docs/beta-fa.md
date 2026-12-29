@@ -43,7 +43,7 @@ base64 -w0 hirtashk-release.keystore > keystore.b64
 | `ANDROID_KEYSTORE_BASE64` | Secret | محتوای فایل `keystore.b64` |
 | `ANDROID_KEY_ALIAS` | Secret | `hirtashk` |
 | `ANDROID_KEY_PASSWORD` | Secret | رمز keystore |
-| `MYKET_PUBLIC_KEY` | Secret | کلید عمومی RSA از پنل مایکت |
+| `MYKET_PUBLIC_KEY` | در خود `release.yml` (راز نیست) | کلید عمومی RSA از پنل مایکت |
 | `SERVER_URL` | Variable (اختیاری) | فقط اگر آدرس سرور عوض شد؛ وگرنه `wss://play.botikamin.ir` به کار می‌رود |
 
 ## ۴) سرور بازی آنلاین
