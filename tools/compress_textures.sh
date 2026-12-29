@@ -4,10 +4,13 @@
 # Quality 0.85 is visually indistinguishable on a phone screen for painted art.
 set -eu
 QUALITY="${TEXTURE_QUALITY:-0.85}"
+BACKGROUND="${BACKGROUND_QUALITY:-0.80}"
 n=0
 for f in $(grep -rl --include='*.import' '^importer="texture"' . 2>/dev/null | grep -v '^./.godot/' | grep -v '^./addons/'); do
 	if grep -q '^compress/mode=0' "$f"; then
-		sed -i "s/^compress\/mode=0/compress\/mode=1/; s/^compress\/lossy_quality=.*/compress\/lossy_quality=$QUALITY/" "$f"
+		# scenery behind a hero and the small location tiles are drawn far below their own size: a little lower quality is not visible
+		case "$f" in ./assets/art/cards/*_bg.*|./assets/art/locations/*) q="$BACKGROUND" ;; *) q="$QUALITY" ;; esac
+		sed -i "s/^compress\/mode=0/compress\/mode=1/; s/^compress\/lossy_quality=.*/compress\/lossy_quality=$q/" "$f"
 		n=$((n + 1))
 	fi
 done
