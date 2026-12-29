@@ -288,6 +288,7 @@ class Game:
 			if on_turn:
 				on_turn(turn)
 			for _ in range(3):
+				self.fresh()  # the hand is still closing the gap of the last card; an old place misses the card
 				board = self.state()["board"]
 				card = next(((c, l) for c in board.get("hand", []) for l, ok in enumerate(c["fits"]) if ok), None)
 				if not card or board.get("turn") != turn:
