@@ -64,5 +64,6 @@ adb shell wm size 1080x2400; adb shell wm density 420
 if [ -f "${OLD_APK:-}" ]; then
 	echo "## update over the last version"
 	adb uninstall $pkg; command adb install "$OLD_APK"; start; skip_intro; note old
+	adb shell input keyevent KEYCODE_HOME; sleep 3 # like a player who opens the store to update
 	command adb install -r "$apk"; start; sleep 25; shot updated; note updated
 fi
