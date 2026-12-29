@@ -35,7 +35,14 @@ static func record(path: String, now: int) -> String:
 	var data: SaveData = PlayerData.load(path)
 	var got: Dictionary = Festival.win(data.missions, data.player, now)
 	PlayerData.save(data, path)
-	return tr_key("FESTIVAL_GOT_FMT") % reward_text(got) if not got.is_empty() else ""
+	var news: PackedStringArray = []
+	if Festival.today(now).get("id", "") == "nowruz":
+		var laid: int = int(Festival.state(data.missions, now)["wins"])
+		if laid <= NowruzTable.THINGS.size():
+			news.append(tr_key("NOWRUZ_LAID_FMT") % NowruzTable.thing_name(laid - 1))
+	if not got.is_empty():
+		news.append(tr_key("FESTIVAL_GOT_FMT") % reward_text(got))
+	return "\n".join(news)
 
 
 static func reward_text(r: Dictionary) -> String:

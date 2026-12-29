@@ -317,7 +317,9 @@ static func toast(host: Control, text: String, color: Color = BANNER_COLOR, y_fr
 	var label: Label = Label.new()
 	label.text = text
 	label.add_theme_font_override("font", NUMBER_FONT)
-	label.add_theme_font_size_override("font_size", 38)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_constant_override("line_spacing", -8)
+	label.add_theme_font_size_override("font_size", 32 if text.contains("\n") else 38)
 	label.add_theme_color_override("font_color", color.lightened(0.3))
 	pill.add_child(label)
 	host.add_child(pill)
@@ -328,6 +330,6 @@ static func toast(host: Control, text: String, color: Color = BANNER_COLOR, y_fr
 	var tween: Tween = pill.create_tween()
 	tween.tween_property(pill, "position:y", host.size.y * y_frac, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(pill, "modulate:a", 1.0, 0.2)
-	tween.tween_interval(TOAST_HOLD)
+	tween.tween_interval(TOAST_HOLD + 0.9 * text.count("\n")) # چند خط وقت خواندن بیشتری می‌خواهد
 	tween.tween_property(pill, "modulate:a", 0.0, 0.3)
 	tween.tween_callback(pill.queue_free)

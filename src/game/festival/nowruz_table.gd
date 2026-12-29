@@ -66,6 +66,11 @@ static func word(index: int) -> String:
 	return TranslationServer.translate("NOWRUZ_" + String(THINGS[index]["id"]))
 
 
+## نام کوتاه؛ سخن هر چیز با نامش شروع می‌شود و آینه جداست.
+static func thing_name(index: int) -> String:
+	return word(index).get_slice(":", 0) if index < THINGS.size() - 1 else String(TranslationServer.translate("NOWRUZ_MIRROR"))
+
+
 func _gui_input(event: InputEvent) -> void:
 	var tap: InputEventMouseButton = event as InputEventMouseButton
 	if tap == null or not tap.pressed or tap.button_index != MOUSE_BUTTON_LEFT:

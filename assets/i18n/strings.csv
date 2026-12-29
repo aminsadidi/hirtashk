@@ -1086,3 +1086,5 @@ MASTERY_GOT_FMT,مهر «%s» بر کارت %s خورد
 NEWS_GUESS_TITLE,حسابت امن است
 NEWS_GUESS_TEXT_FMT,"کسی %s بار رمز حسابت را اشتباه زد و ما جلویش را گرفتیم. اگر خودت نبودی، یک رمز تازه بگذار."
 NEWS_GUESS_ME,خودم بودم
+NOWRUZ_LAID_FMT,%s روی سفره‌ی نوروز نشست
+NOWRUZ_MIRROR,آینه

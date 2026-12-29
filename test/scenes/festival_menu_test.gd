@@ -96,3 +96,14 @@ func test_shop_occasion_is_announced_on_the_home_page() -> void:
 	menu._dress()
 	assert_str(SkyLook.feast).is_empty()
 	assert_bool(menu.get_node("Background").has_node("OccasionAir")).is_false()
+
+
+func test_a_nowruz_win_says_what_was_laid_on_the_table() -> void:
+	var now: int = OccasionTest.at(1406, 1, 3)
+	assert_str(FestivalRun.record(SAVE, now)).contains("سبزه").contains("۴۰")
+	assert_str(FestivalRun.record(SAVE, now)).contains("سیب").not_contains("جایزه")
+	for i: int in 4:
+		FestivalRun.record(SAVE, now)
+	assert_str(FestivalRun.record(SAVE, now)).contains(tr("NOWRUZ_MIRROR")).contains(tr("LOOK_BACK_NOWRUZ"))
+	assert_str(FestivalRun.record(SAVE, now)).is_empty()
+	assert_str(FestivalRun.record(SAVE, YALDA)).not_contains("سفره")
