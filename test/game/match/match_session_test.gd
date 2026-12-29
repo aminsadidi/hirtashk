@@ -229,3 +229,13 @@ func test_taking_the_architect_back_frees_the_extra_slot() -> void:
 	assert_bool(s.unplay(cards[0].uid)).is_true()
 	assert_int(s.pending.size()).is_equal(4)
 	assert_bool(RulesEngine.validate_actions(s.state, 0, s.pending).is_empty()).is_true()
+
+
+func test_foe_edge_gives_one_farr_in_the_last_turns_only() -> void:
+	var s: MatchSession = MatchSession.start(5, BotSim.DECK, BotSim.DECK, ["hirtashk", "hirtashk"])
+	s.foe_edge = 2
+	while s.state.phase != MatchState.PHASE_ENDED:
+		var extra: int = 1 if s.state.turn > RulesEngine.LAST_TURN - 2 else 0
+		assert_int(s.state.players[1].farr).is_equal(s.state.turn + extra)
+		assert_int(s.state.players[0].farr).is_equal(s.state.turn)
+		s.end_turn()

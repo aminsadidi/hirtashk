@@ -53,3 +53,20 @@ func test_a_match_gives_points() -> void:
 	PlayerData.record_missions({"won": true}, SAVE, NOW)
 	PlayerData.record_missions({"won": false}, SAVE, NOW)
 	assert_int(int(PlayerData.load(SAVE).missions["path"]["points"])).is_equal(MonthPath.WIN + MonthPath.LOSS)
+
+
+func test_a_pouch_with_full_slots_pays_and_says_how_much() -> void:
+	var data: SaveData = PlayerData.load(SAVE)
+	while data.player.chests.add("pack_s"):
+		pass
+	PlayerData.save(data, SAVE)
+	var screen: PathScreen = _screen(MonthPath.STEP * 6)
+	var before: Profile = PlayerData.load(SAVE).player
+	(screen.tiles[4].find_child("Take", false, false) as Button).pressed.emit()
+	var after: Profile = PlayerData.load(SAVE).player
+	assert_bool(after.collection.coins > before.collection.coins or after.gems > before.gems).is_true()
+	assert_object(screen.tiles[4].find_child("Take", false, false)).is_null()
+	# بسته‌ی کارت جا می‌خواهد: می‌ماند و دلیلش گفته می‌شود
+	(screen.tiles[5].find_child("Take", false, false) as Button).pressed.emit()
+	assert_object(screen.tiles[5].find_child("Take", false, false)).is_not_null()
+	assert_str((screen.get("_status") as Label).text).is_equal("جای جایزه‌ها پر است؛ اول یکی را باز کن")

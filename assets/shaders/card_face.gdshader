@@ -162,6 +162,12 @@ void fragment() {
 	vec2 p = UV * full - margin;
 	vec2 c = p - card_size * 0.5;
 	float t = TIME + time_offset;
+	// عمق سه‌بعدی با رده بیشتر می‌شود: لایه‌ها دورتر از هم‌اند و از رده‌ی ۲ کارت آرام زیر نور می‌چرخد.
+	float depth = 1.0 + 0.55 * float(tier - 1);
+	vec2 lean = tilt;
+	if (tier >= 2 && tier_fx && !is_back) {
+		lean += vec2(sin(t * 0.9), cos(t * 0.63)) * (0.16 + 0.12 * float(tier - 1));
+	}
 	float outer = sd_round_box(c, card_size * 0.5, 9.0);
 
 	// سایه و هاله بیرون کارت
@@ -202,7 +208,7 @@ void fragment() {
 
 		float win = sd_arch(p, 9.0, 91.0, 40.0, 10.0, 122.0);
 		vec3 scene_rgb;
-		vec2 par = p - tilt * 5.0;
+		vec2 par = p - lean * 5.0 * depth;
 		vec2 wuv = vec2((par.x - 9.0) / 82.0, (par.y - 10.0) / 112.0);
 		if (has_art) {
 			scene_rgb = texture(art_texture, art_rect.xy + clamp(wuv, 0.0, 1.0) * art_rect.zw).rgb;
@@ -229,7 +235,7 @@ void fragment() {
 		}
 
 		// لایه‌ی جلو با عمق بیشتر از پس‌زمینه؛ پایینش در طاق می‌ماند، بالایش از قاب بیرون می‌زند.
-		vec2 fp = p + tilt * 4.0;
+		vec2 fp = p + lean * 4.0 * min(depth, 1.8);
 		float breathe = sin(t * 1.7);
 		vec4 fig = vec4(0.0);
 		if (has_figure) {
@@ -241,6 +247,21 @@ void fragment() {
 				fig.a *= 1.0 - smoothstep(0.18, 0.4, green);
 				fig.g = min(fig.g, max(fig.r, fig.b) + 0.04);
 			}
+		}
+		if (has_figure && tier >= 2) {
+			// سایه‌ی پهلوان روی منظره: جدا بودن لایه‌ها را نشان می‌دهد
+			vec2 suv = (fp - figure_rect.xy - vec2(3.5, 4.5) * depth * 0.7 - lean * 3.0) / figure_rect.zw;
+			if (suv.x >= 0.0 && suv.x <= 1.0 && suv.y >= 0.0 && suv.y <= 1.0) {
+				float shade = textureLod(figure_texture, suv, 3.0).a;
+				card.rgb = mix(card.rgb, vec3(0.03, 0.02, 0.08), shade * (1.0 - fig.a) * 0.55 * fill(win));
+			}
+		}
+		if (tier >= 3 && fig.a > 0.0) {
+			// لبه‌ی نورانی پهلوان: طلایی در رده‌ی ۳، رنگ‌به‌رنگ در رده‌ی ۴
+			vec2 ruv = (fp - figure_rect.xy - vec2(0.0, breathe * 0.5) + vec2(1.6, -1.8)) / figure_rect.zw;
+			float rim = clamp(fig.a - texture(figure_texture, clamp(ruv, 0.0, 1.0)).a, 0.0, 1.0);
+			vec3 rim_color = tier >= 4 ? 0.65 + 0.35 * cos(6.2831 * (p.y / 90.0 + vec3(0.0, 0.33, 0.67) - t * 0.15)) : vec3(1.0, 0.82, 0.42);
+			fig.rgb += rim_color * rim * (tier_fx ? 0.85 + 0.25 * sin(t * 2.1) : 0.8);
 		}
 		// درون طاق کامل؛ بیرون طاق فقط بالای شانه‌ی طاق (سر، پر، نوک نیزه) روی قاب می‌آید.
 		card = over(card, vec4(fig.rgb, 1.0), fig.a * fill(win));
@@ -260,6 +281,12 @@ void fragment() {
 			float band = exp(-d * d * 90.0) * 0.55 + exp(-pow(d - 0.08, 2.0) * 300.0) * 0.35;
 			vec3 rainbow = 0.5 + 0.5 * cos(6.2831 * (p.y / card_size.y + vec3(0.0, 0.33, 0.67) + t * 0.1));
 			card.rgb += mix(vec3(1.0, 0.93, 0.7), rainbow, 0.35) * band * shine * fill(outer);
+		}
+		if (tier >= 4) {
+			// قاب هولوگرام: رنگین‌کمانی که با چرخش کارت روی فلز راه می‌رود
+			float metal_ring = fill(outer) * (1.0 - fill(inner));
+			vec3 holo = 0.5 + 0.5 * cos(6.2831 * (dot(p / card_size, vec2(0.8, 0.6)) * 1.3 + lean.x * 0.5 + t * 0.08 + vec3(0.0, 0.33, 0.67)));
+			card.rgb = mix(card.rgb, holo * (0.55 + 0.75 * dot(card.rgb, vec3(0.33))), metal_ring * 0.5);
 		}
 	}
 	// برق نور هنگام کج شدن کارت

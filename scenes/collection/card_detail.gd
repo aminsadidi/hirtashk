@@ -7,7 +7,7 @@ signal level_up_pressed
 signal deck_pressed
 
 const REASONS: Dictionary = {"not_enough_copies": "COLLECTION_REASON_COPIES", "not_enough_coins": "COLLECTION_REASON_COINS", "max_level": "COLLECTION_REASON_MAX"}
-const DETAIL_CARD_SCALE: float = 1.9
+const DETAIL_CARD_SCALE: float = 1.74
 ## «مسیر رده‌ها»: چهار کارت کوچک (سطح ۱، ۴، ۷، ۱۰) زیر کارت بزرگ؛ رده‌های نرسیده کدر.
 const TIER_CARD_SCALE: float = 0.62
 const TIER_LOCKED: Color = Color(0.42, 0.42, 0.55)
@@ -25,6 +25,8 @@ var _def: CardDef
 var _holder: Control
 var _tier_path: HBoxContainer
 var _tier_labels: Array[Label] = []
+var _perk: Label
+var _show: Tween
 var _ability: Label
 var _keyword: Label
 
@@ -84,6 +86,8 @@ func refresh(save: SaveData) -> void:
 	big_card.show_info()
 	big_card.modulate = Color.WHITE if owned else CardCell.LOCKED_FACE
 	_tier_path.visible = owned # قفل‌شده جا را برای متن راه به‌دست‌آوردن آزاد می‌گذارد
+	_perk.visible = owned
+	_perk.text = tr("TIER_PERK_HINT")
 	_refresh_tier_path(def, lv)
 	AbilityTag.show(_keyword, _ability, def.text_fa)
 	_ability.visible = not def.text_fa.is_empty()
@@ -162,6 +166,23 @@ func _build_extras() -> void:
 	box.move_child(copies_bar, _progress.get_index() + 1)
 
 
+## لمس یک رده: کارت بزرگ همان رده می‌شود و ورودش به میدان نشان داده می‌شود؛ حتی رده‌ی نرسیده، تا معلوم باشد ارتقا چه می‌دهد.
+func preview(tier: int) -> void:
+	if _show != null and _show.is_running():
+		return
+	big_card.card_info = BoardCard.face_of(_def, tier_first_level(tier))
+	big_card.show_info()
+	_perk.text = tr("TIER_PERK_%d" % tier)
+	Sfx.play("card_reveal")
+	_show = TierEntrance.show_off(self, big_card, tier)
+
+
+func _on_tier_input(event: InputEvent, tier: int) -> void:
+	if event is InputEventMouseButton and event.is_pressed() and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		accept_event()
+		preview(tier)
+
+
 func _build_tier_path(box: Control) -> void:
 	_tier_path = HBoxContainer.new()
 	_tier_path.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -169,6 +190,14 @@ func _build_tier_path(box: Control) -> void:
 	_tier_path.layout_direction = Control.LAYOUT_DIRECTION_LTR # از چپ به راست مثل پیشرفت
 	box.add_child(_tier_path)
 	box.move_child(_tier_path, _holder.get_index() + 1)
+	_perk = Label.new()
+	_perk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_perk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_perk.add_theme_font_size_override("font_size", 23)
+	_perk.add_theme_constant_override("line_spacing", 0)
+	_perk.add_theme_color_override("font_color", TIER_NOW)
+	box.add_child(_perk)
+	box.move_child(_perk, _tier_path.get_index() + 1)
 	for t: int in CardLook.MAX_TIER:
 		var cell: VBoxContainer = VBoxContainer.new()
 		cell.add_theme_constant_override("separation", 2)
@@ -176,7 +205,8 @@ func _build_tier_path(box: Control) -> void:
 		_tier_path.add_child(cell)
 		var holder: Control = Control.new()
 		holder.custom_minimum_size = Vector2(100, 140) * TIER_CARD_SCALE
-		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.mouse_filter = Control.MOUSE_FILTER_STOP
+		holder.gui_input.connect(_on_tier_input.bind(t + 1))
 		cell.add_child(holder)
 		var card: BoardCard = CardCell.make_face(holder, TIER_CARD_SCALE, true)
 		tier_cards.append(card)

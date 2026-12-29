@@ -6,6 +6,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version name, like 1.0.0 (empty: the last number is the run number)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -56,6 +61,8 @@ jobs:
       # کلید عمومی مایکت و آدرس سرور فقط در نسخه‌ی موقت CI در project.godot نوشته می‌شوند (در ریپو خالی‌اند).
       # نسخه: version/name از تگ (v0.2.0 → 0.2.0) و version/code از شماره‌ی اجرا.
       - name: Prepare build settings
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
         run: |
           sh tools/prepare_release.sh
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"

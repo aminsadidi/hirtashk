@@ -1,4 +1,4 @@
-// Store page pictures (1080x1920) from real game screens.
+// The store page picture 8-sahne-bazi (slide 1_battle; 1080x1920) from real game screens. Pictures 1-7 were composed from the same paintings and cards.
 // Usage: node tools/brand/store_shots.cjs RAW_DIR OUT_DIR   (RAW_DIR holds the 720x1600 screenshots named below)
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -9,7 +9,7 @@ const font = 'data:font/ttf;base64,' + fs.readFileSync(root + 'fonts/lalezar/Lal
 // [output, screenshot, headline, second line, painting, painting css]
 const SLIDES = [
 	['1_battle', 'battle', 'سه سنگر، شش نوبت', 'هر دو هم‌زمان و پنهانی کارت می‌گذارید', 'art/prologue/hirtashk_fg.webp', 'right:-190px;bottom:-60px;width:700px'],
-	['2_story', 'story', 'نام‌ها را پس بگیر', 'چهار فصل و ۲۸ نبرد', null, ''],
+	['2_story', 'story', 'نام‌ها را پس بگیر', 'چهار فصل و ۲۸ خوان', null, ''],
 	['3_cards', 'cards', 'پهلوانانِ ایران در دست تو', '۳۹ کارت، سه دسته‌ی جدا', 'art/cards/arash_fg.webp', 'left:-170px;bottom:-60px;width:620px'],
 	['4_league', 'league', 'هر ماه یک لیگ تازه', 'از رده‌ی سفالی تا سیمرغ', 'art/cards/simorgh_fg.webp', 'right:-190px;bottom:-60px;width:640px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%)'],
 	['5_tales', 'tales', 'هر شب، ادامه‌ی یک قصه', 'سه قصه‌ی نقاشی‌شده از شاهنامه', null, ''],

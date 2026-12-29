@@ -10,6 +10,10 @@ const NOW: int = 20000 * 86400 + 5 * 3600
 
 
 func after_test() -> void:
+	# «رد کردن» واقعاً به منو می‌رود؛ اگر رها شود صفحه‌ی بعدی وسط تست بعدی ساخته می‌شود و گره‌ی یتیم شمرده می‌شود
+	if is_instance_valid(ScreenTransition._live):
+		ScreenTransition._live.free()
+	ScreenTransition._live = null
 	for p: String in [PATH, PATH + ".bak", PATH + ".tmp", SETTINGS]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
@@ -102,6 +106,7 @@ func test_tutorial_skip_marks_done() -> void:
 	assert_bool(SaveStore.load_from(PATH).tutorial_done).is_false()
 	(runner.find_child("SkipButton") as Button).pressed.emit()
 	assert_bool(SaveStore.load_from(PATH).tutorial_done).is_true()
+	assert_str(ScreenTransition._live.target).is_equal(MENU)
 
 
 func test_tutorial_info_steps_finish_and_mark_done() -> void:

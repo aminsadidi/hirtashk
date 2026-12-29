@@ -46,7 +46,8 @@ signed with the same key; if it is lost, the app cannot be updated.
 
 - `version/name` comes from the tag (`v0.2.0` → `0.2.0`); the same goes into `application/config/version`
   (shown in anonymous error reports).
-- Run by hand (no tag), the last number is the run number: `0.1.0` → `0.1.7`. Builds for testers are made this way, so every
+- Run by hand on `main`, the last number is the run number: `1.0.0` → `1.0.17`. With `1.0.0` in the "version" box it gets exactly that
+  name and still a higher code: this is how the same version is built again after `MYKET_PUBLIC_KEY` is added. Builds for testers are made this way, so every
   build is signed with the same key, installs over the last one and has its own number in error reports. The test APK of a
   pull request has a throwaway key and cannot be updated: do not give it to players.
 - `version/code` is `(100 + run number) * 10` plus 0-2 for the CPU type, so it always grows.

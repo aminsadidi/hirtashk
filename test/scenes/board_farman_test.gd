@@ -126,6 +126,12 @@ func test_banner_text_for_events() -> void:
 	db.load_all()
 	var e: GameEvent = GameEvent.make("farman", {"player": 0, "commander": "hirtashk", "target": 0})
 	assert_str(FarmanBanner.text_for(e, db)).is_equal(tr("FARMAN_BANNER_FMT") % "هیرتاشک")
+	assert_str(FarmanBanner.note_for(e, db)).is_empty()
+	# فرمان حریف می‌گوید چه کرد؛ وگرنه کارتی که می‌رود انگار خودش رفته است
+	for id: String in db.commanders:
+		var theirs: GameEvent = GameEvent.make("farman", {"player": 1, "commander": id, "target": 0})
+		assert_str(FarmanBanner.text_for(theirs, db)).contains((db.commanders[id] as CommanderDef).name_fa)
+		assert_str(FarmanBanner.note_for(theirs, db)).is_not_empty().not_contains("FARMAN_DID")
 	var f: GameEvent = GameEvent.make("farman_fizzled", {"player": 0})
 	assert_str(FarmanBanner.text_for(f, db)).is_equal(tr("FARMAN_FIZZLED"))
 

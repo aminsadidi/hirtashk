@@ -141,10 +141,13 @@ func _tile(step: int, s: Dictionary) -> Control:
 
 func take(step: int) -> void:
 	save = PlayerData.load(save_path) # شاید خریدی تازه بازیابی شده باشد
+	var coins: int = save.player.collection.coins
+	var gems: int = save.player.gems
 	var fail: String = MonthPath.claim(_state(), step, save.player)
 	if fail == "no_slot":
 		Sfx.play("error")
 		_status.text = tr("PATH_NO_SLOT")
+		Juice.toast(self, tr("PATH_NO_SLOT")) # نوشته‌ی بالا به چشم نمی‌آمد و دکمه خراب به نظر می‌رسید
 		return
 	if fail != "":
 		_build() # مثلاً ماه تازه شده: صفحه‌ی کهنه می‌ماند و لمس بی‌جواب به نظر می‌آمد
@@ -154,6 +157,14 @@ func take(step: int) -> void:
 	Sfx.play("gem" if MonthPath.REWARDS[step].has("gems") else "coin")
 	_build()
 	Juice.burst(self, tiles[step], RewardTile.GOLD)
+	Juice.toast(self, _got(save.player.collection.coins - coins, save.player.gems - gems))
+
+
+## «چه گرفتی»: سکه و زمرد همان لحظه اضافه شده‌اند، بسته به صفحه‌ی جایزه‌ها رفته است.
+func _got(coins: int, gems: int) -> String:
+	if coins > 0:
+		return tr("DAILY_GOT_COINS_FMT") % Fa.digits(coins)
+	return tr("PATH_GOT_GEMS_FMT") % Fa.digits(gems) if gems > 0 else tr("PATH_GOT_PACK")
 
 
 ## خوانی که بازیکن در آن است (یا اولین جایزه‌ی آماده) جلوی چشم می‌آید.

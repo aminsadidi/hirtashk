@@ -103,6 +103,9 @@ static func _open(s: Dictionary, step: int) -> bool:
 
 static func _grant(reward: Dictionary, p: Profile, or_coins: bool) -> bool:
 	var chest: String = reward.get("chest", "")
+	if ChestRoll.POUCHES.has(chest): # کیسه جا نمی‌گیرد: همان‌جا باز می‌شود، حتی وقتی هر چهار جای جایزه پر است
+		ChestRoll.open(p, chest, p.rng)
+		return true
 	if chest != "" and not p.chests.add(chest):
 		if not or_coins:
 			return false

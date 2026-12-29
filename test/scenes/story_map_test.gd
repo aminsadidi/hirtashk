@@ -57,7 +57,8 @@ func test_default_chapter_follows_progress() -> void:
 	assert_int(_map(7).scene().get("chapter")).is_equal(1)
 	assert_int(_map(13).scene().get("chapter")).is_equal(1)
 	assert_int(_map(14).scene().get("chapter")).is_equal(2)
-	assert_int(_map(28).scene().get("chapter")).is_equal(3)
+	assert_int(_map(27).scene().get("chapter")).is_equal(3)
+	assert_int(_map(28).scene().get("chapter")).is_equal(0) # داستان تمام شده: دورِ زرین از خوان ۱
 
 
 func test_chapter_2_nodes_and_lock_state() -> void:
@@ -261,3 +262,49 @@ func test_back_during_the_talk_does_not_start_the_battle() -> void:
 	map.call("_start_khan") # دوباره همان گفت‌وگو می‌آید
 	assert_object(StoryDialogue.current(map)).is_not_null()
 	map.call("go_back")
+
+
+## حریفی که فرّ بیشتری دارد پیش از نبرد اعلام می‌شود، نه پنهانی.
+func test_intro_tells_when_the_foe_has_more_farr() -> void:
+	var runner: GdUnitSceneRunner = _map(21)
+	await await_idle_frame()
+	var screen: Node = runner.scene()
+	screen.call("_show_chapter", 0)
+	screen.call("_open_intro", 1)
+	assert_bool((runner.find_child("EdgeText") as Label).visible).is_false()
+	screen.call("_show_chapter", 3)
+	(screen.get("save") as SaveData).story_stage = 2 # برتری فقط برای حریف اصلی (میدان آخر) است
+	screen.call("_open_intro", 1)
+	await await_idle_frame()
+	assert_bool((runner.find_child("EdgeText") as Label).visible).is_true()
+	assert_float((runner.find_child("Panel") as Control).get_combined_minimum_size().y).is_less_equal(1280.0)
+
+
+func test_intro_shows_the_stage_and_its_foe() -> void:
+	var screen: Control = auto_free(load(MAP).instantiate())
+	var save: SaveData = SaveData.new()
+	save.story_khan = 14
+	save.story_stage = 1
+	screen.set("save", save)
+	StoryRun.just_stage = 15
+	var runner: GdUnitSceneRunner = scene_runner(screen)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool((runner.find_child("Overlay") as Control).visible).is_true() # پس از بردِ یک میدان، میدان بعد خودش باز می‌شود
+	assert_int(StoryRun.just_stage).is_equal(0)
+	assert_str((runner.find_child("StageText") as Label).text).is_equal("میدان ۲ از ۳\nحریف: نگهبانانِ راه")
+	assert_float((runner.find_child("Panel") as Control).get_combined_minimum_size().y).is_less_equal(1280.0)
+	screen.call("_open_intro", 2) # هنوز نوبتش نشده
+	assert_bool((runner.find_child("StageText") as Label).visible).is_false()
+
+
+func test_a_finished_story_opens_the_golden_round() -> void:
+	var runner: GdUnitSceneRunner = _map(28)
+	await await_idle_frame()
+	var buttons: Array = runner.scene().get("khan_buttons")
+	assert_str((buttons[0] as Button).theme_type_variation).is_equal("PrimaryButton")
+	runner.scene().call("_open_intro", 1)
+	assert_str((runner.find_child("StageText") as Label).text).contains("دورِ زرین")
+	assert_bool((runner.find_child("EdgeText") as Label).visible).is_true()
+	runner.scene().call("_open_intro", 2)
+	assert_bool((runner.find_child("StageText") as Label).visible).is_false()
