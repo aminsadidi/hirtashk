@@ -26,7 +26,7 @@ export GODOT_VERSION_STATUS=stable BUILD_NAME=hirtashk
 if [ "$arch" = linux ]; then
 	target=(platform=linuxbsd arch=x86_64 wayland=no lto=none)
 else
-	target=(platform=android arch="$arch" generate_android_binaries=no)
+	target=(platform=android arch="$arch" generate_android_binaries=no swappy=no) # Swappy only paces Vulkan; the game draws with OpenGL
 fi
 scons "${target[@]}" target=template_release production=yes \
 	vulkan=no forward_plus_renderer=no forward_mobile_renderer=no accesskit=no \
