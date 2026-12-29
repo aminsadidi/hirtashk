@@ -41,8 +41,15 @@ func test_imported_art_is_found_in_any_format() -> void:
 	assert_object(CardLook.art_for("rostam", "_bg")).is_not_null() # jpg
 	assert_object(CardLook.art_for("rostam", "_fg")).is_not_null() # webp
 	assert_int(CardLook.figure_tier("rostam", 4)).is_equal(4)
-	assert_int(CardLook.figure_tier("kourosh", 4)).is_equal(3) # رده‌ی ۴ ندارد: به ۳ برمی‌گردد
-	assert_int(CardLook.figure_tier("jangali_fighter", 4)).is_equal(1) # فقط رده‌ی ۱
+	assert_int(CardLook.figure_tier("kourosh", 2)).is_equal(1) # رده‌ی ۲ ندارد: به ۱ برمی‌گردد
+	assert_int(CardLook.figure_tier("no_such_card", 4)).is_equal(0)
+
+
+func test_every_card_has_its_own_art_for_the_two_top_tiers() -> void:
+	for id: String in ContentDb.shared().cards:
+		for tier: int in [3, 4]:
+			for layer: String in ["bg", "fg"]:
+				assert_str(CardLook.tier_art_path(id, tier, layer)).contains("%s_t%d_%s" % [id, tier, layer])
 
 
 func test_location_art_and_near_layer() -> void:
