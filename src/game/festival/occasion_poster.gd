@@ -8,7 +8,7 @@ const CREAM: Color = Color(1.0, 0.97, 0.9)
 const TEAL: Color = Color(0.62, 0.92, 0.88)
 const RATIO: float = 1.6 # بلندی به پهنای نقاشی
 const NAME_END: float = 1.45 # جایی که نام و زیرنویس پوستر تمام می‌شود، به نسبت پهنا
-const WORDS_ROOM: float = 530.0 # جای نوشته‌ها و دکمه‌های پایین
+const WORDS_ROOM: float = 552.0 # جای نوشته‌ها و دکمه‌های پایین
 const SIDE: float = 40.0
 const MEDAL: Vector2 = Vector2(104, 104)
 
