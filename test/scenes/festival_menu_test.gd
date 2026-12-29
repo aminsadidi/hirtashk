@@ -20,11 +20,13 @@ func test_home_shows_the_festival_and_starts_its_battle() -> void:
 	var menu: HomeMenu = auto_free(HOME.instantiate())
 	menu.save_path = SAVE
 	menu.settings_path = "user://festival_settings.json"
+	var old: SettingsStore = SettingsStore.new()
+	old.tutorial_offered = true # بازیکنِ قدیمی: پوستر بار اول خودش باز می‌شود
+	old.save_to(menu.settings_path)
 	menu.now = YALDA
 	menu.on_open = func(path: String) -> void: opened.append(path)
 	scene_runner(menu)
 	assert_str(menu.info_row.event_label.text).is_equal(tr("FESTIVAL_YALDA"))
-	menu._on_event_pressed()
 	var poster: OccasionPoster = menu._light_offer
 	menu._on_event_pressed() # لمس دوباره پنجره‌ی دوم باز نمی‌کند
 	assert_int(menu.find_children("*", "OccasionPoster", true, false).size()).is_equal(1)
