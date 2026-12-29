@@ -38,7 +38,7 @@
 
 ## صداها
 
-همه‌ی آهنگ‌ها و افکت‌ها ساخته‌ی خود پروژه‌اند (آهنگ‌سازی و چیدمان در `tools/audio/`)، از ضبط سازها و صداهای واقعی با لایسنس **CC0 1.0** (دامنه‌ی عمومی: استفاده‌ی تجاری آزاد، بدون اجبار به نام بردن). هیچ صدای ساخته‌شده با هوش مصنوعی در بازی نیست.
+همه‌ی آهنگ‌ها و افکت‌ها، جز ردیف «جمنای» پایین، ساخته‌ی خود پروژه‌اند (آهنگ‌سازی و چیدمان در `tools/audio/`)، از ضبط سازها و صداهای واقعی با لایسنس **CC0 1.0** (دامنه‌ی عمومی: استفاده‌ی تجاری آزاد، بدون اجبار به نام بردن). تنها صداهای ساخته‌شده با هوش مصنوعی همان‌هایی‌اند که در ردیف «جمنای» نام برده شده‌اند.
 
 | منبع | لایسنس | کجا |
 | --- | --- | --- |
@@ -67,7 +67,7 @@
 | SFX_STICKERRIPPER_foilBooms_04.wav by MrFossy — https://freesound.org/people/MrFossy/sounds/590363/ | CC0 1.0 | افکت |
 | Sword Contact (with swipe) by ultraaxvii — https://freesound.org/people/ultraaxvii/sounds/591155/ | CC0 1.0 | افکت |
 | Large Wings Flapping - Foley.wav by tothrec2 — https://freesound.org/people/tothrec2/sounds/596541/ | CC0 1.0 | افکت |
-| Big Lion Roar by _justMonke_ — https://freesound.org/people/_justMonke_/sounds/611721/ | CC0 1.0 | افکت |
+| Swing grunt.mp3 by DeqstersLab — https://freesound.org/people/DeqstersLab/sounds/661242/ | CC0 1.0 | ورود رستم |
 | 2022-01-14-crystal-bell-08.flac by arseniiv — https://freesound.org/people/arseniiv/sounds/614832/ | CC0 1.0 | افکت |
 | Card.wav by CaptainYulef — https://freesound.org/people/CaptainYulef/sounds/638697/ | CC0 1.0 | افکت |
 | bamboo1.wav by PercussionFiend — https://freesound.org/people/PercussionFiend/sounds/66220/ | CC0 1.0 | افکت |
@@ -81,6 +81,7 @@
 
 - ضبط‌های Freesound «پیش‌نمایش hq» همان صفحه‌اند. لایسنس هرکدام از صفحه‌ی خودش خوانده شده است.
 - هر موسیقی یا صدای بیرونی دیگر باید لایسنس CC0 یا تجاری آزاد داشته باشد و اینجا ثبت شود (قرارداد مایکت، بند مالکیت معنوی).
+- جمنای (Google Gemini): `legendary.ogg`، `legendary_2.ogg` و لایه‌ی موسیقی `chest_open.ogg` از فایل `hero_rostam_1.mp3` بریده شده‌اند که صاحب بازی در ۲۹ دسامبر ۲۰۲۶ با حساب پولی گوگل وان خودش و متن خود پروژه ساخت (ضربه‌های ثانیه‌ی ۶٫۸، ۱۴٫۹ و ۲۲٫۹؛ یک نیم‌پرده پایین‌تر تا با رِ موسیقی بازی بخواند). هر صدای جمنای دیگری هم همین‌جا ثبت شود.
 - ElevenLabs: به گفته‌ی صاحب بازی (۲۹ دسامبر ۲۰۲۶)، پشتیبانی ElevenLabs به او اجازه داده خروجی همین حساب رایگان را تجاری به کار ببرد. شرایط عمومی سایت برای پلن رایگان چنین اجازه‌ای ندارد، پس متن پاسخ پشتیبانی باید نزد صاحب بازی بماند. هر صدای ElevenLabs که وارد بازی شود همین‌جا ثبت شود (فعلاً هیچ).
 - Game logo (`assets/brand/logo.webp`, outlines in `tools/brand/wordmark.json`): lettering shaped with Rubik Black, SIL OFL 1.1 (https://github.com/googlefonts/rubik). Launcher icon and launch screen pictures (`boot.png`, `splash_*.png`): our own Hirtashk paintings (project Drive, folder hirtashk-art: `hirtashk_angry_v02`, `hirtashk_young_hero_v02`, `hirtashk_victory_v02`, `big_all_heroes_v01`), also used for `launch.webp`, `clash_enter.webp`, `clash_leave.webp` and `home_hirtashk.webp`; recipes in `tools/brand/` (`key_hero.py`, `make_brand.cjs`, `make_splash.cjs`, `make_launch.cjs`).
 - Shahnameh verses in `data/story/tales.json`: Ferdowsi (public domain), text as published by Ganjoor (https://ganjoor.net/ferdousi/shahname). The prose retelling is ours.

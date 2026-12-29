@@ -12,3 +12,5 @@ A new legendary card needs a `hero_<card id>.ogg` with its hit at 0.45 s and a c
 
 Rebuild (needs numpy, scipy, soundfile, ffmpeg): unpack the CC0 sources listed in `docs/THIRD_PARTY.md` as `tools/audio/bank.py` expects, then
 `bank.py`, `songs.py menu|battle|boss|win|lose`, `sfx.py 0 1`. Outside sounds must be CC0 and recorded in `docs/THIRD_PARTY.md`.
+
+`legendary*` and the music layer of `chest_open` are cut from a Gemini file (see `docs/THIRD_PARTY.md`); `sfx.py` would write over them, so leave these two out of a rebuild.
