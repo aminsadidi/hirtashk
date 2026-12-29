@@ -907,7 +907,22 @@ OCCASION_TAKE,بگیر
 OCCASION_TAKEN,گرفتی
 OCCASION_GEMS_COINS_FMT,%s زمرد و %s سکه
 OCCASION_CARD_FMT,کارت %s × %s
-OCCASION_TAP,هدیه و بسته‌ی ویژه
+OCCASION_TAP,داستان و هدیه‌ی ویژه
+OCCASION_FIGHT,نبرد
+OCCASION_SHOP,بسته‌های ویژه
+OCCASION_PART_FMT,«%s» آماده است. جایزه: %s
+OCCASION_READ_FMT,بخش %s داستان را بخوان
+OCCASION_WIN_FMT,بخش بعد: «%s»
+OCCASION_WIN_BUTTON,یک نبرد ببر تا باز شود
+OCCASION_ALL_READ,همه‌ی داستان را خواندی
+OCCASION_AGAIN,داستان را دوباره بخوان
+OCCASION_LOCKED,این بخش هنوز بسته است. هر برد یک بخش را باز می‌کند.
+OCCASION_NEXT_HINT,با یک برد دیگر باز می‌شود
+OCCASION_GOT_FMT,گرفتی: %s
+PART_NIGHT_TITLE_FMT,بخش %s: %s
+PART_NEXT_FMT,بخش بعد: «%s»
+PART_READ_NEXT,بخش بعد را بخوان
+PART_ALL_READ,داستان این قهرمان را تا پایان خواندی.
 SHOP_NAME_EVENT_PACK,توشه‌ی %s
 SHOP_NAME_EVENT_PACK_BIG,گنج %s
 SHOP_STATUS_ENDED,زمان این بسته تمام شده است

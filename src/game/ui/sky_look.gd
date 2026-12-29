@@ -15,6 +15,8 @@ const PARAMS: Array[String] = ["sky_top", "sky_mid", "horizon", "lapis", "gold"]
 
 ## آسمان کنونی در حافظه، تا هر صفحه فایل ذخیره را نخواند؛ "" = هنوز خوانده نشده.
 static var _current: String = ""
+## مناسبت امروز (خانه می‌گذارد)؛ آسمان پیش‌فرض رنگ همان روز را می‌گیرد. آسمانی که بازیکن خودش برداشته دست نمی‌خورد.
+static var feast: String = ""
 
 
 static func current() -> String:
@@ -31,6 +33,8 @@ static func set_current(id: String) -> void:
 ## ماده بین صفحه‌ها مشترک است، پس همیشه همه‌ی رنگ‌ها نوشته می‌شوند.
 static func apply(mat: ShaderMaterial, id: String = "") -> void:
 	var colors: Array = COLORS.get(id if id != "" else current(), COLORS[Skies.DEFAULT])
+	if id == "" and feast != "" and current() == Skies.DEFAULT:
+		colors = OccasionLook.colors(feast)
 	for i: int in PARAMS.size():
 		mat.set_shader_parameter(PARAMS[i], colors[i])
 

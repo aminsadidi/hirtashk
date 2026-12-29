@@ -25,6 +25,9 @@ var page: int = -1
 var next_open: bool = false
 var next_hint: String = ""
 var _info: Dictionary = {}
+var _after: Dictionary = {}
+## پیشوند نوشته‌ها: شب‌های قصه «TALES»، بخش‌های داستان قهرمان «PART».
+var _words: String = "TALES"
 var _pages: Array = []
 var _stage: Control
 var _backs: Array[CinemaLayer] = []
@@ -49,19 +52,39 @@ static func open(host: Control, night: int, can_go_on: bool, hint: String) -> Ta
 	r.index = night
 	r.next_open = can_go_on
 	r.next_hint = hint
-	r.layout_direction = Control.LAYOUT_DIRECTION_LTR
-	r.theme = StoryDialogue.THEME
-	r.z_index = 50
-	host.add_child(r)
-	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	r.size = host.size
-	r._build()
-	r.advance()
+	r._info = TaleBook.at(night)
+	r._after = TaleBook.at(night + 1)
+	r._start(host)
 	return r
 
 
+## بخش part از داستان قهرمان مناسبت؛ همان خواندن، با عنوان و پایان خودش.
+static func open_chapter(host: Control, title: String, chapters: Array, part: int, can_go_on: bool, hint: String) -> TaleReader:
+	var r: TaleReader = TaleReader.new()
+	r.name = "TaleReader"
+	r.index = part
+	r.next_open = can_go_on
+	r.next_hint = hint
+	r._words = "PART"
+	r._info = {"tale": {"title": title}, "tale_index": 0, "number": part + 1, "night": chapters[part]}
+	if part + 1 < chapters.size():
+		r._after = {"tale": {"title": title}, "tale_index": 0, "night": chapters[part + 1]}
+	r._start(host)
+	return r
+
+
+func _start(host: Control) -> void:
+	layout_direction = Control.LAYOUT_DIRECTION_LTR
+	theme = StoryDialogue.THEME
+	z_index = 50
+	host.add_child(self)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	size = host.size
+	_build()
+	advance()
+
+
 func _build() -> void:
-	_info = TaleBook.at(index)
 	_pages = _info["night"]["pages"]
 	var ink: ColorRect = ColorRect.new()
 	ink.color = INK
@@ -109,7 +132,7 @@ func _build_header() -> void:
 	_bars.offset_bottom = 46
 	var title: Label = StoryDialogue.label(34, GOLD)
 	title.name = "NightTitle"
-	title.text = tr("TALES_NIGHT_TITLE_FMT") % [Fa.digits(_info["number"]), _info["night"]["title"]]
+	title.text = tr(_words + "_NIGHT_TITLE_FMT") % [Fa.digits(_info["number"]), _info["night"]["title"]]
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(title)
@@ -255,15 +278,15 @@ func _show_end() -> void:
 	Sfx.play("mission")
 	_hint.visible = false
 	_name.visible = true
-	var after: Dictionary = TaleBook.at(index + 1)
+	var after: Dictionary = _after
 	var last_of_tale: bool = after.is_empty() or int(after["tale_index"]) != int(_info["tale_index"])
 	_name.text = tr("TALES_END_FMT") % _info["tale"]["title"] if last_of_tale else tr("TALES_TO_BE_CONTINUED")
 	_text.visible_ratio = 1.0
 	_text.add_theme_color_override("font_color", GOLD)
 	if after.is_empty():
-		_text.text = "TALES_ALL_READ"
+		_text.text = _words + "_ALL_READ"
 	else:
-		_text.text = tr("TALES_NEXT_TALE_FMT" if last_of_tale else "TALES_NEXT_FMT") % (after["tale"]["title"] if last_of_tale else after["night"]["title"])
+		_text.text = tr("TALES_NEXT_TALE_FMT" if last_of_tale else _words + "_NEXT_FMT") % (after["tale"]["title"] if last_of_tale else after["night"]["title"])
 	if not next_open and not after.is_empty():
 		var how: Label = StoryDialogue.label(30, CREAM)
 		how.name = "HowLabel"
@@ -276,7 +299,7 @@ func _show_end() -> void:
 	button.custom_minimum_size = Vector2(320, 84)
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var go_on: bool = next_open and not after.is_empty()
-	button.text = "TALES_READ_NEXT" if go_on else "TALES_CLOSE_BOOK"
+	button.text = _words + "_READ_NEXT" if go_on else "TALES_CLOSE_BOOK"
 	button.pressed.connect(_on_end_pressed.bind(go_on))
 	UiMotion.add_press_bounce(button)
 	_column.add_child(button)
