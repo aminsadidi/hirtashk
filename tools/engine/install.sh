@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # CI only: puts the small engine libraries (tools/engine/build.sh) into the installed Godot Android template, before the export.
 # Usage: tools/engine/install.sh LIB_DIR [TEMPLATES_DIR]    (LIB_DIR/<abi>/libgodot_android.so)
-# Only unzip and the JDK's jar: the Godot container has no python and no zip.
+# Only unzip and the JDK: the Godot container has no python and no zip.
 set -eu
 libs="$(cd "$1" && pwd)"
 templates="${2:-$HOME/.local/share/godot/export_templates/${GODOT_VERSION:-4.8}.stable}"
@@ -21,7 +21,8 @@ for lib in "$libs"/*/libgodot_android.so; do
 done
 [ "$count" -gt 0 ] || { echo "no small engine in $libs"; exit 1; }
 "$jar" ufM "$work/$aar" -C "$work/new" jni
-"$jar" ufM "$zip" -C "$work" "$aar"
+"${jar%jar}java" "$(dirname "$0")/PutInZip.java" "$zip" "$aar" "$work/$aar"
+unzip -Z "$zip" gradlew | grep -q "^.rwx" || { echo "gradlew in the template lost its run permission"; exit 1; }
 # what is really inside now
 unzip -qo "$zip" "$aar" -d "$work/check"
 for lib in "$libs"/*/libgodot_android.so; do
