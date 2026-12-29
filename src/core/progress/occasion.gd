@@ -6,6 +6,7 @@ extends RefCounted
 
 const PACK: String = "event_pack"
 const PACK_BIG: String = "event_pack_big"
+## هر قهرمان پیوند تاریخی یا اسطوره‌ای با روزش دارد و همان در بازی گفته می‌شود (متن OCCASION_WHY_*).
 ## month و day: روز شروع شمسی؛ days: طول؛ card: قهرمان. بازه‌ها روی هم نمی‌افتند.
 const ALL: Array[Dictionary] = [
 	{"id": "nowruz", "month": 1, "day": 1, "days": 13, "card": "dariush"},
@@ -13,10 +14,9 @@ const ALL: Array[Dictionary] = [
 	{"id": "saadi", "month": 2, "day": 1, "days": 4, "card": "qaem_magham"},
 	{"id": "gulf", "month": 2, "day": 9, "days": 4, "card": "shah_abbas"},
 	{"id": "shahnameh", "month": 2, "day": 23, "days": 7, "card": "rostam"},
-	{"id": "khordadgan", "month": 3, "day": 5, "days": 4, "card": "shapur"},
-	{"id": "summer", "month": 4, "day": 1, "days": 4, "card": "sohrab"},
+	{"id": "khordadgan", "month": 3, "day": 4, "days": 4, "card": "shapur"},
 	{"id": "tirgan", "month": 4, "day": 10, "days": 8, "card": "arash"},
-	{"id": "amordadgan", "month": 5, "day": 5, "days": 4, "card": "simorgh"},
+	{"id": "amordadgan", "month": 5, "day": 3, "days": 5, "card": "simorgh"},
 	{"id": "mashruteh", "month": 5, "day": 12, "days": 5, "card": "sattar_khan"},
 	{"id": "shahrivargan", "month": 6, "day": 3, "days": 4, "card": "anushirvan"},
 	{"id": "delvari", "month": 6, "day": 10, "days": 5, "card": "raisali_delvari"},
@@ -31,6 +31,7 @@ const ALL: Array[Dictionary] = [
 	{"id": "bahmangan", "month": 11, "day": 1, "days": 4, "card": "rakhsh"},
 	{"id": "sadeh", "month": 11, "day": 8, "days": 5, "card": "kaveh"},
 	{"id": "esfandgan", "month": 11, "day": 29, "days": 7, "card": "bibi_maryam"},
+	{"id": "nader", "month": 12, "day": 15, "days": 5, "card": "nader_shah"},
 	{"id": "suri", "month": 12, "day": 22, "days": 8, "card": "ayyar"},
 ]
 const GIFT: Dictionary = {"coins": 100, "gems": 10}

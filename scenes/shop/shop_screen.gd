@@ -22,7 +22,7 @@ const SHADE: Color = Color(0.04, 0.03, 0.12)
 const BANNER_HEIGHT: float = 250.0
 const OCCASION_HEIGHT: float = 340.0
 ## چند قهرمان در نقاشی‌شان پایین‌تر ایستاده‌اند؛ بالاتر می‌آیند تا دکمه‌ی قیمت روی صورتشان نیفتد.
-const FIGURE_TOP: Dictionary = {"takhti": -0.62, "dariush": -0.42, "sattar_khan": -0.38, "raisali_delvari": -0.38, "arash": -0.38, "sohrab": -0.44, "simorgh": -0.44}
+const FIGURE_TOP: Dictionary = {"takhti": -0.62, "dariush": -0.42, "sattar_khan": -0.38, "raisali_delvari": -0.38, "arash": -0.38, "simorgh": -0.44, "nader_shah": -0.6}
 ## نقاشی هر بنر؛ at جای شخصیت است به کسر قاب.
 const BANNERS: Dictionary = {
 	Store.STARTER_PACK: {"back": "cards/rostam_bg.jpg", "figure": "cards/rostam_fg.webp", "at": Rect2(-0.02, -0.3, 0.54, 2.3)},
@@ -105,6 +105,12 @@ func _build_occasion() -> void:
 	title.name = "OccasionTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_products.add_child(title)
+	var why: Label = _text(tr("OCCASION_WHY_%s" % String(occasion["id"]).to_upper()), 26, Color.WHITE)
+	why.name = "OccasionWhy"
+	why.add_theme_constant_override("outline_size", 10) # روی ماهِ زمینه هم خوانا بماند
+	why.add_theme_color_override("font_outline_color", Color(SHADE, 0.85))
+	why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_products.add_child(why)
 	var left: Label = _text(tr("OCCASION_LEFT_FMT") % Fa.digits(occasion["left"]) if int(occasion["left"]) > 1 else tr("OCCASION_LAST_DAY"), 28, GREEN)
 	left.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_products.add_child(left)
@@ -481,6 +487,9 @@ func _on_pressed(sku: String) -> void:
 				Juice.burst(self, rows[sku]["button"], OFFER_GOLD)
 			_refresh()
 			return
+	if Store.PRODUCTS[sku].get("occasion", false) and Occasion.today(store.clock()).get("key", "") != occasion["key"]:
+		_on_status("ended") # صفحه از مناسبت قبلی باز مانده؛ قهرمان روی صفحه دیگر همان نیست
+		return
 	store.buy(sku)
 
 

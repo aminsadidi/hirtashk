@@ -215,9 +215,10 @@ func test_occasion_offers_appear_with_a_free_gift_and_one_purchase_each() -> voi
 	assert_str(_button(runner, Occasion.PACK).text).is_equal("خریداری شد")
 	assert_bool(_button(runner, Occasion.PACK_BIG).disabled).is_false()
 	# زمان تمام شد و صفحه هنوز باز است: خرید شروع نمی‌شود
-	(runner.scene().get("store") as Store).now = SHAHNAMEH + 86400 * 10
-	_button(runner, Occasion.PACK_BIG).pressed.emit()
-	assert_str(_status(runner)).is_equal("زمان این بسته تمام شده است")
+	for days: int in [6, 10]: # روز بی مناسبت، و روزی که مناسبت بعدی شروع شده
+		(runner.scene().get("store") as Store).now = SHAHNAMEH + 86400 * days
+		_button(runner, Occasion.PACK_BIG).pressed.emit()
+		assert_str(_status(runner)).is_equal("زمان این بسته تمام شده است")
 	assert_int(fake.purchase_calls).is_equal(1)
 
 
@@ -228,4 +229,5 @@ func test_every_occasion_builds_its_offer() -> void:
 		for sku: String in [Occasion.PACK, Occasion.PACK_BIG]:
 			assert_str(runner.scene().call("_occasion_text", sku)).not_contains("OCCASION")
 			assert_str(runner.scene().call("_title_of", sku)).not_contains("OCCASION").not_contains("%s")
-		assert_str((runner.find_child("OccasionTitle") as Label).text).not_contains("OCCASION")
+		for label: String in ["OccasionTitle", "OccasionWhy"]:
+			assert_str((runner.find_child(label) as Label).text).not_contains("OCCASION")

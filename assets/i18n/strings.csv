@@ -858,8 +858,8 @@ OCCASION_SAADI,روز سعدی
 OCCASION_SHORT_SAADI,سعدی
 OCCASION_KHORDADGAN,جشن خردادگان
 OCCASION_SHORT_KHORDADGAN,خردادگان
-OCCASION_SUMMER,جشن آغاز تابستان
-OCCASION_SHORT_SUMMER,تابستان
+OCCASION_NADER,سالروز تاج‌گذاری نادرشاه
+OCCASION_SHORT_NADER,نادر
 OCCASION_AMORDADGAN,جشن امردادگان
 OCCASION_SHORT_AMORDADGAN,امردادگان
 OCCASION_SHAHRIVARGAN,جشن شهریورگان
@@ -876,6 +876,30 @@ OCCASION_BAHMANGAN,جشن بهمنگان
 OCCASION_SHORT_BAHMANGAN,بهمنگان
 OCCASION_SURI,جشن چهارشنبه‌سوری
 OCCASION_SHORT_SURI,سوری
+OCCASION_WHY_NOWRUZ,سنگ‌نگاره‌های تخت‌جمشیدِ داریوش پیشکش‌آوردن مردمان را نشان می‌دهد؛ بسیاری آن را بار نوروزی می‌دانند.
+OCCASION_WHY_FARVARDINGAN,جشن فروهرها، روان‌های نگهبان. در اوستا فروهرها چون سپاهی جنگاور نگهبان مردم‌اند.
+OCCASION_WHY_SAADI,یکم اردیبهشت روز سعدی است. قائم‌مقام نثر روان گلستان را دوباره زنده کرد.
+OCCASION_WHY_GULF,دهم اردیبهشت، سالروز بیرون راندن پرتغالی‌ها از هرمز در زمان شاه‌عباس.
+OCCASION_WHY_SHAHNAMEH,بیست‌وپنجم اردیبهشت روز بزرگداشت فردوسی است و رستم پهلوان بزرگ کتاب او.
+OCCASION_WHY_KHORDADGAN,خرداد نگهبان آب است. بند شوشتر از یادگارهای روزگار شاپور است.
+OCCASION_WHY_TIRGAN,روزی که آرش تیر انداخت و مرز ایران را نشان داد.
+OCCASION_WHY_AMORDADGAN,امرداد نگهبان گیاهان و بی‌مرگی است. آشیان سیمرغ روی درخت همه‌ی دانه‌هاست.
+OCCASION_WHY_MASHRUTEH,چهاردهم مرداد سالروز فرمان مشروطه است. ستارخان در تبریز از آن دفاع کرد.
+OCCASION_WHY_SHAHRIVARGAN,شهریور یعنی شهریاری نیک، و انوشیروان را به دادگری می‌شناسند.
+OCCASION_WHY_DELVARI,دوازدهم شهریور، روزی که رئیس‌علی در راه دفاع از بوشهر جان داد.
+OCCASION_WHY_MEHR,درس و مدرسه آغاز می‌شود. دارالفنون را امیرکبیر پایه گذاشت.
+OCCASION_WHY_MEHREGAN,روز پیروزی فریدون بر ضحاک.
+OCCASION_WHY_KOUROSH,هفتم آبان را بسیاری به یاد ورود کوروش به بابل گرامی می‌دارند.
+OCCASION_WHY_SARDARAN,بیست‌وپنجم آبان سالروز درگذشت ستارخان است. باقرخان سالار ملی و هم‌رزم او بود.
+OCCASION_WHY_AZARGAN,جشن آتش. اسفندیار در شاهنامه گسترنده‌ی آیین و آتشکده‌هاست.
+OCCASION_WHY_JANGAL,یازدهم آذر سالروز درگذشت میرزا کوچک‌خان، رهبر جنبش جنگل.
+OCCASION_WHY_YALDA,شب بلند شاهنامه‌خوانی؛ داستان رستم و تهمینه هم در دل شب آغاز می‌شود.
+OCCASION_WHY_TAKHTI,هفدهم دی سالروز درگذشت جهان‌پهلوان تختی.
+OCCASION_WHY_BAHMANGAN,بهمن نگهبان جانوران نیک است و رخش وفادارترینِ آن‌ها در شاهنامه.
+OCCASION_WHY_SADEH,جشن آتش. روایتی کهن آن را به رهایی از ضحاک پیوند می‌دهد؛ کاوه‌ی آهنگر آغازگر آن خیزش بود.
+OCCASION_WHY_ESFANDGAN,جشن زمین و زنان. بی‌بی مریم از دلیرترین زنان ایران بود.
+OCCASION_WHY_NADER,نادر در اسفند ۱۱۱۴ در دشت مغان تاج بر سر گذاشت.
+OCCASION_WHY_SURI,شب آتش و قاشق‌زنی با روی پوشیده؛ عیاران هم شب‌رو و ناشناس بودند.
 OCCASION_LEFT_FMT,فقط %s روز دیگر
 OCCASION_LAST_DAY,فقط تا امشب
 OCCASION_GIFT,هدیه‌ی رایگان
