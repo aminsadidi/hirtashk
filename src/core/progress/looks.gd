@@ -5,7 +5,7 @@ extends RefCounted
 
 const KINDS: Array[String] = ["back", "board"]
 const MONTHS: int = 12
-const SPECIAL: Array[String] = []
+const SPECIAL: Array[String] = ["back_witness"]
 
 
 static func of_month(kind: String, month: int) -> String:

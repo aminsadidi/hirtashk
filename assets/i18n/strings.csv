@@ -1025,3 +1025,27 @@ PASS_GOT_LOOK_FMT,%s گذاشته شد
 SEASON_READ_FMT,داستان: %s
 SEASON_LOCKED,داستانِ این خوان هنوز بسته است
 SEASON_NEXT_HINT,بخش بعد با رسیدن به خوان بعد باز می‌شود
+WITNESS_TITLE,رمز شاهد
+WITNESS_HINT,در هر ویدیوی «شاهد» چهار نشان پنهان است. به همان ترتیب بزن تا شاهد زبان باز کند.
+WITNESS_ENTER,نشان اول، سمت راست
+WITNESS_WRONG,این نشان‌ها شاهدی را صدا نمی‌زنند
+WITNESS_FOUND,یک شاهد زبان باز کرد!
+WITNESS_AGAIN,این شاهد را پیش‌تر دیده‌ای
+WITNESS_WAIT_FMT,کمی درنگ کن: %s ثانیه
+WITNESS_OFF,رمز شاهد فعلاً بسته است؛ دفترت سر جایش می‌ماند
+WITNESS_CLEAR,پاک کردن
+WITNESS_COUNT_FMT,%s از %s شاهد را یافته‌ای. با همه‌ی آن‌ها، پشت کارتِ «چشم شاهد» مال توست.
+WITNESS_ALL,همه‌ی شاهدها را یافتی! پشت کارتِ «چشم شاهد» در فروشگاه، بخش پشت کارت‌های من است.
+WITNESS_LOCKED_FMT,شاهد %s
+WITNESS_NEXT,شاهد بعدی را در ویدیوها پیدا کن
+WITNESS_MARK_0,شمسه
+WITNESS_MARK_1,بته‌جقه
+WITNESS_MARK_2,نیلوفر
+WITNESS_MARK_3,سرو
+WITNESS_MARK_4,خورشید
+WITNESS_MARK_5,ماهی
+WITNESS_MARK_6,انار
+WITNESS_MARK_7,آتش
+LOOK_BACK_WITNESS,چشم شاهد
+WITNESS_NIGHT_TITLE_FMT,شاهد %s: %s
+WITNESS_ALL_READ,من شاهد بودم.
