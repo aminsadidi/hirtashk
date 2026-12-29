@@ -360,6 +360,8 @@ func handle_text(text: String) -> void:
 			var got: Array[String] = GameNews.keep_gifts(msg.get("gifts"))
 			if not got.is_empty():
 				send({"t": "gift_got", "ids": got})
+		"guesses":
+			GameNews.keep_guesses(msg)
 		"leaderboard":
 			leaderboard_received.emit(msg)
 		"purchase_verified":

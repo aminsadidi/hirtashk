@@ -117,6 +117,27 @@ func test_a_gift_is_paid_once_even_if_the_server_repeats_it() -> void:
 	await await_idle_frame()
 
 
+func test_password_guesses_are_told_once_and_lead_to_the_change_form() -> void:
+	GameNews.keep_guesses({"t": "guesses", "n": 8, "at": 1798000000000.0})
+	var opened: Array[bool] = []
+	var card: NewsCard = NewsCard.due(SettingsStore.new(), SaveData.new(), func() -> void: opened.append(true))
+	assert_str(card.kind).is_equal("guess")
+	assert_str(card._texts[1]).contains("۸")
+	card.settings_path = SETTINGS
+	add_child(card)
+	card.yes.pressed.emit()
+	assert_array(opened).has_size(1)
+	GameNews.keep_guesses({"t": "guesses", "n": 9, "at": 1798000000000.0}) # همان روز، دوباره از سرور
+	GameNews.forget()
+	assert_int(GameNews.fresh_guesses()).is_equal(0)
+	for bad: Dictionary in [{}, {"n": "x", "at": []}, {"n": -2, "at": 5}]:
+		GameNews.keep_guesses(bad)
+	assert_int(GameNews.fresh_guesses()).is_equal(0)
+	GameNews.keep_guesses({"n": 7, "at": 1799000000000.0})
+	assert_int(GameNews.fresh_guesses()).is_equal(7)
+	await await_idle_frame()
+
+
 func test_a_gift_has_a_ceiling_and_junk_is_dropped() -> void:
 	assert_array(GameNews.keep_gifts(["x", {"coins": 5}, {"id": "g2", "coins": 99999999, "gems": -4}])).is_equal(["g2"])
 	assert_int(int(GameNews.next_gift()["coins"])).is_equal(GameNews.MAX_GIFT_COINS)

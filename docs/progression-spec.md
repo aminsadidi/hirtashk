@@ -176,3 +176,11 @@ Each short video of the «شاهد» series hides four signs out of eight (star,
 - Reasons: the first win over a chapter's boss, a rated foe 250 or more above, a comeback (behind in two places and by 8 or more in total before the last turn), or every won place won by exactly one power with a stake of 4 or more. A foe's retreat never counts.
 - Rare on purpose: at most one in 7 days on `GameClock` (setting the phone's clock does not help), and none before 5 wins except for a boss. Measured with `tools/legend_sim.gd` on 1020 wins of equal bots: comeback 1.5%, by a hair 0.4%. A player of about five battles a day sees it once or twice a month.
 - State: `missions["legends"]["list"]`, newest first, 12 kept. Older versions of the game ignore it.
+
+## The Nowruz table («سفره‌ی نوروز»)
+
+`src/game/festival/nowruz_table.gd`: during Nowruz the festival window shows our Nowruz painting asleep in grey. Each festival win lights one thing in its own colours (greens, apple, garlic, sumac, vinegar, hyacinth) and says one line about it; the seventh, the mirror, wakes the whole table. A touch on a lit thing repeats its line. The seventh win also gives the card back `back_nowruz` (`Festival.LOOKS`), only in those days. Coins, pack and gems of the steps are unchanged.
+
+## Card seals («مهر کارت»)
+
+`src/core/progress/mastery.gd`: every card on the board at the end of a win counts one win for itself. Seals at 10 (نوچه), 30 (پهلوان) and 75 (جهان‌پهلوان) wins. Pride only: shown in the empty space beside the big card in its detail window (`src/game/ui/mastery_seal.gd`) and told once on the result screen; never on the cards in battle. State: `missions["mastery"]`.

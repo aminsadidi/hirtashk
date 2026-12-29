@@ -15,6 +15,8 @@ const ALL: Array[Dictionary] = [
 ## جایزه با رسیدن شمار بردها به wins خودش داده می‌شود.
 const STEPS: Array[Dictionary] = [{"wins": 1, "coins": 40}, {"wins": 3, "pack": "pack_s"}, {"wins": 7, "gems": 5}]
 const FULL_SLOTS_COINS: int = 40
+## جشنی که پله‌ی آخرش پشت کارت هم دارد؛ فقط همان روزها به دست می‌آید.
+const LOOKS: Dictionary[String, String] = {"nowruz": "back_nowruz"}
 const YALDA_CARDS: int = 2
 const TIRGAN_FARR: int = 3
 
@@ -54,6 +56,9 @@ static func win(missions: Dictionary, p: Profile, now: int) -> Dictionary:
 		if step == STEPS[-1]:
 			s["done"] = int(s["done"]) + 1
 		var got: Dictionary = step.duplicate()
+		var look: String = LOOKS.get(today(now)["id"], "")
+		if step == STEPS[-1] and look != "" and Looks.give(p, look):
+			got["look"] = look
 		got.erase("wins")
 		if got.has("pack") and not p.chests.add(got["pack"]):
 			got = {"coins": FULL_SLOTS_COINS} # جای بسته پر است

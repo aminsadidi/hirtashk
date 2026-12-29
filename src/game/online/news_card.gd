@@ -1,6 +1,6 @@
 class_name NewsCard
 extends LightOffer
-## چهار کارت کوتاه خانه: نسخه‌ی تازه، پیام صاحب بازی، هدیه‌ی پشتیبانی و (فقط یک بار، بی‌هیچ جایزه‌ای) دعوت به نظر دادن در مایکت.
+## پنج کارت کوتاه خانه: نسخه‌ی تازه، پیام صاحب بازی، هدیه‌ی پشتیبانی، خبر حدس رمز و (فقط یک بار، بی‌هیچ جایزه‌ای) دعوت به نظر دادن در مایکت.
 
 ## پس از این تعداد برد و پایان فصل اول؛ وقتی بازیکن بازی را واقعاً شناخته است.
 const RATE_WINS: int = 25
@@ -11,7 +11,11 @@ var _texts: Array[String] = []
 var _on_yes: Callable
 
 
-static func due(settings: SettingsStore, save: SaveData) -> NewsCard:
+## open_password: صفحه‌ی حساب را روی فرم تغییر رمز باز می‌کند.
+static func due(settings: SettingsStore, save: SaveData, open_password: Callable = Callable()) -> NewsCard:
+	if GameNews.fresh_guesses() > 0:
+		var text: String = TranslationServer.translate("NEWS_GUESS_TEXT_FMT") % Fa.digits(GameNews.fresh_guesses())
+		return _make("guess", ["NEWS_GUESS_TITLE", text, "ACCOUNT_CHANGE_PASS", "NEWS_GUESS_ME"], open_password)
 	if not GameNews.next_gift().is_empty():
 		return _gift_card(GameNews.next_gift())
 	if GameNews.fresh_update():
@@ -64,6 +68,8 @@ func _remember(settings: SettingsStore) -> void:
 			GameNews.mark("seen_version", str(GameNews.data()["latest"]))
 		"note":
 			GameNews.mark("seen_note", str(GameNews.data()["note"]["id"]))
+		"guess":
+			GameNews.guesses_told()
 		"rate":
 			settings.rate_asked = true
 

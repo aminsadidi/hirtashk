@@ -23,6 +23,7 @@ var deck_button: Button
 
 var _def: CardDef
 var _holder: Control
+var _seal: MasterySeal
 var _tier_path: HBoxContainer
 var _tier_labels: Array[Label] = []
 var _perk: Label
@@ -85,6 +86,8 @@ func refresh(save: SaveData) -> void:
 	big_card.card_info = BoardCard.face_of(def, maxi(lv, 1))
 	big_card.show_info()
 	big_card.modulate = Color.WHITE if owned else CardCell.LOCKED_FACE
+	_seal.visible = owned
+	_seal.show_wins(Mastery.wins(save.missions, _def.id))
 	_tier_path.visible = owned # قفل‌شده جا را برای متن راه به‌دست‌آوردن آزاد می‌گذارد
 	_perk.visible = owned
 	_perk.text = tr("TIER_PERK_HINT")
@@ -150,6 +153,11 @@ func _build_extras() -> void:
 	box.move_child(_holder, 0)
 	big_card = CardCell.make_face(_holder, DETAIL_CARD_SCALE)
 	_holder.resized.connect(func() -> void: big_card.position = Vector2((_holder.size.x - 100.0 * DETAIL_CARD_SCALE) / 2.0, 0.0))
+	_seal = MasterySeal.new() # در جای خالی کنار کارت؛ پنجره بلندتر نمی‌شود
+	_holder.add_child(_seal)
+	_seal.anchor_top = 0.0
+	_seal.anchor_bottom = 1.0
+	_seal.offset_right = 190.0
 	_build_tier_path(box)
 	_ability = Label.new()
 	_ability.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -151,7 +151,9 @@ func _due_offer(settings: SettingsStore) -> LightOffer:
 		return LightOffer.new()
 	if ErrorOffer.due(settings, ErrorReportQueue.load_from(report_path)):
 		return ErrorOffer.new()
-	var news: NewsCard = NewsCard.due(settings, save)
+	var news: NewsCard = NewsCard.due(settings, save, func() -> void:
+		AccountScreen.want_change = true
+		_open(ACCOUNT_SCENE))
 	if news != null:
 		return news
 	if AccountOffer.due(settings, AccountStore.load_from(account_path), save, DayClock.day_of(_now())):

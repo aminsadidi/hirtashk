@@ -90,6 +90,10 @@ var open_url: Callable = OS.shell_open
 @onready var _confirm_no: Button = %ConfirmNo
 
 
+## کارت «رمزت را عوض کن» پیش از باز کردن صفحه این را روشن می‌کند؛ فرم تغییر رمز خودش باز می‌شود.
+static var want_change: bool = false
+
+
 func _ready() -> void:
 	TapScroll.pass_through(get_node("Column/Scroll") as ScrollContainer)
 	_add_avatar()
@@ -131,6 +135,9 @@ func _ready() -> void:
 	client.connection_lost.connect(_go_offline)
 	_show_profile()
 	_show_backup_time()
+	if want_change and _change_button.visible:
+		_open_form(Form.CHANGE)
+	want_change = false
 	if GoogleReturn.waiting(client.account):
 		_google_code = GoogleReturn.take()
 		_google_panel.show()

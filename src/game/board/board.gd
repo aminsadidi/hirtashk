@@ -826,6 +826,10 @@ func _show_result(verdicts: bool = true) -> void:
 		Juice.toast(screen, tr("STORY_GEMS_FMT") % Fa.digits(gems), Color(0.45, 1.0, 0.65), 0.1)
 	if not feast.is_empty():
 		Juice.toast(screen, feast, Color(1.0, 0.84, 0.45), 0.1)
+	if not PlayerData.new_seals.is_empty() and puzzle.is_empty() and session.state.winner == 0:
+		var seal: Dictionary = PlayerData.new_seals[0]
+		PlayerData.new_seals = []
+		Juice.toast(screen, tr("MASTERY_GOT_FMT") % [tr("MASTERY_NAME_%d" % int(seal["rank"])), (session.state.db.cards[seal["id"]] as CardDef).name_fa], Color(1.0, 0.84, 0.45), 0.055)
 	if Music.instance() != null:
 		Music.instance().finale()
 	Sfx.play("win" if session.state.winner == 0 else "lose")

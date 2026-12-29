@@ -42,7 +42,8 @@ static func reward_text(r: Dictionary) -> String:
 	if r.has("pack"):
 		return tr_key("FESTIVAL_PACK")
 	if r.has("gems"):
-		return tr_key("FESTIVAL_GEMS_FMT") % Fa.digits(r["gems"])
+		var gems: String = tr_key("FESTIVAL_GEMS_FMT") % Fa.digits(r["gems"])
+		return tr_key("FESTIVAL_AND_FMT") % [gems, LookArt.title(r["look"])] if r.has("look") else gems
 	return tr_key("FESTIVAL_COINS_FMT") % Fa.digits(r["coins"])
 
 

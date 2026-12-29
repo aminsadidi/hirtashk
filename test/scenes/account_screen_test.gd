@@ -555,3 +555,11 @@ func test_delete_account_asks_twice_and_keeps_the_progress_of_this_phone() -> vo
 	assert_bool(left.has_credentials() or left.auto_backup or left.backup_at > 0).is_false()
 	assert_str(left.prev_pid + left.prev_secret).is_empty()
 	assert_str(CloudSave.blob(SAVE)).is_equal(before)
+
+
+func test_the_guess_card_opens_the_change_password_form_only_for_an_account() -> void:
+	OnlineHelper.set_account({"pid": "abc123def456", "secret": "aa", "profile": {"pid": "abc123def456", "name": "کاوه", "rating": 1000, "wins": 0, "losses": 0, "draws": 0, "account": true}})
+	AccountScreen.want_change = true
+	_open("")
+	assert_int(_screen._form).is_equal(AccountScreen.Form.CHANGE)
+	assert_bool(AccountScreen.want_change).is_false()
