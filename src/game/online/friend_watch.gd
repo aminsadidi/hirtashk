@@ -4,12 +4,15 @@ extends Node
 ## فقط برای بازیکنی که نام دارد (بی‌نام را کسی نمی‌تواند پیدا کند) و با فاصله، تا سهم رایگان سرور و باتری هدر نرود.
 
 const EVERY_MSEC: int = 2 * 60 * 1000
+## هر بار که خبری نبود فاصله دو برابر می‌شود تا این سقف؛ کمتر از ۱۰ دقیقه عمر اتاقِ دعوت، تا دعوت از دست نرود.
+const QUIET_MSEC: int = 6 * 60 * 1000
 ## کسی که هنوز دوستی ندارد فقط شاید درخواست تازه داشته باشد.
 const RARELY_MSEC: int = 10 * 60 * 1000
 const CHECK_SECONDS: float = 15.0
 const GIVE_UP_SECONDS: float = 12.0
 
 static var _last_try: int = -RARELY_MSEC
+static var _gap: int = EVERY_MSEC
 ## دعوتی که یک بار نشان داده شده دوباره نمی‌پرسد.
 static var seen_codes: Array[String] = []
 
@@ -21,7 +24,7 @@ var on_news: Callable
 static func due(account: AccountStore, now_msec: int) -> bool:
 	if not account.has_credentials() or not account.profile.get("named", false):
 		return false
-	return now_msec - _last_try >= (EVERY_MSEC if account.has_friends else RARELY_MSEC)
+	return now_msec - _last_try >= (_gap if account.has_friends else RARELY_MSEC)
 
 
 static func watch(host: Node, account_path: String, news: Callable) -> void:
@@ -54,6 +57,14 @@ static func fresh_call(msg: Dictionary) -> Dictionary:
 	return {}
 
 
+## خبر بود: دوباره زود نگاه کن؛ نبود: کمی دیرتر.
+static func learn(msg: Dictionary) -> void:
+	var news: bool = not FriendsScreen.entries(msg, "asks").is_empty()
+	for f: Dictionary in FriendsScreen.entries(msg, "list"):
+		news = news or not str(f.get("code", "")).is_empty()
+	_gap = EVERY_MSEC if news else mini(_gap * 2, QUIET_MSEC)
+
+
 func _ready() -> void:
 	if client == null:
 		client = OnlineClient.new()
@@ -69,6 +80,7 @@ func _ready() -> void:
 
 
 func _on_friends(msg: Dictionary) -> void:
+	learn(msg)
 	queue_free()
 	if on_news.is_valid():
 		on_news.call(msg)

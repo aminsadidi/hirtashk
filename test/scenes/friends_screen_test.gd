@@ -152,7 +152,20 @@ func test_matchmaking_joins_the_calling_friend() -> void:
 	assert_dict(_fake.last("queue")).is_empty()
 
 
+func test_home_asks_the_server_less_often_while_nothing_is_new() -> void:
+	var quiet: Dictionary = {"list": [{"id": "a", "name": "ب"}], "asks": []}
+	FriendWatch._gap = FriendWatch.EVERY_MSEC
+	FriendWatch.learn(quiet)
+	assert_int(FriendWatch._gap).is_equal(FriendWatch.EVERY_MSEC * 2)
+	for i: int in 5:
+		FriendWatch.learn(quiet)
+	assert_int(FriendWatch._gap).is_equal(FriendWatch.QUIET_MSEC)
+	FriendWatch.learn({"list": [{"id": "a", "name": "ب", "code": "ABC234"}], "asks": []})
+	assert_int(FriendWatch._gap).is_equal(FriendWatch.EVERY_MSEC)
+
+
 func test_home_looks_often_only_for_players_with_friends() -> void:
+	FriendWatch._gap = FriendWatch.EVERY_MSEC
 	var a: AccountStore = AccountStore.new()
 	var late: int = FriendWatch._last_try + FriendWatch.EVERY_MSEC
 	a.profile = {"named": true}
