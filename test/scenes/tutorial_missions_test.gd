@@ -210,6 +210,7 @@ func test_menu_missions_entry_and_event_banner() -> void:
 	var menu: Control = _menu()
 	var day: int = NOW + 86400 * 30 # روزی بی جشن؛ در جشن، بنر مال جشن است
 	assert_dict(Festival.today(day)).is_empty()
+	assert_dict(Occasion.today(day)).is_empty()
 	menu.set("now", day)
 	var runner: GdUnitSceneRunner = scene_runner(menu)
 	var b: Button = runner.find_child("MissionsButton")

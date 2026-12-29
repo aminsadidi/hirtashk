@@ -8,6 +8,7 @@ const YALDA: int = 1798012800 # ۲ دی ۱۴۰۵
 
 func after_test() -> void:
 	FestivalRun.leave()
+	SkyLook.feast = ""
 	for f: String in [SAVE, SAVE + ".bak", SAVE + ".tmp", "user://festival_settings.json"]:
 		if FileAccess.file_exists(f):
 			DirAccess.remove_absolute(f)
@@ -19,12 +20,18 @@ func test_home_shows_the_festival_and_starts_its_battle() -> void:
 	var menu: HomeMenu = auto_free(HOME.instantiate())
 	menu.save_path = SAVE
 	menu.settings_path = "user://festival_settings.json"
+	var old: SettingsStore = SettingsStore.new()
+	old.tutorial_offered = true # بازیکنِ قدیمی: پوستر بار اول خودش باز می‌شود
+	old.save_to(menu.settings_path)
 	menu.now = YALDA
 	menu.on_open = func(path: String) -> void: opened.append(path)
 	scene_runner(menu)
 	assert_str(menu.info_row.event_label.text).is_equal(tr("FESTIVAL_YALDA"))
-	menu._on_event_pressed()
+	var poster: OccasionPoster = menu._light_offer
 	menu._on_event_pressed() # لمس دوباره پنجره‌ی دوم باز نمی‌کند
+	assert_int(menu.find_children("*", "OccasionPoster", true, false).size()).is_equal(1)
+	poster.fight.pressed.emit()
+	await await_millis(100)
 	assert_int(menu.find_children("*", "FestivalCard", true, false).size()).is_equal(1)
 	var card: FestivalCard = menu.find_children("*", "FestivalCard", true, false)[0]
 	assert_str((card.find_child("FestivalStatus", true, false) as Label).text).contains("۰ برد")
@@ -61,3 +68,31 @@ func test_every_festival_picture_loads_and_hirtashk_dresses_for_it() -> void:
 	add_child(plain)
 	plain.setup(col, db, "tirgan") # جشنی که لباس ندارد: همان کارت پرسطح
 	assert_object(plain.get_node_or_null("HeroCard")).is_not_null()
+
+
+## مناسبتی که نبرد جشن ندارد: کاشی خانه نامش را می‌گوید و به فروشگاه می‌برد.
+func test_shop_occasion_is_announced_on_the_home_page() -> void:
+	var day: int = OccasionTest.at(1406, 8, 7)
+	var menu: HomeMenu = auto_free(HOME.instantiate())
+	menu.save_path = SAVE
+	menu.settings_path = "user://festival_settings.json"
+	var old: SettingsStore = SettingsStore.new()
+	old.tutorial_offered = true # بازیکنِ قدیمی: پوستر بار اول خودش باز می‌شود
+	old.save_to(menu.settings_path)
+	menu.now = day
+	scene_runner(menu)
+	assert_str(menu.info_row.event_label.text).is_equal("هفته‌ی کوروش بزرگ")
+	assert_object(menu._light_offer).is_instanceof(OccasionPoster)
+	assert_str(SkyLook.feast).is_equal("kourosh")
+	menu.handle_back()
+	await await_millis(100)
+	assert_object(menu._light_offer).is_null()
+	assert_str(SettingsStore.load_from("user://festival_settings.json").occasion_seen).is_equal("kourosh-1406")
+	menu._on_event_pressed() # پس از بستن، با کاشی خانه دوباره باز می‌شود
+	(menu._light_offer as OccasionPoster).shop.pressed.emit()
+	await await_millis(100)
+	assert_int(menu.page).is_equal(HomeMenu.Page.SHOP)
+	menu.now = OccasionTest.at(1406, 8, 12)
+	menu._dress()
+	assert_str(SkyLook.feast).is_empty()
+	assert_bool(menu.get_node("Background").has_node("OccasionAir")).is_false()

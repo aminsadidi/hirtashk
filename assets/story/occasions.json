@@ -1,0 +1,1810 @@
+{
+	"nowruz": [
+		{
+			"title": "سنگ‌نوشته‌ی کوه",
+			"pages": [
+				{
+					"back": "cards/dariush_bg.jpg",
+					"who": "cards/dariush_fg.webp",
+					"text": "داریوش که شاه شد، سرزمین‌ها یکی پس از دیگری شوریدند. در یک سال نوزده نبرد کرد تا کشور دوباره آرام گرفت."
+				},
+				{
+					"back": "locations/bisotun.jpg",
+					"text": "گفت این را روی کوه بنویسید. بر سینه‌ی بیستون، به سه زبان، داستانش را کندند؛ آن‌قدر بالا که هیچ دستی به آن نرسد."
+				}
+			]
+		},
+		{
+			"title": "راه شاهی",
+			"pages": [
+				{
+					"back": "cards/dariush_t2_bg.jpg",
+					"who": "cards/dariush_t2_fg.webp",
+					"text": "از شوش تا سارد راهی کشید نزدیک دو هزار و پانصد کیلومتر، با چاپارخانه و اسب تازه‌نفس در هر منزل."
+				},
+				{
+					"back": "cards/dariush_t2_bg.jpg",
+					"who": "cards/dariush_t2_fg.webp",
+					"text": "هرودوت نوشت نه برف، نه باران، نه گرما و نه تاریکی شب، پیک‌های ایران را از رفتن بازنمی‌دارد."
+				}
+			]
+		},
+		{
+			"title": "آبراهی در شن",
+			"pages": [
+				{
+					"back": "cards/dariush_t3_bg.jpg",
+					"who": "cards/dariush_t3_fg.webp",
+					"text": "در مصر فرمان داد از نیل تا دریای سرخ آبراهی بکنند، تا کشتی‌ها از آنجا به پارس برسند."
+				},
+				{
+					"back": "cards/dariush_t3_bg.jpg",
+					"who": "cards/dariush_t3_fg.webp",
+					"text": "سنگ‌نوشته‌اش هنوز هست: «من پارسی‌ام. فرمان دادم این آبراه را بکنند.»"
+				}
+			]
+		},
+		{
+			"title": "تختی برای همه‌ی مردمان",
+			"pages": [
+				{
+					"back": "locations/takht_jamshid.jpg",
+					"who": "cards/dariush_t4_fg.webp",
+					"text": "روی صفه‌ای بزرگ، تخت‌جمشید را پی انداخت. سنگ‌تراش و زرگر و درودگر از سرزمین‌های گوناگون آمدند."
+				},
+				{
+					"back": "cards/dariush_t4_bg.jpg",
+					"who": "cards/dariush_t4_fg.webp",
+					"text": "گل‌نوشته‌های همان‌جا مزد کارگران را ثبت کرده‌اند؛ مزد مردان و زنان، و سهم بیشتر برای مادرانی که تازه زاییده بودند."
+				}
+			]
+		},
+		{
+			"title": "دعای داریوش",
+			"pages": [
+				{
+					"back": "cards/dariush_bg.jpg",
+					"who": "cards/dariush_fg.webp",
+					"text": "بر دیوار تخت‌جمشید دعایش را کندند: خدا این کشور را از دشمن، از خشکسالی و از دروغ نگه دارد."
+				},
+				{
+					"back": "festival/nowruz.jpg",
+					"text": "از پلکان آپادانا هنوز پیشکش‌آوران بالا می‌روند؛ با اسب و جام و پارچه، دست در دست هم، انگار بهار همین امروز رسیده است."
+				}
+			]
+		}
+	],
+	"farvardingan": [
+		{
+			"title": "ده هزار نفر",
+			"pages": [
+				{
+					"back": "cards/javidan_bg.jpg",
+					"who": "cards/javidan_fg.webp",
+					"text": "هرودوت از سپاهی نوشت که شمارش همیشه ده هزار نفر بود؛ نه یکی کمتر، نه یکی بیشتر."
+				},
+				{
+					"back": "cards/javidan_bg.jpg",
+					"who": "cards/javidan_fg.webp",
+					"text": "هر گاه یکی می‌افتاد یا بیمار می‌شد، همان دم کسی جایش می‌ایستاد. برای همین نامشان را گذاشتند جاویدان."
+				}
+			]
+		},
+		{
+			"title": "انارهای زرین",
+			"pages": [
+				{
+					"back": "cards/javidan_t2_bg.jpg",
+					"who": "cards/javidan_t2_fg.webp",
+					"text": "ته نیزه‌ی هزار نفرشان انار زرین داشت و نیزه‌ی نه هزار نفر دیگر انار سیمین."
+				},
+				{
+					"back": "cards/javidan_t2_bg.jpg",
+					"who": "cards/javidan_t2_fg.webp",
+					"text": "وقتی راه می‌افتادند، زر و سیم در آفتاب می‌درخشید و دشمن پیش از نبرد می‌دانست چه کسانی می‌آیند."
+				}
+			]
+		},
+		{
+			"title": "راه شبانه",
+			"pages": [
+				{
+					"back": "locations/tange_pars.jpg",
+					"who": "cards/javidan_fg.webp",
+					"text": "در ترموپیل تنگه بسته بود. شب که شد، هیدارن با جاویدانان از کوره‌راهی در کوه بالا رفت."
+				},
+				{
+					"back": "cards/javidan_bg.jpg",
+					"who": "cards/javidan_fg.webp",
+					"text": "زیر پایشان برگ بلوط خش‌خش می‌کرد. سپیده که زد، پشت سر دشمن بودند."
+				}
+			]
+		},
+		{
+			"title": "دیوار رنگین شوش",
+			"pages": [
+				{
+					"back": "cards/javidan_t2_bg.jpg",
+					"who": "cards/javidan_t2_fg.webp",
+					"text": "در کاخ شوش نقششان را با آجر لعاب‌دار ساختند؛ کمان بر دوش، نیزه در دست، با جامه‌های گل‌دار."
+				},
+				{
+					"back": "cards/javidan_t2_bg.jpg",
+					"who": "cards/javidan_t2_fg.webp",
+					"text": "بیش از دو هزار سال گذشت و رنگشان نپرید. انگار نامشان راست بود."
+				}
+			]
+		},
+		{
+			"title": "نگهبانان نادیده",
+			"pages": [
+				{
+					"back": "cards/javidan_bg.jpg",
+					"who": "cards/javidan_fg.webp",
+					"text": "ایرانیان کهن باور داشتند فروهر نیکان، نگهبانان نادیده‌ی خانه‌اند و در روزهای نوروز به دیدار می‌آیند."
+				},
+				{
+					"back": "locations/takht_jamshid.jpg",
+					"who": "cards/javidan_fg.webp",
+					"text": "در فروردینگان یادشان را گرامی می‌داشتند. تا کسی یادشان کند، صف جاویدانان خالی نمی‌ماند."
+				}
+			]
+		}
+	],
+	"saadi": [
+		{
+			"title": "قلم در روزگار شمشیر",
+			"pages": [
+				{
+					"back": "cards/qaem_magham_bg.jpg",
+					"who": "cards/qaem_magham_fg.webp",
+					"text": "میرزا ابوالقاسم فراهانی در روزگار جنگ‌های ایران و روس بزرگ شد. دیگران شمشیر داشتند و او قلم."
+				},
+				{
+					"back": "cards/qaem_magham_bg.jpg",
+					"who": "cards/qaem_magham_fg.webp",
+					"text": "در تبریز کنار عباس‌میرزا ایستاد، تا سپاه و دیوان کشور از نو ساخته شود."
+				}
+			]
+		},
+		{
+			"title": "نثری که نفس کشید",
+			"pages": [
+				{
+					"back": "cards/qaem_magham_t2_bg.jpg",
+					"who": "cards/qaem_magham_t2_fg.webp",
+					"text": "نامه‌های دیوانی آن روزگار پر از واژه‌های سنگین بود. او ساده و آهنگین نوشت، به راه سعدی در گلستان."
+				},
+				{
+					"back": "cards/qaem_magham_t2_bg.jpg",
+					"who": "cards/qaem_magham_t2_fg.webp",
+					"text": "نامه‌هایش را دست به دست رونویسی می‌کردند. امروز آن‌ها را به نام «منشآت» می‌خوانیم."
+				}
+			]
+		},
+		{
+			"title": "پسر آشپز",
+			"pages": [
+				{
+					"back": "cards/qaem_magham_bg.jpg",
+					"who": "cards/qaem_magham_t3_fg.webp",
+					"text": "در خانه‌اش پسر آشپز، تقی، از پشت در به درس بچه‌ها گوش می‌داد و همه را یاد می‌گرفت."
+				},
+				{
+					"back": "cards/qaem_magham_bg.jpg",
+					"who": "cards/qaem_magham_t3_fg.webp",
+					"text": "قائم‌مقام هوش او را دید و گذاشت درس بخواند. آن پسر بعدها امیرکبیر شد."
+				}
+			]
+		},
+		{
+			"title": "شاهی را به تخت نشاند",
+			"pages": [
+				{
+					"back": "cards/qaem_magham_bg.jpg",
+					"who": "cards/qaem_magham_t4_fg.webp",
+					"text": "فتحعلی‌شاه که درگذشت، مدعیان تاج بسیار بودند. قائم‌مقام با تدبیر، محمدشاه را به تهران رساند و بر تخت نشاند."
+				},
+				{
+					"back": "cards/qaem_magham_bg.jpg",
+					"who": "cards/qaem_magham_t4_fg.webp",
+					"text": "بعد کوشید خرج دربار را کم کند و نفوذ بیگانه را ببندد. دشمنانش هر روز بیشتر شدند."
+				}
+			]
+		},
+		{
+			"title": "باغ نگارستان",
+			"pages": [
+				{
+					"back": "cards/qaem_magham_bg.jpg",
+					"who": "cards/qaem_magham_fg.webp",
+					"text": "سال ۱۲۱۴ او را به باغ نگارستان خواندند. نوشته‌اند اول قلم و کاغذش را گرفتند؛ از قلمش بیشتر می‌ترسیدند تا از هر سپاهی."
+				},
+				{
+					"back": "cards/qaem_magham_bg.jpg",
+					"who": "cards/qaem_magham_fg.webp",
+					"text": "از آن باغ زنده بیرون نیامد. ولی نثرش ماند و شاگردش راه را ادامه داد."
+				}
+			]
+		}
+	],
+	"gulf": [
+		{
+			"title": "شاه جوان",
+			"pages": [
+				{
+					"back": "cards/shah_abbas_bg.jpg",
+					"who": "cards/shah_abbas_fg.webp",
+					"text": "عباس کمتر از هجده سال داشت که بر تخت نشست. دشمن از دو سو آمده بود و سرداران هر کدام سازی می‌زدند."
+				},
+				{
+					"back": "cards/shah_abbas_bg.jpg",
+					"who": "cards/shah_abbas_fg.webp",
+					"text": "صبر کرد. اول سپاهی تازه ساخت، بعد شهرها را یکی‌یکی پس گرفت."
+				}
+			]
+		},
+		{
+			"title": "نصف جهان",
+			"pages": [
+				{
+					"back": "cards/shah_abbas_t2_bg.jpg",
+					"who": "cards/shah_abbas_t2_fg.webp",
+					"text": "پایتخت را به اصفهان برد و میدانی ساخت که هنوز چشم را خیره می‌کند."
+				},
+				{
+					"back": "cards/shah_abbas_t2_bg.jpg",
+					"who": "cards/shah_abbas_t2_fg.webp",
+					"text": "بازرگان و نقاش و کاشی‌کار از هر سو آمدند. کم‌کم گفتند اصفهان نصف جهان است."
+				}
+			]
+		},
+		{
+			"title": "شاه درویش‌پوش",
+			"pages": [
+				{
+					"back": "cards/shah_abbas_t3_bg.jpg",
+					"who": "cards/shah_abbas_t3_fg.webp",
+					"text": "مردم قصه می‌گفتند که شاه‌عباس شب‌ها لباس درویشی می‌پوشد و در کوچه‌ها می‌گردد تا حال مردم را از زبان خودشان بشنود."
+				},
+				{
+					"back": "cards/shah_abbas_t3_bg.jpg",
+					"who": "cards/shah_abbas_t3_fg.webp",
+					"text": "قصه است یا راست، نمی‌دانیم. اما صدها سال مادرها آن را برای بچه‌ها گفته‌اند."
+				}
+			]
+		},
+		{
+			"title": "دژ پرتغالی‌ها",
+			"pages": [
+				{
+					"back": "locations/persian_gulf.jpg",
+					"text": "بیش از صد سال بود که پرتغالی‌ها بر هرمز نشسته بودند و راه دریا را می‌بستند."
+				},
+				{
+					"back": "cards/shah_abbas_bg.jpg",
+					"who": "cards/shah_abbas_fg.webp",
+					"text": "امام‌قلی‌خان با سپاه ایران به کرانه رسید. اول قشم آزاد شد، بعد نوبت هرمز بود."
+				}
+			]
+		},
+		{
+			"title": "پرچم بر هرمز",
+			"pages": [
+				{
+					"back": "locations/persian_gulf.jpg",
+					"who": "cards/shah_abbas_t2_fg.webp",
+					"text": "سال ۱۰۰۱ خورشیدی، با کمک کشتی‌های انگلیسی، دژ هرمز پس از هفته‌ها محاصره گشوده شد."
+				},
+				{
+					"back": "cards/shah_abbas_t2_bg.jpg",
+					"who": "cards/shah_abbas_t2_fg.webp",
+					"text": "بندر روبه‌روی آن را به نام شاه، بندرعباس خواندند. امروز دهم اردیبهشت را روز ملی خلیج فارس می‌نامیم."
+				}
+			]
+		}
+	],
+	"shahnameh": [
+		{
+			"title": "زادن رستم",
+			"pages": [
+				{
+					"back": "cards/simorgh_t2_bg.jpg",
+					"who": "cards/simorgh_t2_fg.webp",
+					"text": "رودابه از درد بی‌تاب بود. زال پر سیمرغ را در آتش گذاشت و سیمرغ راه را نشان داد."
+				},
+				{
+					"back": "cards/rostam_bg.jpg",
+					"who": "cards/rostam_fg.webp",
+					"text": "کودکی آمد به بزرگی شیربچه. رودابه نفسی کشید و گفت: «برستم!» و نامش رستم شد."
+				}
+			]
+		},
+		{
+			"title": "گزینش رخش",
+			"pages": [
+				{
+					"back": "cards/rakhsh_t2_bg.jpg",
+					"who": "cards/rakhsh_t2_fg.webp",
+					"text": "هر اسبی که رستم دست بر پشتش می‌فشرد، زانو می‌زد. تا کره‌ای سرخ‌رنگ آمد که پشتش خم نشد."
+				},
+				{
+					"back": "cards/rostam_bg.jpg",
+					"who": "cards/rostam_t2_fg.webp",
+					"text": "پرسید بهایش چند است؟ چوپان گفت: «اگر تو رستمی، بهای او بوم و بر ایران است.»"
+				}
+			]
+		},
+		{
+			"title": "هفت خوان",
+			"pages": [
+				{
+					"back": "story/c1_khan_2.jpg",
+					"text": "کاووس در مازندران گرفتار دیوان بود و چشم سپاه تاریک شده بود. رستم تنها راه افتاد."
+				},
+				{
+					"back": "story/c1_khan_7.jpg",
+					"text": "شیر و بیابان و اژدها و جادو را پشت سر گذاشت. در غار، دیو سپید را کشت و روشنی به چشم‌ها برگشت."
+				}
+			]
+		},
+		{
+			"title": "اکوان دیو",
+			"pages": [
+				{
+					"back": "story/sohrab_night.jpg",
+					"who": "cards/rostam_t4_fg.webp",
+					"text": "دیوی رستم خفته را با زمین زیرش به آسمان برد و پرسید: «به دریا بیندازمت یا به کوه؟»"
+				},
+				{
+					"back": "cards/rostam_t4_bg.jpg",
+					"who": "cards/rostam_t4_fg.webp",
+					"text": "رستم می‌دانست دیو وارونه‌کار است. گفت کوه! دیو به دریایش انداخت و پهلوان شناکنان به کرانه رسید."
+				}
+			]
+		},
+		{
+			"title": "واپسین تیر",
+			"pages": [
+				{
+					"back": "cards/rostam_bg.jpg",
+					"who": "cards/rostam_fg.webp",
+					"text": "شغاد، برادر رستم، چاه‌هایی پر از نیزه سر راهش کند. رستم و رخش با هم در چاه افتادند."
+				},
+				{
+					"back": "cards/rostam_bg.jpg",
+					"who": "cards/rostam_fg.webp",
+					"text": "پهلوان زخمی کمان خواست. شغاد پشت چنار پنهان شد و تیر، درخت و او را به هم دوخت. هزار سال است که فردوسی نمی‌گذارد این نام بمیرد."
+				}
+			]
+		}
+	],
+	"khordadgan": [
+		{
+			"title": "شاهنشاه جوان",
+			"pages": [
+				{
+					"back": "cards/shapur_bg.jpg",
+					"who": "cards/shapur_fg.webp",
+					"text": "شاپور پسر اردشیر بود و از جوانی در کنار پدر جنگید. وقتی تاج بر سر گذاشت، روم سپاهش را به سوی شرق فرستاد."
+				},
+				{
+					"back": "cards/shapur_bg.jpg",
+					"who": "cards/shapur_fg.webp",
+					"text": "سه بار با روم جنگید. شرح هر سه را به سه زبان بر دیوار کعبه‌ی زرتشت در نقش رستم نوشت."
+				}
+			]
+		},
+		{
+			"title": "امپراتور اسیر",
+			"pages": [
+				{
+					"back": "cards/shapur_t2_bg.jpg",
+					"who": "cards/shapur_t2_fg.webp",
+					"text": "سال ۲۶۰ میلادی، نزدیک شهر ادسا، والرین امپراتور روم اسیر شاپور شد."
+				},
+				{
+					"back": "cards/shapur_t2_bg.jpg",
+					"who": "cards/shapur_t2_fg.webp",
+					"text": "تا آن روز هیچ امپراتور رومی زنده به دست دشمن نیفتاده بود. این پیروزی را در نقش رستم بر کوه کندند."
+				}
+			]
+		},
+		{
+			"title": "شهر شاپور",
+			"pages": [
+				{
+					"back": "cards/shapur_bg.jpg",
+					"who": "cards/shapur_t3_fg.webp",
+					"text": "در دشتی سرسبز در فارس شهری ساخت به نام بیشاپور، با کاخ و نیایشگاهی که آب رود را به درونش می‌آوردند."
+				},
+				{
+					"back": "cards/shapur_bg.jpg",
+					"who": "cards/shapur_t3_fg.webp",
+					"text": "در غاری بالای شهر، پیکره‌ی سنگی او ایستاده است؛ چند برابر قد یک آدم."
+				}
+			]
+		},
+		{
+			"title": "بند شوشتر",
+			"pages": [
+				{
+					"back": "locations/shushtar_mills.jpg",
+					"text": "رود کارون در شوشتر پایین‌تر از زمین‌ها می‌رفت و کشت بی‌آب می‌ماند."
+				},
+				{
+					"back": "locations/shushtar_mills.jpg",
+					"who": "cards/shapur_fg.webp",
+					"text": "بندی بر رود زدند که آن را بند قیصر می‌خوانند؛ می‌گویند اسیران رومی هم در ساختنش کار کردند. آب بالا آمد و دشت سبز شد."
+				}
+			]
+		},
+		{
+			"title": "شهر دانش",
+			"pages": [
+				{
+					"back": "cards/shapur_t2_bg.jpg",
+					"who": "cards/shapur_t2_fg.webp",
+					"text": "گندی‌شاپور را هم به نام او می‌شناسند؛ شهری که بعدها پزشکان و دانشوران چند سرزمین در آن گرد آمدند."
+				},
+				{
+					"back": "cards/shapur_t2_bg.jpg",
+					"who": "cards/shapur_t2_fg.webp",
+					"text": "شمشیر مرز را نگه می‌دارد، اما آب و دانش شهر را زنده نگه می‌دارد. خرداد جشن همین آب است."
+				}
+			]
+		}
+	],
+	"tirgan": [
+		{
+			"title": "جنگ بی‌پایان",
+			"pages": [
+				{
+					"back": "cards/arash_bg.jpg",
+					"who": "cards/arash_fg.webp",
+					"text": "سال‌ها جنگ ایران و توران طول کشید. منوچهر در تبرستان در محاصره بود و هر دو سپاه از پا افتاده بودند."
+				},
+				{
+					"back": "cards/arash_bg.jpg",
+					"who": "cards/arash_fg.webp",
+					"text": "سرانجام پیمان بستند: تیری بیندازند، هر جا نشست مرز همان‌جا باشد. افراسیاب خندید؛ یک تیر مگر چقدر می‌رود؟"
+				}
+			]
+		},
+		{
+			"title": "کمان‌دار",
+			"pages": [
+				{
+					"back": "cards/arash_t3_bg.jpg",
+					"who": "cards/arash_t3_fg.webp",
+					"text": "آرش پیش آمد، برهنه‌تن در برابر سپاه ایستاد و گفت: «ببینید، تنم زخم و بیماری ندارد."
+				},
+				{
+					"back": "cards/arash_t3_bg.jpg",
+					"who": "cards/arash_t3_fg.webp",
+					"text": "اما می‌دانم با این تیر، تنم پاره‌پاره می‌شود و جانم با آن می‌رود.» کسی چیزی نگفت."
+				}
+			]
+		},
+		{
+			"title": "بالای کوه",
+			"pages": [
+				{
+					"back": "locations/damavand.jpg",
+					"text": "پیش از سپیده از کوه بالا رفت. نه توشه‌ای داشت، نه همراهی؛ فقط کمان و یک تیر."
+				},
+				{
+					"back": "cards/arash_t4_bg.jpg",
+					"who": "cards/arash_t4_fg.webp",
+					"text": "باد ایستاد. آرش زه را کشید، تا جایی که همه‌ی نیرویش در کمان نشست."
+				}
+			]
+		},
+		{
+			"title": "پرواز تیر",
+			"pages": [
+				{
+					"back": "locations/damavand.jpg",
+					"who": "cards/arash_fg.webp",
+					"text": "تیر رها شد. از کوه و دره و دشت گذشت و از بامداد تا نیمروز رفت."
+				},
+				{
+					"back": "cards/arash_bg.jpg",
+					"who": "cards/arash_fg.webp",
+					"text": "آن سوی دوردست، کنار جیحون، بر تنه‌ی درخت گردویی نشست و مرز ایران همان‌جا شد."
+				}
+			]
+		},
+		{
+			"title": "صدای آرش",
+			"pages": [
+				{
+					"back": "locations/damavand.jpg",
+					"text": "بالای کوه کسی نبود. تنها کمانی مانده بود. آرش جانش را در تیر گذاشته بود."
+				},
+				{
+					"back": "locations/gahar.jpg",
+					"text": "می‌گویند پس از آشتی باران آمد و مردم به شادی بر هم آب پاشیدند. تیرگان یادگار همان روز است."
+				}
+			]
+		}
+	],
+	"amordadgan": [
+		{
+			"title": "درخت همه‌ی دانه‌ها",
+			"pages": [
+				{
+					"back": "cards/simorgh_bg.jpg",
+					"who": "cards/simorgh_fg.webp",
+					"text": "میان دریای فراخکرد درختی بود که تخم همه‌ی گیاهان جهان را بر شاخه داشت."
+				},
+				{
+					"back": "cards/simorgh_bg.jpg",
+					"who": "cards/simorgh_fg.webp",
+					"text": "سیمرغ بر آن آشیان کرده بود. هر بار که برمی‌خاست، شاخه‌ها می‌لرزید و دانه‌ها بر زمین می‌بارید."
+				}
+			]
+		},
+		{
+			"title": "کودک سپیدموی",
+			"pages": [
+				{
+					"back": "cards/simorgh_t2_bg.jpg",
+					"who": "cards/simorgh_t2_fg.webp",
+					"text": "سام کودک سپیدمویش را پای البرز رها کرد. سیمرغ برای جوجه‌هایش شکار می‌جست و صدای گریه شنید."
+				},
+				{
+					"back": "cards/simorgh_t2_bg.jpg",
+					"who": "cards/simorgh_t2_fg.webp",
+					"text": "کودک را به آشیان برد. اما دلش نیامد؛ او را در کنار جوجه‌های خودش بزرگ کرد. نامش زال بود."
+				}
+			]
+		},
+		{
+			"title": "پر سیمرغ",
+			"pages": [
+				{
+					"back": "cards/simorgh_bg.jpg",
+					"who": "cards/simorgh_t3_fg.webp",
+					"text": "سال‌ها بعد سام پشیمان آمد. زال نمی‌خواست برود. سیمرغ گفت: «برو و جهان را ببین.»"
+				},
+				{
+					"back": "cards/simorgh_bg.jpg",
+					"who": "cards/simorgh_t3_fg.webp",
+					"text": "پری به او داد: «هر گاه درماندی، آن را در آتش بگذار. همان دم می‌آیم.»"
+				}
+			]
+		},
+		{
+			"title": "زخم رستم",
+			"pages": [
+				{
+					"back": "cards/rostam_bg.jpg",
+					"who": "cards/rostam_fg.webp",
+					"text": "رستم و رخش از تیرهای اسفندیار زخم‌های سخت برداشتند. زال پر را در آتش گذاشت."
+				},
+				{
+					"back": "cards/simorgh_bg.jpg",
+					"who": "cards/simorgh_fg.webp",
+					"text": "سیمرغ پیکان‌ها را بیرون کشید و بر زخم‌ها پر کشید. تا بامداد هر دو از جا برخاستند."
+				}
+			]
+		},
+		{
+			"title": "سی مرغ",
+			"pages": [
+				{
+					"back": "cards/simorgh_t2_bg.jpg",
+					"who": "cards/simorgh_t2_fg.webp",
+					"text": "عطار قصه‌ی دیگری گفت: هزاران پرنده به جست‌وجوی سیمرغ رفتند. از هفت وادی تنها سی مرغ گذشتند."
+				},
+				{
+					"back": "story/c4_khan_2.jpg",
+					"text": "به درگاه که رسیدند، در آینه خودشان را دیدند: سی مرغ. آنچه می‌جستند، با خودشان آمده بود."
+				}
+			]
+		}
+	],
+	"mashruteh": [
+		{
+			"title": "سوار قره‌داغ",
+			"pages": [
+				{
+					"back": "cards/sattar_khan_bg.jpg",
+					"who": "cards/sattar_khan_fg.webp",
+					"text": "ستار از قره‌داغ آذربایجان بود؛ سواری چابک که از جوانی زیر بار زور نرفت."
+				},
+				{
+					"back": "cards/sattar_khan_bg.jpg",
+					"who": "cards/sattar_khan_fg.webp",
+					"text": "در تبریز اسب می‌فروخت و مردم کوچه امیرخیز به او تکیه می‌کردند."
+				}
+			]
+		},
+		{
+			"title": "پرچم‌های سپید",
+			"pages": [
+				{
+					"back": "locations/tabriz.jpg",
+					"text": "مجلس را به توپ بستند و مشروطه‌خواهان شهرها یکی‌یکی خاموش شدند. در تبریز بر بام‌ها پرچم سپید زدند."
+				},
+				{
+					"back": "cards/sattar_khan_t2_bg.jpg",
+					"who": "cards/sattar_khan_t2_fg.webp",
+					"text": "ستارخان با چند سوار بیرون زد و پرچم‌ها را یکی‌یکی پایین کشید. شهر دوباره جان گرفت."
+				}
+			]
+		},
+		{
+			"title": "زیر یک پرچم",
+			"pages": [
+				{
+					"back": "cards/sattar_khan_t3_bg.jpg",
+					"who": "cards/sattar_khan_t3_fg.webp",
+					"text": "نوشته‌اند کنسول روس پیشنهاد کرد پرچم روس را بر سر درش بزند تا در امان بماند."
+				},
+				{
+					"back": "cards/sattar_khan_t3_bg.jpg",
+					"who": "cards/sattar_khan_t3_fg.webp",
+					"text": "ستارخان نپذیرفت. گفت: «من می‌خواهم هفت دولت زیر پرچم ایران باشد. من زیر پرچم بیگانه نمی‌روم.»"
+				}
+			]
+		},
+		{
+			"title": "ماه‌های محاصره",
+			"pages": [
+				{
+					"back": "locations/tabriz.jpg",
+					"who": "cards/sattar_khan_t4_fg.webp",
+					"text": "راه شهر را بستند و نان کم شد. مردم یونجه خوردند و سنگرها را خالی نکردند."
+				},
+				{
+					"back": "cards/sattar_khan_bg.jpg",
+					"who": "cards/sattar_khan_t4_fg.webp",
+					"text": "ماه‌ها گذشت و تبریز نیفتاد. از رشت و اصفهان هم مردم به راه افتادند و تهران گشوده شد."
+				}
+			]
+		},
+		{
+			"title": "سردار ملی",
+			"pages": [
+				{
+					"back": "cards/sattar_khan_bg.jpg",
+					"who": "cards/sattar_khan_fg.webp",
+					"text": "مجلس به او لقب «سردار ملی» داد و در تهران پیشوازی بزرگ از او شد."
+				},
+				{
+					"back": "cards/sattar_khan_bg.jpg",
+					"who": "cards/sattar_khan_fg.webp",
+					"text": "در پارک اتابک گلوله‌ای به پایش خورد و دیگر خوب راه نرفت. چهار سال بعد درگذشت؛ اما خانه‌ی مشروطه هنوز در تبریز سر جایش هست."
+				}
+			]
+		}
+	],
+	"shahrivargan": [
+		{
+			"title": "زنجیر داد",
+			"pages": [
+				{
+					"back": "cards/anushirvan_bg.jpg",
+					"who": "cards/anushirvan_fg.webp",
+					"text": "می‌گویند انوشیروان زنجیری آویخت که به زنگی می‌رسید، تا هر ستم‌دیده‌ای بی‌دربان صدایش را به شاه برساند."
+				},
+				{
+					"back": "cards/anushirvan_bg.jpg",
+					"who": "cards/anushirvan_fg.webp",
+					"text": "روزی زنگ به صدا درآمد و کسی نبود. خری پیر و گرسنه تنش را به زنجیر می‌سایید. شاه صاحبش را خواست و گفت نگهش دار."
+				}
+			]
+		},
+		{
+			"title": "کجی ایوان",
+			"pages": [
+				{
+					"back": "locations/ivan_madain.jpg",
+					"text": "در ساختن ایوان مداین گوشه‌ای کج مانده بود. فرستاده‌ی روم پرسید چرا؟"
+				},
+				{
+					"back": "locations/ivan_madain.jpg",
+					"who": "cards/anushirvan_t2_fg.webp",
+					"text": "گفتند خانه‌ی پیرزنی آنجاست که نفروخت و شاه به زور نگرفت. فرستاده گفت: «این کجی از هر راستی زیباتر است.»"
+				}
+			]
+		},
+		{
+			"title": "شطرنج و نرد",
+			"pages": [
+				{
+					"back": "tales/chess_board.webp",
+					"text": "از هند صفحه‌ای آوردند با مهره‌های شاه و پیل و اسب، بی‌آنکه بگویند چطور بازی می‌شود."
+				},
+				{
+					"back": "cards/anushirvan_bg.jpg",
+					"who": "cards/anushirvan_t3_fg.webp",
+					"text": "بزرگمهر یک شبانه‌روز اندیشید و راز آن را گشود. بعد نرد را ساخت و به هند فرستاد."
+				}
+			]
+		},
+		{
+			"title": "کتابی از هند",
+			"pages": [
+				{
+					"back": "cards/anushirvan_bg.jpg",
+					"who": "cards/anushirvan_fg.webp",
+					"text": "برزویه‌ی پزشک به هند رفت تا گیاه زندگی جاوید را بیابد. پیری به او گفت آن گیاه، دانایی است."
+				},
+				{
+					"back": "cards/anushirvan_bg.jpg",
+					"who": "cards/anushirvan_fg.webp",
+					"text": "کتاب کلیله را پنهانی به یاد سپرد و به ایران آورد. هنوز آن قصه‌ها را می‌خوانیم."
+				}
+			]
+		},
+		{
+			"title": "درخت گردو",
+			"pages": [
+				{
+					"back": "cards/anushirvan_t2_bg.jpg",
+					"who": "cards/anushirvan_t2_fg.webp",
+					"text": "پیرمردی گردو می‌کاشت. شاه گفت: «تو به میوه‌اش نمی‌رسی.»"
+				},
+				{
+					"back": "cards/anushirvan_t2_bg.jpg",
+					"who": "cards/anushirvan_t2_fg.webp",
+					"text": "گفت: «دیگران کاشتند و ما خوردیم؛ ما می‌کاریم تا دیگران بخورند.» شهریاری نیک یعنی همین."
+				}
+			]
+		}
+	],
+	"delvari": [
+		{
+			"title": "پسر دلوار",
+			"pages": [
+				{
+					"back": "cards/raisali_delvari_bg.jpg",
+					"who": "cards/raisali_delvari_fg.webp",
+					"text": "رئیس‌علی در روستای دلوار، کنار دریای تنگستان، به دنیا آمد."
+				},
+				{
+					"back": "cards/raisali_delvari_bg.jpg",
+					"who": "cards/raisali_delvari_fg.webp",
+					"text": "هنوز جوان بود که برای مشروطه تفنگ برداشت و مردم کرانه به او دل بستند."
+				}
+			]
+		},
+		{
+			"title": "کشتی‌ها رسیدند",
+			"pages": [
+				{
+					"back": "locations/persian_gulf.jpg",
+					"text": "مرداد ۱۲۹۴ نیروهای انگلیس بوشهر را گرفتند و پرچم خود را بر شهر زدند."
+				},
+				{
+					"back": "cards/raisali_delvari_t2_bg.jpg",
+					"who": "cards/raisali_delvari_t2_fg.webp",
+					"text": "رئیس‌علی و یاران تنگستانی و دشتی پیمان بستند که راه را بر آن‌ها ببندند."
+				}
+			]
+		},
+		{
+			"title": "خانه‌ی ما کوه است",
+			"pages": [
+				{
+					"back": "cards/raisali_delvari_bg.jpg",
+					"who": "cards/raisali_delvari_fg.webp",
+					"text": "می‌گویند برایش پیام آوردند: پول بسیار بگیر و کنار بنشین؛ وگرنه خانه‌هایت را ویران می‌کنیم."
+				},
+				{
+					"back": "cards/raisali_delvari_bg.jpg",
+					"who": "cards/raisali_delvari_fg.webp",
+					"text": "جواب داد: «خانه‌ی ما کوه است و ویران کردن آن در توان شما نیست.»"
+				}
+			]
+		},
+		{
+			"title": "نبرد دلوار",
+			"pages": [
+				{
+					"back": "locations/persian_gulf.jpg",
+					"who": "cards/raisali_delvari_t2_fg.webp",
+					"text": "کشتی‌ها دلوار را به توپ بستند و سرباز پیاده کردند. نخلستان ویران شد."
+				},
+				{
+					"back": "cards/raisali_delvari_t2_bg.jpg",
+					"who": "cards/raisali_delvari_t2_fg.webp",
+					"text": "اما زن و بچه را پیش از آن به کوه برده بودند. شب که شد، تفنگچیان از میان نخل‌ها تاختند و دشمن به کشتی برگشت."
+				}
+			]
+		},
+		{
+			"title": "شب تنگک",
+			"pages": [
+				{
+					"back": "cards/raisali_delvari_bg.jpg",
+					"who": "cards/raisali_delvari_fg.webp",
+					"text": "دوازدهم شهریور در تاخت شبانه‌ای در تنگک، گلوله‌ای به او خورد. نوشته‌اند از پشت سر بود."
+				},
+				{
+					"back": "cards/raisali_delvari_bg.jpg",
+					"who": "cards/raisali_delvari_fg.webp",
+					"text": "حدود سی و سه سال داشت. مردم جنوب هنوز در شروه‌هایشان نامش را می‌خوانند."
+				}
+			]
+		}
+	],
+	"mehr": [
+		{
+			"title": "پشت در اتاق درس",
+			"pages": [
+				{
+					"back": "cards/amir_kabir_bg.jpg",
+					"who": "cards/amir_kabir_fg.webp",
+					"text": "محمدتقی پسر آشپز خانه‌ی قائم‌مقام بود. ناهار بچه‌ها را می‌برد و پشت در به درس گوش می‌داد."
+				},
+				{
+					"back": "cards/amir_kabir_bg.jpg",
+					"who": "cards/amir_kabir_fg.webp",
+					"text": "روزی قائم‌مقام پرسشی کرد و کسی جواب نداد؛ تقی داد. گفت جایزه نمی‌خواهم، بگذارید درس بخوانم."
+				}
+			]
+		},
+		{
+			"title": "سفیر ارزروم",
+			"pages": [
+				{
+					"back": "cards/amir_kabir_t2_bg.jpg",
+					"who": "cards/amir_kabir_t2_fg.webp",
+					"text": "سال‌ها بعد نماینده‌ی ایران در ارزروم شد تا با عثمانی بر سر مرزها گفت‌وگو کند."
+				},
+				{
+					"back": "cards/amir_kabir_t2_bg.jpg",
+					"who": "cards/amir_kabir_t2_fg.webp",
+					"text": "گفت‌وگو چند سال کشید و اوباش به خانه‌اش ریختند. او ماند و کار را تمام کرد."
+				}
+			]
+		},
+		{
+			"title": "آبله",
+			"pages": [
+				{
+					"back": "cards/amir_kabir_t3_bg.jpg",
+					"who": "cards/amir_kabir_t3_fg.webp",
+					"text": "صدراعظم که شد، فرمان داد آبله‌ی کودکان را بکوبند. بعضی از ترس نمی‌گذاشتند."
+				},
+				{
+					"back": "cards/amir_kabir_t3_bg.jpg",
+					"who": "cards/amir_kabir_t3_fg.webp",
+					"text": "می‌گویند برای کودکی که از آبله مرده بود گریست و گفت: «مسئول نادانی آن‌ها ماییم.»"
+				}
+			]
+		},
+		{
+			"title": "دارالفنون",
+			"pages": [
+				{
+					"back": "cards/amir_kabir_bg.jpg",
+					"who": "cards/amir_kabir_fg.webp",
+					"text": "فرمان داد مدرسه‌ای تازه بسازند، برای پزشکی و مهندسی و دانش‌های نو، و استاد از اتریش خواست."
+				},
+				{
+					"back": "cards/amir_kabir_bg.jpg",
+					"who": "cards/amir_kabir_fg.webp",
+					"text": "روزنامه‌ی وقایع اتفاقیه را هم به راه انداخت، تا مردم از کار کشور باخبر باشند."
+				}
+			]
+		},
+		{
+			"title": "باغ فین",
+			"pages": [
+				{
+					"back": "cards/amir_kabir_t2_bg.jpg",
+					"who": "cards/amir_kabir_t2_fg.webp",
+					"text": "دارالفنون که باز شد، او آنجا نبود. بدخواهان شاه را رنجانده بودند و امیر در کاشان تبعید بود."
+				},
+				{
+					"back": "cards/amir_kabir_t2_bg.jpg",
+					"who": "cards/amir_kabir_t2_fg.webp",
+					"text": "چند روز بعد، در حمام باغ فین جانش را گرفتند. اما هر مهر، زنگ مدرسه‌ای که او خواست دوباره می‌خورد."
+				}
+			]
+		}
+	],
+	"mehregan": [
+		{
+			"title": "خواب ضحاک",
+			"pages": [
+				{
+					"back": "story/c4_khan_4.jpg",
+					"text": "ضحاک خواب دید جوانی با گرز گاوسر او را به بند می‌کشد. فرمان داد هر جا کودکی به نام فریدون بود بیابند."
+				},
+				{
+					"back": "story/fereydun_child.jpg",
+					"text": "آبتین، پدر فریدون، کشته شد. فرانک، مادرش، کودک را برداشت و گریخت."
+				}
+			]
+		},
+		{
+			"title": "گاو برمایه",
+			"pages": [
+				{
+					"back": "story/fereydun_child.jpg",
+					"text": "فرانک کودک را در مرغزاری به نگهبانی سپرد. گاوی زیبا به نام برمایه سه سال به او شیر داد."
+				},
+				{
+					"back": "cards/fereydun_t2_bg.jpg",
+					"who": "cards/fereydun_t2_fg.webp",
+					"text": "ضحاک بو برد و برمایه را کشت. فرانک پیش از رسیدن سربازان، فریدون را به البرزکوه برده بود."
+				}
+			]
+		},
+		{
+			"title": "گرز گاوسر",
+			"pages": [
+				{
+					"back": "story/c2_khan_3.jpg",
+					"text": "شانزده‌ساله شد و مادر راز پدر را گفت. همان روزها کاوه با مردم از راه رسید."
+				},
+				{
+					"back": "story/c2_khan_5.jpg",
+					"text": "فریدون بر خاک نقشی کشید و آهنگران از روی آن گرزی ساختند با سر گاو، به یاد برمایه."
+				}
+			]
+		},
+		{
+			"title": "گذر از اروند",
+			"pages": [
+				{
+					"back": "cards/fereydun_t4_bg.jpg",
+					"who": "cards/fereydun_t4_fg.webp",
+					"text": "به اروندرود رسیدند و نگهبان کشتی نداد. فریدون اسب را به آب زد و یاران پشت سرش."
+				},
+				{
+					"back": "story/c2_khan_6.jpg",
+					"text": "همه از رود گذشتند و به کاخ ضحاک رسیدند. فریدون طلسم را شکست و بر تخت نشست."
+				}
+			]
+		},
+		{
+			"title": "بند دماوند",
+			"pages": [
+				{
+					"back": "story/c2_khan_7.jpg",
+					"text": "ضحاک بازگشت و گرز گاوسر بر سرش فرود آمد. سروش گفت: «نکش؛ زمان او نرسیده. در کوه به بندش کن.»"
+				},
+				{
+					"back": "cards/fereydun_bg.jpg",
+					"who": "cards/fereydun_fg.webp",
+					"text": "او را در غاری در دماوند بستند. آن روز اول مهرماه نو بود و مردم آتش افروختند. جشن مهرگان از آنجاست."
+				}
+			]
+		}
+	],
+	"kourosh": [
+		{
+			"title": "خواب پادشاه",
+			"pages": [
+				{
+					"back": "cards/kourosh_bg.jpg",
+					"who": "cards/kourosh_fg.webp",
+					"text": "هرودوت می‌گوید آستیاگ، شاه ماد، خواب دید نوه‌اش جهان را می‌گیرد. فرمان داد کودک را نابود کنند."
+				},
+				{
+					"back": "cards/kourosh_bg.jpg",
+					"who": "cards/kourosh_fg.webp",
+					"text": "هارپاگ دلش نیامد و کودک را به چوپانی سپرد. کودک در کوهستان بزرگ شد. نامش کوروش بود."
+				}
+			]
+		},
+		{
+			"title": "بازی بچه‌ها",
+			"pages": [
+				{
+					"back": "cards/kourosh_t3_bg.jpg",
+					"who": "cards/kourosh_t3_fg.webp",
+					"text": "در بازی، بچه‌های ده او را شاه کردند. پسر بزرگی را که فرمان نبرد تنبیه کرد و کار به کاخ کشید."
+				},
+				{
+					"back": "cards/kourosh_t3_bg.jpg",
+					"who": "cards/kourosh_t3_fg.webp",
+					"text": "آستیاگ در چهره و سخنش خون خودش را دید. سال‌ها بعد همان کودک تاج ماد و پارس را یکی کرد."
+				}
+			]
+		},
+		{
+			"title": "آتش کرزوس",
+			"pages": [
+				{
+					"back": "cards/kourosh_bg.jpg",
+					"who": "cards/kourosh_fg.webp",
+					"text": "کرزوس، شاه توانگر لیدی، شکست خورد. هرودوت می‌گوید او را بر هیزم نشاندند و نام سولون را فریاد زد."
+				},
+				{
+					"back": "cards/kourosh_bg.jpg",
+					"who": "cards/kourosh_fg.webp",
+					"text": "کوروش پرسید و شنید که هیچ‌کس را پیش از پایان عمر نباید خوشبخت خواند. فرمان داد آتش را خاموش کنند و او را رایزن خود کرد."
+				}
+			]
+		},
+		{
+			"title": "بابل",
+			"pages": [
+				{
+					"back": "cards/kourosh_t3_bg.jpg",
+					"who": "cards/kourosh_t3_fg.webp",
+					"text": "پاییز سال ۵۳۹ پیش از میلاد، سپاه پارس به بابل رسید. کوروش خود به شهر آمد."
+				},
+				{
+					"back": "cards/kourosh_t3_bg.jpg",
+					"who": "cards/kourosh_t3_fg.webp",
+					"text": "بر استوانه‌ای گلی نوشتند که نیایشگاه‌ها را بازسازی کرد و مردمان را به خانه‌هایشان برگرداند. آن استوانه هنوز هست."
+				}
+			]
+		},
+		{
+			"title": "باغ پاسارگاد",
+			"pages": [
+				{
+					"back": "cards/kourosh_bg.jpg",
+					"who": "cards/kourosh_fg.webp",
+					"text": "در پاسارگاد کاخی میان باغ ساخت، با جوی‌های سنگی. آرامگاهش هم همان‌جاست؛ ساده، با چند پله‌ی سنگی."
+				},
+				{
+					"back": "cards/kourosh_bg.jpg",
+					"who": "cards/kourosh_fg.webp",
+					"text": "نویسندگان یونانی گفته‌اند بر آن نوشته بود: «ای رهگذر، من کوروشم. بر این مشت خاک که تنم را پوشانده رشک مبر.»"
+				}
+			]
+		}
+	],
+	"sardaran": [
+		{
+			"title": "استاد بنا",
+			"pages": [
+				{
+					"back": "cards/bagher_khan_bg.jpg",
+					"who": "cards/bagher_khan_fg.webp",
+					"text": "باقر در محله‌ی خیابان تبریز بنّایی می‌کرد. دستش به آجر عادت داشت و دلش با مردم محله بود."
+				},
+				{
+					"back": "cards/bagher_khan_bg.jpg",
+					"who": "cards/bagher_khan_fg.webp",
+					"text": "وقتی مشروطه به خطر افتاد، ماله را زمین گذاشت و تفنگ برداشت."
+				}
+			]
+		},
+		{
+			"title": "دو سنگر",
+			"pages": [
+				{
+					"back": "locations/tabriz.jpg",
+					"who": "cards/bagher_khan_t2_fg.webp",
+					"text": "امیرخیز سنگر ستارخان بود و خیابان سنگر باقرخان. اگر یکی می‌افتاد، دیگری هم نمی‌ماند."
+				},
+				{
+					"back": "cards/bagher_khan_t2_bg.jpg",
+					"who": "cards/bagher_khan_t2_fg.webp",
+					"text": "هر بار که حمله به یک سو سنگین می‌شد، از سوی دیگر به کمک می‌آمدند."
+				}
+			]
+		},
+		{
+			"title": "شهر گرسنه",
+			"pages": [
+				{
+					"back": "locations/tabriz.jpg",
+					"text": "راه نان بسته شد. در تبریز یونجه می‌خوردند و صف نانوایی از شب شروع می‌شد."
+				},
+				{
+					"back": "cards/bagher_khan_bg.jpg",
+					"who": "cards/bagher_khan_t3_fg.webp",
+					"text": "معلم جوان آمریکایی، باسکرویل، درس را رها کرد و کنار شاگردانش جنگید و کشته شد. مردم او را از خود دانستند."
+				}
+			]
+		},
+		{
+			"title": "سالار ملی",
+			"pages": [
+				{
+					"back": "cards/sattar_khan_t2_bg.jpg",
+					"who": "cards/sattar_khan_t2_fg.webp",
+					"text": "مجلس به باقرخان لقب «سالار ملی» داد. با ستارخان به تهران رفت و مردم سر راه گل ریختند."
+				},
+				{
+					"back": "cards/bagher_khan_bg.jpg",
+					"who": "cards/bagher_khan_fg.webp",
+					"text": "دو همسنگر کنار هم وارد شهر شدند؛ یکی سوار قره‌داغ و یکی بنّای خیابان."
+				}
+			]
+		},
+		{
+			"title": "شب مرزی",
+			"pages": [
+				{
+					"back": "cards/bagher_khan_t2_bg.jpg",
+					"who": "cards/bagher_khan_t2_fg.webp",
+					"text": "سال‌ها بعد، در جنگ جهانی، با چند همراه به سوی مرز غرب رفت."
+				},
+				{
+					"back": "cards/bagher_khan_t2_bg.jpg",
+					"who": "cards/bagher_khan_t2_fg.webp",
+					"text": "شبی نزدیک قصر شیرین، راهزنان در خواب بر سرشان ریختند و او کشته شد. اما نام دو سنگر تبریز هنوز با هم می‌آید: ستار و باقر."
+				}
+			]
+		}
+	],
+	"azargan": [
+		{
+			"title": "روئین‌تن",
+			"pages": [
+				{
+					"back": "cards/esfandiyar_bg.jpg",
+					"who": "cards/esfandiyar_fg.webp",
+					"text": "اسفندیار پسر گشتاسپ بود. هیچ تیغی بر تنش کار نمی‌کرد، مگر بر چشمانش."
+				},
+				{
+					"back": "cards/esfandiyar_bg.jpg",
+					"who": "cards/esfandiyar_fg.webp",
+					"text": "پدر آیین تازه را پذیرفته بود و پسر آن را در سرزمین‌ها گستراند و آتشکده برپا کرد."
+				}
+			]
+		},
+		{
+			"title": "زنجیر پدر",
+			"pages": [
+				{
+					"back": "cards/esfandiyar_t2_bg.jpg",
+					"who": "cards/esfandiyar_t2_fg.webp",
+					"text": "بدخواهی نزد شاه از او بد گفت. گشتاسپ پسر را به زنجیر کشید و در دژ انداخت."
+				},
+				{
+					"back": "cards/esfandiyar_t2_bg.jpg",
+					"who": "cards/esfandiyar_t2_fg.webp",
+					"text": "تورانیان تاختند و خواهرانش را بردند. شاه پسر را خواست. اسفندیار زنجیر را به زور بازو شکست و رفت."
+				}
+			]
+		},
+		{
+			"title": "هفت خوان اسفندیار",
+			"pages": [
+				{
+					"back": "cards/esfandiyar_bg.jpg",
+					"who": "cards/esfandiyar_t3_fg.webp",
+					"text": "راه روئین‌دژ هفت خوان داشت: گرگ و شیر، اژدها و زن جادو، سیمرغ و برف و رود."
+				},
+				{
+					"back": "cards/esfandiyar_bg.jpg",
+					"who": "cards/esfandiyar_t3_fg.webp",
+					"text": "برای اژدها گردونه‌ای ساخت پر از تیغ. اژدها آن را بلعید و از درون پاره شد."
+				}
+			]
+		},
+		{
+			"title": "بازرگان روئین‌دژ",
+			"pages": [
+				{
+					"back": "cards/esfandiyar_t4_bg.jpg",
+					"who": "cards/esfandiyar_t4_fg.webp",
+					"text": "در جامه‌ی بازرگان به دژ رفت و مردان جنگی را در صندوق‌ها پنهان کرد."
+				},
+				{
+					"back": "cards/esfandiyar_t4_bg.jpg",
+					"who": "cards/esfandiyar_t4_fg.webp",
+					"text": "شب بر بام آتش افروخت و سپاه از بیرون تاخت. خواهرانش آزاد شدند."
+				}
+			]
+		},
+		{
+			"title": "تیر گز",
+			"pages": [
+				{
+					"back": "cards/rostam_bg.jpg",
+					"who": "cards/rostam_t2_fg.webp",
+					"text": "پدر باز تخت را نداد؛ گفت اول رستم را دست‌بسته بیاور. دو پهلوان نمی‌خواستند، اما جنگیدند."
+				},
+				{
+					"back": "cards/esfandiyar_bg.jpg",
+					"who": "cards/esfandiyar_fg.webp",
+					"text": "تیر گز بر چشم اسفندیار نشست. دم مرگ، پسرش بهمن را به رستم سپرد: «تو بد نکردی؛ زمانه بد کرد.»"
+				}
+			]
+		}
+	],
+	"jangal": [
+		{
+			"title": "طلبه‌ی رشت",
+			"pages": [
+				{
+					"back": "cards/mirza_kuchak_khan_bg.jpg",
+					"who": "cards/mirza_kuchak_khan_fg.webp",
+					"text": "یونس در رشت به دنیا آمد و درس دینی خواند. همه او را میرزا کوچک صدا می‌کردند."
+				},
+				{
+					"back": "cards/mirza_kuchak_khan_bg.jpg",
+					"who": "cards/mirza_kuchak_khan_fg.webp",
+					"text": "مشروطه که به خطر افتاد، درس را گذاشت و با مجاهدان گیلان به تهران رفت."
+				}
+			]
+		},
+		{
+			"title": "سوگند جنگل",
+			"pages": [
+				{
+					"back": "locations/gilan_forest.jpg",
+					"text": "در جنگ جهانی سپاه روس گیلان را گرفته بود. میرزا با چند یار و چند تفنگ کهنه به جنگل زد."
+				},
+				{
+					"back": "cards/mirza_kuchak_khan_t2_bg.jpg",
+					"who": "cards/mirza_kuchak_khan_t2_fg.webp",
+					"text": "می‌گویند سوگند خوردند تا بیگانه در خاک ایران است موی خود را کوتاه نکنند."
+				}
+			]
+		},
+		{
+			"title": "روزنامه‌ای میان درختان",
+			"pages": [
+				{
+					"back": "cards/mirza_kuchak_khan_bg.jpg",
+					"who": "cards/mirza_kuchak_khan_t2_fg.webp",
+					"text": "در کسما روزنامه‌ای درآوردند به نام «جنگل». بالایش نوشته بود نگهبان حقوق ایرانیان است."
+				},
+				{
+					"back": "cards/mirza_kuchak_khan_bg.jpg",
+					"who": "cards/mirza_kuchak_khan_t2_fg.webp",
+					"text": "مدرسه ساختند و راه کشیدند. دهقانان برایشان برنج می‌آوردند و خبر می‌رساندند."
+				}
+			]
+		},
+		{
+			"title": "روزهای سخت",
+			"pages": [
+				{
+					"back": "cards/mirza_kuchak_khan_bg.jpg",
+					"who": "cards/mirza_kuchak_khan_t3_fg.webp",
+					"text": "پیشنهاد پول و مقام آمد و نپذیرفت. بعد میان یاران جدایی افتاد و حلقه تنگ‌تر شد."
+				},
+				{
+					"back": "cards/mirza_kuchak_khan_bg.jpg",
+					"who": "cards/mirza_kuchak_khan_t3_fg.webp",
+					"text": "پاییز ۱۳۰۰ سپاه دولت به جنگل رسید. میرزا با تنها یک یار، گائوک آلمانی، به کوه زد."
+				}
+			]
+		},
+		{
+			"title": "برف تالش",
+			"pages": [
+				{
+					"back": "locations/gilan_forest.jpg",
+					"who": "cards/mirza_kuchak_khan_fg.webp",
+					"text": "در گردنه‌های تالش بوران گرفت. گائوک از پا افتاد و میرزا رهایش نکرد؛ او را به دوش کشید."
+				},
+				{
+					"back": "cards/mirza_kuchak_khan_bg.jpg",
+					"who": "cards/mirza_kuchak_khan_fg.webp",
+					"text": "یازدهم آذر هر دو را در برف یافتند. جنگل ساکت شد، اما گیلان هنوز ترانه‌اش را می‌خواند."
+				}
+			]
+		}
+	],
+	"yalda": [
+		{
+			"title": "گم شدن رخش",
+			"pages": [
+				{
+					"back": "tales/worm_lake_camp.webp",
+					"who": "cards/rakhsh_fg.webp",
+					"text": "رستم نزدیک سمنگان خوابیده بود که رخش را بردند. ردّ پای اسب تا شهر می‌رسید."
+				},
+				{
+					"back": "cards/rostam_bg.jpg",
+					"who": "cards/rostam_fg.webp",
+					"text": "شاه سمنگان پیشواز آمد: «مهمان ما باش؛ رخش پنهان نمی‌ماند.» رستم پذیرفت."
+				}
+			]
+		},
+		{
+			"title": "شب سمنگان",
+			"pages": [
+				{
+					"back": "cards/tahmineh_bg.jpg",
+					"who": "cards/tahmineh_t3_fg.webp",
+					"text": "نیمه‌شب تهمینه با شمعی به دیدار او آمد. گفت: «آوازه‌ات را شنیده‌ام؛ تنها به توران می‌روی و از کسی نمی‌ترسی.»"
+				},
+				{
+					"back": "cards/tahmineh_bg.jpg",
+					"who": "cards/tahmineh_fg.webp",
+					"text": "موبدی خواستند و همان شب پیمان بستند. بامداد رخش هم پیدا شد."
+				}
+			]
+		},
+		{
+			"title": "مهره",
+			"pages": [
+				{
+					"back": "story/sohrab_bead.jpg",
+					"text": "رستم مهره‌ای از بازو گشود: «اگر دختر بود بر گیسویش ببند، اگر پسر بود بر بازویش.»"
+				},
+				{
+					"back": "cards/tahmineh_bg.jpg",
+					"who": "cards/tahmineh_t3_fg.webp",
+					"text": "بوسید و رفت. نه ماه بعد پسری آمد خندان. نامش را سهراب گذاشتند."
+				}
+			]
+		},
+		{
+			"title": "پدر من کیست؟",
+			"pages": [
+				{
+					"back": "story/c3_khan_1.jpg",
+					"text": "سهراب ده‌ساله بود و هیچ‌کس حریفش نمی‌شد. از مادر پرسید: «از کدام خاندانم؟»"
+				},
+				{
+					"back": "story/c3_khan_2.jpg",
+					"text": "تهمینه گفت: «تو پسر رستمی. اما افراسیاب نباید بداند.» سهراب گفت می‌روم پدر را پیدا کنم."
+				}
+			]
+		},
+		{
+			"title": "چراغ خاموش",
+			"pages": [
+				{
+					"back": "cards/tahmineh_t2_bg.jpg",
+					"who": "cards/tahmineh_t2_fg.webp",
+					"text": "خبر که رسید، تهمینه اسب پسر را در آغوش گرفت و زره و کمانش را بویید."
+				},
+				{
+					"back": "cards/tahmineh_bg.jpg",
+					"who": "cards/tahmineh_fg.webp",
+					"text": "در شاهنامه یک سال بعد از غم سهراب درگذشت. شب یلدا بلند است؛ برای همین قصه‌ها، تا هیچ مادری از یاد نرود."
+				}
+			]
+		}
+	],
+	"takhti": [
+		{
+			"title": "پسر خانی‌آباد",
+			"pages": [
+				{
+					"back": "cards/takhti_bg.jpg",
+					"who": "cards/takhti_fg.webp",
+					"text": "غلامرضا در شهریور ۱۳۰۹ در محله‌ی خانی‌آباد تهران به دنیا آمد. خانواده تنگ‌دست شد و او زود به کار رفت."
+				},
+				{
+					"back": "locations/zurkhaneh.jpg",
+					"text": "به زورخانه و باشگاه پولاد رفت. اول‌ها می‌باخت. می‌ماند، تمرین می‌کرد و دوباره می‌آمد."
+				}
+			]
+		},
+		{
+			"title": "طلای ملبورن",
+			"pages": [
+				{
+					"back": "cards/takhti_bg.jpg",
+					"who": "cards/takhti_t3_fg.webp",
+					"text": "در المپیک هلسینکی نقره گرفت. چهار سال بعد در ملبورن طلا بر گردنش آویختند."
+				},
+				{
+					"back": "cards/takhti_bg.jpg",
+					"who": "cards/takhti_t3_fg.webp",
+					"text": "در رم هم نقره گرفت؛ مدالش در سه المپیک پیاپی، ایران را سرافراز کرد."
+				}
+			]
+		},
+		{
+			"title": "زانوی حریف",
+			"pages": [
+				{
+					"back": "cards/takhti_bg.jpg",
+					"who": "cards/takhti_fg.webp",
+					"text": "حریفش الکساندر مدوید زانویی آسیب‌دیده داشت. می‌گویند تختی فهمید و به آن پا دست نزد."
+				},
+				{
+					"back": "cards/takhti_bg.jpg",
+					"who": "cards/takhti_fg.webp",
+					"text": "برد را از راه جوانمردی می‌خواست. مدوید سال‌ها بعد هم با احترام از او یاد می‌کرد."
+				}
+			]
+		},
+		{
+			"title": "زلزله‌ی بوئین‌زهرا",
+			"pages": [
+				{
+					"back": "cards/takhti_bg.jpg",
+					"who": "cards/takhti_t3_fg.webp",
+					"text": "شهریور ۱۳۴۱ بوئین‌زهرا لرزید و هزاران نفر جان دادند. تختی در خیابان راه افتاد تا کمک جمع کند."
+				},
+				{
+					"back": "cards/takhti_bg.jpg",
+					"who": "cards/takhti_t3_fg.webp",
+					"text": "مردم هر چه داشتند دادند؛ یکی پول، یکی پتو. کامیون‌ها پشت سر هم پر شد."
+				}
+			]
+		},
+		{
+			"title": "جهان‌پهلوان",
+			"pages": [
+				{
+					"back": "locations/zurkhaneh.jpg",
+					"text": "هفدهم دی ۱۳۴۶ خبر درگذشتش رسید و شهر سیاه پوشید."
+				},
+				{
+					"back": "cards/takhti_bg.jpg",
+					"who": "cards/takhti_fg.webp",
+					"text": "مدال‌هایش را می‌شود شمرد، اما مردم او را برای چیز دیگری به یاد دارند: قوی بود و پشت ضعیف‌ها می‌ایستاد."
+				}
+			]
+		}
+	],
+	"bahmangan": [
+		{
+			"title": "کره‌ی سرخ",
+			"pages": [
+				{
+					"back": "cards/rakhsh_bg.jpg",
+					"who": "cards/rakhsh_fg.webp",
+					"text": "مادیانی بود که هر کس به کره‌اش نزدیک می‌شد، چون شیر بر او می‌تاخت. سه سال کسی کمند بر آن کره نینداخت."
+				},
+				{
+					"back": "cards/rakhsh_bg.jpg",
+					"who": "cards/rakhsh_fg.webp",
+					"text": "رستم کمند انداخت و مادیان غرید. پهلوان نعره زد و مادیان ایستاد. کره‌ی سرخ از آن رستم شد."
+				}
+			]
+		},
+		{
+			"title": "شیر در نیستان",
+			"pages": [
+				{
+					"back": "story/c1_khan_1.jpg",
+					"text": "خوان اول بود و رستم خوابیده. شیری از نیستان بیرون آمد؛ اول اسب را می‌خواست، بعد سوار را."
+				},
+				{
+					"back": "story/c1_khan_1.jpg",
+					"text": "رخش دو دست بر سر شیر کوفت و دندان در پشتش فرو برد. رستم که بیدار شد، شیر مرده بود."
+				}
+			]
+		},
+		{
+			"title": "اژدهای پنهان",
+			"pages": [
+				{
+					"back": "story/c1_khan_3.jpg",
+					"text": "خوان سوم اژدهایی می‌آمد و پنهان می‌شد. رخش دو بار رستم را بیدار کرد و او چیزی ندید و خشم گرفت."
+				},
+				{
+					"back": "story/c1_khan_3.jpg",
+					"text": "بار سوم رخش باز شیهه کشید. این بار اژدها پیدا بود. اسب شانه‌ی اژدها را درید و رستم سرش را برید."
+				}
+			]
+		},
+		{
+			"title": "زخم اسفندیار",
+			"pages": [
+				{
+					"back": "cards/esfandiyar_bg.jpg",
+					"who": "cards/esfandiyar_fg.webp",
+					"text": "در نبرد با اسفندیار تن رخش پر از پیکان شد و تنها به خانه برگشت."
+				},
+				{
+					"back": "cards/rakhsh_bg.jpg",
+					"who": "cards/rakhsh_fg.webp",
+					"text": "زال که اسب بی‌سوار را دید دلش لرزید. همان شب سیمرغ آمد و زخم هر دو را بست."
+				}
+			]
+		},
+		{
+			"title": "بوی خاک تازه",
+			"pages": [
+				{
+					"back": "cards/rakhsh_t2_bg.jpg",
+					"who": "cards/rakhsh_t2_fg.webp",
+					"text": "در شکارگاه کابل رخش بوی خاک کنده را شنید و پیش نرفت. رستم تازیانه‌ای زد."
+				},
+				{
+					"back": "cards/rostam_t3_bg.jpg",
+					"who": "cards/rostam_t3_fg.webp",
+					"text": "رخش گام برداشت و هر دو در چاه نیزه‌ها افتادند. تا آخرین دم با هم بودند؛ اسبی که از سوارش بیشتر دیده بود."
+				}
+			]
+		}
+	],
+	"sadeh": [
+		{
+			"title": "هجده پسر",
+			"pages": [
+				{
+					"back": "story/c2_khan_5.jpg",
+					"text": "کاوه آهنگر هجده پسر داشت. مارهای دوش ضحاک هر روز مغز جوانان می‌خواستند و پسرانش را یکی‌یکی بردند."
+				},
+				{
+					"back": "cards/kaveh_bg.jpg",
+					"who": "cards/kaveh_fg.webp",
+					"text": "تنها یکی مانده بود. وقتی سراغ او هم آمدند، کاوه پتک را زمین گذاشت و به کاخ رفت."
+				}
+			]
+		},
+		{
+			"title": "گواهی دروغ",
+			"pages": [
+				{
+					"back": "story/c2_khan_1.jpg",
+					"text": "ضحاک بزرگان را گرد آورده بود تا گواهی بنویسند که جز نیکی نکرده است."
+				},
+				{
+					"back": "story/c2_khan_2.jpg",
+					"text": "پسر کاوه را پس دادند و گفتند تو هم امضا کن. کاوه نوشته را پاره کرد و زیر پا انداخت."
+				}
+			]
+		},
+		{
+			"title": "پیش‌بند چرمی",
+			"pages": [
+				{
+					"back": "story/c2_khan_3.jpg",
+					"text": "در بازار پیش‌بند چرمی‌اش را بر سر نیزه کرد و فریاد زد: «هر که هوای فریدون دارد، بیاید!»"
+				},
+				{
+					"back": "story/c2_khan_3.jpg",
+					"text": "پیشه‌وران دکان‌ها را بستند. یک نفر راه افتاده بود و حالا یک شهر پشت سرش بود."
+				}
+			]
+		},
+		{
+			"title": "درفش کاویانی",
+			"pages": [
+				{
+					"back": "story/c2_khan_6.jpg",
+					"text": "مردم به فریدون رسیدند. او چرم آهنگر را به فال نیک گرفت و با زر و گوهر آراست."
+				},
+				{
+					"back": "cards/kaveh_t4_bg.jpg",
+					"who": "cards/kaveh_t4_fg.webp",
+					"text": "آن را درفش کاویانی نامیدند. در شاهنامه، پس از آن هر شاهی گوهری بر آن افزود."
+				}
+			]
+		},
+		{
+			"title": "آتش سده",
+			"pages": [
+				{
+					"back": "story/c2_khan_7.jpg",
+					"text": "در نوروزنامه آمده که فریدون همان روز که ضحاک را گرفت، جشن سده را نهاد. فردوسی سده را به هوشنگ و پیدا شدن آتش می‌رساند."
+				},
+				{
+					"back": "story/c2_khan_5.jpg",
+					"text": "هر کدام که باشد، سده شب آتش است؛ همان آتشی که روزی در کوره‌ی آهنگری روشن بود."
+				}
+			]
+		}
+	],
+	"esfandgan": [
+		{
+			"title": "دختر ایلخانی",
+			"pages": [
+				{
+					"back": "cards/bibi_maryam_t2_bg.jpg",
+					"who": "cards/bibi_maryam_t2_fg.webp",
+					"text": "مریم دختر حسین‌قلی‌خان، ایلخانی بختیاری بود. کودک بود که پدرش را در اصفهان کشتند."
+				},
+				{
+					"back": "cards/bibi_maryam_bg.jpg",
+					"who": "cards/bibi_maryam_fg.webp",
+					"text": "در ایل سواری و تیراندازی یاد گرفت. بعدها هر چه دیده بود در کتاب خاطراتش نوشت."
+				}
+			]
+		},
+		{
+			"title": "قلم سردار",
+			"pages": [
+				{
+					"back": "cards/bibi_maryam_t2_bg.jpg",
+					"who": "cards/bibi_maryam_t2_fg.webp",
+					"text": "در خاطراتش از رنج زنان ایل نوشت؛ از ازدواج‌های زودهنگام و بی‌سوادی."
+				},
+				{
+					"back": "cards/bibi_maryam_t2_bg.jpg",
+					"who": "cards/bibi_maryam_t2_fg.webp",
+					"text": "نوشت که زنان باید درس بخوانند و حق خود را بشناسند. آن روزها کمتر کسی چنین می‌نوشت."
+				}
+			]
+		},
+		{
+			"title": "بام بهارستان",
+			"pages": [
+				{
+					"back": "cards/bibi_maryam_bg.jpg",
+					"who": "cards/bibi_maryam_t4_fg.webp",
+					"text": "وقتی مشروطه‌خواهان به تهران نزدیک شدند، مریم پیشاپیش پنهانی به شهر رفت."
+				},
+				{
+					"back": "cards/bibi_maryam_bg.jpg",
+					"who": "cards/bibi_maryam_t4_fg.webp",
+					"text": "با تفنگچیانش در خانه‌ای نزدیک مجلس سنگر گرفت. برادرش، سردار اسعد، با سواران بختیاری از راه رسید."
+				}
+			]
+		},
+		{
+			"title": "خانه‌ی پناه",
+			"pages": [
+				{
+					"back": "cards/bibi_maryam_bg.jpg",
+					"who": "cards/bibi_maryam_fg.webp",
+					"text": "در جنگ جهانی با نیروهای روس و انگلیس درافتاد و دارایی‌اش را از دست داد."
+				},
+				{
+					"back": "cards/bibi_maryam_bg.jpg",
+					"who": "cards/bibi_maryam_fg.webp",
+					"text": "آزادی‌خواهان بی‌پناه به خانه‌اش می‌رفتند. دهخدا هم زمانی مهمان بختیاری‌ها بود و لغت‌نامه را همان‌جا در دل پروراند."
+				}
+			]
+		},
+		{
+			"title": "سردار مریم",
+			"pages": [
+				{
+					"back": "cards/bibi_maryam_t2_bg.jpg",
+					"who": "cards/bibi_maryam_t2_fg.webp",
+					"text": "مردم به او «سردار مریم» گفتند؛ لقبی که به کمتر زنی داده بودند."
+				},
+				{
+					"back": "cards/bibi_maryam_t2_bg.jpg",
+					"who": "cards/bibi_maryam_t2_fg.webp",
+					"text": "سال ۱۳۱۶ در اصفهان درگذشت و در تخت‌فولاد به خاک سپرده شد. اسفندگان جشن زمین و زنان است و نام او در این روز جا دارد."
+				}
+			]
+		}
+	],
+	"nader": [
+		{
+			"title": "پسر دره‌گز",
+			"pages": [
+				{
+					"back": "cards/nader_shah_bg.jpg",
+					"who": "cards/nader_shah_fg.webp",
+					"text": "نادر در خانواده‌ای تنگ‌دست در دره‌گز خراسان به دنیا آمد. نوشته‌اند در نوجوانی با مادرش اسیر ازبک‌ها شد و گریخت."
+				},
+				{
+					"back": "cards/nader_shah_bg.jpg",
+					"who": "cards/nader_shah_fg.webp",
+					"text": "نه تبار شاهی داشت، نه گنج. اسب داشت و تبرزین و سری پرشور."
+				}
+			]
+		},
+		{
+			"title": "مهماندوست",
+			"pages": [
+				{
+					"back": "cards/nader_shah_t2_bg.jpg",
+					"who": "cards/nader_shah_t2_fg.webp",
+					"text": "اصفهان افتاده بود و کشور پاره‌پاره شده بود. نادر به تهماسب صفوی پیوست و سپاه را سامان داد."
+				},
+				{
+					"back": "cards/nader_shah_t2_bg.jpg",
+					"who": "cards/nader_shah_t2_fg.webp",
+					"text": "سال ۱۱۰۸ در مهماندوست دامغان، سپاه اشرف افغان را شکست داد. چند هفته بعد اصفهان آزاد شد."
+				}
+			]
+		},
+		{
+			"title": "دشت مغان",
+			"pages": [
+				{
+					"back": "cards/nader_shah_t3_bg.jpg",
+					"who": "cards/nader_shah_t3_fg.webp",
+					"text": "شهرهای غرب و شمال را هم پس گرفت. زمستان ۱۱۱۴ بزرگان را به دشت مغان خواند."
+				},
+				{
+					"back": "cards/nader_shah_t3_bg.jpg",
+					"who": "cards/nader_shah_t3_fg.webp",
+					"text": "گفت: «من کار خود را کردم؛ شاهی دیگر برگزینید.» همه خود او را خواستند و در اسفند تاج بر سر گذاشت."
+				}
+			]
+		},
+		{
+			"title": "گذرگاه خیبر",
+			"pages": [
+				{
+					"back": "cards/nader_shah_bg.jpg",
+					"who": "cards/nader_shah_fg.webp",
+					"text": "گردنه‌ی خیبر بسته بود. راهنمایی کوره‌راهی نشان داد و نادر شبانه با سوارانش از کوه گذشت و از پشت سر رسید."
+				},
+				{
+					"back": "cards/nader_shah_bg.jpg",
+					"who": "cards/nader_shah_fg.webp",
+					"text": "در کرنال، سپاه بزرگ هند در چند ساعت شکست خورد و دهلی دروازه گشود."
+				}
+			]
+		},
+		{
+			"title": "تاج سنگین",
+			"pages": [
+				{
+					"back": "cards/nader_shah_t2_bg.jpg",
+					"who": "cards/nader_shah_t2_fg.webp",
+					"text": "سال‌های آخر سخت شد. به پسرش بدگمان شد و فرمان داد کورش کنند؛ بعد از پشیمانی آرام نداشت."
+				},
+				{
+					"back": "cards/nader_shah_t2_bg.jpg",
+					"who": "cards/nader_shah_t2_fg.webp",
+					"text": "مالیات‌ها مردم را به ستوه آورد و شبی در اردوگاه، سرداران خودش او را کشتند. کشور را از پراکندگی درآورد، اما نتوانست بر خشم خود پیروز شود."
+				}
+			]
+		}
+	],
+	"suri": [
+		{
+			"title": "جوانمردان شب",
+			"pages": [
+				{
+					"back": "cards/ayyar_bg.jpg",
+					"who": "cards/ayyar_fg.webp",
+					"text": "عیاران پیشه‌ور و کارگر بودند و شب‌ها کمند و خنجر برمی‌داشتند. رازدار بودند و پشت ضعیفان می‌ایستادند."
+				},
+				{
+					"back": "cards/ayyar_bg.jpg",
+					"who": "cards/ayyar_fg.webp",
+					"text": "سه چیز را نگه می‌داشتند: هر چه می‌گویند بکنند، دروغ نگویند و شکیبا باشند."
+				}
+			]
+		},
+		{
+			"title": "سمک",
+			"pages": [
+				{
+					"back": "cards/ayyar_t2_bg.jpg",
+					"who": "cards/ayyar_t2_fg.webp",
+					"text": "قصه‌گوها از سمک می‌گفتند؛ مردی کوچک‌اندام که از دیوار هر دژی بالا می‌رفت."
+				},
+				{
+					"back": "cards/ayyar_t2_bg.jpg",
+					"who": "cards/ayyar_t2_fg.webp",
+					"text": "خورشیدشاه گرفتار بود. سمک شبانه نقب زد، نگهبان را خواب کرد و کاری کرد که سپاهی از پسش برنیامده بود."
+				}
+			]
+		},
+		{
+			"title": "روزافزون",
+			"pages": [
+				{
+					"back": "cards/ayyar_bg.jpg",
+					"who": "cards/ayyar_fg.webp",
+					"text": "در همان داستان دختری بود به نام روزافزون که کمتر از هیچ عیاری نبود."
+				},
+				{
+					"back": "cards/ayyar_bg.jpg",
+					"who": "cards/ayyar_fg.webp",
+					"text": "بارها سمک را از بند رهاند. سمک او را به خواهری پذیرفت؛ عیاری به نام و مرد و زن نبود، به پیمان بود."
+				}
+			]
+		},
+		{
+			"title": "نمک خزانه",
+			"pages": [
+				{
+					"back": "cards/ayyar_t2_bg.jpg",
+					"who": "cards/ayyar_t2_fg.webp",
+					"text": "می‌گویند یعقوب لیث در عیاری شبی به خزانه‌ی امیر سیستان زد. در تاریکی چیزی درخشید؛ زبان زد، نمک بود."
+				},
+				{
+					"back": "cards/ayyar_t2_bg.jpg",
+					"who": "cards/ayyar_t2_fg.webp",
+					"text": "گفت: «نمک صاحب‌خانه را خوردم.» همه چیز را گذاشت و رفت. چندی بعد همان رویگرزاده شاه ایران شد."
+				}
+			]
+		},
+		{
+			"title": "شب قاشق‌زنی",
+			"pages": [
+				{
+					"back": "cards/ayyar_bg.jpg",
+					"who": "cards/ayyar_fg.webp",
+					"text": "چهارشنبه‌سوری رسید. کسی با چادر و روی پوشیده در خانه‌ها قاشق بر کاسه می‌زد و چیزی نمی‌گفت."
+				},
+				{
+					"back": "cards/ayyar_bg.jpg",
+					"who": "cards/ayyar_fg.webp",
+					"text": "رسم این است که نپرسی کیست؛ فقط کاسه‌اش را پر کنی. عیاران هم همین را می‌خواستند: نیکی، بی‌آنکه نامی بماند."
+				}
+			]
+		}
+	]
+}

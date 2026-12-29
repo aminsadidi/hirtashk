@@ -5,6 +5,10 @@ const SCREEN: String = "res://scenes/shop/shop_screen.tscn"
 const SAVE: String = "user://shop_screen_test_save.json"
 const LEDGER: String = "user://shop_screen_test_purchases.json"
 
+## ظهر ۱۰ دی ۱۴۰۵ (بی مناسبت) و ظهر ۲۵ اردیبهشت ۱۴۰۶ (هفته‌ی شاهنامه).
+const PLAIN_DAY: int = 1798704000
+const SHAHNAMEH: int = 1810368000
+
 var fake: FakeBackend
 
 
@@ -23,11 +27,13 @@ func _clean() -> void:
 				DirAccess.remove_absolute(base + suffix)
 
 
-func _runner(available: bool = true) -> GdUnitSceneRunner:
+func _runner(available: bool = true, at: int = PLAIN_DAY) -> GdUnitSceneRunner:
 	fake = FakeBackend.new()
 	var backend: StoreBackend = fake if available else StoreBackend.new()
 	var screen: Control = auto_free(load(SCREEN).instantiate())
-	screen.set("store", Store.new(backend, SAVE, LEDGER))
+	var store: Store = Store.new(backend, SAVE, LEDGER)
+	store.now = at
+	screen.set("store", store)
 	screen.set("save_path", SAVE)
 	return scene_runner(screen)
 
@@ -43,8 +49,8 @@ func _button(runner: GdUnitSceneRunner, sku: String) -> Button:
 func test_renders_all_products() -> void:
 	var runner: GdUnitSceneRunner = _runner()
 	var rows: Dictionary = runner.scene().get("rows")
-	assert_int(rows.size()).is_equal(Store.ORDER.size())
-	for sku: String in Store.ORDER:
+	assert_int(rows.size()).is_equal(Store.ORDER.size() - 2) # دو بسته‌ی مناسبت فقط در روزهای خودشان
+	for sku: String in rows:
 		assert_object(_button(runner, sku)).is_not_null()
 	assert_str(_button(runner, Store.STARTER_PACK).text).is_equal("TEST")
 	assert_str(_button(runner, Store.COINS_SMALL).text).is_equal("TEST")
@@ -57,6 +63,7 @@ func test_bigger_coin_offer_shows_a_taller_stack() -> void:
 	assert_int(script.coin_count(100)).is_equal(1)
 	assert_int(script.coin_count(300)).is_equal(2)
 	assert_int(script.coin_count(600)).is_equal(3)
+	assert_int(script.coin_count(2000)).is_equal(4)
 	var runner: GdUnitSceneRunner = _runner()
 	var line: Control = _button(runner, Store.COINS_LARGE).get_parent()
 	var stack: Control = line.find_child("CoinStack", false, false)
@@ -69,10 +76,20 @@ func test_big_packs_show_the_real_saving_from_the_store_prices() -> void:
 	var runner: GdUnitSceneRunner = _runner()
 	var store: Store = runner.scene().get("store")
 	assert_int(store.saving_percent(Store.GEMS_LARGE)).is_equal(0) # قیمت آزمایشی عدد ندارد
-	store.prices = {Store.GEMS_SMALL: "۵۰٬۰۰۰ تومان", Store.GEMS_LARGE: "220,000 تومان"}
+	store.prices = {Store.GEMS_SMALL: "۵۰٬۰۰۰ تومان", Store.GEMS_LARGE: "180,000 تومان"}
 	assert_int(store.saving_percent(Store.GEMS_LARGE)).is_equal(20)
 	store.prices[Store.GEMS_LARGE] = "۹۰۰٬۰۰۰ تومان" # گران‌تر از بسته‌ی کوچک: هیچ ادعایی نمی‌شود
 	assert_int(store.saving_percent(Store.GEMS_LARGE)).is_equal(0)
+
+
+func test_first_purchase_gift_is_shown_until_it_is_used() -> void:
+	var runner: GdUnitSceneRunner = _runner()
+	var note: Label = (runner.scene().get("rows") as Dictionary)[Store.GEMS_SMALL]["note"]
+	assert_bool(note.visible).is_true()
+	assert_str(note.text).is_equal("خرید اول دو برابر: ۱۲۰")
+	_button(runner, Store.GEMS_SMALL).pressed.emit()
+	assert_int(PlayerData.load(SAVE).player.gems).is_equal(120)
+	assert_bool(note.visible).is_false()
 
 
 func test_month_card_button_buys_then_gives_the_daily_gems() -> void:
@@ -104,8 +121,8 @@ func test_successful_purchase_updates_coins() -> void:
 	var runner: GdUnitSceneRunner = _runner()
 	_button(runner, Store.COINS_LARGE).pressed.emit()
 	assert_str(_status(runner)).is_equal("خرید موفق")
-	assert_str((runner.find_child("CoinsLabel") as Label).text).is_equal("سکه‌ها: ۶۰۰")
-	assert_int(PlayerData.load(SAVE).player.collection.coins).is_equal(600)
+	assert_str((runner.find_child("CoinsLabel") as Label).text).is_equal("سکه‌ها: ۱۴۴۰")
+	assert_int(PlayerData.load(SAVE).player.collection.coins).is_equal(1440)
 
 
 func test_cancelled_purchase() -> void:
@@ -180,3 +197,37 @@ func test_sky_is_bought_with_gems_even_without_a_store() -> void:
 	assert_str(data.player.sky).is_equal("yalda")
 	assert_bool((skies["yalda"] as Button).disabled).is_true()
 	SkyLook.set_current("")
+
+
+func test_occasion_offers_appear_with_a_free_gift_and_one_purchase_each() -> void:
+	assert_dict(Occasion.today(PLAIN_DAY)).is_empty()
+	assert_object(_runner().find_child("OccasionTitle")).is_null()
+	var runner: GdUnitSceneRunner = _runner(true, SHAHNAMEH)
+	assert_str((runner.find_child("OccasionTitle") as Label).text).is_equal("هفته‌ی شاهنامه")
+	var gift: Button = runner.scene().get("gift_button")
+	gift.pressed.emit()
+	assert_int(PlayerData.load(SAVE).player.gems).is_equal(10)
+	assert_bool(gift.disabled).is_true()
+	_button(runner, Occasion.PACK).pressed.emit()
+	assert_str(_status(runner)).is_equal("خرید موفق")
+	assert_int(PlayerData.load(SAVE).player.gems).is_equal(210)
+	assert_int(PlayerData.load(SAVE).player.collection.cards["rostam"]["copies"]).is_equal(2)
+	assert_str(_button(runner, Occasion.PACK).text).is_equal("خریداری شد")
+	assert_bool(_button(runner, Occasion.PACK_BIG).disabled).is_false()
+	# زمان تمام شد و صفحه هنوز باز است: خرید شروع نمی‌شود
+	for days: int in [6, 10]: # روز بی مناسبت، و روزی که مناسبت بعدی شروع شده
+		(runner.scene().get("store") as Store).now = SHAHNAMEH + 86400 * days
+		_button(runner, Occasion.PACK_BIG).pressed.emit()
+		assert_str(_status(runner)).is_equal("زمان این بسته تمام شده است")
+	assert_int(fake.purchase_calls).is_equal(1)
+
+
+func test_every_occasion_builds_its_offer() -> void:
+	for o: Dictionary in Occasion.ALL:
+		var runner: GdUnitSceneRunner = _runner(true, OccasionTest.at(1406, o["month"], o["day"]))
+		assert_str((runner.scene().get("occasion") as Dictionary).get("id", "")).is_equal(o["id"])
+		for sku: String in [Occasion.PACK, Occasion.PACK_BIG]:
+			assert_str(runner.scene().call("_occasion_text", sku)).not_contains("OCCASION")
+			assert_str(runner.scene().call("_title_of", sku)).not_contains("OCCASION").not_contains("%s")
+		for label: String in ["OccasionTitle", "OccasionWhy"]:
+			assert_str((runner.find_child(label) as Label).text).not_contains("OCCASION")

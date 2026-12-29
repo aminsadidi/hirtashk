@@ -95,6 +95,7 @@ func _ready() -> void:
 	_day = DayClock.day_of(_now())
 	save = PlayerData.load(save_path)
 	Missions.ensure(save.missions, _now(), int(save.player.rng.state))
+	_dress()
 	_build_layout()
 	_build_popups()
 	_refresh_all()
@@ -128,7 +129,22 @@ func _ready() -> void:
 		_daily_overlay.offer(save)
 
 
-## پیشنهاد امروز (حالت سبک، گزارش خطا یا ساخت حساب)؛ null اگر چیزی نیست.
+## خانه رنگ و بارش مناسبت امروز را می‌پوشد؛ مناسبت که تمام شد، خودش برمی‌گردد.
+func _dress() -> void:
+	SkyLook.feast = String(Occasion.today(_now()).get("id", ""))
+	var sky: Node = get_node_or_null("Background")
+	if sky == null:
+		return
+	SkyLook.refresh(sky)
+	for old: String in ["OccasionAir", "OccasionScene"]:
+		if sky.has_node(old):
+			sky.get_node(old).free()
+	if SkyLook.feast != "":
+		OccasionLook.scene(sky, SkyLook.feast, get_viewport_rect().size)
+		OccasionLook.rain(sky, SkyLook.feast, get_viewport_rect().size)
+
+
+## پیشنهاد امروز (حالت سبک، گزارش خطا، ساخت حساب یا پوستر مناسبت تازه)؛ null اگر چیزی نیست.
 func _due_offer(settings: SettingsStore) -> LightOffer:
 	if LightOffer.wanted(settings):
 		return LightOffer.new()
@@ -138,6 +154,9 @@ func _due_offer(settings: SettingsStore) -> LightOffer:
 		var offer: AccountOffer = AccountOffer.new()
 		offer.open_account = _open.bind(ACCOUNT_SCENE)
 		return offer
+	var day: Dictionary = Occasion.today(_now())
+	if not day.is_empty() and settings.occasion_seen != day["key"]:
+		return OccasionPoster.open(day, save_path, _now(), _on_poster)
 	return null
 
 
@@ -273,7 +292,7 @@ func _build_showcase() -> Control:
 	var showcase: HomeShowcase = HomeShowcase.new()
 	# کارت قهرمان فقط درون درخت می‌تواند خودش را پر کند؛ زودتر، خانه‌ی کسی که کارتی را ارتقا داده بی‌نوشته می‌ماند
 	showcase.ready.connect(func() -> void:
-		showcase.setup(save.player.collection, PlayerData.content(), String(Festival.today(_now()).get("id", ""))))
+		showcase.setup(save.player.collection, PlayerData.content(), String(Festival.today(_now()).get("id", "")), Occasion.today(_now())))
 	_puzzle = HomePuzzleMedal.new()
 	_puzzle.pressed.connect(_on_puzzle)
 	showcase.add_child(_puzzle)
@@ -597,6 +616,8 @@ func _process(_delta: float) -> void:
 
 func _tick() -> void:
 	if DayClock.day_of(_now()) != _day:
+		_dress()
+		_shop_dirty = _page_roots[Page.SHOP].get_child_count() > 0 and page != Page.SHOP # مناسبت تازه
 		_on_clock_synced() # نیمه‌شب گذشت: مأموریت‌ها و جایزه‌ی روز تازه
 	_ask_friend_call()
 	_refresh_chests()
@@ -644,7 +665,7 @@ func _refresh_info() -> void:
 		or MonthPath.ready_count(MonthPath.state(save.missions, save.player, t)) > 0
 	info_row.show_missions(counts["done"], news)
 	info_row.show_event(t, PlayerData.content())
-	_tab_bar.dots[Page.SHOP].visible = MonthCard.due(save.player, t) > 0
+	_tab_bar.dots[Page.SHOP].visible = MonthCard.due(save.player, t) > 0 or Occasion.gift_ready(save.player, t)
 	_tab_bar.dots[Page.HOME].visible = counts["claimable"] > 0 or _any_chest_ready()
 
 
@@ -686,12 +707,28 @@ func _refresh_chests() -> void:
 
 func _on_event_pressed() -> void:
 	Sfx.play("button")
-	if _show_festival():
+	if _show_occasion() or _show_festival():
 		return
 	if info_row.event_available:
 		Juice.toast(self, info_row.event_text(_now(), PlayerData.content()), HomeUi.GOLD)
 	else:
 		Juice.toast(self, tr("HOME_EVENT_NONE_HINT"), HomeUi.GREY)
+
+
+## پوستر مناسبت امروز؛ false اگر مناسبتی نیست.
+func _show_occasion() -> bool:
+	var day: Dictionary = Occasion.today(_now())
+	if day.is_empty() or _light_offer != null:
+		return not day.is_empty()
+	_show_offer(OccasionPoster.open(day, save_path, _now(), _on_poster))
+	return true
+
+
+func _on_poster(choice: String) -> void:
+	if choice == "shop":
+		go_to_page(Page.SHOP)
+	elif not _show_festival():
+		_on_battle()
 
 
 ## پنجره‌ی جشن امروز؛ false اگر جشنی نیست.

@@ -86,6 +86,12 @@ func show_event(t: int, db: ContentDb) -> void:
 		event_title.text = tr("FESTIVAL_LEFT_FMT") % Fa.digits(feast["left"])
 		event_label.text = tr("FESTIVAL_" + String(feast["id"]).to_upper())
 		event_sub.text = tr("FESTIVAL_TAP")
+	elif not Occasion.today(t).is_empty():
+		var day: Dictionary = Occasion.today(t)
+		event_available = true
+		event_title.text = tr("FESTIVAL_LEFT_FMT") % Fa.digits(day["left"])
+		event_label.text = tr("OCCASION_" + String(day["id"]).to_upper())
+		event_sub.text = tr("OCCASION_TAP")
 	else:
 		var place: String = event_place(t, db)
 		event_available = place != ""

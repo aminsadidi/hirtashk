@@ -5,7 +5,7 @@ const MENU: String = "res://scenes/menu/main_menu.tscn"
 const SAVE: String = "user://home_menu_test.json"
 const SETTINGS: String = "user://home_menu_test_settings.cfg"
 const ACCOUNT: String = "user://home_menu_test_account.json"
-const NOW: int = 20000 * 86400 + 5 * 3600
+const NOW: int = 20100 * 86400 + 5 * 3600 # روزی بی‌مناسبت
 
 var _opened: Array[String] = []
 

@@ -20,6 +20,8 @@ var vibration: bool = true
 var light_effects: bool = false
 ## «جلوه‌های سبک» یک بار پیشنهاد شده است (LightOffer).
 var light_offered: bool = false
+## مناسبتی که پوسترش یک بار خودش باز شده است.
+var occasion_seen: String = ""
 ## روزی (وقت تهران) که آخرین بار ساختن حساب پیشنهاد شد (AccountOffer)؛ ۱- = هنوز نه.
 var account_asked_day: int = -1
 ## رو شدن کارت‌ها در نبرد آفلاین با سرعت دو برابر.
@@ -58,6 +60,8 @@ static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
 		store.light_effects = light if typeof(light) == TYPE_BOOL else false
 		var hinted: Variant = file.get_value(_GAME, "light_offered", false)
 		store.light_offered = hinted if typeof(hinted) == TYPE_BOOL else false
+		var seen_day: Variant = file.get_value(_GAME, "occasion_seen", "")
+		store.occasion_seen = seen_day if typeof(seen_day) == TYPE_STRING else ""
 		store.account_asked_day = Lenient.int_or(file.get_value(_GAME, "account_asked_day", -1), -1)
 		var quick: Variant = file.get_value(_GAME, "fast_battle", false)
 		store.fast_battle = quick if typeof(quick) == TYPE_BOOL else false
@@ -98,6 +102,7 @@ func save_to(path: String = DEFAULT_PATH) -> Error:
 	file.set_value(_GAME, "vibration", vibration)
 	file.set_value(_GAME, "light_effects", light_effects)
 	file.set_value(_GAME, "light_offered", light_offered)
+	file.set_value(_GAME, "occasion_seen", occasion_seen)
 	file.set_value(_GAME, "account_asked_day", account_asked_day)
 	file.set_value(_GAME, "fast_battle", fast_battle)
 	file.set_value(_GAME, "emotes", emotes)

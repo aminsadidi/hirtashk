@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bkkia1h56byh1"
-path="res://.godot/imported/mirza_kuchak_khan_t4_fg.webp-e306f8d410522dff0477fbc32096fae4.ctex"
+uid="uid://cajaaixrpaadi"
+path="res://.godot/imported/yalda_back.webp-cb172284e01572e3b8ef7d1806da8341.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/cards/mirza_kuchak_khan_t4_fg.webp"
-dest_files=["res://.godot/imported/mirza_kuchak_khan_t4_fg.webp-e306f8d410522dff0477fbc32096fae4.ctex"]
+source_file="res://assets/art/occasion/yalda_back.webp"
+dest_files=["res://.godot/imported/yalda_back.webp-cb172284e01572e3b8ef7d1806da8341.ctex"]
 
 [params]
 

@@ -1,7 +1,7 @@
 class_name HomeShowcase
 extends Control
 ## ویترین وسط خانه: پرسطح‌ترین کارت بازیکن، شناور و آرام چرخان؛ تا کارتی ارتقا نگرفته، خود هیرتاشک میزبان است.
-## روزهای جشن همیشه هیرتاشک میزبان است، با لباس همان جشن.
+## روزهای جشن همیشه هیرتاشک میزبان است، با لباس همان جشن؛ در مناسبت‌های دیگر قهرمان همان روز.
 
 const BOARD_CARD: PackedScene = preload("res://scenes/board/board_card.tscn")
 const CARD_THEME: Theme = preload("res://assets/theme/board_theme.tres")
@@ -23,9 +23,12 @@ func _init() -> void:
 
 
 ## یک بار هنگام ساخت خانه. feast: شناسه‌ی جشن امروز یا خالی.
-func setup(collection: Collection, db: ContentDb, feast: String = "") -> void:
+func setup(collection: Collection, db: ContentDb, feast: String = "", occasion: Dictionary = {}) -> void:
 	if FestivalRun.HOSTS.has(feast):
 		_show_host(load(FestivalRun.HOSTS[feast]))
+		return
+	if not occasion.is_empty():
+		_show_host(OccasionLook.figure(occasion["id"], occasion["card"]), true)
 		return
 	var hero_id: String = hero_card(collection, db)
 	if db.cards.has(hero_id):
@@ -83,10 +86,18 @@ func _show_hero(def: CardDef, level: int) -> void:
 
 
 ## هیرتاشک با هاله‌ی پشتش، که آرام نفس می‌کشد.
-func _show_host(picture: Texture2D) -> void:
+## half: نقاشی نیم‌تنه است و پایینش نرم محو می‌شود.
+func _show_host(picture: Texture2D, half: bool = false) -> void:
 	var host: TextureRect = TextureRect.new()
 	host.name = "Host"
 	host.texture = picture
+	if half:
+		var fade: ShaderMaterial = ShaderMaterial.new()
+		fade.shader = CinemaLayer.SHADER
+		fade.set_shader_parameter("smoke", CinemaLayer.SMOKE)
+		fade.set_shader_parameter("fade_bottom", 1.0)
+		fade.set_shader_parameter("fade_sides", 0.1)
+		host.material = fade
 	var halo: TextureRect = TextureRect.new()
 	halo.texture = _halo_texture()
 	for r: TextureRect in [halo, host]:

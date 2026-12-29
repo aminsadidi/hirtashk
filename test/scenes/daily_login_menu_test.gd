@@ -3,7 +3,8 @@ extends GdUnitTestSuite
 
 const MENU: String = "res://scenes/menu/main_menu.tscn"
 const PATH: String = "user://daily_menu_test.json"
-const NOW: int = 20000 * 86400 + 3600
+const NOW: int = 20100 * 86400 + 3600 # روزی بی‌مناسبت
+const FEAST: int = 20000 * 86400 + 3600 # روزهای مهرگان
 const SETTINGS: String = "user://daily_menu_test_settings.cfg"
 
 
@@ -35,6 +36,23 @@ func test_dialog_shown_when_claim_available() -> void:
 	assert_bool((runner.find_child("DailyOverlay") as Control).visible).is_true()
 	assert_int((runner.find_child("Days") as Control).get_child_count()).is_equal(6) # روز ۷ ردیف پهن جداست
 	assert_object(runner.find_child("GrandPrize")).is_not_null()
+
+
+func test_dialog_waits_for_the_occasion_poster() -> void:
+	var runner: GdUnitSceneRunner = _menu(true)
+	var menu: HomeMenu = runner.scene()
+	assert_bool(menu._light_offer is OccasionPoster).is_false()
+	menu.free()
+	var feast: HomeMenu = auto_free(load(MENU).instantiate())
+	feast.save_path = PATH
+	feast.settings_path = SETTINGS
+	feast.now = FEAST
+	add_child(feast)
+	var overlay: Control = feast.get_node("%DailyOverlay")
+	assert_bool(overlay.visible).is_false()
+	(feast._light_offer as OccasionPoster).close()
+	await await_millis(200)
+	assert_bool(overlay.visible).is_true()
 
 
 func test_grand_prize_names_its_chest_and_glows() -> void:
