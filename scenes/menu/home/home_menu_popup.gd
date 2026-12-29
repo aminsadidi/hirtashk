@@ -23,7 +23,7 @@ func open(save: SaveData, t: int, profile: Dictionary, chest_ready: bool) -> voi
 	var gifts: int = HeroBook.ready_count(HeroBook.state(save.missions), BookScreen.heroes())
 	var news: Dictionary = {
 		"MenuTales": [unread, tr("TALES_READY_SHORT") if unread else TalesScreen.unlock_text(save.missions)],
-		"MenuPath": [MonthPath.ready_count(walk) > 0, PathScreen.subtitle(walk)],
+		"MenuPath": [SeasonPass.all_ready(save.player, walk) > 0, PathScreen.subtitle(walk, save.player)],
 		"MenuBook": [gifts > 0, tr("PATH_READY_FMT") % Fa.digits(gifts) if gifts > 0 else ""],
 		"MenuChests": [chest_ready, tr("CHESTS_READY") if chest_ready else ""],
 	}

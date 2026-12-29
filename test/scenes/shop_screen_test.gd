@@ -49,7 +49,7 @@ func _button(runner: GdUnitSceneRunner, sku: String) -> Button:
 func test_renders_all_products() -> void:
 	var runner: GdUnitSceneRunner = _runner()
 	var rows: Dictionary = runner.scene().get("rows")
-	assert_int(rows.size()).is_equal(Store.ORDER.size() - 2) # دو بسته‌ی مناسبت فقط در روزهای خودشان
+	assert_int(rows.size()).is_equal(Store.ORDER.size() - 3) # دو بسته‌ی مناسبت فقط در روزهای خودشان؛ گذرنامه در صفحه‌ی راه هفت‌خوان
 	for sku: String in rows:
 		assert_object(_button(runner, sku)).is_not_null()
 	assert_str(_button(runner, Store.STARTER_PACK).text).is_equal("TEST")

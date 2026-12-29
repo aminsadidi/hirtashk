@@ -44,6 +44,7 @@ static func fix_future_days(now: int, path: String = "") -> bool:
 	var today: int = DayClock.day_of(now)
 	var changed: bool = GemSkip.sync_day(data.player, now)
 	changed = MonthCard.sync_day(data.player, now) or changed
+	changed = SeasonPass.sync_month(data.player, now) or changed
 	if data.login_day > today:
 		data.login_day = today
 		changed = true

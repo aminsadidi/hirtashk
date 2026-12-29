@@ -814,6 +814,8 @@ func _write_restore() -> SaveData:
 	if SaveStore.save(data, save_path) != OK:
 		_status.text = tr("ACCOUNT_ERR_RESTORE_WRITE")
 		return null
+	LookArt.forget() # ظاهرهای حساب بازگشته از نو خوانده شوند
+	SkyLook.set_current("")
 	client.account.restore_pending = false
 	client.account.backup_hash = CloudSave.blob(save_path).md5_text()
 	client.account.save()

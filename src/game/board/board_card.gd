@@ -14,6 +14,9 @@ const LIFT_SCALE: float = 1.12
 ## چرخش سه‌بعدی خود کارت: بیشینه (رادیان) و فاصله‌ی چشم (همان EYE در card_face.gdshader).
 const MAX_TURN: float = 0.34
 const EYE: float = 420.0
+## برگشتن کارت تازه در راه دست: کمی صبر، بعد نیم‌چرخ و نیم‌چرخ.
+const FLIP_WAIT: float = 0.12
+const FLIP_HALF: float = 0.13
 const COUNT_SECONDS: float = 0.35
 const UNAFFORDABLE: Color = Color(0.7, 0.7, 0.78)
 const COST_CHEAPER: Color = Color(0.55, 1.0, 0.6)
@@ -84,6 +87,30 @@ func show_info() -> void:
 	var room: float = (_face_art.material as ShaderMaterial).get_shader_parameter("margin") if _has_figure() else CardLook.MARGIN
 	_face_art.position = -Vector2.ONE * room
 	_face_art.size = CARD_SIZE + Vector2.ONE * room * 2.0
+
+
+## پشت کارتی که بازیکن گذاشته (Looks).
+func wear_back(look: String) -> void:
+	if look != "" and _back_art.material is ShaderMaterial:
+		LookArt.dress(_back_art.material as ShaderMaterial, look)
+
+
+## کارتی که از دسته می‌آید اول پشتش پیداست و در راه دست برمی‌گردد.
+func flip_in() -> void:
+	if SettingsStore.light():
+		return
+	show_front = false
+	var faces: Control = front_face_texture.get_parent() as Control
+	var back: Control = back_face_texture.get_parent() as Control
+	for face: Control in [faces, back]:
+		face.pivot_offset = CARD_SIZE * 0.5
+	var flip: Tween = create_tween()
+	flip.tween_interval(FLIP_WAIT)
+	flip.tween_property(back, "scale:x", 0.0, FLIP_HALF).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
+	flip.tween_callback(func() -> void:
+		faces.scale.x = 0.0
+		show_front = true)
+	flip.tween_property(faces, "scale:x", 1.0, FLIP_HALF).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
 
 
 func _has_figure() -> bool:

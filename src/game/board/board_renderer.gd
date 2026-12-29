@@ -161,7 +161,10 @@ func make_card(session: MatchSession, ci: CardInstance, target: CardContainer) -
 	cards[ci.uid] = card
 	_faces[ci.uid] = face
 	_refresh(session, card, ci)
+	if ci.owner == 0:
+		card.wear_back(LookArt.worn("back"))
 	if target == _hand:
+		card.flip_in()
 		# کارت تازه از لبه‌ی راست صفحه (جای دسته) به دست می‌پرد.
 		card.global_position = Vector2(_hand.get_viewport_rect().size.x + DRAW_SPAWN_OFFSET, _hand.global_position.y)
 		card.rotation = DRAW_SPAWN_TILT

@@ -20,7 +20,7 @@ const GEMS_LARGE: String = "gems_large"
 const GEMS_HUGE: String = "gems_huge"
 const MONTH_CARD: String = "month_card"
 const ORDER: Array[String] = [STARTER_PACK, MONTH_CARD, GEMS_SMALL, GEMS_MEDIUM, GEMS_LARGE, GEMS_HUGE,
-	COINS_SMALL, COINS_MEDIUM, COINS_LARGE, COINS_HUGE, GOLD_CHEST, Occasion.PACK_BIG, Occasion.PACK]
+	COINS_SMALL, COINS_MEDIUM, COINS_LARGE, COINS_HUGE, GOLD_CHEST, Occasion.PACK_BIG, Occasion.PACK, SeasonPass.SKU]
 ## خرید اول هر بسته‌ی سکه و زمرد چند برابر داده می‌شود.
 const FIRST_BUY: int = 2
 const ALREADY_OWNED_CODE: int = 7
@@ -38,6 +38,7 @@ const PRODUCTS: Dictionary = {
 	COINS_HUGE: {"name": "SHOP_NAME_COINS_HUGE", "coins": 2000, "gems": 0, "chest": "", "consumable": true, "first": true},
 	GOLD_CHEST: {"name": "SHOP_NAME_GOLD_CHEST", "coins": 0, "gems": 0, "chest": "pack_l", "consumable": true},
 	STARTER_PACK: {"name": "SHOP_NAME_STARTER_PACK", "coins": 300, "gems": 0, "chest": "pack_m", "consumable": false},
+	SeasonPass.SKU: {"name": "SHOP_NAME_SEASON_PASS", "coins": 0, "gems": 0, "chest": "", "consumable": true, "pass": true},
 	Occasion.PACK: {"name": "SHOP_NAME_EVENT_PACK", "coins": 300, "gems": 200, "chest": "", "consumable": true, "occasion": true},
 	Occasion.PACK_BIG: {"name": "SHOP_NAME_EVENT_PACK_BIG", "coins": 800, "gems": 400, "chest": "pack_l", "consumable": true, "occasion": true},
 }
@@ -98,6 +99,8 @@ static func grant(sku: String, profile: Profile, now: int = -1) -> Dictionary:
 	profile.gems += gems
 	if product.get("month", false):
 		MonthCard.add(profile, now if now >= 0 else GameClock.now())
+	if product.get("pass", false):
+		SeasonPass.add(profile, now if now >= 0 else GameClock.now())
 	if product.get("occasion", false):
 		Occasion.grant(profile, sku, now if now >= 0 else GameClock.now())
 	if product["chest"] != "":
@@ -188,6 +191,8 @@ func block_reason(sku: String) -> String:
 			return "ended"
 		if Occasion.bought(player, sku, clock()):
 			return "owned"
+	if PRODUCTS[sku].get("pass", false) and SeasonPass.active(player, MonthPath.month_of(clock())):
+		return "owned"
 	if not fits(sku, player):
 		return "full"
 	return ""

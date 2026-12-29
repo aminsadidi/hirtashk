@@ -666,7 +666,7 @@ func _refresh_info() -> void:
 	var t: int = _now()
 	var counts: Dictionary = mission_counts()
 	var news: bool = counts["claimable"] > 0 or Tales.has_unread(save.missions, TaleBook.total()) \
-		or MonthPath.ready_count(MonthPath.state(save.missions, save.player, t)) > 0
+		or SeasonPass.all_ready(save.player, MonthPath.state(save.missions, save.player, t)) > 0
 	info_row.show_missions(counts["done"], news)
 	info_row.show_event(t, PlayerData.content())
 	_tab_bar.dots[Page.SHOP].visible = MonthCard.due(save.player, t) > 0 or Occasion.gift_ready(save.player, t)
