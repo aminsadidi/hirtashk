@@ -76,6 +76,16 @@ func test_battle_layers_have_the_same_length() -> void:
 	assert_float((load(Music.path_for("battle_high")) as AudioStream).get_length()).is_equal_approx(base, 0.0001)
 
 
+func test_quiet_openings_play_only_once() -> void:
+	for id: String in Music.LOOP_FROM:
+		var stream: AudioStreamOggVorbis = Music._looped(id) as AudioStreamOggVorbis
+		assert_bool(stream.loop).is_true()
+		assert_float(stream.loop_offset).is_equal_approx(Music.LOOP_FROM[id], 0.0001)
+		assert_float(stream.loop_offset).is_less(stream.get_length())
+	assert_float(Music.LOOP_FROM["battle"]).is_equal(Music.LOOP_FROM["battle_high"]) # دو لایه با هم برمی‌گردند
+	assert_float((Music._looped("boss") as AudioStreamOggVorbis).loop_offset).is_equal(0.0)
+
+
 func test_intensity_brings_in_the_high_layer() -> void:
 	var music: Music = _music()
 	music.set_process(false)

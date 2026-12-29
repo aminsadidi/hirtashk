@@ -1,7 +1,7 @@
 class_name Music
 extends Node
 ## موسیقی پس‌زمینه (autoload با نام MusicPlayer): در منوها «menu»، روی تخته و آموزش «battle» و برای باس‌ها «boss»؛ با تغییر صحنه کم‌کم جایگزین می‌شود.
-## آهنگ نبرد دو لایه‌ی هم‌زمان دارد: پایه همیشه می‌زند و لایه‌ی دوم (نبض دف و زه) با set_intensity رویش می‌آید؛ هر دو آرام‌اند.
+## آهنگ نبرد دو لایه‌ی هم‌زمان دارد: پایه همیشه می‌زند و لایه‌ی دوم (درخشش سازها) با set_intensity رویش می‌آید؛ هر دو آرام‌اند.
 ## روی باس Music پخش می‌شود (بلندی همان اسلایدر تنظیمات است) و وقتی برنامه به پس‌زمینه برود می‌ایستد.
 
 const DIR: String = "res://assets/audio/music/"
@@ -10,6 +10,8 @@ const FADE_SECONDS: float = 1.2
 const SILENT_DB: float = -60.0
 ## لایه‌ی اوج آهنگ‌های چندلایه.
 const HIGH_LAYER: Dictionary = {"battle": "battle_high"}
+## آهنگ‌هایی که مقدمه‌ی آرامشان فقط بار اول زده می‌شود؛ تکرار از این ثانیه است.
+const LOOP_FROM: Dictionary = {"menu": 12.507392, "battle": 20.645102, "battle_high": 20.645102}
 const INTENSITY_SECONDS: float = 1.8
 ## زیر صداهای بزرگ، موسیقی کمی کنار می‌رود تا ضربه شنیده شود.
 const DUCK_DB: float = -9.0
@@ -125,6 +127,7 @@ static func _looped(id: String) -> AudioStream:
 	var stream: AudioStream = load(path) as AudioStream
 	if stream is AudioStreamOggVorbis:
 		(stream as AudioStreamOggVorbis).loop = true
+		(stream as AudioStreamOggVorbis).loop_offset = LOOP_FROM.get(id, 0.0)
 	return stream
 
 
