@@ -41,7 +41,9 @@ func test_every_occasion_has_a_look_and_a_whole_story() -> void:
 		assert_float((OccasionLook.colors(id)[0] as Color).get_luminance()).is_less(0.15)
 		assert_float((OccasionLook.colors(id)[1] as Color).get_luminance()).is_less(0.3)
 		assert_object(OccasionLook.figure(id, o["card"])).is_not_null()
-		assert_object(OccasionLook.back(id, o["card"])).is_not_null()
+		for part: String in ["back", "front", "token"]: # هر مناسبت پوستر خودش را دارد
+			assert_object(OccasionLook.layer(id, part)).is_not_null()
+		assert_float(OccasionLook.ground(id).get_luminance()).is_less(0.15)
 		var story: Array = OccasionLook.story(id)
 		assert_array(story).has_size(OccasionPath.PARTS)
 		for part: Dictionary in story:
