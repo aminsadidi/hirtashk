@@ -83,13 +83,14 @@ func _build_buttons() -> void:
 		["MenuAccount", "MENU_ACCOUNT", "account", open_wanted.emit.bind(HomeMenu.ACCOUNT_SCENE)],
 		["MenuContact", "MENU_CONTACT", "mail", open_wanted.emit.bind(HomeMenu.CONTACT_SCENE)],
 		["MenuAbout", "HOME_MENU_ABOUT", "tutorial", open_wanted.emit.bind(HomeMenu.ABOUT_SCENE)],
+		["MenuWitness", "WITNESS_TITLE", "", open_wanted.emit.bind(WitnessScreen.PATH)],
 		["MenuQuit", "MENU_QUIT", "quit", quit_wanted.emit],
 	]
 	for item: Array in items:
 		var button: Button = Button.new()
 		button.name = item[0]
 		button.text = item[1]
-		button.icon = load(HomeUi.NAV_ICON_DIR + String(item[2]) + ".png")
+		button.icon = load(HomeUi.NAV_ICON_DIR + String(item[2]) + ".png") if item[2] != "" else WitnessScreen.mark_art(0)
 		button.add_theme_constant_override("icon_max_width", 34)
 		button.add_theme_constant_override("h_separation", 6)
 		button.custom_minimum_size = Vector2(0, 74)
@@ -97,9 +98,4 @@ func _build_buttons() -> void:
 		button.add_theme_font_size_override("font_size", 26)
 		button.pressed.connect(item[3])
 		UiMotion.add_press_bounce(button)
-		if item[0] == "MenuQuit": # تنها در ردیف خودش، وسط
-			button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			button.custom_minimum_size.x = 240.0
-			box.add_child(button)
-		else:
-			small.add_child(button)
+		small.add_child(button)

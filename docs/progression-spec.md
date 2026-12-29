@@ -160,3 +160,9 @@ derived from the card levels, so nothing can drift. `tools/economy_sim.gd` claim
 "payer" stays above six months.
 
 **Card tiers on the board** (`src/game/board/tier_entrance.gd`, `card_face.gdshader`): looks only, never power. Tier 2 (level 4): one 3D spin, a drop shadow behind the figure and a gentle constant lean; tier 3 (level 7): two spins, a light pillar, the figure breaks the frame with a golden rim; tier 4 (level 10): the figure leaps out of the card across the field and slams back (once per reveal round, off in light mode), holographic frame. Tapping a tier in the card window previews it.
+
+## Witness codes (`src/game/story/witness.gd`, `scenes/witness/witness_screen`)
+
+Each short video of the «شاهد» series hides four signs out of eight (star, boteh, lotus, cypress, sun, fish, pomegranate, flame). Entering them in order, first sign on the right, brings that witness and a four page story into the player's book. All witnesses together give the card back `back_witness`. Keepsakes only: no coins, cards or power, no condition to follow or rate anything. Works offline and as a guest.
+
+`data/story/witness.json` holds the stories and salted SHA-256 hashes, never the plain codes; with only 4096 combinations this hides them from readers, it is not strong protection, which is fine for keepsakes. New witnesses arrive with the game data. Five wrong codes in a row start a pause of 20 seconds that doubles up to 5 minutes. The `codes` switch closes the lock and leaves the book open. State: `missions["witness"]["found"]`.

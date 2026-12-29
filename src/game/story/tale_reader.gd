@@ -28,6 +28,7 @@ var _info: Dictionary = {}
 var _after: Dictionary = {}
 ## پیشوند نوشته‌ها: شب‌های قصه «TALES»، بخش‌های داستان قهرمان «PART».
 var _words: String = "TALES"
+var _alone: bool = false
 var _pages: Array = []
 var _stage: Control
 var _backs: Array[CinemaLayer] = []
@@ -69,6 +70,18 @@ static func open_chapter(host: Control, title: String, chapters: Array, part: in
 	r._info = {"tale": {"title": title}, "tale_index": 0, "number": part + 1, "night": chapters[part]}
 	if part + 1 < chapters.size():
 		r._after = {"tale": {"title": title}, "tale_index": 0, "night": chapters[part + 1]}
+	r._start(host)
+	return r
+
+
+## یک قصه‌ی تک، بیرون از دنباله (رمز شاهد)؛ پایانش hint را نشان می‌دهد.
+static func open_alone(host: Control, night: Dictionary, number: int, hint: String, words: String) -> TaleReader:
+	var r: TaleReader = TaleReader.new()
+	r.name = "TaleReader"
+	r.next_hint = hint
+	r._words = words
+	r._alone = true
+	r._info = {"tale": {"title": night["title"]}, "tale_index": 0, "number": number, "night": night}
 	r._start(host)
 	return r
 
@@ -287,7 +300,7 @@ func _show_end() -> void:
 		_text.text = _words + "_ALL_READ"
 	else:
 		_text.text = tr("TALES_NEXT_TALE_FMT" if last_of_tale else _words + "_NEXT_FMT") % (after["tale"]["title"] if last_of_tale else after["night"]["title"])
-	if not next_open and not after.is_empty():
+	if not next_open and (not after.is_empty() or _alone):
 		var how: Label = StoryDialogue.label(30, CREAM)
 		how.name = "HowLabel"
 		how.text = next_hint

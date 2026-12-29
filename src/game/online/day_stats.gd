@@ -5,7 +5,7 @@ extends RefCounted
 
 const DEFAULT_PATH: String = "user://day_stats.json"
 const IDLE_MSEC: int = 10 * 60 * 1000
-const KEYS: Array[String] = ["battles", "wins", "story", "online", "puzzles", "chests", "shop", "buys", "minutes", "lost_lives", "falls", "boons"]
+const KEYS: Array[String] = ["battles", "wins", "story", "online", "puzzles", "chests", "shop", "buys", "minutes", "lost_lives", "falls", "boons", "codes"]
 
 static var path: String = DEFAULT_PATH
 static var _data: Dictionary = {}
