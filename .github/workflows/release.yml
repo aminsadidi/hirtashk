@@ -19,7 +19,11 @@ env:
   GODOT_VERSION: "4.8"
 
 jobs:
+  engine:
+    uses: ./.github/workflows/engine.yml
+
   release:
+    needs: engine
     name: APK امضاشده
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -66,6 +70,13 @@ jobs:
         run: |
           sh tools/prepare_release.sh
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: engine-*
+          path: engine
+          merge-multiple: true
+      - name: Use the small engine
+        run: sh tools/engine/install.sh engine
       - name: Compress textures
         run: sh tools/compress_textures.sh
       - name: Import project
@@ -78,7 +89,7 @@ jobs:
         run: sh tools/export_apks.sh build/hirtashk arm64 armv7 all
       # موتور آزمایشی تست‌ها بعضی خطاهای نسخه‌ی گوشی را نمی‌بیند؛ محتوای خود APK با موتور انتشار بار می‌شود.
       - name: Load every script with the release engine
-        run: for f in build/*.apk; do sh tools/release_check.sh "$f"; done
+        run: chmod +x engine/linux/game; for f in build/*.apk; do sh tools/release_check.sh "$f" "$PWD/engine/linux/game"; done
       - name: Check APK has no AD_ID permission
         run: for f in build/*.apk; do bash tools/check_no_ad_id.sh "$f"; done
       - name: Remove keystore
