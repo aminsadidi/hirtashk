@@ -37,6 +37,7 @@ func _ready() -> void:
 		_make_row($Column/Panel/Body/PhoneLabel, _phone_value, "phone", SupportInfo.link("tel:", SupportInfo.PHONE))
 	if not OnlineClient.server_url().is_empty():
 		_add_feedback_button()
+		_add_player_id()
 	UiMotion.play_intro([_title, _panel, _about_button, _back_button])
 
 
@@ -50,6 +51,24 @@ func _add_feedback_button() -> void:
 	UiMotion.add_press_bounce(_feedback_button)
 	$Column.add_child(_feedback_button)
 	$Column.move_child(_feedback_button, _panel.get_index() + 1)
+
+
+## شناسه‌ی حساب، تا پشتیبانی بازیکن را پیدا کند؛ با لمس کپی می‌شود.
+func _add_player_id() -> void:
+	var pid: String = AccountStore.load_from().pid
+	if pid.is_empty():
+		return
+	var button: Button = Button.new()
+	button.name = "PlayerId"
+	button.flat = true
+	button.text = tr("CONTACT_ID_FMT") % pid
+	button.add_theme_font_size_override("font_size", 24)
+	button.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(pid)
+		Sfx.play("select")
+		button.text = tr("CONTACT_ID_COPIED"))
+	$Column.add_child(button)
+	$Column.move_child(button, _panel.get_index() + 1)
 
 
 func open_feedback() -> void:

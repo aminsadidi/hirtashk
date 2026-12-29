@@ -356,6 +356,10 @@ func handle_text(text: String) -> void:
 			google_changed.emit()
 		"google_account":
 			google_account_found.emit(str(msg.get("name", "")).substr(0, 40), Lenient.int_or(msg.get("rating"), 0))
+		"gifts":
+			var got: Array[String] = GameNews.keep_gifts(msg.get("gifts"))
+			if not got.is_empty():
+				send({"t": "gift_got", "ids": got})
 		"leaderboard":
 			leaderboard_received.emit(msg)
 		"purchase_verified":

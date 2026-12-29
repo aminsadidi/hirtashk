@@ -30,6 +30,10 @@ var fast_battle: bool = false
 var emotes: bool = true
 ## گزارش ناشناس خطا به سرور (متن خطا و نسخه‌ی بازی، بدون داده‌ی شخصی). پیش‌فرض خاموش: فقط با رضایت بازیکن.
 var error_reports: bool = false
+## شمارش‌های بی‌نام روزانه (DayStats) فرستاده شود. هیچ داده‌ی شخصی در آن نیست؛ کلیدش در تنظیمات است.
+var share_counts: bool = true
+## دعوت به نظر دادن در مایکت یک بار نشان داده شده است.
+var rate_asked: bool = false
 ## ErrorOffer یک بار پرسیده است.
 var error_asked: bool = false
 ## حالت بازی انتخاب‌شده در منوی اصلی: "story" | "offline" | "online".
@@ -69,6 +73,10 @@ static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
 		store.emotes = talk if typeof(talk) == TYPE_BOOL else true
 		var rep: Variant = file.get_value(_GAME, "error_reports", false)
 		store.error_reports = rep if typeof(rep) == TYPE_BOOL else false
+		var counts: Variant = file.get_value(_GAME, "share_counts", true)
+		store.share_counts = counts if typeof(counts) == TYPE_BOOL else true
+		var rated: Variant = file.get_value(_GAME, "rate_asked", false)
+		store.rate_asked = rated if typeof(rated) == TYPE_BOOL else false
 		var asked: Variant = file.get_value(_GAME, "error_asked", false)
 		store.error_asked = asked if typeof(asked) == TYPE_BOOL else false
 		var mode: Variant = file.get_value(_GAME, "play_mode", "story")
@@ -108,6 +116,8 @@ func save_to(path: String = DEFAULT_PATH) -> Error:
 	file.set_value(_GAME, "emotes", emotes)
 	file.set_value(_GAME, "error_reports", error_reports)
 	file.set_value(_GAME, "error_asked", error_asked)
+	file.set_value(_GAME, "share_counts", share_counts)
+	file.set_value(_GAME, "rate_asked", rate_asked)
 	file.set_value(_GAME, "play_mode", play_mode)
 	file.set_value(_GAME, "tutorial_offered", tutorial_offered)
 	file.set_value(_GAME, "collection_sort", collection_sort)

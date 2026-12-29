@@ -5,7 +5,7 @@ const STATUS_KEYS: Dictionary = {
 	"purchasing": "SHOP_STATUS_PURCHASING", "success": "SHOP_STATUS_SUCCESS", "cancelled": "SHOP_STATUS_CANCELLED",
 	"failed": "SHOP_STATUS_FAILED", "full": "SHOP_STATUS_FULL", "owned": "SHOP_STATUS_OWNED",
 	"restored": "SHOP_STATUS_RESTORED", "nothing_to_restore": "SHOP_STATUS_NOTHING_TO_RESTORE",
-	"rejected": "SHOP_STATUS_REJECTED", "ended": "SHOP_STATUS_ENDED",
+	"rejected": "SHOP_STATUS_REJECTED", "closed": "NEWS_SHOP_CLOSED", "ended": "SHOP_STATUS_ENDED",
 }
 const ICON_SIZE: Vector2 = Vector2(110, 92)
 const CHEST_ICON_SIZE: Vector2 = Vector2(110, 124)
@@ -50,6 +50,7 @@ var _gems: Label
 
 func _ready() -> void:
 	TapScroll.pass_through(get_node("Column/Scroll") as ScrollContainer)
+	DayStats.add("shop")
 	if store == null:
 		store = Store.new(null, save_path)
 	_build_cards()
@@ -487,6 +488,9 @@ func _on_pressed(sku: String) -> void:
 				Juice.burst(self, rows[sku]["button"], OFFER_GOLD)
 			_refresh()
 			return
+	if GameNews.is_off("shop"): # بازیابی خرید و جم ماهانه باز می‌ماند
+		_on_status("closed")
+		return
 	if Store.PRODUCTS[sku].get("occasion", false) and Occasion.today(store.clock()).get("key", "") != occasion["key"]:
 		_on_status("ended") # صفحه از مناسبت قبلی باز مانده؛ قهرمان روی صفحه دیگر همان نیست
 		return
@@ -500,8 +504,10 @@ func _on_status(code: String) -> void:
 	else:
 		_status.text = tr(STATUS_KEYS[code])
 	_refresh()
-	if code in ["failed", "rejected", "unavailable", "full", "ended"]:
+	if code in ["failed", "rejected", "unavailable", "full", "ended", "closed"]:
 		Sfx.play("error")
+	if code == "success":
+		DayStats.add("buys")
 	if code == "success" or code == "restored":
 		_celebrate()
 

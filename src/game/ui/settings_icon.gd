@@ -1,11 +1,11 @@
 class_name SettingsIcon
 extends Control
-## نماد کوچک طلایی کنار هر ردیف تنظیمات (نت موسیقی، بلندگو، لرزش، درخشش، گزارش)، کشیده با کد.
+## نماد کوچک طلایی کنار هر ردیف تنظیمات (نت موسیقی، بلندگو، لرزش، درخشش، گزارش، آمار)، کشیده با کد.
 
 const SIDE: float = 44.0
 const GOLD: Color = Color(1.0, 0.82, 0.4)
 const DISC: Color = Color(0.1, 0.13, 0.32)
-const KINDS: Array[String] = ["music", "sfx", "haptics", "light", "report"]
+const KINDS: Array[String] = ["music", "sfx", "haptics", "light", "report", "counts"]
 
 var kind: String = "music"
 
@@ -29,6 +29,7 @@ func _draw() -> void:
 		"sfx": _speaker(c, s)
 		"haptics": _phone(c, s)
 		"light": _sparkle(c, s)
+		"counts": _bars(c, s)
 		_: _alert(c, s)
 
 
@@ -71,3 +72,10 @@ func _sparkle(c: Vector2, s: float) -> void:
 func _alert(c: Vector2, s: float) -> void:
 	draw_line(c - Vector2(0, s * 0.75), c + Vector2(0, s * 0.25), GOLD, s * 0.26)
 	draw_circle(c + Vector2(0, s * 0.68), s * 0.15, GOLD)
+
+
+## سه ستون آمار.
+func _bars(c: Vector2, s: float) -> void:
+	for i: int in 3:
+		var tall: float = s * (0.6 + i * 0.45)
+		draw_rect(Rect2(c.x - s * 0.8 + i * s * 0.6, c.y + s * 0.75 - tall, s * 0.4, tall), GOLD)

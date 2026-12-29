@@ -206,6 +206,8 @@ func difficulty() -> StoryDifficulty:
 func level_for(n: int, global_khan: int, save: SaveData, last: bool = true, gold: bool = false) -> int:
 	var d: StoryDifficulty = difficulty()
 	var base: int = GOLD_LEVEL if gold else (base_level(n) if last else maxi(base_level(n) - 1, 1))
+	if not gold:
+		base = maxi(base - Journey.mercy(save, global_khan), 1)
 	if d == null:
 		return base
 	return d.level_for(base, is_boss(n) and last, save.story_skill, save.story_streak, int(save.boss_losses.get(str(global_khan), 0)))
@@ -217,6 +219,8 @@ func edge_for(n: int, global_khan: int, save: SaveData, last: bool = true, gold:
 	var base: int = int(khans[n - 1].get("edge", 0)) if last else 0
 	if gold:
 		base = mini(base + GOLD_EDGE, MAX_EDGE)
+	else:
+		base = maxi(base - Journey.mercy(save, global_khan), 0)
 	if d == null:
 		return base
 	return d.edge_for(base, is_boss(n), save.story_streak, int(save.boss_losses.get(str(global_khan), 0)))

@@ -118,6 +118,7 @@ func _ready() -> void:
 		return
 	CloudSave.watch(self, save_path)
 	ReportSender.watch(self, settings_path)
+	GameNews.watch(self, settings_path, _now())
 	FriendWatch.watch(self, account_path, _on_friend_news)
 	if GoogleReturn.reopened(account_path):
 		_open.call_deferred(ACCOUNT_SCENE)
@@ -150,6 +151,9 @@ func _due_offer(settings: SettingsStore) -> LightOffer:
 		return LightOffer.new()
 	if ErrorOffer.due(settings, ErrorReportQueue.load_from(report_path)):
 		return ErrorOffer.new()
+	var news: NewsCard = NewsCard.due(settings, save)
+	if news != null:
+		return news
 	if AccountOffer.due(settings, AccountStore.load_from(account_path), save, DayClock.day_of(_now())):
 		var offer: AccountOffer = AccountOffer.new()
 		offer.open_account = _open.bind(ACCOUNT_SCENE)

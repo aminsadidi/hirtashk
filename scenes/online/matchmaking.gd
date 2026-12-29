@@ -147,6 +147,9 @@ func _process(engine_delta: float) -> void:
 
 
 func _connect() -> void:
+	if not GameNews.online_block().is_empty():
+		_fail(GameNews.online_block())
+		return
 	waited = 0.0
 	_retry_in = 0.0
 	_cut_for = 0.0

@@ -65,7 +65,7 @@ static func watch(host: Node, path: String) -> void:
 ## null = کاری نبود.
 static func start(host: Node, path: String) -> CloudSave:
 	var now: int = Time.get_ticks_msec()
-	if OnlineClient.server_url().is_empty() or not time_to_try(now) or not FileAccess.file_exists(path):
+	if GameNews.is_off("cloud") or OnlineClient.server_url().is_empty() or not time_to_try(now) or not FileAccess.file_exists(path):
 		return null
 	var account: AccountStore = AccountStore.load_from()
 	if not account.auto_backup or not due(account, blob(path)):
