@@ -365,10 +365,11 @@ func _show_backup_time() -> void:
 	_backup_label.text = tr("ACCOUNT_BACKUP_AT_FMT") % format_time(at) if at > 0 else tr("ACCOUNT_BACKUP_NONE")
 
 
-## تاریخ میلادی و ساعت تهران با رقم فارسی: ۲۰۲۶-۱۲-۱۷ ۱۴:۰۵.
+## تاریخ شمسی و ساعت تهران با رقم فارسی: ۲۶ آذر ۱۴۰۵، ساعت ۱۴:۰۵.
 static func format_time(unix: int) -> String:
-	var t: Dictionary = Time.get_datetime_dict_from_unix_time(unix + DayClock.TEHRAN_OFFSET)
-	return Fa.digits("%04d-%02d-%02d %02d:%02d" % [t["year"], t["month"], t["day"], t["hour"], t["minute"]])
+	var day: Dictionary = Jalali.from_day(DayClock.day_of(unix))
+	var clock: Dictionary = Time.get_datetime_dict_from_unix_time(unix + DayClock.TEHRAN_OFFSET)
+	return TranslationServer.translate("DATE_TIME_FMT") % [Fa.digits(day["day"]), TranslationServer.translate("MONTH_%d" % day["month"]), Fa.digits(day["year"]), Fa.digits("%02d:%02d" % [clock["hour"], clock["minute"]])]
 
 
 func _on_error(code: String, _text: String) -> void:

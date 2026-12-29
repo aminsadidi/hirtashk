@@ -564,6 +564,7 @@ PACK_ALL,بزن برای دیدن همه
 PACK_LEFT_FMT,%s کارت دیگر
 PACK_SKIP,همه را نشان بده
 MM_ERR_CODE_FMT,کد خطا: %s
+DATE_TIME_FMT,%s %s %s، ساعت %s
 MONTH_1,فروردین
 MONTH_2,اردیبهشت
 MONTH_3,خرداد

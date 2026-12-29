@@ -141,7 +141,7 @@ func test_backup_sends_full_save_and_shows_time() -> void:
 	assert_bool(CloudSave.parse(msg["blob"]) != null).is_true()
 	_recv('{"t":"backup_ok","at":1700000000}')
 	assert_str(_status()).is_equal(tr("ACCOUNT_BACKUP_DONE"))
-	assert_str(_label("BackupLabel").text).contains("۲۰۲۳-۱۱-۱۵ ۰۱:۴۳")
+	assert_str(_label("BackupLabel").text).contains("۲۴ آبان ۱۴۰۲، ساعت ۰۱:۴۳")
 
 
 func test_backup_too_large_is_refused_locally() -> void:
