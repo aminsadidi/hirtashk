@@ -21,6 +21,7 @@ Screen: `scenes/shop/shop_screen.tscn` (menu button «فروشگاه»).
 | `gems_small` / `gems_medium` / `gems_large` / `gems_huge` | consumable | 60 / 130 / 270 / 700 gems; first purchase double, same rule |
 | `gold_chest` | consumable | one gold chest (purchase refused before paying if all 4 slots are full) |
 | `starter_pack` | non-consumable (one-time) | 300 coins + 1 silver chest (also needs a free slot) |
+| `event_pack` / `event_pack_big` | consumable | 200 gems + 300 coins / 400 gems + 800 coins + 1 gold chest, plus copies of the occasion's hero card. Shown only on the days in `src/core/progress/occasion.gd` (12 a year, Persian calendar, automatic), once each per occasion, next to one free gift |
 
 Prices come from Myket (`querySkuDetailsForProducts`), set them in the panel; the UI shows «—» when unavailable.
 Display names/descriptions in the panel are free text. The in-game names are in `assets/i18n/strings.csv` (`SHOP_NAME_*`).

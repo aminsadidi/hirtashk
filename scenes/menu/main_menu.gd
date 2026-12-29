@@ -597,6 +597,7 @@ func _process(_delta: float) -> void:
 
 func _tick() -> void:
 	if DayClock.day_of(_now()) != _day:
+		_shop_dirty = _page_roots[Page.SHOP].get_child_count() > 0 and page != Page.SHOP # مناسبت تازه
 		_on_clock_synced() # نیمه‌شب گذشت: مأموریت‌ها و جایزه‌ی روز تازه
 	_ask_friend_call()
 	_refresh_chests()
@@ -644,7 +645,7 @@ func _refresh_info() -> void:
 		or MonthPath.ready_count(MonthPath.state(save.missions, save.player, t)) > 0
 	info_row.show_missions(counts["done"], news)
 	info_row.show_event(t, PlayerData.content())
-	_tab_bar.dots[Page.SHOP].visible = MonthCard.due(save.player, t) > 0
+	_tab_bar.dots[Page.SHOP].visible = MonthCard.due(save.player, t) > 0 or Occasion.gift_ready(save.player, t)
 	_tab_bar.dots[Page.HOME].visible = counts["claimable"] > 0 or _any_chest_ready()
 
 
@@ -687,6 +688,9 @@ func _refresh_chests() -> void:
 func _on_event_pressed() -> void:
 	Sfx.play("button")
 	if _show_festival():
+		return
+	if not Occasion.today(_now()).is_empty():
+		go_to_page(Page.SHOP)
 		return
 	if info_row.event_available:
 		Juice.toast(self, info_row.event_text(_now(), PlayerData.content()), HomeUi.GOLD)

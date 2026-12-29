@@ -5,7 +5,7 @@ const STATUS_KEYS: Dictionary = {
 	"purchasing": "SHOP_STATUS_PURCHASING", "success": "SHOP_STATUS_SUCCESS", "cancelled": "SHOP_STATUS_CANCELLED",
 	"failed": "SHOP_STATUS_FAILED", "full": "SHOP_STATUS_FULL", "owned": "SHOP_STATUS_OWNED",
 	"restored": "SHOP_STATUS_RESTORED", "nothing_to_restore": "SHOP_STATUS_NOTHING_TO_RESTORE",
-	"rejected": "SHOP_STATUS_REJECTED",
+	"rejected": "SHOP_STATUS_REJECTED", "ended": "SHOP_STATUS_ENDED",
 }
 const ICON_SIZE: Vector2 = Vector2(110, 92)
 const CHEST_ICON_SIZE: Vector2 = Vector2(110, 124)
@@ -20,6 +20,9 @@ const GEMS_PER_STACK_STEP: int = 120
 const GREEN: Color = Color(0.6, 1.0, 0.8)
 const SHADE: Color = Color(0.04, 0.03, 0.12)
 const BANNER_HEIGHT: float = 250.0
+const OCCASION_HEIGHT: float = 340.0
+## چند قهرمان در نقاشی‌شان پایین‌تر ایستاده‌اند؛ بالاتر می‌آیند تا دکمه‌ی قیمت روی صورتشان نیفتد.
+const FIGURE_TOP: Dictionary = {"takhti": -0.62, "dariush": -0.42, "sattar_khan": -0.38, "raisali_delvari": -0.38, "arash": -0.38}
 ## نقاشی هر بنر؛ at جای شخصیت است به کسر قاب.
 const BANNERS: Dictionary = {
 	Store.STARTER_PACK: {"back": "cards/rostam_bg.jpg", "figure": "cards/rostam_fg.webp", "at": Rect2(-0.02, -0.3, 0.54, 2.3)},
@@ -33,6 +36,8 @@ var save_path: String = ""
 var rows: Dictionary = {}  # sku -> {"button": Button}؛ متن دکمه همان قیمت است
 var last_status: String = ""
 var sky_buttons: Dictionary = {}  # شناسه‌ی آسمان -> دکمه
+var occasion: Dictionary = {} # مناسبت امروز؛ خالی = بخش مناسبت نیست
+var gift_button: Button
 var _wallet: Control
 var _gems: Label
 
@@ -71,8 +76,11 @@ func _ready() -> void:
 
 ## پیشنهادهای ویژه بنر پهن با نقاشی‌اند؛ بسته‌های جم و سکه کاشی‌های دوتایی.
 func _build_cards() -> void:
+	_build_occasion()
 	var pair: HBoxContainer = null
 	for sku: String in store.skus():
+		if Store.PRODUCTS[sku].get("occasion", false):
+			continue
 		if BANNERS.has(sku):
 			_products.add_child(_banner(sku))
 			continue
@@ -88,11 +96,71 @@ func _build_cards() -> void:
 	_restore.theme_type_variation = &"GhostButton"
 
 
+## بخش مناسبت بالای فروشگاه: نام و روزهای مانده، بسته‌ی بزرگ با نقاشی قهرمان، هدیه‌ی رایگان و بسته‌ی کوچک.
+func _build_occasion() -> void:
+	occasion = Occasion.today(store.clock())
+	if occasion.is_empty():
+		return
+	var title: Label = _text(tr("OCCASION_%s" % String(occasion["id"]).to_upper()), 42, OFFER_GOLD)
+	title.name = "OccasionTitle"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_products.add_child(title)
+	var left: Label = _text(tr("OCCASION_LEFT_FMT") % Fa.digits(occasion["left"]) if int(occasion["left"]) > 1 else tr("OCCASION_LAST_DAY"), 28, GREEN)
+	left.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_products.add_child(left)
+	_products.add_child(_banner(Occasion.PACK_BIG))
+	var pair: HBoxContainer = HBoxContainer.new()
+	pair.add_theme_constant_override("separation", 14)
+	pair.add_child(_gift_tile())
+	pair.add_child(_tile(Occasion.PACK))
+	_products.add_child(pair)
+
+
+func _gift_tile() -> Control:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	var icon: Control = _product_icon({"chest": "", "gems": 0, "coins": Occasion.GIFT["coins"]})
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(icon)
+	for line: Label in [_text(tr("OCCASION_GIFT"), 34, OFFER_GOLD), _text(tr("OCCASION_GEMS_COINS_FMT") % [Fa.digits(Occasion.GIFT["gems"]), Fa.digits(Occasion.GIFT["coins"])], 26, Color.WHITE)]:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(line)
+	var gap: Control = Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(gap)
+	gift_button = Button.new()
+	gift_button.custom_minimum_size = BUY_SIZE
+	gift_button.add_theme_font_size_override("font_size", 32)
+	gift_button.theme_type_variation = &"PrimaryButton"
+	gift_button.pressed.connect(_on_gift)
+	UiMotion.add_press_bounce(gift_button)
+	column.add_child(gift_button)
+	panel.add_child(column)
+	return panel
+
+
+func _on_gift() -> void:
+	var data: SaveData = PlayerData.load(save_path)
+	if not Occasion.claim_gift(data.player, store.clock()).is_empty() and PlayerData.save(data, save_path) == OK:
+		Sfx.play("gem")
+		Juice.burst(self, gift_button, OFFER_GOLD)
+	_refresh()
+
+
+## نام محصول؛ بسته‌های مناسبت نام همان مناسبت را می‌گیرند.
+func _title_of(sku: String) -> String:
+	var title: String = tr(Store.PRODUCTS[sku]["name"])
+	return title % tr("OCCASION_SHORT_%s" % String(occasion["id"]).to_upper()) if Store.PRODUCTS[sku].get("occasion", false) else title
+
+
 func _banner(sku: String) -> Control:
 	var product: Dictionary = Store.PRODUCTS[sku]
-	var look: Dictionary = BANNERS[sku]
+	var look: Dictionary = BANNERS[sku] if BANNERS.has(sku) else {"back": "cards/%s_bg.jpg" % occasion["card"],
+		"figure": "cards/%s_fg.webp" % occasion["card"], "at": Rect2(-0.04, FIGURE_TOP.get(occasion["card"], -0.26), 0.56, 2.0)}
 	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(0, BANNER_HEIGHT)
+	panel.custom_minimum_size = Vector2(0, BANNER_HEIGHT if BANNERS.has(sku) else OCCASION_HEIGHT)
 	var canvas: Control = Control.new() # برش نقاشی داخل قاب
 	canvas.clip_contents = true
 	canvas.layout_direction = Control.LAYOUT_DIRECTION_LTR
@@ -118,8 +186,8 @@ func _banner(sku: String) -> Control:
 	var info: VBoxContainer = VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
-	info.add_child(_text(tr(product["name"]), 40, OFFER_GOLD))
-	info.add_child(_text(_contents_text(product), 26, Color.WHITE))
+	info.add_child(_text(_title_of(sku), 40, OFFER_GOLD))
+	info.add_child(_text(_occasion_text(sku) if product.get("occasion", false) else _contents_text(product), 26, Color.WHITE))
 	var note: Label = _note()
 	info.add_child(note)
 	if not product["consumable"]:
@@ -137,7 +205,7 @@ func _banner(sku: String) -> Control:
 		margin.add_theme_constant_override("margin_" + side, 12)
 	margin.add_child(line)
 	panel.add_child(margin)
-	if sku == Store.STARTER_PACK:
+	if sku == Store.STARTER_PACK or sku == Occasion.PACK_BIG:
 		panel.ready.connect(func() -> void: # قاب پایه از تم بازی می‌آید، پس بعد از ورود به درخت
 			var offer: StyleBox = _offer_style(panel.get_theme_stylebox("panel"))
 			panel.add_theme_stylebox_override("panel", offer)
@@ -155,9 +223,13 @@ func _tile(sku: String) -> Control:
 	var icon: Control = _product_icon(product)
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(icon)
-	var title: Label = _text(tr(product["name"]), 38, OFFER_GOLD)
+	var title: Label = _text(_title_of(sku), 34 if product.get("occasion", false) else 38, OFFER_GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
+	if product.get("occasion", false):
+		var contents: Label = _text(_occasion_text(sku), 26, Color.WHITE)
+		contents.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(contents)
 	var note: Label = _note()
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(note)
@@ -282,6 +354,17 @@ func _contents_text(product: Dictionary) -> String:
 	return "\n+ ".join(parts) # هر قلم در سطری جدا، تا متن وسط نام نشکند
 
 
+func _occasion_text(sku: String) -> String:
+	var product: Dictionary = Store.PRODUCTS[sku]
+	var player: Profile = PlayerData.load(save_path).player
+	var card: String = occasion["card"]
+	var parts: Array[String] = [tr("OCCASION_CARD_FMT") % [(player.db.cards[card] as CardDef).name_fa, Fa.digits(Occasion.copies(player, sku, card))],
+		tr("OCCASION_GEMS_COINS_FMT") % [Fa.digits(product["gems"]), Fa.digits(product["coins"])]]
+	if product["chest"] != "":
+		parts.append(RewardArt.title(product["chest"]))
+	return "\n+ ".join(parts)
+
+
 func _refresh() -> void:
 	var data: SaveData = PlayerData.load(save_path)
 	var player: Profile = data.player
@@ -292,7 +375,8 @@ func _refresh() -> void:
 	for sku: String in rows:
 		var price: String = store.price_of(sku)
 		var button: Button = rows[sku]["button"]
-		var is_owned: bool = sku == Store.STARTER_PACK and owned
+		var is_owned: bool = (sku == Store.STARTER_PACK and owned) \
+			or (Store.PRODUCTS[sku].get("occasion", false) and Occasion.bought(player, sku, store.clock()))
 		button.text = tr("SHOP_OWNED") if is_owned else (Fa.digits(price) if price != "" else tr("SHOP_NO_PRICE"))
 		button.disabled = is_owned or not store.is_available()
 		var note: Label = rows[sku]["note"]
@@ -306,6 +390,11 @@ func _refresh() -> void:
 		note.visible = times > 1 or saving > 0
 		if sku == Store.MONTH_CARD:
 			_refresh_card(player, button, note)
+	if gift_button != null:
+		var ready: bool = Occasion.gift_ready(player, store.clock())
+		gift_button.text = tr("OCCASION_TAKE") if ready else tr("OCCASION_TAKEN")
+		gift_button.disabled = not ready
+		UiMotion.nudge(gift_button, ready)
 	_restore.disabled = not store.is_available()
 
 
@@ -372,7 +461,7 @@ func _pick_sky(id: String) -> void:
 
 ## کارت ماه: اگر جمی مانده باشد، دکمه همان را می‌دهد؛ وگرنه خرید یا تمدید است.
 func _refresh_card(player: Profile, button: Button, note: Label) -> void:
-	var now: int = GameClock.now()
+	var now: int = store.clock()
 	var gems: int = MonthCard.due(player, now)
 	var left: int = MonthCard.days_left(player, now)
 	note.visible = left > 0
@@ -386,7 +475,7 @@ func _refresh_card(player: Profile, button: Button, note: Label) -> void:
 func _on_pressed(sku: String) -> void:
 	if sku == Store.MONTH_CARD:
 		var data: SaveData = PlayerData.load(save_path)
-		if MonthCard.claim(data.player, GameClock.now()) > 0:
+		if MonthCard.claim(data.player, store.clock()) > 0:
 			if PlayerData.save(data, save_path) == OK:
 				Sfx.play("gem")
 				Juice.burst(self, rows[sku]["button"], OFFER_GOLD)
@@ -402,7 +491,7 @@ func _on_status(code: String) -> void:
 	else:
 		_status.text = tr(STATUS_KEYS[code])
 	_refresh()
-	if code in ["failed", "rejected", "unavailable", "full"]:
+	if code in ["failed", "rejected", "unavailable", "full", "ended"]:
 		Sfx.play("error")
 	if code == "success" or code == "restored":
 		_celebrate()
