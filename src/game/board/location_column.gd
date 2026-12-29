@@ -32,6 +32,8 @@ const VERDICT_PAD: float = 4.0
 ## نقاشی سنگر رو‌شده، کم‌رنگ پشت کارت‌های ستون (فقط سنگرهایی که تصویر دارند).
 const BACKDROP_ALPHA: float = 0.3
 const BACKDROP_FADE: float = 0.9
+const RUG_SHADER: Shader = preload("res://assets/shaders/lane_rug.gdshader")
+const RUG_ALPHA: float = 0.62
 const BACKDROP_SHADER: Shader = preload("res://assets/shaders/lane_backdrop.gdshader")
 ## سنگر رو‌شده: نام بالاتر می‌رود و قانونش (مثل «کارت‌های اسطوره اینجا +۲») زیرش روی کاشی می‌نشیند.
 const NAME_TOP_HIDDEN: Vector2 = Vector2(58.0, 104.0)
@@ -49,6 +51,8 @@ var _theirs: int = 0
 var _drop_hint: bool = false
 var _hint_tween: Tween
 var _backdrop: ColorRect
+## فرش میدان بازیکن (Looks)؛ null = ساده.
+var _rug: ColorRect
 var _rule_label: Label
 var _tile_extra: float = 0.0
 
@@ -158,6 +162,22 @@ func _add_backdrop() -> void:
 	_backdrop.modulate.a = 0.0
 	add_child(_backdrop)
 	move_child(_backdrop, 0)
+	_add_rug(LookArt.texture(LookArt.worn("board")))
+
+
+func _add_rug(art: Texture2D) -> void:
+	if art == null:
+		return
+	_rug = ColorRect.new()
+	_rug.name = "Rug"
+	_rug.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = RUG_SHADER
+	mat.set_shader_parameter("art", art)
+	_rug.material = mat
+	_rug.modulate.a = RUG_ALPHA
+	add_child(_rug)
+	move_child(_rug, 0)
 
 
 ## پس‌زمینه‌ی ستون پس از رو شدن سنگر آرام پیدا می‌شود؛ سنگر بی‌تصویر چیزی نشان نمی‌دهد.

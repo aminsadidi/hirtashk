@@ -147,6 +147,10 @@ float tier_pips(vec2 p) {
 vec4 card_back(vec2 p) {
 	vec2 c = p - card_size * 0.5;
 	vec4 col = vec4(metal(dot(p / card_size, vec2(0.5, 0.35)) + 0.1), 1.0);
+	if (has_art) { // پشت کارتی که بازیکن گذاشته (LookArt)
+		col.rgb = texture(art_texture, clamp(p / card_size, 0.0, 1.0)).rgb;
+		return over(col, edge_color, fill(abs(sd_round_box(c, card_size * 0.5 - 0.8, 8.0)) - 0.5) * 0.8);
+	}
 	float inner = sd_round_box(c, card_size * 0.5 - 5.0, 6.0);
 	vec2 tile = mod(p - card_size * 0.5 + 12.0, 24.0) - 12.0;
 	float star = abs(sd_star8(tile, 9.0)) - 0.6;

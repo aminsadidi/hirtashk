@@ -10,6 +10,7 @@ const STATUS_KEYS: Dictionary = {
 const ICON_SIZE: Vector2 = Vector2(110, 92)
 const CHEST_ICON_SIZE: Vector2 = Vector2(110, 124)
 const OFFER_GOLD: Color = Color(1.0, 0.8, 0.36)
+const LOOK_SIZE: Vector2 = Vector2(120, 168)
 const BUY_SIZE: Vector2 = Vector2(190, 68)
 const OFFER_BRIGHT: Color = Color(1.22, 1.18, 1.1)
 const OFFER_PULSE: float = 1.1
@@ -48,6 +49,10 @@ var _gems: Label
 @onready var _back: Button = %BackButton
 
 
+## "نوع:شناسه" -> دکمه‌ی انتخاب ظاهر.
+var look_buttons: Dictionary[String, Button] = {}
+
+
 func _ready() -> void:
 	TapScroll.pass_through(get_node("Column/Scroll") as ScrollContainer)
 	DayStats.add("shop")
@@ -80,7 +85,7 @@ func _build_cards() -> void:
 	_build_occasion()
 	var pair: HBoxContainer = null
 	for sku: String in store.skus():
-		if Store.PRODUCTS[sku].get("occasion", false):
+		if Store.PRODUCTS[sku].get("occasion", false) or sku == SeasonPass.SKU: # گذرنامه در صفحه‌ی راه هفت‌خوان است
 			continue
 		if BANNERS.has(sku):
 			_products.add_child(_banner(sku))
@@ -92,6 +97,7 @@ func _build_cards() -> void:
 		pair.add_child(_tile(sku))
 	_products.add_child(OddsCard.new())
 	_build_skies()
+	_build_looks()
 	# بازیابی آخر فهرست است، نه دکمه‌ی همیشه حاضر: کمتر لازم می‌شود و جای کالاها را می‌گرفت
 	_restore.reparent(_products, false)
 	_restore.theme_type_variation = &"GhostButton"
@@ -433,6 +439,72 @@ func _build_skies() -> void:
 		panel.add_child(column)
 		pair.add_child(panel)
 		sky_buttons[id] = button
+
+
+## پشت کارت‌ها و فرش‌های بازیکن؛ تازه‌ها با گذرنامه‌ی زرین می‌رسند.
+func _build_looks() -> void:
+	var data: SaveData = PlayerData.load(save_path)
+	for kind: String in Looks.KINDS:
+		var title: Label = _text(tr("LOOK_TITLE_" + kind.to_upper()), 42, OFFER_GOLD)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_products.add_child(title)
+		var grid: GridContainer = GridContainer.new()
+		grid.name = "Looks_" + kind
+		grid.columns = 3
+		grid.add_theme_constant_override("h_separation", 12)
+		grid.add_theme_constant_override("v_separation", 12)
+		_products.add_child(grid)
+		var ids: Array[String] = [""]
+		ids.append_array(Looks.owned(data.player, kind))
+		for id: String in ids:
+			grid.add_child(_look_tile(kind, id))
+	var hint: Label = _text(tr("LOOK_HINT"), 24, Color.WHITE)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_products.add_child(hint)
+	_refresh_looks()
+
+
+func _look_tile(kind: String, id: String) -> Control:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	panel.add_child(column)
+	var picture: Control = LookArt.picture(id if id != "" else kind, LOOK_SIZE)
+	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(picture)
+	var label: Label = _text(LookArt.title(id), 24, Color.WHITE)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(label)
+	var button: Button = Button.new()
+	button.custom_minimum_size = Vector2(0, 68)
+	button.add_theme_font_size_override("font_size", 26)
+	button.pressed.connect(_wear.bind(kind, id))
+	UiMotion.add_press_bounce(button)
+	column.add_child(button)
+	look_buttons[kind + ":" + id] = button
+	return panel
+
+
+func _refresh_looks() -> void:
+	var player: Profile = PlayerData.load(save_path).player
+	for key: String in look_buttons:
+		var kind: String = key.get_slice(":", 0)
+		var on: bool = Looks.worn(player, kind) == key.get_slice(":", 1)
+		look_buttons[key].disabled = on
+		look_buttons[key].text = tr("SKY_CHOSEN" if on else "SKY_PICK")
+
+
+func _wear(kind: String, id: String) -> void:
+	var data: SaveData = PlayerData.load(save_path)
+	if not Looks.wear(data.player, kind, id) or PlayerData.save(data, save_path) != OK:
+		return
+	Sfx.play("select")
+	LookArt.set_worn(kind, id)
+	_refresh_looks()
 
 
 func _refresh_skies(save: SaveData) -> void:

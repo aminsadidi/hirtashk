@@ -11,6 +11,8 @@ const FONT: Font = preload("res://assets/fonts/lalezar/Lalezar-Regular.ttf")
 const FONT_SIZE: int = 30
 
 var count: int = -1
+## پشت کارتی که بازیکن گذاشته؛ null = ساده.
+var look: Texture2D = LookArt.texture(LookArt.worn("back"))
 
 
 func _init() -> void:
@@ -39,6 +41,10 @@ func _draw() -> void:
 	for i: int in layers:
 		var r: Rect2 = Rect2(base + Vector2(i * 4.0, -i * 4.0), CARD)
 		draw_rect(r.grow(1.5), Color(0.03, 0.03, 0.1))
+		if look != null:
+			draw_texture_rect(look, r, false)
+			draw_rect(r, EDGE, false, 1.0)
+			continue
 		draw_rect(r, BACK)
 		draw_rect(r, EDGE, false, 1.5)
 		draw_rect(r.grow(-6.0), Color(EDGE, 0.35), false, 1.0)

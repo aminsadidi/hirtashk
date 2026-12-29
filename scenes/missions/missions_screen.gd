@@ -82,9 +82,9 @@ func _refresh_tales() -> void:
 	_tales.set_status(tr("TALES_READY_SHORT") if unread else TalesScreen.unlock_text(save.missions))
 	UiMotion.nudge(_tales, unread)
 	var walk: Dictionary = MonthPath.state(save.missions, save.player, _now())
-	var ready_now: bool = MonthPath.ready_count(walk) > 0
+	var ready_now: bool = SeasonPass.all_ready(save.player, walk) > 0
 	_path.set_ready(ready_now)
-	_path.set_status(PathScreen.subtitle(walk))
+	_path.set_status(PathScreen.subtitle(walk, save.player))
 	UiMotion.nudge(_path, ready_now)
 
 

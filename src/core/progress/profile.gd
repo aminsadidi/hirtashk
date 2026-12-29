@@ -30,6 +30,12 @@ var card_claimed: int = -1
 ## آسمان‌های خریده‌شده و انتخاب‌شده (Skies).
 var skies: Array[String] = []
 var sky: String = Skies.DEFAULT
+## ظاهرهای گرفته‌شده (Looks) و آنچه بازیکن گذاشته؛ "" = ساده.
+var looks: Array[String] = []
+var card_back: String = ""
+var board: String = ""
+## ماه‌هایی که گذرنامه‌ی زرین دارد (SeasonPass).
+var pass_months: Array[int] = []
 ## محصول‌هایی که هدیه‌ی خرید اولشان گرفته شده (Store.FIRST_BUY).
 var first_buys: Array[String] = []
 ## مناسبت‌های فروشگاه (Occasion): کلید آخرین هدیه‌ی رایگان و بسته‌های خریده‌ی همین مناسبت («کلید:محصول»).
@@ -75,7 +81,8 @@ func to_dict() -> Dictionary:
 	return {"collection": collection.to_dict(), "chests": chests.to_dict(), "cycle_pos": cycle_pos,
 		"pity": pity, "welcome": welcome, "rng": rng.to_dict(),
 		"gems": gems, "skip_day": skip_day, "skip_count": skip_count, "card_until": card_until, "card_claimed": card_claimed,
-		"skies": skies.duplicate(), "sky": sky, "first_buys": first_buys.duplicate(),
+		"skies": skies.duplicate(), "sky": sky, "looks": looks.duplicate(), "card_back": card_back, "board": board,
+		"pass_months": pass_months.duplicate(), "first_buys": first_buys.duplicate(),
 		"occasion_gift": occasion_gift, "occasion_buys": occasion_buys.duplicate()}
 
 
@@ -102,6 +109,18 @@ static func from_dict(d: Dictionary, content: ContentDb) -> Profile:
 			if id is String and Skies.ALL.has(id) and not p.skies.has(id):
 				p.skies.append(id)
 	p.sky = d["sky"] if d.get("sky") is String and Skies.ALL.has(d["sky"]) else Skies.DEFAULT
+	if d.get("looks") is Array:
+		for id: Variant in d["looks"]:
+			if id is String:
+				Looks.give(p, id)
+	if d.get("card_back") is String:
+		Looks.wear(p, "back", d["card_back"])
+	if d.get("board") is String:
+		Looks.wear(p, "board", d["board"])
+	if d.get("pass_months") is Array:
+		for m: Variant in d["pass_months"]:
+			if Lenient.int_or(m, 0) > 0 and not p.pass_months.has(int(m)):
+				p.pass_months.append(int(m))
 	if d.get("first_buys") is Array:
 		for id: Variant in d["first_buys"]:
 			if id is String and not p.first_buys.has(id):

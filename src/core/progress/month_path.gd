@@ -1,7 +1,7 @@
 class_name MonthPath
 extends RefCounted
 ## «راه هفت‌خوان»: هر ماه شمسی هفت خوان و در هر خوان سه جایزه که با امتیاز بازی باز می‌شوند.
-## حالت کنار مأموریت‌هاست: missions["path"] = {"month": سال×۱۲+ماه، "points": امتیاز، "claimed": پله‌های گرفته‌شده}.
+## حالت کنار مأموریت‌هاست: missions["path"] = {"month": سال×۱۲+ماه، "points": امتیاز، "claimed": پله‌های گرفته‌شده، "gold": پله‌های گرفته‌شده‌ی گذرنامه (SeasonPass)}.
 
 const KEY: String = "path"
 const WIN: int = 3
@@ -38,18 +38,19 @@ static func days_left(now: int) -> int:
 static func state(missions: Dictionary, p: Profile, now: int) -> Dictionary:
 	var old: Dictionary = missions[KEY] if missions.get(KEY) is Dictionary else {}
 	var month: int = Lenient.int_or(old.get("month"), -1)
-	var s: Dictionary = {"month": month, "points": maxi(Lenient.int_or(old.get("points"), 0), 0), "claimed": []}
-	if old.get("claimed") is Array:
-		for c: Variant in old["claimed"]:
+	var s: Dictionary = {"month": month, "points": maxi(Lenient.int_or(old.get("points"), 0), 0), "claimed": [], "gold": []}
+	for key: String in ["claimed", "gold"]:
+		for c: Variant in old[key] if old.get(key) is Array else []:
 			var step: int = Lenient.int_or(c, -1)
-			if step >= 0 and step < REWARDS.size() and not s["claimed"].has(step):
-				s["claimed"].append(step)
+			if step >= 0 and step < REWARDS.size() and not s[key].has(step):
+				s[key].append(step)
 	if month < month_of(now): # ساعتِ عقب‌رفته ماه را از نو نمی‌کند
 		if month >= 0:
 			for step: int in REWARDS.size():
 				if _open(s, step):
-					_grant(REWARDS[step], p, true)
-		s = {"month": month_of(now), "points": 0, "claimed": []}
+					grant(REWARDS[step], p, true)
+			SeasonPass.settle(s, p)
+		s = {"month": month_of(now), "points": 0, "claimed": [], "gold": []}
 	missions[KEY] = s
 	return s
 
@@ -91,7 +92,7 @@ static func claim(s: Dictionary, step: int, p: Profile) -> String:
 		return "not_ready"
 	if s["claimed"].has(step):
 		return "claimed"
-	if not _grant(REWARDS[step], p, false):
+	if not grant(REWARDS[step], p, false):
 		return "no_slot"
 	s["claimed"].append(step)
 	return ""
@@ -101,7 +102,7 @@ static func _open(s: Dictionary, step: int) -> bool:
 	return status(s, step) == "ready"
 
 
-static func _grant(reward: Dictionary, p: Profile, or_coins: bool) -> bool:
+static func grant(reward: Dictionary, p: Profile, or_coins: bool) -> bool:
 	var chest: String = reward.get("chest", "")
 	if ChestRoll.POUCHES.has(chest): # کیسه جا نمی‌گیرد: همان‌جا باز می‌شود، حتی وقتی هر چهار جای جایزه پر است
 		ChestRoll.open(p, chest, p.rng)
