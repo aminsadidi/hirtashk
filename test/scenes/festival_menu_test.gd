@@ -61,3 +61,16 @@ func test_every_festival_picture_loads_and_hirtashk_dresses_for_it() -> void:
 	add_child(plain)
 	plain.setup(col, db, "tirgan") # جشنی که لباس ندارد: همان کارت پرسطح
 	assert_object(plain.get_node_or_null("HeroCard")).is_not_null()
+
+
+## مناسبتی که نبرد جشن ندارد: کاشی خانه نامش را می‌گوید و به فروشگاه می‌برد.
+func test_shop_occasion_is_announced_on_the_home_page() -> void:
+	var day: int = OccasionTest.at(1406, 8, 7)
+	var menu: HomeMenu = auto_free(HOME.instantiate())
+	menu.save_path = SAVE
+	menu.settings_path = "user://festival_settings.json"
+	menu.now = day
+	scene_runner(menu)
+	assert_str(menu.info_row.event_label.text).is_equal("هفته‌ی کوروش بزرگ")
+	menu._on_event_pressed()
+	assert_int(menu.page).is_equal(HomeMenu.Page.SHOP)

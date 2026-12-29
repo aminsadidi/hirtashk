@@ -9,17 +9,29 @@ const PACK_BIG: String = "event_pack_big"
 ## month و day: روز شروع شمسی؛ days: طول؛ card: قهرمان. بازه‌ها روی هم نمی‌افتند.
 const ALL: Array[Dictionary] = [
 	{"id": "nowruz", "month": 1, "day": 1, "days": 13, "card": "dariush"},
+	{"id": "farvardingan", "month": 1, "day": 17, "days": 4, "card": "javidan"},
+	{"id": "saadi", "month": 2, "day": 1, "days": 4, "card": "qaem_magham"},
 	{"id": "gulf", "month": 2, "day": 9, "days": 4, "card": "shah_abbas"},
 	{"id": "shahnameh", "month": 2, "day": 23, "days": 7, "card": "rostam"},
+	{"id": "khordadgan", "month": 3, "day": 5, "days": 4, "card": "shapur"},
+	{"id": "summer", "month": 4, "day": 1, "days": 4, "card": "sohrab"},
 	{"id": "tirgan", "month": 4, "day": 10, "days": 8, "card": "arash"},
+	{"id": "amordadgan", "month": 5, "day": 5, "days": 4, "card": "simorgh"},
 	{"id": "mashruteh", "month": 5, "day": 12, "days": 5, "card": "sattar_khan"},
+	{"id": "shahrivargan", "month": 6, "day": 3, "days": 4, "card": "anushirvan"},
 	{"id": "delvari", "month": 6, "day": 10, "days": 5, "card": "raisali_delvari"},
+	{"id": "mehr", "month": 7, "day": 1, "days": 5, "card": "amir_kabir"},
 	{"id": "mehregan", "month": 7, "day": 13, "days": 8, "card": "fereydun"},
 	{"id": "kourosh", "month": 8, "day": 5, "days": 5, "card": "kourosh"},
+	{"id": "sardaran", "month": 8, "day": 23, "days": 5, "card": "bagher_khan"},
+	{"id": "azargan", "month": 9, "day": 7, "days": 4, "card": "esfandiyar"},
+	{"id": "jangal", "month": 9, "day": 11, "days": 4, "card": "mirza_kuchak_khan"},
 	{"id": "yalda", "month": 9, "day": 27, "days": 11, "card": "tahmineh"},
 	{"id": "takhti", "month": 10, "day": 15, "days": 5, "card": "takhti"},
+	{"id": "bahmangan", "month": 11, "day": 1, "days": 4, "card": "rakhsh"},
 	{"id": "sadeh", "month": 11, "day": 8, "days": 5, "card": "kaveh"},
 	{"id": "esfandgan", "month": 11, "day": 29, "days": 7, "card": "bibi_maryam"},
+	{"id": "suri", "month": 12, "day": 22, "days": 8, "card": "ayyar"},
 ]
 const GIFT: Dictionary = {"coins": 100, "gems": 10}
 ## نسخه‌ی کارت قهرمان در هر بسته، به کمیابی.

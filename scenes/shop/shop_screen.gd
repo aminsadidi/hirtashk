@@ -22,7 +22,7 @@ const SHADE: Color = Color(0.04, 0.03, 0.12)
 const BANNER_HEIGHT: float = 250.0
 const OCCASION_HEIGHT: float = 340.0
 ## چند قهرمان در نقاشی‌شان پایین‌تر ایستاده‌اند؛ بالاتر می‌آیند تا دکمه‌ی قیمت روی صورتشان نیفتد.
-const FIGURE_TOP: Dictionary = {"takhti": -0.62, "dariush": -0.42, "sattar_khan": -0.38, "raisali_delvari": -0.38, "arash": -0.38}
+const FIGURE_TOP: Dictionary = {"takhti": -0.62, "dariush": -0.42, "sattar_khan": -0.38, "raisali_delvari": -0.38, "arash": -0.38, "sohrab": -0.44, "simorgh": -0.44}
 ## نقاشی هر بنر؛ at جای شخصیت است به کسر قاب.
 const BANNERS: Dictionary = {
 	Store.STARTER_PACK: {"back": "cards/rostam_bg.jpg", "figure": "cards/rostam_fg.webp", "at": Rect2(-0.02, -0.3, 0.54, 2.3)},
