@@ -10,14 +10,15 @@ const DAY: int = 86400
 ## دلیل‌ها، مهم‌ترین اول.
 const WHYS: Array[String] = ["boss", "giant", "comeback", "hair"]
 ## برگشت: پیش از نوبت آخر در دو سنگر عقب بودن و دست‌کم این‌قدر قدرت کم داشتن.
-const COMEBACK_BEHIND: int = 12
+## tools/legend_sim.gd، هزار برد هم‌سطح: ۸ یعنی ۱٫۵٪ بردها؛ با فاصله‌ی هفت‌روزه برای بازیکن هرروزه حدود ماهی یک تا دو بار.
+const COMEBACK_BEHIND: int = 8
 ## مو به مو: سنگر سرنوشت‌ساز با یک قدرت برده شود، وقتی گرو دست‌کم این‌قدر است.
 const HAIR_STAKE: int = 4
 ## غول‌کُشی: حریف امتیازی دست‌کم این‌قدر بالاتر.
 const GIANT_RATING: int = 250
 
 
-## وضعیت سنگرها پیش از پایان نوبت: چند سنگر جلو یا عقب، و اختلاف قدرت کل.
+## وضعیت سنگرها پیش از پایان نوبت: چند سنگر جلو یا عقب، اختلاف قدرت کل، و کارت‌های ما روی زمین.
 static func standing(s: MatchState) -> Dictionary:
 	var ahead: int = 0
 	var behind: int = 0
@@ -25,7 +26,11 @@ static func standing(s: MatchState) -> Dictionary:
 		var gap: int = RulesEngine.location_power(s, i, 0) - RulesEngine.location_power(s, i, 1)
 		ahead += 1 if gap > 0 else 0
 		behind += 1 if gap < 0 else 0
-	return {"turn": s.turn, "ahead": ahead, "behind": behind, "gap": RulesEngine.total_power(s, 0) - RulesEngine.total_power(s, 1)}
+	var cards: Array[int] = []
+	for loc: LocationState in s.locations:
+		for c: CardInstance in loc.cards[0]:
+			cards.append(c.uid)
+	return {"cards": cards, "ahead": ahead, "behind": behind, "gap": RulesEngine.total_power(s, 0) - RulesEngine.total_power(s, 1)}
 
 
 ## چرا این برد ماندگار است، یا "". before = standing() پیش از نوبت آخر؛ boss = نخستین برد بر غول پایان فصل؛ rating_gap = امتیاز حریف منهای ما.
@@ -43,21 +48,19 @@ static func why(before: Dictionary, s: MatchState, boss: bool, rating_gap: int =
 	return ""
 
 
-## اگر یک قدرت کمتر داشتیم، این برد نبود.
+## همه‌ی سنگرهای برده فقط با یک قدرت برده شده‌اند.
 static func _by_a_hair(s: MatchState) -> bool:
-	var ahead: int = 0
-	var behind: int = 0
-	var thin: bool = false
+	var won: int = 0
 	for i: int in s.locations.size():
 		var gap: int = RulesEngine.location_power(s, i, 0) - RulesEngine.location_power(s, i, 1)
-		ahead += 1 if gap > 0 else 0
-		behind += 1 if gap < 0 else 0
-		thin = thin or gap == 1
-	return thin and ahead - behind == 1 and behind > 0
+		if gap > 1:
+			return false
+		won += 1 if gap == 1 else 0
+	return won > 0
 
 
 ## کارتی که برد را ساخت: در سنگرهای برده، اول کارت‌های نوبت آخر، و میان آن‌ها قوی‌ترین.
-static func hero(s: MatchState) -> CardInstance:
+static func hero(s: MatchState, before: Dictionary) -> CardInstance:
 	var best: CardInstance = null
 	var best_worth: int = -1
 	for i: int in s.locations.size():
@@ -66,7 +69,7 @@ static func hero(s: MatchState) -> CardInstance:
 		for c: CardInstance in s.locations[i].cards[0]:
 			if c.is_hidden(s.turn):
 				continue
-			var worth: int = maxi(c.power(), 0) + (1000 if c.played_turn == s.turn else 0)
+			var worth: int = maxi(c.power(), 0) + (0 if (before.get("cards", []) as Array).has(c.uid) else 1000)
 			if worth > best_worth:
 				best = c
 				best_worth = worth
@@ -106,8 +109,8 @@ static func add(missions: Dictionary, entry: Dictionary) -> void:
 
 
 ## سطر ماندگار این برد.
-static func entry(s: MatchState, reason: String, foe: String, now: int) -> Dictionary:
-	var h: CardInstance = hero(s)
+static func entry(s: MatchState, before: Dictionary, reason: String, foe: String, now: int) -> Dictionary:
+	var h: CardInstance = hero(s, before)
 	var score: Array = []
 	for i: int in s.locations.size():
 		score.append([s.locations[i].def_id if s.locations[i].revealed else "", RulesEngine.location_power(s, i, 0), RulesEngine.location_power(s, i, 1)])

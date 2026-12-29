@@ -1049,3 +1049,16 @@ WITNESS_MARK_7,آتش
 LOOK_BACK_WITNESS,چشم شاهد
 WITNESS_NIGHT_TITLE_FMT,شاهد %s: %s
 WITNESS_ALL_READ,من شاهد بودم.
+LEGEND_TITLE,پیروزی ماندگار
+LEGEND_WHY_BOSS,غولِ راه افتاد
+LEGEND_WHY_GIANT,کوه را جابه‌جا کردی
+LEGEND_WHY_COMEBACK,برگشت در آخرین نوبت
+LEGEND_WHY_HAIR,مو به مو
+LEGEND_KEPT,این برد در تالار تو می‌ماند
+LEGEND_POSTER_BUTTON,پوستر این برد
+LEGEND_POSTER_HINT,پوستر را ذخیره کن و از گالری برای دوستانت بفرست. در تالار پهلوان هم می‌ماند.
+LEGEND_LINE_FMT,%s، دوشادوش %s
+LEGEND_FOE_FMT,در برابر %s
+LEGEND_DATE_FMT,%s %s %s
+LEGEND_HALL,پیروزی‌های ماندگار
+LEGEND_HALL_EMPTY,هنوز خالی است. فقط بردهای کم‌یاب اینجا می‌مانند: برگشت در آخرین نوبت، برد مو به مو، یا شکست غول پایان فصل.

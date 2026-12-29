@@ -60,7 +60,7 @@ var _tip: PanelContainer
 var _tip_text: Label
 var _hero: CinemaLayer
 var _tall_spacer: Control
-var _card: VictoryCard
+var _card: PictureCard
 
 @onready var _title: Label = %TitleLabel
 @onready var _reason: Label = %ReasonLabel
@@ -183,6 +183,11 @@ func offer_card(state: MatchState, player: String) -> void:
 		_second_button("CardButton", "VICTORYCARD_BUTTON", _open_card.bind(state, player))
 
 
+## پس از «پیروزی ماندگار» جای کارت پیروزی، پوسترش می‌آید.
+func offer_poster(entry: Dictionary, player: String, tier: int) -> void:
+	_second_button("PosterButton", "LEGEND_POSTER_BUTTON", func() -> void: _open_picture(func() -> PictureCard: return LegendPoster.make(entry, player, tier)))
+
+
 ## «بازپخش» همین نبرد.
 func offer_replay(on_watch: Callable) -> void:
 	_second_button("ReplayButton", "REPLAY_BUTTON", on_watch)
@@ -210,10 +215,14 @@ func _second_button(id: String, key: String, action: Callable) -> void:
 
 
 func _open_card(state: MatchState, player: String) -> void:
+	_open_picture(func() -> PictureCard: return VictoryCard.make(state, player))
+
+
+func _open_picture(make: Callable) -> void:
 	if is_instance_valid(_card):
 		return
 	Sfx.play("select")
-	_card = VictoryCard.make(state, player)
+	_card = make.call()
 	_card.z_index = 20 # روی کاغذرنگی و جرقه‌ها
 	add_child(_card)
 

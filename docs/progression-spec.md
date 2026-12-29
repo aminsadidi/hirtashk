@@ -168,3 +168,11 @@ derived from the card levels, so nothing can drift. `tools/economy_sim.gd` claim
 Each short video of the «شاهد» series hides four signs out of eight (star, boteh, lotus, cypress, sun, fish, pomegranate, flame). Entering them in order, first sign on the right, brings that witness and a four page story into the player's book. All witnesses together give the card back `back_witness`. Keepsakes only: no coins, cards or power, no condition to follow or rate anything. Works offline and as a guest.
 
 `data/story/witness.json` holds the stories and salted SHA-256 hashes, never the plain codes; with only 4096 combinations this hides them from readers, it is not strong protection, which is fine for keepsakes. New witnesses arrive with the game data. Five wrong codes in a row start a pause of 20 seconds that doubles up to 5 minutes. The `codes` switch closes the lock and leaves the book open. State: `missions["witness"]["found"]`.
+
+## Legendary wins («پیروزی ماندگار»)
+
+`src/core/progress/legend_win.gd` decides, `src/game/match/legend_keeper.gd` keeps, `scenes/match/legend_moment.gd` plays the moment (the board leans to the card that made the win, then its painting takes the screen), `scenes/match/legend_poster.gd` is the picture that hangs in the hall and can be saved to the gallery. No reward of any kind.
+
+- Reasons: the first win over a chapter's boss, a rated foe 250 or more above, a comeback (behind in two places and by 8 or more in total before the last turn), or every won place won by exactly one power with a stake of 4 or more. A foe's retreat never counts.
+- Rare on purpose: at most one in 7 days on `GameClock` (setting the phone's clock does not help), and none before 5 wins except for a boss. Measured with `tools/legend_sim.gd` on 1020 wins of equal bots: comeback 1.5%, by a hair 0.4%. A player of about five battles a day sees it once or twice a month.
+- State: `missions["legends"]["list"]`, newest first, 12 kept. Older versions of the game ignore it.

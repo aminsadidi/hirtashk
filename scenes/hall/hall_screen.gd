@@ -10,6 +10,7 @@ const STAGE_HEIGHT: float = 520.0
 const COLUMNS: int = 3
 const BADGE: Vector2 = Vector2(190, 214)
 const FACE: float = 132.0
+const POSTER: Vector2 = Vector2(200, 290)
 const GOLD: Color = Color(1.0, 0.8, 0.36)
 const TEAL: Color = Color(0.45, 0.9, 0.82)
 const GREY: Color = Color(0.62, 0.64, 0.74)
@@ -26,7 +27,8 @@ var _bg: TextureRect
 var _fg: TextureRect
 var _hero_name: Label
 var _title_line: Label
-var _faces: Dictionary = {} # مسیر -> TextureRect منتظر نقاشی
+var _poster: LegendPoster
+var _faces: Dictionary = {} # مسیر -> [TextureRect]های منتظر همان نقاشی
 
 @onready var _list: VBoxContainer = %List
 @onready var _back: Button = %BackButton
@@ -40,6 +42,7 @@ func _ready() -> void:
 	UiMotion.add_press_bounce(_back)
 	_build_stage()
 	_build_stats()
+	_build_legends()
 	_build_badges()
 	_build_battles()
 	var warmup: ArtWarmup = ArtWarmup.new()
@@ -47,6 +50,13 @@ func _ready() -> void:
 	add_child(warmup)
 	warmup.start(Array(_faces.keys(), TYPE_STRING, "", null))
 	UiMotion.play_intro([%Title, _scroll, _back])
+
+
+func go_back() -> void:
+	if is_instance_valid(_poster) and not _poster.is_queued_for_deletion():
+		_poster.close() # برگشت اول پوستر را می‌بندد
+		return
+	super()
 
 
 # ───────── نقاشی کارت دلخواه ─────────
@@ -210,7 +220,7 @@ func _badge(h: Dictionary, now: Dictionary) -> Button:
 		mat.shader = FADED
 		mat.set_shader_parameter("life", 1.0 if done else 0.0)
 		art.material = mat
-		_faces[CardLook.tier_art_path(h["art"], 1, layer)] = art
+		_await_face(CardLook.tier_art_path(h["art"], 1, layer), art)
 	_label(tr("HALL_TITLE_" + String(h["id"]).to_upper()), 25, GOLD if done else GREY, box)
 	_label(tr("HALL_EARNED") if done else tr("HALL_PROGRESS_FMT") % [Fa.digits(now[h["stat"]]), Fa.digits(h["need"])], 22, TEAL if done else GREY, box)
 	return b
@@ -238,10 +248,85 @@ func _mark_title() -> void:
 
 
 func _show_face(path: String, art: Texture2D) -> void:
-	var frame: TextureRect = _faces[path]
-	frame.texture = art
-	frame.modulate.a = 0.0
-	frame.create_tween().tween_property(frame, "modulate:a", 1.0, 0.25)
+	for frame: TextureRect in _faces[path]:
+		frame.texture = art
+		frame.modulate.a = 0.0
+		frame.create_tween().tween_property(frame, "modulate:a", 1.0, 0.25)
+
+
+## یک نقاشی شاید هم روی نشان باشد و هم روی چند پوستر.
+func _await_face(path: String, frame: TextureRect) -> void:
+	if not _faces.has(path):
+		_faces[path] = []
+	(_faces[path] as Array).append(frame)
+
+
+# ───────── پیروزی‌های ماندگار ─────────
+
+func _build_legends() -> void:
+	_heading("LEGEND_HALL")
+	var all: Array[Dictionary] = LegendWin.list(save.missions).filter(func(e: Dictionary) -> bool: return save.player.db.cards.has(e["hero"]))
+	if all.is_empty():
+		_label(tr("LEGEND_HALL_EMPTY"), 24, GREY, _list).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		return
+	var shelf: ScrollContainer = ScrollContainer.new()
+	shelf.name = "Legends"
+	shelf.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	shelf.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	shelf.custom_minimum_size = Vector2(0, POSTER.y)
+	shelf.mouse_filter = Control.MOUSE_FILTER_PASS
+	_list.add_child(shelf)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	shelf.add_child(row)
+	for e: Dictionary in all:
+		row.add_child(_small_poster(e))
+
+
+func _small_poster(e: Dictionary) -> Button:
+	var b: Button = Button.new()
+	b.name = "Legend"
+	b.custom_minimum_size = POSTER
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	for look: String in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(look, _box(ROW_BG, GOLD, 3, 18))
+	b.pressed.connect(open_legend.bind(e))
+	UiMotion.add_press_bounce(b)
+	for layer: String in ["bg", "fg"]:
+		_await_face(CardLook.tier_art_path(e["hero"], CardLook.art_tier(save.player.collection.level_of(e["hero"])), layer), _picture(b))
+	var shade: TextureRect = _picture(b)
+	var fade: Gradient = Gradient.new()
+	fade.colors = PackedColorArray([Color(0.02, 0.03, 0.12, 0.0), Color(0.02, 0.03, 0.12, 0.95)])
+	var shade_art: GradientTexture2D = GradientTexture2D.new()
+	shade_art.gradient = fade
+	shade_art.fill_to = Vector2(0, 1)
+	shade.texture = shade_art
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.anchor_top = 0.45
+	var texts: VBoxContainer = VBoxContainer.new()
+	texts.alignment = BoxContainer.ALIGNMENT_END
+	texts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texts.add_theme_constant_override("separation", -4)
+	b.add_child(texts)
+	texts.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+	_label(tr("LEGEND_WHY_" + String(e["why"]).to_upper()), 27, GOLD, texts).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label(LegendPoster.date_text(int(e["at"])), 21, Color.WHITE, texts)
+	var edge: Panel = Panel.new()
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	edge.add_theme_stylebox_override("panel", _box(Color.TRANSPARENT, GOLD, 3, 18))
+	b.add_child(edge)
+	edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return b
+
+
+func open_legend(e: Dictionary) -> void:
+	if is_instance_valid(_poster):
+		return
+	Sfx.play("select")
+	var profile: Dictionary = AccountStore.load_from(account_path).profile
+	_poster = LegendPoster.make(e, String(profile.get("name", "")), CardLook.art_tier(save.player.collection.level_of(e["hero"])))
+	add_child(_poster)
 
 
 # ───────── نبردهای ضبط‌شده ─────────
