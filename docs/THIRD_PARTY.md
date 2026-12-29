@@ -67,7 +67,7 @@
 | SFX_STICKERRIPPER_foilBooms_04.wav by MrFossy — https://freesound.org/people/MrFossy/sounds/590363/ | CC0 1.0 | افکت |
 | Sword Contact (with swipe) by ultraaxvii — https://freesound.org/people/ultraaxvii/sounds/591155/ | CC0 1.0 | افکت |
 | Large Wings Flapping - Foley.wav by tothrec2 — https://freesound.org/people/tothrec2/sounds/596541/ | CC0 1.0 | افکت |
-| Big Lion Roar by _justMonke_ — https://freesound.org/people/_justMonke_/sounds/611721/ | CC0 1.0 | افکت |
+| Swing grunt.mp3 by DeqstersLab — https://freesound.org/people/DeqstersLab/sounds/661242/ | CC0 1.0 | ورود رستم |
 | 2022-01-14-crystal-bell-08.flac by arseniiv — https://freesound.org/people/arseniiv/sounds/614832/ | CC0 1.0 | افکت |
 | Card.wav by CaptainYulef — https://freesound.org/people/CaptainYulef/sounds/638697/ | CC0 1.0 | افکت |
 | bamboo1.wav by PercussionFiend — https://freesound.org/people/PercussionFiend/sounds/66220/ | CC0 1.0 | افکت |
