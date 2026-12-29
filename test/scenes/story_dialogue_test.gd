@@ -42,7 +42,7 @@ func test_every_khan_has_a_talk_before_it() -> void:
 
 
 func test_every_boss_talks_before_and_after() -> void:
-	for boss: int in [7, 14, 21, 28]:
+	for boss: int in [7, 14, 21, 28, 35, 42]:
 		assert_array(StoryDialogue.lines_for(boss, StoryDialogue.BEFORE)).is_not_empty()
 		assert_array(StoryDialogue.lines_for(boss, StoryDialogue.AFTER)).is_not_empty()
 

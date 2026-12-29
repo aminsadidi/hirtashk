@@ -58,7 +58,8 @@ func test_default_chapter_follows_progress() -> void:
 	assert_int(_map(13).scene().get("chapter")).is_equal(1)
 	assert_int(_map(14).scene().get("chapter")).is_equal(2)
 	assert_int(_map(27).scene().get("chapter")).is_equal(3)
-	assert_int(_map(28).scene().get("chapter")).is_equal(0) # داستان تمام شده: دورِ زرین از خوان ۱
+	assert_int(_map(28).scene().get("chapter")).is_equal(4)
+	assert_int(_map(42).scene().get("chapter")).is_equal(0) # داستان تمام شده: دورِ زرین از خوان ۱
 
 
 func test_chapter_2_nodes_and_lock_state() -> void:
@@ -81,13 +82,13 @@ func test_chapter_2_is_locked_until_chapter_1_is_done() -> void:
 	for b: Button in map.get("khan_buttons"):
 		assert_bool(b.disabled).is_true()
 	assert_bool((runner.find_child("NextButton") as Button).disabled).is_false() # فصل ۳ بعدی است
-	(runner.find_child("NextButton") as Button).pressed.emit()
-	(runner.find_child("NextButton") as Button).pressed.emit()
-	assert_int(map.get("chapter")).is_equal(3)
+	var last: int = StoryData.chapter_paths().size() - 1
+	for i: int in last - 1:
+		(runner.find_child("NextButton") as Button).pressed.emit()
+	assert_int(map.get("chapter")).is_equal(last)
 	assert_bool((runner.find_child("NextButton") as Button).disabled).is_true()
-	(runner.find_child("PrevButton") as Button).pressed.emit()
-	(runner.find_child("PrevButton") as Button).pressed.emit()
-	(runner.find_child("PrevButton") as Button).pressed.emit()
+	for i: int in last:
+		(runner.find_child("PrevButton") as Button).pressed.emit()
 	assert_int(map.get("chapter")).is_equal(0)
 	assert_bool((runner.find_child("PrevButton") as Button).disabled).is_true()
 	assert_float((runner.find_child("PrevButton") as Button).modulate.a).is_equal(0.0) # بی‌کار پنهان، جایش می‌ماند
@@ -299,7 +300,7 @@ func test_intro_shows_the_stage_and_its_foe() -> void:
 
 
 func test_a_finished_story_opens_the_golden_round() -> void:
-	var runner: GdUnitSceneRunner = _map(28)
+	var runner: GdUnitSceneRunner = _map(SaveData.MAX_KHAN)
 	await await_idle_frame()
 	var buttons: Array = runner.scene().get("khan_buttons")
 	assert_str((buttons[0] as Button).theme_type_variation).is_equal("PrimaryButton")

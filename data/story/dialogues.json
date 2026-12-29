@@ -60,6 +60,152 @@
   "rostam_grief": {
    "name_fa": "رستم",
    "art": "prologue/rostam_grief_fg.webp"
+  },
+  "mahyar": {
+   "name_fa": "مهیار",
+   "art": "prologue/farr_thief_fg.webp"
+  },
+  "ash": {
+   "name_fa": "خاکستر",
+   "art": "prologue/hirtashk_fg.webp",
+   "grey": true
+  },
+  "persepolis_architect_s": {
+   "name_fa": "سایه",
+   "art": "cards/persepolis_architect_t2_fg.webp",
+   "grey": true
+  },
+  "persepolis_architect": {
+   "name_fa": "معمار تخت جمشید",
+   "art": "cards/persepolis_architect_t2_fg.webp"
+  },
+  "chapar_s": {
+   "name_fa": "سایه",
+   "art": "cards/chapar_t2_fg.webp",
+   "grey": true
+  },
+  "chapar": {
+   "name_fa": "چاپار",
+   "art": "cards/chapar_t2_fg.webp"
+  },
+  "ariobarzan_s": {
+   "name_fa": "سایه",
+   "art": "cards/ariobarzan_t2_fg.webp",
+   "grey": true
+  },
+  "ariobarzan": {
+   "name_fa": "آریوبرزن",
+   "art": "cards/ariobarzan_t2_fg.webp"
+  },
+  "shapur_s": {
+   "name_fa": "سایه",
+   "art": "cards/shapur_t2_fg.webp",
+   "grey": true
+  },
+  "shapur": {
+   "name_fa": "شاپور",
+   "art": "cards/shapur_t2_fg.webp"
+  },
+  "anushirvan_s": {
+   "name_fa": "سایه",
+   "art": "cards/anushirvan_t2_fg.webp",
+   "grey": true
+  },
+  "anushirvan": {
+   "name_fa": "انوشیروان",
+   "art": "cards/anushirvan_t2_fg.webp"
+  },
+  "yaqub_leys_s": {
+   "name_fa": "سایه",
+   "art": "cards/yaqub_leys_t2_fg.webp",
+   "grey": true
+  },
+  "yaqub_leys": {
+   "name_fa": "یعقوب لیث",
+   "art": "cards/yaqub_leys_t2_fg.webp"
+  },
+  "nader_shah_s": {
+   "name_fa": "سایه",
+   "art": "cards/nader_shah_t2_fg.webp",
+   "grey": true
+  },
+  "nader_shah": {
+   "name_fa": "نادرشاه",
+   "art": "cards/nader_shah_t2_fg.webp"
+  },
+  "topchi": {
+   "name_fa": "توپچی",
+   "art": "cards/topchi_t2_fg.webp"
+  },
+  "amir_kabir_s": {
+   "name_fa": "سایه",
+   "art": "cards/amir_kabir_t2_fg.webp",
+   "grey": true
+  },
+  "amir_kabir": {
+   "name_fa": "امیرکبیر",
+   "art": "cards/amir_kabir_t2_fg.webp"
+  },
+  "mashruteh_fadai_s": {
+   "name_fa": "سایه",
+   "art": "cards/mashruteh_fadai_t2_fg.webp",
+   "grey": true
+  },
+  "mashruteh_fadai": {
+   "name_fa": "فدایی مشروطه",
+   "art": "cards/mashruteh_fadai_t2_fg.webp"
+  },
+  "sattar_khan_s": {
+   "name_fa": "سایه",
+   "art": "cards/sattar_khan_t2_fg.webp",
+   "grey": true
+  },
+  "bagher_khan": {
+   "name_fa": "باقرخان",
+   "art": "cards/bagher_khan_t2_fg.webp"
+  },
+  "sattar_khan": {
+   "name_fa": "ستارخان",
+   "art": "cards/sattar_khan_t2_fg.webp"
+  },
+  "bibi_maryam_s": {
+   "name_fa": "سایه",
+   "art": "cards/bibi_maryam_t2_fg.webp",
+   "grey": true
+  },
+  "bibi_maryam": {
+   "name_fa": "بی‌بی مریم بختیاری",
+   "art": "cards/bibi_maryam_t2_fg.webp"
+  },
+  "raisali_delvari_s": {
+   "name_fa": "سایه",
+   "art": "cards/raisali_delvari_t2_fg.webp",
+   "grey": true
+  },
+  "raisali_delvari": {
+   "name_fa": "رئیسعلی دلواری",
+   "art": "cards/raisali_delvari_t2_fg.webp"
+  },
+  "tangestani_rifleman": {
+   "name_fa": "تفنگچی تنگستانی",
+   "art": "cards/tangestani_rifleman_t2_fg.webp"
+  },
+  "jangali_fighter_s": {
+   "name_fa": "سایه",
+   "art": "cards/jangali_fighter_t3_fg.webp",
+   "grey": true
+  },
+  "mirza_kuchak_khan": {
+   "name_fa": "میرزا کوچک‌خان",
+   "art": "cards/mirza_kuchak_khan_t2_fg.webp"
+  },
+  "jangali_fighter": {
+   "name_fa": "مجاهد جنگلی",
+   "art": "cards/jangali_fighter_t3_fg.webp"
+  },
+  "takhti": {
+   "name_fa": "غلامرضا تختی",
+   "art": "cards/takhti_t3_fg.webp"
   }
  },
  "khans": {
@@ -1342,6 +1488,473 @@
     ]
    ],
    "back": "prologue/farr_thief_bg.jpg"
+  },
+  "29": {
+   "before": [
+    [
+     "mahyar",
+     "شیشه که شکست، نامِ پهلوان‌ها برگشت. ولی من نام‌های دیگری هم برده بودم."
+    ],
+    [
+     "hirtashk",
+     "نامِ چه کسانی؟"
+    ],
+    [
+     "mahyar",
+     "کسانی که دنبالشان نمی‌گردند. از آن‌ها فقط خاکستر مانده، و خاکستر حالا خودش راه می‌رود."
+    ],
+    [
+     "persepolis_architect_s",
+     "این ستون... کارِ کیست؟"
+    ]
+   ],
+   "after": [
+    [
+     "persepolis_architect",
+     "کارِ من است! من و صدها دستِ دیگر."
+    ],
+    [
+     "simorgh",
+     "مزدشان را بر لوح‌های گِلی نوشته‌اند: زن و مرد، از سرزمین‌های گوناگون. نامِ کمتر کسی بر سنگ آمد.",
+     "locations/takht_jamshid.jpg"
+    ]
+   ],
+   "back": "locations/takht_jamshid.jpg"
+  },
+  "30": {
+   "before": [
+    [
+     "mahyar",
+     "او هزار نامه برد. هیچ‌کس نپرسید چه کسی آن‌ها را آورده."
+    ],
+    [
+     "hirtashk",
+     "نامه‌هایش هنوز نرسیده‌اند؟"
+    ],
+    [
+     "chapar_s",
+     "نباید بایستم. نباید... برای چه می‌تازم؟"
+    ]
+   ],
+   "after": [
+    [
+     "chapar",
+     "نه برف جلویم را گرفت، نه باران، نه گرما و نه شب."
+    ],
+    [
+     "simorgh",
+     "هرودوت همین را درباره‌ی چاپارهای ایران نوشت. نامِ هیچ‌کدامشان را ننوشت.",
+     "locations/kavir_lut.jpg"
+    ]
+   ],
+   "back": "locations/kavir_lut.jpg"
+  },
+  "31": {
+   "before": [
+    [
+     "simorgh",
+     "سپاهِ اسکندر به این تنگه رسید و نتوانست بگذرد. می‌گویند یک ماه پشتِ آن ماند.",
+     "locations/tange_pars.jpg"
+    ],
+    [
+     "ariobarzan_s",
+     "هیچ‌کس رد نمی‌شود. نه دوست، نه دشمن."
+    ],
+    [
+     "hirtashk",
+     "ما را نمی‌شناسد."
+    ],
+    [
+     "mahyar",
+     "خودش را هم نمی‌شناسد. تقصیرِ من است."
+    ]
+   ],
+   "after": [
+    [
+     "ariobarzan",
+     "راهِ پشتِ کوه را به دشمن نشان دادند. ما ماندیم، تا آخرین نفر."
+    ],
+    [
+     "mahyar",
+     "نامِ تو را همه می‌دانند. من نامِ آن‌ها را می‌خواهم که کنارت ماندند."
+    ]
+   ],
+   "back": "locations/tange_pars.jpg"
+  },
+  "32": {
+   "before": [
+    [
+     "mahyar",
+     "می‌گویند این بند را اسیرانِ رومی ساختند، زیرِ فرمانِ شاپور."
+    ],
+    [
+     "hirtashk",
+     "پس دو نام گم شده: آن که فرمان داد و آن که ساخت."
+    ],
+    [
+     "shapur_s",
+     "بسازید! چرا هیچ‌کس یادش نیست چطور؟"
+    ]
+   ],
+   "after": [
+    [
+     "shapur",
+     "پیروزی‌ام را بر سنگ کندم. باید این بند را هم می‌کندم."
+    ],
+    [
+     "simorgh",
+     "قرن‌ها از آن آب خوردند و گندم آرد کردند. کارِ خوب، گاهی از نام بیشتر می‌ماند.",
+     "locations/shushtar_mills.jpg"
+    ]
+   ],
+   "back": "locations/shushtar_mills.jpg"
+  },
+  "33": {
+   "before": [
+    [
+     "simorgh",
+     "می‌گویند پیرزنی خانه‌اش را به شاه نفروخت. شاه هم به زور نگرفت و میدانِ کاخ کج ماند.",
+     "locations/ivan_madain.jpg"
+    ],
+    [
+     "anushirvan_s",
+     "این کجی را چه کسی در کاخِ من گذاشته؟"
+    ],
+    [
+     "hirtashk",
+     "خودت. و کارِ درستی کردی."
+    ]
+   ],
+   "after": [
+    [
+     "anushirvan",
+     "یادم آمد. فرستاده‌ای پرسید چرا کج است. گفتند: این کجی از هر راستی زیباتر است."
+    ],
+    [
+     "mahyar",
+     "نامِ آن پیرزن را هیچ‌کس ننوشت."
+    ],
+    [
+     "hirtashk",
+     "ولی دیوارش هنوز درباره‌اش حرف می‌زند."
+    ]
+   ],
+   "back": "locations/ivan_madain.jpg"
+  },
+  "34": {
+   "before": [
+    [
+     "mahyar",
+     "او پسرِ رویگر بود. کودک که بود، مس می‌کوبید."
+    ],
+    [
+     "simorgh",
+     "برایش به عربی شعر خواندند. گفت: چیزی که من اندر نیابم، چرا باید گفت؟",
+     "locations/narin_castle.jpg"
+    ],
+    [
+     "yaqub_leys_s",
+     "حرف نزنید. هیچ زبانی را نمی‌شناسم."
+    ]
+   ],
+   "after": [
+    [
+     "yaqub_leys",
+     "از آن روز، دبیرم به فارسی شعر گفت. نانِ جو و پیاز بس است، اگر زبانت مالِ خودت باشد."
+    ],
+    [
+     "hirtashk",
+     "ما هنوز به همان زبان حرف می‌زنیم."
+    ]
+   ],
+   "back": "locations/narin_castle.jpg"
+  },
+  "35": {
+   "before": [
+    [
+     "nader_shah_s",
+     "از من تاجم را به یاد دارند. از این‌ها چه؟"
+    ],
+    [
+     "mahyar",
+     "این نادر نیست. خاکستر است؛ شکلِ او را گرفته."
+    ],
+    [
+     "hirtashk",
+     "سربازها را ببین. هیچ‌کدام صورت ندارند."
+    ],
+    [
+     "mahyar",
+     "من هم یکی از همین‌ها بودم. بگذار این بار من جلو بایستم."
+    ]
+   ],
+   "after": [
+    [
+     "nader_shah",
+     "توپچی! نامت را بلند بگو، تا همه بشنوند."
+    ],
+    [
+     "topchi",
+     "حیدر، قربان. از ابیورد."
+    ],
+    [
+     "mahyar",
+     "یک نام. یک نام از هزارها."
+    ],
+    [
+     "simorgh",
+     "خاکستر عقب نشست. ولی رو به روزگارِ ما رفت؛ جایی که نام‌ها را تازه نوشته بودند.",
+     "locations/sahand.jpg"
+    ],
+    [
+     "hirtashk",
+     "پس ما هم می‌رویم."
+    ]
+   ],
+   "back": "locations/sahand.jpg"
+  },
+  "36": {
+   "before": [
+    [
+     "mahyar",
+     "خاکستر زودتر از ما رسیده. نوشته‌ها را می‌خورد."
+    ],
+    [
+     "amir_kabir_s",
+     "باید چیزی را می‌نوشتم. برای بچه‌ها بود. چه بود؟"
+    ],
+    [
+     "hirtashk",
+     "مدرسه! تو مدرسه ساختی."
+    ]
+   ],
+   "after": [
+    [
+     "amir_kabir",
+     "دارالفنون... و مایه‌ی آبله. برای بچه‌هایی گریستم که پدرشان از نادانی مایه نکوبیده بود."
+    ],
+    [
+     "simorgh",
+     "مدرسه چند روز پیش از مرگش باز شد. خودش ندید؛ ولی شاگردها آمدند.",
+     "locations/tabriz.jpg"
+    ]
+   ],
+   "back": "locations/tabriz.jpg"
+  },
+  "37": {
+   "before": [
+    [
+     "mashruteh_fadai_s",
+     "هیس. اگر مرا بشناسند، تمام است."
+    ],
+    [
+     "mahyar",
+     "این یکی را من نبردم. خودش نامش را پنهان کرده بود."
+    ],
+    [
+     "hirtashk",
+     "برای چه؟"
+    ],
+    [
+     "mahyar",
+     "تا بقیه بتوانند نامشان را بلند بگویند."
+    ]
+   ],
+   "after": [
+    [
+     "mashruteh_fadai",
+     "ما فقط یک چیز می‌خواستیم: قانون. که شاه و گدا جلویش یکی باشند."
+    ],
+    [
+     "hirtashk",
+     "حالا می‌توانی نامت را بگویی."
+    ],
+    [
+     "mashruteh_fadai",
+     "بگذار پنهان بماند. کارم پیداست."
+    ]
+   ],
+   "back": "locations/tabriz.jpg"
+  },
+  "38": {
+   "before": [
+    [
+     "simorgh",
+     "یک روز بیشترِ شهر پرچمِ سفید زد. ستارخان با چند سوار راه افتاد و پرچم‌ها را یکی‌یکی پایین کشید.",
+     "locations/tabriz.jpg"
+    ],
+    [
+     "sattar_khan_s",
+     "همه رفته‌اند. من چرا مانده‌ام؟"
+    ],
+    [
+     "hirtashk",
+     "چون اگر تو بروی، شهر هم می‌رود."
+    ]
+   ],
+   "after": [
+    [
+     "bagher_khan",
+     "یازده ماه! نان نبود. مردم یونجه خوردند و تسلیم نشدند."
+    ],
+    [
+     "sattar_khan",
+     "بنویس تبریز ایستاد. ننویس فقط ستار."
+    ],
+    [
+     "mahyar",
+     "این را من هم باید یاد می‌گرفتم."
+    ]
+   ],
+   "back": "locations/tabriz.jpg"
+  },
+  "39": {
+   "before": [
+    [
+     "bibi_maryam_s",
+     "مرا ندیده‌ای. هیچ‌کس مرا ندیده."
+    ],
+    [
+     "hirtashk",
+     "من دیدم. تو سرداری."
+    ],
+    [
+     "mahyar",
+     "خاکستر دوست دارد نامِ زن‌ها را زودتر از همه ببرد."
+    ]
+   ],
+   "after": [
+    [
+     "bibi_maryam",
+     "خودم خاطره‌هایم را نوشتم. می‌دانستم اگر ننویسم، نمی‌نویسند."
+    ],
+    [
+     "hirtashk",
+     "پس راهش همین است؟ خودمان بنویسیم؟"
+    ],
+    [
+     "bibi_maryam",
+     "بنویس، بگو، بخوان. فراموشی از صدا می‌ترسد."
+    ]
+   ],
+   "back": "locations/tange_pars.jpg"
+  },
+  "40": {
+   "before": [
+    [
+     "simorgh",
+     "کشتی‌های جنگی به دلوار رسیدند. چند صد تفنگچی، شبانه از میانِ نخل‌ها به آن‌ها زدند.",
+     "locations/persian_gulf.jpg"
+    ],
+    [
+     "raisali_delvari_s",
+     "دریا کدام طرف است؟ خانه کدام طرف؟"
+    ],
+    [
+     "hirtashk",
+     "دنبالِ بوی نخل برو."
+    ]
+   ],
+   "after": [
+    [
+     "raisali_delvari",
+     "خانه‌هامان را با توپ زدند. نخل‌ها را بریدند. ولی دلوار ماند."
+    ],
+    [
+     "tangestani_rifleman",
+     "ما ماندیم، رئیس."
+    ],
+    [
+     "mahyar",
+     "حالا بلدم گوش بدهم. نامِ همه‌تان را بگویید؛ آهسته، می‌نویسم."
+    ]
+   ],
+   "back": "locations/persian_gulf.jpg"
+  },
+  "41": {
+   "before": [
+    [
+     "mahyar",
+     "خاکستر اینجا از همیشه نزدیک‌تر است. مه نیست؛ خودش است."
+    ],
+    [
+     "jangali_fighter_s",
+     "میرزا کجاست؟ همه کجا رفتند؟"
+    ],
+    [
+     "hirtashk",
+     "دستت را بده. با هم از مه بیرون می‌رویم."
+    ]
+   ],
+   "after": [
+    [
+     "mirza_kuchak_khan",
+     "در آن کولاک، آخرین یارم را رها نکردم."
+    ],
+    [
+     "jangali_fighter",
+     "ما هم تو را رها نمی‌کنیم، میرزا."
+    ],
+    [
+     "simorgh",
+     "مه بالا رفت. خاکستر دیگر جایی برای پنهان شدن نداشت، جز یکی: دلِ خودِ مهیار.",
+     "locations/gilan_forest.jpg"
+    ]
+   ],
+   "back": "locations/gilan_forest.jpg"
+  },
+  "42": {
+   "before": [
+    [
+     "ash",
+     "نام‌ها تمام نمی‌شوند، هیرتاشک. تا کی؟"
+    ],
+    [
+     "mahyar",
+     "از من آمده. از همان روزی که گفتم: پس هیچ‌کس را به یاد نیاورند."
+    ],
+    [
+     "takhti",
+     "پهلوان، وقتی زمین می‌خوری دستت را به رفیقت بده، نه به خاک."
+    ],
+    [
+     "hirtashk",
+     "مهیار، دستت را بده."
+    ]
+   ],
+   "after": [
+    [
+     "ash",
+     "اگر فراموش شوید چه؟"
+    ],
+    [
+     "hirtashk",
+     "شاید بشویم. ولی کاری که برای هم کردیم، شده است."
+    ],
+    [
+     "simorgh",
+     "بوئین‌زهرا لرزید. تختی در خیابان راه افتاد تا برای زلزله‌زده‌ها کمک جمع کند.",
+     "locations/zurkhaneh.jpg"
+    ],
+    [
+     "takhti",
+     "زنی چادرش را داد. نامش را نپرسیدم. تا زنده بودم یادش با من بود."
+    ],
+    [
+     "mahyar",
+     "پس نامِ همه را نمی‌شود نوشت."
+    ],
+    [
+     "hirtashk",
+     "نه. ولی می‌شود جوری زندگی کرد که یادِ یک نفر گرم بماند."
+    ],
+    [
+     "simorgh",
+     "کتاب یک برگِ سفیدِ تازه دارد. آن را برای کسی نگه داشته‌ایم که همین حالا این را می‌خواند.",
+     "prologue/book.webp"
+    ]
+   ],
+   "back": "locations/zurkhaneh.jpg"
   }
  }
 }
