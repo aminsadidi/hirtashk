@@ -41,6 +41,14 @@ func test_crash_is_found_once_and_a_normal_close_is_not_a_crash() -> void:
 	assert_dict(_mark().take_crash()).is_empty()
 
 
+func test_update_over_the_running_game_is_not_a_crash() -> void:
+	var old: RunMark = _mark()
+	old.version = "0.9.0"
+	old.at("res://scenes/board/board.tscn")
+	assert_dict(_mark().take_crash()).is_empty()
+	assert_bool(FileAccess.file_exists(MARK)).is_false()
+
+
 func test_reporter_keeps_no_mark_in_background() -> void:
 	var r: Node = auto_free(load("res://src/game/diag/error_reporter.gd").new())
 	r.set("queue_path", QUEUE)
