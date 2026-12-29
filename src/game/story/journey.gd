@@ -75,6 +75,11 @@ static func full_lives(chapter: int, falls: int) -> int:
 	return mini(int(by_chapter[mini(chapter, by_chapter.size() - 1)]) + falls, int(data().get("max_lives", 8)))
 
 
+## از دومین برگشت به منزل در یک فصل، هر برگشت حریف‌های راه را یک پله نرم‌تر می‌کند (تا سه پله)؛ هیچ‌کس پشت یک فصل نمی‌ماند.
+static func mercy(save: SaveData, khan: int) -> int:
+	return clampi(Lenient.int_or(state(save).get("falls"), 0) - 1, 0, 3) if on_road(save, khan) else 0
+
+
 static func lives(save: SaveData) -> int:
 	return maxi(0, Lenient.int_or(state(save).get("lives"), 1))
 
@@ -160,6 +165,7 @@ static func take(save: SaveData, id: String) -> bool:
 	j["offer"] = []
 	j["owed"] = maxi(0, int(j["owed"]) - 1)
 	j["lives"] = mini(int(j["lives"]) + int(talisman(id).get("lives", 0)), int(data().get("max_lives", 8)))
+	DayStats.add("boons")
 	return true
 
 

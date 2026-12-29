@@ -42,8 +42,14 @@ const COPIES: Dictionary = {
 }
 
 
+## صاحب بازی مناسبت‌ها را از دور بسته است (GameNews). خریدی که پولش رفته با latest همچنان جایزه‌اش را می‌گیرد.
+static var closed: bool = false
+
+
 ## مناسبت امروز: {"id", "key", "card", "left" (روزهای مانده با امروز)} یا {}.
 static func today(now: int) -> Dictionary:
+	if closed:
+		return {}
 	var last: Dictionary = latest(now)
 	return last if int(last["left"]) > 0 else {}
 

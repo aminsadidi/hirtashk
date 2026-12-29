@@ -191,4 +191,8 @@ static func record(winner: int) -> int:
 		return 0
 	var gems: int = apply_result(save, current_khan, winner == 0, current_level, current_boss, current_stages)
 	SaveStore.save(save, save_path)
+	if last_loss == "life":
+		DayStats.add("lost_lives")
+	elif last_loss == "fall":
+		DayStats.add("falls")
 	return gems

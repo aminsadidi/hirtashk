@@ -22,6 +22,7 @@ var _dirty: bool = false
 @onready var _vibration: CheckButton = %VibrationToggle
 @onready var _light_fx: CheckButton = %LightFxToggle
 @onready var _error_reports: CheckButton = %ErrorReportsToggle
+@onready var _counts: CheckButton = %CountsToggle
 @onready var _back_button: Button = %BackButton
 @onready var _title: Label = %Title
 @onready var _panel: PanelContainer = $Column/Panel
@@ -36,10 +37,15 @@ func _ready() -> void:
 	_vibration.set_pressed_no_signal(_store.vibration)
 	_light_fx.set_pressed_no_signal(_store.light_effects)
 	_error_reports.set_pressed_no_signal(_store.error_reports)
+	_counts.set_pressed_no_signal(_store.share_counts)
 	_refresh_labels()
 	_vibration.toggled.connect(_on_vibration_toggled)
 	_light_fx.toggled.connect(_on_light_fx_toggled)
 	_error_reports.toggled.connect(_on_error_reports_toggled)
+	_counts.toggled.connect(func(on: bool) -> void:
+		_store.share_counts = on
+		Sfx.play("toggle")
+		_commit())
 	_save_timer = Timer.new()
 	_save_timer.one_shot = true
 	_save_timer.wait_time = SAVE_DELAY_SECONDS
@@ -93,7 +99,7 @@ func _add_icons() -> void:
 		var icon: SettingsIcon = SettingsIcon.new(pair[1])
 		row.add_child(icon)
 		row.move_child(icon, 0)
-	for pair: Array in [[_vibration, "haptics"], [_light_fx, "light"], [_error_reports, "report"]]:
+	for pair: Array in [[_vibration, "haptics"], [_light_fx, "light"], [_error_reports, "report"], [_counts, "counts"]]:
 		var toggle: CheckButton = pair[0]
 		for style_name: String in ["normal", "pressed", "hover", "hover_pressed", "focus"]:
 			var style: StyleBox = toggle.get_theme_stylebox(style_name).duplicate()

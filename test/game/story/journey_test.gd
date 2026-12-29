@@ -20,6 +20,21 @@ func _state(ops: Array, turns: int = 1) -> MatchSession:
 	return m
 
 
+
+func test_the_second_fall_softens_the_road_but_never_an_old_khan() -> void:
+	var save: SaveData = SaveData.new()
+	save.story_khan = 21
+	var khan: int = 22
+	assert_int(Journey.mercy(save, khan)).is_equal(0)
+	Journey.state(save)["falls"] = 1
+	assert_int(Journey.mercy(save, khan)).is_equal(0)
+	Journey.state(save)["falls"] = 3
+	assert_int(Journey.mercy(save, khan)).is_equal(2)
+	Journey.state(save)["falls"] = 40
+	assert_int(Journey.mercy(save, khan)).is_equal(3)
+	assert_int(Journey.mercy(save, 3)).is_equal(0)
+
+
 func test_data_is_valid() -> void:
 	assert_array(Journey.check(Journey.data(), ContentDb.shared())).is_empty()
 

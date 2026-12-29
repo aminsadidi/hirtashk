@@ -217,6 +217,7 @@ func _on_slot(i: int) -> void:
 		"ready":
 			_opened_type = chests.slots[i]["type"]
 			last_rewards = Profile.open_ready(save.player, i, t)
+			DayStats.add("chests")
 			PlayerData.save(save, save_path) # پیش از ساختن انیمیشن، تا وقفه‌ی نوشتن فایل از زمان آن کم نکند
 			_refresh()
 			if _opened_type.begins_with("pack"): # بسته را خود بازیکن پاره می‌کند

@@ -794,6 +794,7 @@ func _show_deck_left() -> void:
 func _show_result(verdicts: bool = true) -> void:
 	_set_busy(true)
 	# جایزه و ثبت داستان پیش از انیمیشن، تا بستن بازی در میانه چیزی را گم نکند.
+	_count_battle()
 	var puzzle: Dictionary = PuzzleRun.record(session.state.winner) if session is PuzzleSession else {}
 	var chest: String = MatchRewards.apply(session, session.story) if puzzle.is_empty() else String(puzzle["chest"])
 	var gems: int = 0
@@ -955,3 +956,16 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_EXIT_TREE:
 		CardZoom.close_open(get_tree())
 		_free_card_history()
+
+
+## شمارش‌های بی‌نام روز (DayStats).
+func _count_battle() -> void:
+	DayStats.add("battles")
+	if session.state.winner == 0:
+		DayStats.add("wins")
+	if session is PuzzleSession:
+		DayStats.add("puzzles")
+	elif session.is_online():
+		DayStats.add("online")
+	elif session.story:
+		DayStats.add("story")
