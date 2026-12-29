@@ -61,13 +61,25 @@ else
 fi
 
 # A game that keeps working behind other apps makes the whole phone slow. CPU ticks are 1/100 s.
-ticks() { adb shell cat "/proc/$1/stat" 2>/dev/null | tr -d '\r' | awk '{print $14 + $15}'; }
+# A slow phone sometimes answers with nothing; counting that as 0 would report the whole life of the game as background work.
+ticks() {
+	local t
+	for _ in 1 2 3 4 5; do
+		t=$(adb shell cat "/proc/$1/stat" 2>/dev/null | tr -d '\r' | awk 'NF > 15 {print $14 + $15}')
+		[ -n "$t" ] && { echo "$t"; return; }
+		sleep 1
+	done
+}
 adb shell input keyevent KEYCODE_HOME; sleep 6
 pid=$(adb shell pidof $pkg | tr -d '\r')
 if [ -n "$pid" ]; then
 	from=$(ticks "$pid"); sleep 20; to=$(ticks "$pid")
-	echo "behind other apps: $(((${to:-0} - ${from:-0}) / 20))% of one core"
-	if [ $((${to:-0} - ${from:-0})) -gt 100 ]; then echo "::error::the game keeps working in the background"; fail=1; fi
+	if [ -z "$from" ] || [ -z "$to" ]; then
+		echo "::error::could not read how much the game works in the background ('$from' '$to')"; fail=1
+	else
+		echo "behind other apps: $(((to - from) / 20))% of one core ($from -> $to)"
+		if [ $((to - from)) -gt 100 ]; then echo "::error::the game keeps working in the background"; fail=1; fi
+	fi
 fi
 adb shell dumpsys meminfo $pkg | grep -E "TOTAL|Graphics|Native Heap" | head -4
 # only our own process: other apps on the emulator crash now and then
