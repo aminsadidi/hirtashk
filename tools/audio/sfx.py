@@ -92,7 +92,6 @@ def verdict_lose(T,v): T.hit("fx","bds",0,.8,0,2,rate=.85); T.hit("fx","mut",0,.
 H_=.45
 def hero(T,db=0): bigdrum(T,H_,5+db); T.raw(512389,H_,.03,1.6,-1+db,fo=.8); T.hit("fx","cym",H_,.6,0,-15+db)
 def hero_simorgh(T,v): T.raw(596541,0,.95,1.5,-1,rate=.85,fo=.1); T.raw(596541,.4,1.7,2.2,-3,rate=.85); T.raw(697363,.12,0,1.9,-2,rate=.72,fo=.7); T.raw(244926,H_,.3,2.2,-3,fo=1.0); hero(T,-2); T.gliss([1,3,5,8,10,12,15],H_,.045,.5,-5,ring=1.5); T.hit("fx","bell",H_+.1,.6,.2,-11)
-def hero_rostam(T,v): T.raw(268227,.12,.3,.75,-4,rate=.7,hi=3000); hero(T,2); T.raw(465807,H_,0,.85,1,rate=.8,fo=.3); T.raw(554367,H_+.02,2.98,3.9,-4,rate=.6,fo=.4); T.raw(611721,H_+.12,2.5,4.6,-3,rate=.85,fo=.9,win=.3)
 def hero_arash(T,v): T.air(0,.42,250,900,-9); T.raw(179996,.18,.25,.36,-1,rate=.9); T.raw(393811,.27,0,.21,-2,rate=.9); T.raw(321129,H_,.23,1.6,2,fo=.6); hero(T,-4); T.raw(118934,H_,.9,2.6,-7,fo=.9)
 def hero_kourosh(T,v):
     hero(T,0); T.raw(465807,0,0,.45,-9,rate=.7)
@@ -117,7 +116,7 @@ L={"button":(.4,2,-27,0),"tab":(.35,1,-27,0),"select":(.9,1,-23,.05),"toggle":(.
 "card_place":(.6,3,-17,.03),"card_move":(.55,1,-22,.02),"card_return":(.55,1,-23,.02),"card_hide":(.9,1,-21,.05),"card_reveal":(1.2,3,-18,.08),"card_slam":(1.1,3,-15,.06),"power_up":(1.2,3,-18.5,.09),"power_down":(1.1,1,-18.5,.08),"destroy":(1.5,2,-15,.08),
 "rajaz":(2.8,1,-13.5,.12),"farman":(2.6,1,-14.5,.12),"farman_fizzled":(.9,1,-20,.06),"turn_start":(1.2,1,-17.5,.08),"end_turn":(.8,1,-19,.04),"match_found":(2.8,1,-13.5,.1),"retreat":(1.7,1,-19,.12),"opponent_away":(1.6,1,-21,.15),"opponent_back":(1.5,1,-20,.12),
 "coins":(1.5,2,-18,.03),"purchase":(1.9,1,-17,.06),"reward":(2.0,1,-16.5,.1),"mission":(1.9,1,-16.5,.1),"gem":(2.0,1,-16.5,.12),"chest_shake":(.6,3,-20,.03),"pack_tear":(.75,2,-17,.05),"chest_open":(2.2,1,-14.5,.1),"tier_up":(2.9,1,-13.5,.12),"legendary":(2.6,1,-13.5,.12),"climax":(2.3,1,-14,.12),"verdict_win":(1.4,3,-16,.09),"verdict_lose":(1.0,1,-18,.07)}
-for k in "simorgh rostam arash kourosh dariush nader_shah amir_kabir mirza_kuchak_khan".split(): L["hero_"+k]=(2.8,1,-12.5,.1)
+for k in "simorgh arash kourosh dariush nader_shah amir_kabir mirza_kuchak_khan".split(): L["hero_"+k]=(2.8,1,-12.5,.1)
 def mom(x):
     from scipy.signal import lfilter
     y=lfilter([1.53512485958697,-2.69169618940638,1.19839281085285],[1,-1.69065929318241,.73248077421585],np.vstack([x,np.zeros((SR//2,2))]),axis=0); y=lfilter([1,-2,1],[1,-1.99004745483398,.99007225036621],y,axis=0)
