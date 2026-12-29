@@ -243,4 +243,4 @@ func taunt(n: int, key: String) -> String:
 
 ## خوان کلِ n (۱ تا ۷ در فصل ۱، ۸ تا ۱۴ در فصل ۲، ۱۵ تا ۲۱ در فصل ۳) باز است اگر بازیکن تا خوان قبلی رسیده باشد.
 static func is_unlocked(n: int, save: SaveData) -> bool:
-	return n >= 1 and n <= save.story_khan + 1
+	return n >= 1 and n <= save.story_khan + (1 if Journey.back(save) == 0 else 0) # پس از برگشت به منزل، راهِ رفته دوباره طی می‌شود

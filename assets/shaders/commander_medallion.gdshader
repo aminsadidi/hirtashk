@@ -6,6 +6,7 @@ uniform float ready : hint_range(0.0, 1.0) = 1.0;
 uniform float used : hint_range(0.0, 1.0) = 0.0;
 uniform bool has_portrait = false;
 uniform sampler2D portrait : filter_linear, repeat_disable;
+uniform vec4 portrait_rect = vec4(0.0, 0.0, 1.0, 1.0); // برش تصویر (x، y، پهنا، بلندی)
 
 float aa_fill(float d) {
 	float w = max(fwidth(d), 0.0001);
@@ -46,7 +47,7 @@ void fragment() {
 	inner += vec3(0.25, 0.4, 0.8) * 0.18 * aa_fill(abs(star) - 0.01);
 	vec4 face = vec4(inner, 1.0);
 	if (has_portrait) {
-		vec4 t = texture(portrait, UV * 1.25 - 0.125);
+		vec4 t = texture(portrait, portrait_rect.xy + (UV * 1.25 - 0.125) * portrait_rect.zw);
 		face.rgb = mix(face.rgb, t.rgb, t.a);
 	} else {
 		float b = sd_bust(p * 0.92 - vec2(0.0, 0.02));

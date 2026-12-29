@@ -18,9 +18,10 @@ const BADGE: float = 62.0
 const BADGE_BOSS: float = 96.0
 const INTRO_BADGE: float = 110.0
 const HERE_SIZE: float = 76.0
-const INTRO_ART_HEIGHT: float = 190.0
+const INTRO_ART_HEIGHT: float = 164.0
 const HERE_GAP: float = 14.0
 const HERE_BOB: float = 6.0
+const RULE_TINTS: Dictionary = {"good": Color(0.45, 0.95, 0.8), "bad": Color(1.0, 0.55, 0.42), "both": Color(1.0, 0.82, 0.42)}
 const BOSS_TITLE: Color = Color(1.0, 0.55, 0.42)
 
 ## پیشرفت بازیکن؛ اگر پیش از ورود به صحنه ست نشود از فایل ذخیره خوانده می‌شود.
@@ -36,6 +37,10 @@ var _intro_art: Control
 var _starting: bool = false
 static var _heard: Dictionary = {}
 var _replay: Button
+var _bar: JourneyBar
+var _rule: PanelContainer
+var _rule_name: Label
+var _rule_text: Label
 
 @onready var _title: Label = %Title
 @onready var _age: Label = %Age
@@ -58,6 +63,9 @@ var _replay: Button
 func _ready() -> void:
 	if save == null:
 		save = SaveStore.load_from(StoryRun.save_path)
+	var settled: String = Journey.settle_open(save)
+	if not settled.is_empty(): # دفعه‌ی پیش وسط نبرد بسته شده بود
+		SaveStore.save(save, StoryRun.save_path)
 	_age.text = tr("STORY_AGE_FMT") % tr(HirtashkAge.key(save.wins, save.story_khan))
 	if chapter < 0:
 		chapter = mini(StoryData.chapter_of(_front()), _chapter_count() - 1)
@@ -68,6 +76,8 @@ func _ready() -> void:
 	_trail.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_path.add_theme_constant_override("separation", roundi(remap(_roomy(), 1.0, ROOMY, 11.0, 20.0)))
 	_add_replay()
+	_add_bar()
+	_add_rule()
 	_show_chapter(chapter)
 	_back.pressed.connect(go_back)
 	_prev.pressed.connect(_show_chapter.bind(-1, true))
@@ -84,15 +94,105 @@ func _ready() -> void:
 	StoryRun.just_won = 0
 	var stage: int = StoryRun.just_stage
 	StoryRun.just_stage = 0
-	if won > 0 and won == save.story_khan:
-		_talk.call_deferred(won, StoryDialogue.AFTER)
-	elif stage > 0 and stage == save.story_khan + 1: # میدان بعدیِ همین خوان، بی‌لمس اضافه
+	var loss: String = StoryRun.last_loss if settled.is_empty() else settled
+	StoryRun.last_loss = ""
+	if loss == "fall":
+		_offer_boon.call_deferred(true)
+	elif won > 0 and won == save.story_khan:
+		_after_win.call_deferred(won)
+	elif not Journey.offer(save).is_empty():
+		_offer_boon.call_deferred(false)
+	elif settled == "pardon" or settled == "life":
+		Juice.toast.call_deferred(self, tr("JOURNEY_LEFT_" + settled.to_upper()), Color(1.0, 0.84, 0.45), 0.1)
+	elif stage > 0 and stage == _front(): # میدان بعدیِ همین خوان، بی‌لمس اضافه
 		_open_intro.call_deferred(StoryData.local_khan(stage))
 
 
 ## خوانی که نوبت بازی‌اش است: خوان بعدیِ داستان، و پس از پایان داستان خوان بعدیِ دورِ زرین.
 func _front() -> int:
-	return (save.story_gold if save.story_khan >= SaveData.MAX_KHAN else save.story_khan) + 1
+	return save.story_gold + 1 if save.story_khan >= SaveData.MAX_KHAN else Journey.front(save)
+
+
+## نوار جان و توشه زیر ردیف فصل؛ فقط در فصل جاری داستان.
+func _add_bar() -> void:
+	_bar = JourneyBar.new()
+	var ornament: Control = %Path.get_parent().get_node("Ornament")
+	ornament.add_sibling(_bar)
+	UiMotion.add_press_bounce(_bar)
+	_bar.pressed.connect(func() -> void: add_child(BoonOffer.backpack(save)))
+
+
+func _bar_shown() -> bool:
+	return save.story_khan < SaveData.MAX_KHAN and chapter == StoryData.chapter_of(save.story_khan + 1)
+
+
+func _refresh_bar() -> void:
+	var road: bool = _bar_shown()
+	_bar.visible = road
+	(%Path.get_parent().get_node("Ornament") as Control).visible = not road
+	if road:
+		_bar.show_journey(save)
+
+
+## قانون خوان در پنجره‌ی معرفی: قابی به رنگ حالش (یار، بلا، هر دو سو).
+func _add_rule() -> void:
+	_rule = PanelContainer.new()
+	_rule.name = "RulePanel"
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	_rule.add_child(box)
+	_rule_name = Label.new()
+	_rule_text = Label.new()
+	for l: Label in [_rule_name, _rule_text]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(l)
+	_rule_name.add_theme_font_size_override("font_size", 30)
+	_rule_text.add_theme_font_size_override("font_size", 26)
+	_edge_text.add_sibling(_rule)
+
+
+func _show_rule(g: int) -> void:
+	var rule: Dictionary = Journey.rule(g)
+	_rule.visible = not rule.is_empty()
+	if rule.is_empty():
+		return
+	var tint: Color = RULE_TINTS.get(str(rule.get("mood")), RULE_TINTS["bad"])
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(tint.darkened(0.78), 0.9)
+	style.border_color = Color(tint, 0.8)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(20)
+	style.content_margin_left = 20
+	style.content_margin_right = 20
+	style.content_margin_top = 8
+	style.content_margin_bottom = 12
+	_rule.add_theme_stylebox_override("panel", style)
+	_rule_name.text = tr("JOURNEY_RULE_FMT") % str(rule["name_fa"])
+	_rule_name.add_theme_color_override("font_color", tint)
+	_rule_text.text = str(rule["text_fa"])
+
+
+## توشه‌های طلب‌شده یکی پس از دیگری؛ after_fall فقط متن اولی را عوض می‌کند.
+func _offer_boon(after_fall: bool) -> void:
+	if Journey.offer(save).is_empty():
+		if after_fall:
+			Juice.toast(self, tr("JOURNEY_FALL_TITLE"), Color(1.0, 0.84, 0.45), 0.1)
+		return
+	var had: int = Journey.boons(save).size()
+	var ask: BoonOffer = BoonOffer.offer(save, StoryRun.save_path, after_fall)
+	ask.closed.connect(func() -> void:
+		_refresh_bar()
+		_bar.beat()
+		if Journey.boons(save).size() > had: # کنار گذاشتن یعنی بعداً
+			_offer_boon.call_deferred(false))
+	add_child(ask)
+
+
+func _after_win(won: int) -> void:
+	if _talk(won, StoryDialogue.AFTER, _offer_boon.bind(false)):
+		return
+	_offer_boon(false)
 
 
 ## «تماشای داستان»: مقدمه را دوباره پخش می‌کند؛ در فصل اول جای «فصل قبل» می‌نشیند تا ردیف قرینه بماند.
@@ -139,6 +239,7 @@ func _show_chapter(index: int, relative: bool = false) -> void:
 		_path.remove_child(c)
 		c.queue_free()
 	_build_path()
+	_refresh_bar()
 
 
 ## خوان ۷ بالاتر است، پس بچه‌ها به ترتیب معکوس اضافه می‌شوند. n شماره‌ی خوان در فصل است.
@@ -158,7 +259,7 @@ func _build_path() -> void:
 		UiMotion.add_press_bounce(b)
 		_path.add_child(b)
 	if _trail != null:
-		_trail.done_count = clampi(save.story_khan - chapter * StoryData.KHAN_COUNT + 1, 0, BOSS)
+		_trail.done_count = clampi(mini(save.story_khan, _front() - 1) - chapter * StoryData.KHAN_COUNT + 1, 0, BOSS)
 	khan_buttons.clear()
 	for n: int in range(1, BOSS + 1):
 		khan_buttons.append(_path.get_node("Khan%d" % n) as Button)
@@ -187,12 +288,42 @@ func _style(b: Button, n: int) -> void:
 		if n != BOSS:
 			_add_here_marker.call_deferred(b)
 	_add_badge.call_deferred(b, n, state)
+	if n > 1 and _bar_shown() and Journey.is_rest(n):
+		_add_rest.call_deferred(b, state)
 	_add_art.call_deferred(b, n, state)
 
 
 ## دکمه‌ی فصلِ قبلی که هنگام جابه‌جایی فصل برداشته شده، تزئین دیرهنگام نمی‌گیرد.
 func _is_live(b: Button) -> bool:
 	return is_instance_valid(b) and b.get_parent() == _path
+
+
+## نشان «منزل» روی لبه‌ی پایین خوانی که رسیدن به آن همه‌ی چراغ‌ها را روشن می‌کند.
+func _add_rest(b: Button, state: String) -> void:
+	if not _is_live(b):
+		return
+	var tag: PanelContainer = PanelContainer.new()
+	tag.name = "RestTag"
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.09, 0.07, 0.2, 0.96)
+	style.border_color = Color(1.0, 0.78, 0.32, 0.55 if state == "locked" else 1.0)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(16)
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	tag.add_theme_stylebox_override("panel", style)
+	var l: Label = Label.new()
+	l.text = "JOURNEY_REST"
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_size_override("font_size", 22)
+	l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
+	tag.add_child(l)
+	b.add_child(tag)
+	var fit: Callable = func() -> void: tag.position = Vector2(18.0, b.size.y - tag.size.y * 0.62)
+	tag.resized.connect(fit)
+	b.resized.connect(fit)
+	fit.call()
 
 
 ## «اینجایی»: مدال هیرتاشک کنار خوانِ جاری، در سمت خالی مسیر زیگزاگ، آرام بالا و پایین می‌رود.
@@ -311,7 +442,7 @@ func _stage_line(n: int) -> String:
 	var g: int = _global(n)
 	if StoryRun.is_gold(save, g):
 		return tr("STORY_GOLD")
-	if g != save.story_khan + 1 or story.stages(n) < 2:
+	if g != _front() or story.stages(n) < 2:
 		return ""
 	return tr("STORY_STAGE_FMT") % [Fa.digits(StoryRun.stage_of(save, g, story.stages(n)) + 1), Fa.digits(story.stages(n))]
 
@@ -347,11 +478,12 @@ func _open_intro(n: int) -> void:
 	if gold:
 		_stage_text.text = tr("STORY_GOLD_FMT") % Fa.digits(StoryRun.BOSS_GEMS if story.is_boss(n) else StoryRun.GOLD_GEMS)
 	elif not _stage_text.text.is_empty():
-		_stage_text.text += "\n" + tr("STORY_FOE_FMT") % StoryRun.foe_title(story, n, stage)
+		_stage_text.text += "، " + tr("STORY_FOE_FMT") % StoryRun.foe_title(story, n, stage)
 	_stage_text.visible = not _stage_text.text.is_empty()
 	var edge: int = story.edge_for(n, _global(n), save, last, gold)
 	_edge_text.visible = edge > 0
 	_edge_text.text = tr("STORY_EDGE_ONE") if edge == 1 else tr("STORY_EDGE_FMT") % Fa.digits(edge)
+	_show_rule(_global(n))
 	_show_intro_art(n)
 	_show_intro_badge(n)
 	_style_boss_intro(n == BOSS)
@@ -413,7 +545,7 @@ func _show_intro_badge(n: int) -> void:
 	if _intro_badge != null:
 		_intro_badge.queue_free()
 	var g: int = _global(n)
-	var state: String = "done" if g <= save.story_khan else ("current" if g == save.story_khan + 1 else "locked")
+	var state: String = "current" if g == _front() else ("done" if g <= save.story_khan else "locked")
 	var side: float = INTRO_BADGE * (1.25 if n == BOSS else 1.0)
 	_intro_badge = KhanBadge.new(n, state, side)
 	if _intro_art != null:
@@ -460,7 +592,10 @@ func _talk(g: int, moment: String, then: Callable = Callable()) -> bool:
 ## وقتی گفت‌وگو یا معرفی باز است، برگشت فقط آن را می‌بندد.
 func go_back() -> void:
 	var talk: StoryDialogue = StoryDialogue.current(self)
-	if talk != null:
+	var pack: BoonOffer = get_node_or_null("BoonOffer") as BoonOffer
+	if pack != null:
+		pack.close()
+	elif talk != null:
 		if _starting: # گفت‌وگوی پیش از نبرد: برگشت یعنی نمی‌خواهم بجنگم، نه «رد کن و برو نبرد»
 			for c: Dictionary in talk.finished.get_connections():
 				talk.finished.disconnect(c["callable"])

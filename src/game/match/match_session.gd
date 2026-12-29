@@ -17,6 +17,12 @@ var story: bool = false
 var festival: String = ""
 ## در چند نوبت آخر، حریف یک فر بیشتر دارد (خوان‌های سخت داستان، StoryData.edge_for)؛ ۰ = برابر.
 var foe_edge: int = 0
+## اثرهای قانون خوان و توشه‌ها (KhanRules) در نبرد داستانی؛ [] = هیچ.
+var khan_ops: Array = []
+## جمله‌ی کوتاه قانون این خوان؛ در شروع و در نوبت‌هایی که قانون دست به کار می‌شود گفته می‌شود.
+var khan_note: String = ""
+## نوبت‌هایی که قانون خوان (نه توشه‌ی بازیکن) کاری می‌کند.
+var khan_turns: Array[int] = []
 
 ## وضعیت از بیرون عوض شد (فقط آنلاین)؛ تخته دوباره نمایش می‌دهد.
 @warning_ignore("unused_signal")
@@ -60,6 +66,13 @@ func join_festival(id: String) -> void:
 	festival = id
 	var extra: Array[GameEvent] = []
 	Festival.bless(state, id, extra)
+
+
+## جلسه‌ی تازه (نوبت ۱) را زیر قانون خوان و توشه‌ها می‌برد.
+func join_journey(ops: Array) -> void:
+	khan_ops = ops
+	var extra: Array[GameEvent] = []
+	KhanRules.bless(state, ops, extra)
 
 
 ## بازی پیش‌فرض: دسته‌ی ذخیره‌شده‌ی بازیکن (یا دسته‌ی شروع) در برابر GreedyBot با بذر تصادفی.
@@ -472,4 +485,5 @@ func _apply_decision(decision: Dictionary) -> Array[GameEvent]:
 			events.append_array(b.events)
 			if not festival.is_empty():
 				Festival.bless(state, festival, events)
+			KhanRules.bless(state, khan_ops, events)
 	return events

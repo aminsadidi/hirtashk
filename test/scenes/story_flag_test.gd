@@ -85,6 +85,9 @@ func test_stale_current_khan_does_not_make_a_plain_board_story() -> void:
 
 
 func test_real_story_session_still_records_and_unlocks() -> void:
+	var before: SaveData = SaveStore.load_from(SAVE)
+	before.story_stage = StoryData.load_index(0).stages(2) - 1 # میدان آخرِ خوان
+	SaveStore.save(before, SAVE)
 	StoryRun.current_khan = 2
 	var board: Board = scene_runner(BOARD).scene() as Board
 	board.attach(StoryRun.make_session())

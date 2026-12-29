@@ -34,6 +34,7 @@ func _rich() -> SaveData:
 	d.story_khan = 20
 	d.story_stage = 2
 	d.story_gold = 5
+	Journey.state(d)["boons"] = ["jam", "join:simorgh"]
 	d.wins = 150
 	d.losses = 60
 	d.tutorial_done = true
