@@ -14,6 +14,10 @@ var era: String = ""
 var cost: int = 0
 var power: int = 0
 var abilities: Array[Dictionary] = []
+## همان abilities جدا شده بر پایه‌ی زمان اجرا (این‌ها در هر شبیه‌سازی ربات هزاران بار خوانده می‌شوند).
+var on_reveal: Array[Dictionary] = []
+## پایدار و پیوندهایی که در قدرت شریک‌اند (Ongoing.POWER_EFFECTS).
+var passive_power: Array[Dictionary] = []
 ## متن کوتاه توانایی برای نمایش روی کارت (اختیاری؛ خالی = بدون توانایی).
 var text_fa: String = ""
 
@@ -37,4 +41,9 @@ static func from_dict(d: Dictionary) -> CardDef:
 	c.text_fa = String(d.get("text_fa", ""))
 	for a: Variant in d["abilities"]:
 		c.abilities.append((a as Dictionary).duplicate(true))
+	for ab: Dictionary in c.abilities:
+		if ab["trigger"] == "on_reveal":
+			c.on_reveal.append(ab)
+		elif (ab["trigger"] == "ongoing" or ab["trigger"] == "bond") and Ongoing.POWER_EFFECTS.has(ab["effect"]):
+			c.passive_power.append(ab)
 	return c

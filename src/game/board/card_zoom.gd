@@ -9,6 +9,13 @@ const GROUP: StringName = &"card_zoom"
 const CARD_SCALE: float = 3.3
 const ENTER_SECONDS: float = 0.35
 const SWAY_SECONDS: float = 2.6
+## کارت زیر انگشت می‌چرخد: این‌قدر پیکسل کشیدن یعنی چرخش کامل؛ لمسی کوتاه‌تر از TAP_SLOP یعنی بستن.
+const FULL_TURN_PIXELS: float = 170.0
+const TAP_SLOP: float = 14.0
+
+var _sway: Tween
+var _pressed_at: Vector2 = Vector2.INF
+var _moved: bool = false
 
 @onready var _panel: PanelContainer = %Panel
 @onready var _name_label: Label = %NameLabel
@@ -69,9 +76,7 @@ func show_def(def: CardDef, level: int = 1) -> void:
 	var enter: Tween = _card.create_tween().set_parallel()
 	enter.tween_property(_card, "scale", Vector2.ONE * CARD_SCALE, ENTER_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	enter.tween_property(_card, "rotation", 0.0, ENTER_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	var sway: Tween = _card.create_tween().set_loops()
-	sway.tween_property(_card, "idle_tilt", Vector2(0.7, -0.35), SWAY_SECONDS).set_trans(Tween.TRANS_SINE)
-	sway.tween_property(_card, "idle_tilt", Vector2(-0.7, 0.35), SWAY_SECONDS).set_trans(Tween.TRANS_SINE)
+	_start_sway()
 	UiMotion.play_intro([_panel])
 
 
@@ -81,6 +86,29 @@ func close() -> void:
 	queue_free()
 
 
+func _start_sway() -> void:
+	_sway = _card.create_tween().set_loops()
+	_sway.tween_property(_card, "idle_tilt", Vector2(0.7, -0.35), SWAY_SECONDS).set_trans(Tween.TRANS_SINE)
+	_sway.tween_property(_card, "idle_tilt", Vector2(-0.7, 0.35), SWAY_SECONDS).set_trans(Tween.TRANS_SINE)
+
+
+## کشیدن انگشت کارت را می‌چرخاند؛ لمس ساده پنجره را می‌بندد.
 func _on_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
-		close()
+	if event is InputEventMouseButton:
+		var button: InputEventMouseButton = event
+		if button.pressed:
+			_pressed_at = button.position
+			_moved = false
+		elif _pressed_at != Vector2.INF:
+			_pressed_at = Vector2.INF
+			if _moved:
+				_start_sway()
+			else:
+				close()
+	elif event is InputEventMouseMotion and _pressed_at != Vector2.INF:
+		var by: Vector2 = (event as InputEventMouseMotion).position - _pressed_at
+		if not _moved and by.length() > TAP_SLOP:
+			_moved = true
+			_sway.kill()
+		if _moved:
+			_card.idle_tilt = (by / FULL_TURN_PIXELS).limit_length(1.0)

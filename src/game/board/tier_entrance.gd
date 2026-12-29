@@ -4,7 +4,7 @@ extends RefCounted
 ## ۱ کوبیدن ساده؛ ۲ چرخ سه‌بعدی؛ ۳ دو چرخ و ستون نور؛ ۴ پهلوان از قاب بیرون می‌پرد، میدان را می‌گیرد و به کارتش برمی‌گردد.
 ## فقط ظاهر است و قدرت کارت را عوض نمی‌کند.
 
-const COLORS: Array[Color] = [Color(1.0, 0.86, 0.5), Color(0.35, 0.95, 0.88), Color(1.0, 0.76, 0.3), Color(1.0, 0.6, 0.2)]
+const COLORS: Array[Color] = [Color(1.0, 0.86, 0.5), Color(1.0, 0.9, 0.62), Color(1.0, 0.76, 0.3), Color(1.0, 0.6, 0.2)]
 const TURN_SECONDS: float = 0.26
 const PILLAR_SECONDS: float = 0.75
 const LEAP_IN: float = 0.24

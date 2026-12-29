@@ -2,6 +2,9 @@ class_name MatchSession
 extends RefCounted
 ## جلسه‌ی یک مسابقه‌ی بازیکن (۰) در برابر بات (۱)؛ بدون نود، فقط روی API موتور.
 
+## پیش‌بینی با چند بذر شانس سنجیده می‌شود.
+const LUCK_TRIES: int = 6
+
 var state: MatchState
 var bot: Bot
 ## حرکت‌های بازیکن ۰ در این نوبت، به ترتیب گذاشتن.
@@ -191,6 +194,19 @@ func farman_candidates() -> Array[int]:
 	return out
 
 
+## فرمان همین حالا دست‌کم یک هدف دارد؟ (با اولین هدف معتبر می‌ایستد؛ این پرسش بعد از هر حرکت می‌آید)
+func farman_startable() -> bool:
+	if not can_farman():
+		return false
+	var kind: String = farman_target_kind()
+	if kind.is_empty():
+		return true
+	for uid: int in _farman_pool(kind):
+		if not farman_locations(uid).is_empty() if farman_needs_location() else _farman_valid(uid, 0):
+			return true
+	return false
+
+
 ## فرمان را (با هدف و سنگر مقصد) به pending اضافه می‌کند؛ false اگر نامعتبر بود.
 func set_farman(target_uid: int, to_location: int) -> bool:
 	clear_farman()
@@ -278,13 +294,39 @@ func is_waiting() -> bool:
 
 
 ## قدرت پیش‌بینی‌شده‌ی هر سنگر [من، حریف] اگر حرکت‌های pending رو شوند (حریف را بدون حرکت فرض می‌کند).
+## اثری که هدف یا مقصدش شانسی است (نادرشاه، توپچی) قول داده نمی‌شود: عددی که به شانس بند است همان عدد حالا می‌ماند.
 func preview() -> Array:
-	var r: TurnResult = RulesEngine.resolve_turn(state, pending, [])
+	var pairs: Array = _powers(pending, 0)
+	if not pending.any(_is_chancy):
+		return pairs
+	var now: Array = []
+	for loc: int in state.locations.size():
+		now.append([RulesEngine.location_power(state, loc, 0), RulesEngine.location_power(state, loc, 1)])
+	for luck: int in range(1, LUCK_TRIES):
+		var other: Array = _powers(pending, luck)
+		for loc: int in pairs.size():
+			for side: int in 2:
+				if other[loc][side] != pairs[loc][side]:
+					pairs[loc][side] = now[loc][side]
+	return pairs
+
+
+## قدرت سنگرها پس از این حرکت‌ها؛ luck بذر شانس است تا شانس واقعی نبرد لو نرود.
+func _powers(actions: Array[PlayAction], luck: int) -> Array:
+	var trial: MatchState = state.copy()
+	trial.rng = Pcg32.new(luck)
+	var r: TurnResult = RulesEngine.resolve_turn(trial, actions, [])
 	var s: MatchState = r.state if r.ok() else state
 	var pairs: Array = []
 	for loc: int in s.locations.size():
 		pairs.append([RulesEngine.location_power(s, loc, 0), RulesEngine.location_power(s, loc, 1)])
 	return pairs
+
+
+func _is_chancy(a: PlayAction) -> bool:
+	var c: CardInstance = RulesEngine.find_in(state.players[0].hand, a.card_uid) if not a.farman else null
+	var def: CardDef = state.db.cards.get(c.def_id) as CardDef if c != null else null
+	return def != null and def.abilities.any(func(ab: Dictionary) -> bool: return String(ab.get("target", "")).begins_with("random_"))
 
 
 ## گروی نوبت جاری.

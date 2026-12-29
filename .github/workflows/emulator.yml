@@ -21,7 +21,14 @@ env:
   GODOT_VERSION: "4.8"
 
 jobs:
+  engine:
+    name: موتور
+    uses: ./.github/workflows/engine.yml
+    with:
+      archs: '["x86_64"]'
+
   build:
+    needs: engine
     name: نسخه‌ی آزمایشی شبیه‌ساز
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -45,6 +52,13 @@ jobs:
             /root/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-${{ hashFiles('export_presets.cfg') }}
           restore-keys: gradle-${{ runner.os }}-${{ env.GODOT_VERSION }}-
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: engine-*
+          path: engine
+          merge-multiple: true
+      - name: Use the small engine
+        run: sh tools/engine/install.sh engine
       - name: Compress textures
         run: sh tools/compress_textures.sh
       - name: Server URL and probe, only in this checkout

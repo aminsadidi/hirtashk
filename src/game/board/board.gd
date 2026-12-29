@@ -82,6 +82,8 @@ var _opp_medallion: CommanderMedallion
 var _tile_extra: float = 0.0
 ## نمایش دوباره‌ی عقب‌افتاده تا کشیدن کارت تمام شود.
 var _render_after_drag: bool = false
+## فرمان در پیش‌بینی قدرتی که روی سنگرهاست حساب شده؟
+var _farman_shown: bool = false
 
 
 func _ready() -> void:
@@ -89,7 +91,7 @@ func _ready() -> void:
 	_farman = FarmanUi.new()
 	add_child(_farman)
 	_farman.setup(_farman_button, _renderer, locations)
-	_farman.targeting_changed.connect(_apply_locks)
+	_farman.targeting_changed.connect(_on_farman_changed)
 	hand.can_take = _can_move
 	hand.on_board = _pointer_on_board
 	hand.card_returned.connect(_on_card_returned)
@@ -542,11 +544,20 @@ func _after_pending_change() -> void:
 
 
 func _show_preview() -> void:
+	_farman_shown = session.farman_pending()
 	if session.pending.is_empty():
 		for column: LocationColumn in locations:
 			column.restore_totals()
 	else:
 		PowerPreview.show(locations, session.preview())
+
+
+## فرمان به صف رفت یا برداشته شد: پیش‌بینی قدرت سنگرها هم با آن عوض می‌شود.
+func _on_farman_changed() -> void:
+	_apply_locks()
+	if session != null and not _busy and session.farman_pending() != _farman_shown:
+		_farman_shown = session.farman_pending()
+		_show_preview()
 
 
 ## قفل کشیدن را به همه‌ی کارت‌های دست و تخته می‌رساند.

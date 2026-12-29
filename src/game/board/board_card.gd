@@ -4,12 +4,16 @@ extends Card
 ## متن توانایی روی کارت کوچک دیده نمی‌شود؛ در بزرگ‌نما می‌آید.
 ## نگه‌داشتن ۰٫۴ ثانیه، راست‌کلیک یا لمس کارت روی تخته، بزرگ‌نمای کارت را باز می‌کند.
 
+const CARD_SIZE: Vector2 = Vector2(100, 140)
 const HOLD_SEC: float = 0.4
 const MOVE_SLOP: float = 12.0
 ## کج شدن کارت زیر انگشت: بیشینه‌ی چرخش (رادیان) و حساسیت به سرعت کشیدن.
 const MAX_LEAN: float = 0.35
 const LEAN_PER_SPEED: float = 0.0009
 const LIFT_SCALE: float = 1.12
+## چرخش سه‌بعدی خود کارت: بیشینه (رادیان) و فاصله‌ی چشم (همان EYE در card_face.gdshader).
+const MAX_TURN: float = 0.34
+const EYE: float = 420.0
 const COUNT_SECONDS: float = 0.35
 const UNAFFORDABLE: Color = Color(0.7, 0.7, 0.78)
 const COST_CHEAPER: Color = Color(0.55, 1.0, 0.6)
@@ -34,6 +38,8 @@ var _shown_power: int = 0
 ## کجی آرام وقتی کارت در دست نیست (مثلاً کارت ویترین منوی اصلی که آرام می‌چرخد).
 var idle_tilt: Vector2 = Vector2.ZERO
 var _was_held: bool = false
+## جای نوشته‌های روی کارت وقتی صاف است؛ با چرخش کارت همراه آن جابه‌جا می‌شوند.
+var _label_spots: Dictionary[Label, Vector2] = {}
 ## کارت همیشه کوچک دیده می‌شود (شبکه و دسته)؛ نقاشی کم‌حجم می‌گیرد.
 var small_art: bool = false
 
@@ -75,6 +81,13 @@ func show_info() -> void:
 	var id: String = card_info.get("id", "")
 	_face_art.material = CardLook.face_material(rarity, era, id, false, SettingsStore.light(), int(card_info.get("level", 1)), small_art)
 	_back_art.material = CardLook.face_material(rarity, era, id, true)
+	var room: float = (_face_art.material as ShaderMaterial).get_shader_parameter("margin") if _has_figure() else CardLook.MARGIN
+	_face_art.position = -Vector2.ONE * room
+	_face_art.size = CARD_SIZE + Vector2.ONE * room * 2.0
+
+
+func _has_figure() -> bool:
+	return (_face_art.material as ShaderMaterial).get_shader_parameter("has_figure") == true
 
 
 ## وقتی نام جای دیگری درشت نوشته شده، روی چهره تکرار نمی‌شود.
@@ -145,9 +158,28 @@ func _process(delta: float) -> void:
 		# تنها وقتی عوض شده به شیدر می‌رود: ۱۲ کارت × هر فریم، یونیفورم‌ها را بی‌دلیل کثیف می‌کرد
 		var sent: Vector2 = _tilt if _tilt.length() > 0.002 else Vector2.ZERO
 		if sent != _tilt_sent:
+			if _tilt_sent == Vector2.ZERO:
+				for label: Label in [_name_label, _cost_label, _power_label]:
+					_label_spots[label] = label.position
 			_tilt_sent = sent
 			mat.set_shader_parameter("tilt", sent)
+			_turn_plate(mat, sent * MAX_TURN)
 	_update_press(delta)
+
+
+func _turn_plate(mat: ShaderMaterial, turn: Vector2) -> void:
+	mat.set_shader_parameter("turn", turn)
+	for label: Label in _label_spots:
+		var half: Vector2 = label.size / 2.0
+		label.position = seen_at(_label_spots[label] + half, turn) - half
+
+
+## نقطه‌ی at (پیکسل کارت) پس از چرخش کارت کجای صفحه دیده می‌شود؛ وارونه‌ی همان حساب شیدر.
+static func seen_at(at: Vector2, turn: Vector2) -> Vector2:
+	var middle: Vector2 = CARD_SIZE / 2.0
+	var c: Vector2 = at - middle
+	var spot: Vector3 = Vector3(cos(turn.x), 0.0, sin(turn.x)) * c.x + Vector3(-sin(turn.x) * sin(turn.y), cos(turn.y), cos(turn.x) * sin(turn.y)) * c.y
+	return middle + Vector2(spot.x, spot.y) * EYE / (EYE + spot.z)
 
 
 func _enter_state(state: DraggableState, from_state: DraggableState) -> void:

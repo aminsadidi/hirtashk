@@ -40,3 +40,17 @@ static func from_dict(d: Dictionary) -> PlayerState:
 	p.discount = int(d.get("discount", 0))
 	p.letter_id = str(d.get("letter_id", ""))
 	return p
+
+
+func copy() -> PlayerState:
+	var p: PlayerState = PlayerState.new()
+	p.deck = CardInstance.copy_list(deck)
+	p.hand = CardInstance.copy_list(hand)
+	p.graveyard = CardInstance.copy_list(graveyard)
+	p.commander_id = commander_id
+	p.letter_id = letter_id
+	p.farman_used = farman_used
+	p.farr = farr
+	p.farr_next = farr_next
+	p.discount = discount
+	return p
