@@ -7,7 +7,7 @@ const WAIT: float = 1.6
 const PARTS: Array[String] = ["board_card.tscn", "card_zoom.tscn", "content_card_factory.tscn", "location_column.tscn", "menu_background.tscn",
 	"launch.tscn"] # پرده‌ی آغاز روی همه‌چیز می‌ماند
 ## پنجره‌هایی که حق دارند روی دکمه‌ها باشند؛ پس از دیدن خودشان کنار می‌روند.
-const COVERS: Array[String] = ["DailyOverlay", "Coach"]
+const COVERS: Array[String] = ["DailyOverlay", "Coach", "BoonOffer"]
 
 var _bad: int = 0
 var _seen: int = 0
