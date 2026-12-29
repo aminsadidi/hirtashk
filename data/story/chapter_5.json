@@ -1,0 +1,232 @@
+{
+ "id": "chapter_5",
+ "title_fa": "نام‌های گمشده",
+ "khans": [
+  {
+   "id": "c5_khan_1",
+   "title_fa": "نامِ پای ستون",
+   "intro_fa": "پای یک ستونِ تخت جمشید جای نامی خالی است. سایه‌ی مردی خاکستری هنوز سنگ می‌تراشد و نمی‌داند برای چه.",
+   "bot": "hard",
+   "level": 9,
+   "stages": 3,
+   "edge": 2,
+   "commander": "pourya_vali",
+   "deck": [
+    "persepolis_architect",
+    "dariush",
+    "javidan",
+    "shapur",
+    "yaqub_leys",
+    "ariobarzan",
+    "anushirvan",
+    "elephant_rider",
+    "topchi",
+    "simorgh",
+    "shah_abbas",
+    "nader_shah"
+   ],
+   "locations": [
+    "takht_jamshid",
+    "bisotun",
+    "tange_pars"
+   ],
+   "win_fa": "معمار دستش را روی سنگ گذاشت و گفت: این را من ساختم."
+  },
+  {
+   "id": "c5_khan_2",
+   "title_fa": "پیامی در راه",
+   "intro_fa": "بر راهِ شاهی سواری خاکستری از ایستگاهی به ایستگاه دیگر می‌تازد. کیسه‌اش پر است و مقصد را از یاد برده است.",
+   "bot": "hard",
+   "level": 9,
+   "stages": 3,
+   "edge": 3,
+   "commander": "artemisia",
+   "deck": [
+    "chapar",
+    "rakhsh",
+    "rostam",
+    "dariush",
+    "elephant_rider",
+    "sohrab",
+    "esfandiyar",
+    "kourosh",
+    "nader_shah",
+    "topchi",
+    "divband",
+    "simorgh"
+   ],
+   "locations": [
+    "kavir_lut",
+    "takht_jamshid",
+    "bisotun"
+   ],
+   "win_fa": "چاپار کیسه را باز کرد و نشانیِ نخستین نامه را خواند."
+  },
+  {
+   "id": "c5_khan_3",
+   "title_fa": "شبِ تنگه",
+   "intro_fa": "برف بر تنگه نشسته است. سرداری خاکستری راه را بر همه بسته؛ نمی‌داند از چه کسی پاسداری می‌کند.",
+   "bot": "hard",
+   "level": 9,
+   "stages": 4,
+   "edge": 3,
+   "commander": "gordafarid",
+   "deck": [
+    "ariobarzan",
+    "javidan",
+    "shapur",
+    "yaqub_leys",
+    "anushirvan",
+    "elephant_rider",
+    "topchi",
+    "simorgh",
+    "shah_abbas",
+    "nader_shah",
+    "kourosh",
+    "esfandiyar"
+   ],
+   "locations": [
+    "tange_pars",
+    "takht_jamshid",
+    "damavand"
+   ],
+   "win_fa": "آریوبرزن رو به دشت ایستاد: پشتِ سرِ من خانه است."
+  },
+  {
+   "id": "c5_khan_4",
+   "title_fa": "آبِ بند",
+   "intro_fa": "آب‌بندِ شوشتر ترک برداشته است. شاهی خاکستری فرمان می‌دهد و هیچ‌کس نمی‌داند سنگ‌ها را کجا باید گذاشت.",
+   "bot": "hard",
+   "level": 10,
+   "stages": 4,
+   "edge": 2,
+   "commander": "zal",
+   "deck": [
+    "shapur",
+    "sasanian_rider",
+    "javidan",
+    "yaqub_leys",
+    "ariobarzan",
+    "anushirvan",
+    "elephant_rider",
+    "topchi",
+    "simorgh",
+    "shah_abbas",
+    "nader_shah",
+    "kourosh"
+   ],
+   "locations": [
+    "shushtar_mills",
+    "persian_gulf",
+    "arg_bam"
+   ],
+   "win_fa": "آب دوباره در آسیاب‌ها پیچید و شهر بیدار شد."
+  },
+  {
+   "id": "c5_khan_5",
+   "title_fa": "دیوارِ کج",
+   "intro_fa": "کنارِ ایوانِ مداین یک دیوار کج مانده است. همه از زیبایی ایوان می‌گویند و هیچ‌کس نمی‌داند دیوار چرا کج است.",
+   "bot": "hard",
+   "level": 10,
+   "stages": 4,
+   "edge": 2,
+   "commander": "pourya_vali",
+   "deck": [
+    "anushirvan",
+    "elephant_rider",
+    "rostam",
+    "dariush",
+    "sohrab",
+    "esfandiyar",
+    "kourosh",
+    "nader_shah",
+    "topchi",
+    "divband",
+    "simorgh",
+    "yaqub_leys"
+   ],
+   "locations": [
+    "ivan_madain",
+    "bisotun",
+    "kavir_lut"
+   ],
+   "taunts": {
+    "start": "این دیوار را راست کنید. زود!",
+    "losing": "صبر کن... خانه‌ی چه کسی اینجا بود؟",
+    "winning": "زشتی را باید فراموش کرد."
+   },
+   "win_fa": "زنجیرِ داد به صدا درآمد و انوشیروان از پنجره پایین را نگاه کرد."
+  },
+  {
+   "id": "c5_khan_6",
+   "title_fa": "نان و پیاز",
+   "intro_fa": "رویگری خاکستری در دژی سوت‌وکور نشسته است. به زبانی شعر می‌شنود که نمی‌فهمد و زبانِ خودش را هم از یاد برده است.",
+   "bot": "hard",
+   "level": 10,
+   "stages": 4,
+   "edge": 3,
+   "commander": "gordafarid",
+   "deck": [
+    "yaqub_leys",
+    "ayyar",
+    "javidan",
+    "shapur",
+    "ariobarzan",
+    "anushirvan",
+    "elephant_rider",
+    "topchi",
+    "simorgh",
+    "shah_abbas",
+    "nader_shah",
+    "kourosh"
+   ],
+   "locations": [
+    "narin_castle",
+    "arg_bam",
+    "kavir_lut"
+   ],
+   "taunts": {
+    "start": "چیزی که من نفهمم، چرا باید گفت؟",
+    "losing": "این واژه‌ها... مالِ مادرم بود.",
+    "winning": "ساکت‌تر. ساکت‌تر از این."
+   },
+   "win_fa": "یعقوب خندید: پس چیزی بگویید که من هم بفهمم!"
+  },
+  {
+   "id": "c5_khan_7",
+   "title_fa": "سربازِ بی‌نام",
+   "intro_fa": "خاکسترِ همه‌ی نام‌های گمشده به هم پیچیده و به شکلِ نادر درآمده است. پشتِ سرش سپاهی ایستاده که هیچ‌کدام چهره ندارند.",
+   "bot": "hard",
+   "level": 10,
+   "stages": 4,
+   "edge": 2,
+   "commander": "hirtashk",
+   "deck": [
+    "nader_shah",
+    "topchi",
+    "rostam",
+    "dariush",
+    "elephant_rider",
+    "sohrab",
+    "esfandiyar",
+    "kourosh",
+    "divband",
+    "simorgh",
+    "yaqub_leys",
+    "anushirvan"
+   ],
+   "locations": [
+    "sahand",
+    "arg_bam",
+    "damavand"
+   ],
+   "boss": true,
+   "taunts": {
+    "start": "شاه یک نفر است. بقیه خاکسترند.",
+    "losing": "چهره‌هایشان... دارند برمی‌گردند!",
+    "winning": "ببین: هیچ‌کس سراغشان را نگرفت."
+   },
+   "win_fa": "سپاهیان یکی‌یکی چهره پیدا کردند. خاکستر کمی عقب نشست، ولی نمرد."
+  }
+ ]
+}

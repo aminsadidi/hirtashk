@@ -1,0 +1,232 @@
+{
+ "id": "chapter_6",
+ "title_fa": "راهِ بیداری",
+ "khans": [
+  {
+   "id": "c6_khan_1",
+   "title_fa": "روزنامه‌ی سفید",
+   "intro_fa": "روزنامه چاپ شده است، ولی همه‌ی برگ‌هایش سفید است. مردی خاکستری پشتِ میز نشسته و به قلمِ خشکش نگاه می‌کند.",
+   "bot": "hard",
+   "level": 10,
+   "stages": 3,
+   "edge": 2,
+   "commander": "zal",
+   "deck": [
+    "amir_kabir",
+    "qaem_magham",
+    "javidan",
+    "shapur",
+    "yaqub_leys",
+    "ariobarzan",
+    "anushirvan",
+    "elephant_rider",
+    "topchi",
+    "simorgh",
+    "shah_abbas",
+    "nader_shah"
+   ],
+   "locations": [
+    "tabriz",
+    "ivan_madain",
+    "shushtar_mills"
+   ],
+   "win_fa": "قلم در جوهر رفت و نخستین خط نوشته شد."
+  },
+  {
+   "id": "c6_khan_2",
+   "title_fa": "شب‌نامه",
+   "intro_fa": "بر دیوارهای شهر کاغذهایی چسبانده‌اند که هیچ‌کس نویسنده‌شان را نمی‌شناسد. جوانی خاکستری با سطلِ چسب در تاریکی می‌گردد.",
+   "bot": "hard",
+   "level": 10,
+   "stages": 3,
+   "edge": 2,
+   "commander": "gordafarid",
+   "deck": [
+    "mashruteh_fadai",
+    "ayyar",
+    "rostam",
+    "dariush",
+    "elephant_rider",
+    "sohrab",
+    "esfandiyar",
+    "kourosh",
+    "nader_shah",
+    "topchi",
+    "divband",
+    "simorgh"
+   ],
+   "locations": [
+    "tabriz",
+    "sahand",
+    "gilan_forest"
+   ],
+   "win_fa": "جوان کاغذ را به دیوار چسباند و این بار زیرش نامِ خودش را نوشت."
+  },
+  {
+   "id": "c6_khan_3",
+   "title_fa": "پرچم‌های سفید",
+   "intro_fa": "از بام‌های تبریز پرچمِ سفید آویخته‌اند. دو مرد خاکستری پشتِ سنگر نشسته‌اند و نمی‌دانند باید بمانند یا بروند.",
+   "bot": "hard",
+   "level": 10,
+   "stages": 4,
+   "edge": 2,
+   "commander": "pourya_vali",
+   "deck": [
+    "sattar_khan",
+    "bagher_khan",
+    "rostam",
+    "sohrab",
+    "rakhsh",
+    "esfandiyar",
+    "fereydun",
+    "simorgh",
+    "arash",
+    "divband",
+    "tahmineh",
+    "zurkhaneh_pahlavan"
+   ],
+   "locations": [
+    "tabriz",
+    "sahand",
+    "bisotun"
+   ],
+   "win_fa": "ستارخان پرچمِ سفید را پایین کشید؛ و پشتِ سرش، کوچه به کوچه، بقیه."
+  },
+  {
+   "id": "c6_khan_4",
+   "title_fa": "سایه بر بام",
+   "intro_fa": "بر بامی روبه‌روی بهارستان، زنی خاکستری تفنگ به دست ایستاده است. پایین، هیچ‌کس سرش را بالا نمی‌گیرد.",
+   "bot": "hard",
+   "level": 10,
+   "stages": 4,
+   "edge": 2,
+   "commander": "gordafarid",
+   "deck": [
+    "bibi_maryam",
+    "alborz_archer",
+    "rostam",
+    "sohrab",
+    "rakhsh",
+    "esfandiyar",
+    "fereydun",
+    "simorgh",
+    "arash",
+    "divband",
+    "tahmineh",
+    "zurkhaneh_pahlavan"
+   ],
+   "locations": [
+    "tange_pars",
+    "ivan_madain",
+    "tabriz"
+   ],
+   "win_fa": "این بار همه به بالا نگاه کردند و نامِ سردار را صدا زدند."
+  },
+  {
+   "id": "c6_khan_5",
+   "title_fa": "شبیخونِ نخلستان",
+   "intro_fa": "شبِ دلوار بی‌ماه است. از نخلستان صدای پا می‌آید و سایه‌ای خاکستری میانِ نخل‌ها راه را گم کرده است.",
+   "bot": "hard",
+   "level": 10,
+   "stages": 4,
+   "edge": 2,
+   "commander": "artemisia",
+   "deck": [
+    "raisali_delvari",
+    "tangestani_rifleman",
+    "rostam",
+    "dariush",
+    "elephant_rider",
+    "sohrab",
+    "esfandiyar",
+    "kourosh",
+    "nader_shah",
+    "topchi",
+    "divband",
+    "simorgh"
+   ],
+   "locations": [
+    "persian_gulf",
+    "lavan",
+    "arg_bam"
+   ],
+   "taunts": {
+    "start": "در این تاریکی همه یکی‌اند.",
+    "losing": "این بوی نخلِ خانه است...",
+    "winning": "دریا هم نامت را نمی‌آورد."
+   },
+   "win_fa": "رئیسعلی دستش را روی تنه‌ی نخل گذاشت و خانه را شناخت."
+  },
+  {
+   "id": "c6_khan_6",
+   "title_fa": "مهِ جنگل",
+   "intro_fa": "مه همه‌ی جنگل را پوشانده است. ردّ پاها در برف می‌مانند و به هیچ‌کس نمی‌رسند.",
+   "bot": "hard",
+   "level": 10,
+   "stages": 4,
+   "edge": 3,
+   "commander": "zal",
+   "deck": [
+    "jangali_fighter",
+    "mirza_kuchak_khan",
+    "rostam",
+    "sohrab",
+    "rakhsh",
+    "esfandiyar",
+    "fereydun",
+    "simorgh",
+    "arash",
+    "divband",
+    "tahmineh",
+    "zurkhaneh_pahlavan"
+   ],
+   "locations": [
+    "gilan_forest",
+    "gahar",
+    "sahand"
+   ],
+   "taunts": {
+    "start": "در مه، ردّ پا هم فراموش می‌شود.",
+    "losing": "چراغ را خاموش کن!",
+    "winning": "برگرد. این جنگل راهِ بازگشت ندارد."
+   },
+   "win_fa": "مه بالا رفت. ردّ پاها به کلبه‌ای رسیدند که چراغش روشن بود."
+  },
+  {
+   "id": "c6_khan_7",
+   "title_fa": "خاکستر",
+   "intro_fa": "در زورخانه‌ای خاموش، خاکستر روبه‌روی توست. این بار شکلِ هیچ شاهی را نگرفته؛ شکلِ خودِ توست.",
+   "bot": "hard",
+   "level": 10,
+   "stages": 4,
+   "edge": 3,
+   "commander": "hirtashk",
+   "deck": [
+    "takhti",
+    "rostam",
+    "zurkhaneh_pahlavan",
+    "sohrab",
+    "rakhsh",
+    "esfandiyar",
+    "fereydun",
+    "simorgh",
+    "arash",
+    "divband",
+    "tahmineh",
+    "ayyar"
+   ],
+   "locations": [
+    "zurkhaneh",
+    "damavand",
+    "takht_jamshid"
+   ],
+   "boss": true,
+   "taunts": {
+    "start": "من توام؛ روزی که هیچ‌کس صدایت نکند.",
+    "losing": "چرا... چرا هنوز نامم را می‌پرسی؟",
+    "winning": "خسته شو. همه خسته می‌شوند."
+   },
+   "win_fa": "خاکستر بر خاکِ گود نشست و از همان‌جا، چراغِ زورخانه روشن شد."
+  }
+ ]
+}

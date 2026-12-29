@@ -100,3 +100,31 @@ func test_a_kept_battle_can_be_watched() -> void:
 	assert_array(_went).is_equal([HallScreen.BOARD_SCENE])
 	assert_str(ReplaySession.next["opponent"]).is_equal("گردآفرید")
 	assert_str(ReplaySession.back_to).is_equal(HallScreen.PATH)
+
+
+func test_a_legendary_win_hangs_in_the_hall_and_back_closes_its_poster() -> void:
+	var save: SaveData = PlayerData.load(SAVE)
+	LegendWin.add(save.missions, {"at": 1798482600, "why": "comeback", "hero": "arash", "power": 14, "foe": "دیو سپید", "score": [["damavand", 9, 2], ["", 8, 3], ["tabriz", 1, 5]]})
+	PlayerData.save(save, SAVE)
+	var screen: HallScreen = _open()
+	(screen.find_child("Legend", true, false) as Button).pressed.emit()
+	var poster: LegendPoster = screen.get_node("LegendPoster")
+	var texts: Array = poster.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert_array(texts).contains([tr("LEGEND_WHY_COMEBACK"), "۷ دی ۱۴۰۵", tr("LEGEND_FOE_FMT") % "دیو سپید"])
+	screen.go_back()
+	assert_bool(poster.is_queued_for_deletion()).is_true()
+	assert_array(_went).is_empty()
+
+
+func test_an_empty_legend_shelf_says_how_rare_they_are() -> void:
+	var texts: Array = _open().find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert_array(texts).contains([tr("LEGEND_HALL_EMPTY")])
+
+
+func test_a_painting_shared_by_a_badge_and_a_poster_reaches_both() -> void:
+	var save: SaveData = PlayerData.load(SAVE)
+	LegendWin.add(save.missions, {"at": 1798482600, "why": "hair", "hero": "arash", "power": 9, "foe": "", "score": []}) # آرش روی یک نشان هم هست
+	PlayerData.save(save, SAVE)
+	var screen: HallScreen = _open()
+	var path: String = CardLook.tier_art_path("arash", 1, "fg")
+	assert_int((screen.get("_faces")[path] as Array).size()).is_equal(2)

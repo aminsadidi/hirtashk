@@ -52,6 +52,8 @@ const OPPONENT_FONT_MIN: int = 22
 
 var session: MatchSession
 var _result_screen: ResultScreen
+var _moment: LegendMoment
+var _standing: Dictionary = {} # سنگرها پیش از آخرین نوبت، برای «پیروزی ماندگار»
 var _renderer: BoardRenderer
 var _farman: FarmanUi
 var _taunts: TauntTracker
@@ -588,6 +590,7 @@ func _end_turn() -> void:
 	if session.is_online():
 		_say(tr("BOARD_WAITING_OPPONENT"))
 	_tape.before(session)
+	_standing = LegendWin.standing(session.state)
 	@warning_ignore("redundant_await")
 	var events: Array[GameEvent] = await session.end_turn_async()
 	if not _alive():
@@ -801,8 +804,13 @@ func _show_result(verdicts: bool = true) -> void:
 	if session.story:
 		gems = StoryRun.record(session.state.winner)
 	var feast: String = FestivalRun.record("", GameClock.now()) if not session.festival.is_empty() and session.state.winner == 0 else ""
+	var legend: Dictionary = _keep_legend(gems > 0 and StoryRun.just_won == StoryRun.current_khan)
 	if verdicts:
 		await _play_verdicts()
+		if not _alive():
+			return
+	if not legend.is_empty():
+		await _play_legend(legend)
 		if not _alive():
 			return
 	var screen: ResultScreen = RESULT_SCENE.instantiate() as ResultScreen
@@ -838,12 +846,35 @@ func _show_result(verdicts: bool = true) -> void:
 			StrongerDeck.take()
 			_play_again())
 	if puzzle.is_empty():
-		screen.offer_card(session.state, String(AccountStore.load_from().profile.get("name", "")))
+		var who: String = String(AccountStore.load_from().profile.get("name", ""))
+		if legend.is_empty():
+			screen.offer_card(session.state, who)
+		else:
+			screen.offer_poster(legend, who, _hero_tier(legend["hero"]))
 		if continue_to.is_empty():
 			_offer_replay(screen)
 	screen.menu_pressed.connect(_leave.bind(continue_to))
 	screen.chest_pressed.connect(_leave.bind(CHESTS_SCENE))
 	match_finished.emit(session.state.winner)
+
+
+## بردِ بسیار ویژه در تالار می‌ماند (پیش از انیمیشن، تا بستن بازی گمش نکند)؛ {} یعنی بردی مثل بقیه.
+func _keep_legend(boss: bool) -> Dictionary:
+	if session is PuzzleSession or session is ReplaySession or not continue_to.is_empty():
+		return {}
+	var online: OnlineSession = session as OnlineSession
+	var gap: int = online.opponent_rating - online.rating_before if online != null and online.opponent_rating >= 0 and online.rating_before >= 0 else 0
+	return LegendKeeper.keep(session.state, _standing, boss, gap, _opponent_text(), GameClock.now())
+
+
+func _hero_tier(id: String) -> int:
+	return CardLook.art_tier(PlayerData.load().player.collection.level_of(id))
+
+
+func _play_legend(legend: Dictionary) -> void:
+	var made_it: CardInstance = LegendWin.hero(session.state, _standing)
+	_moment = LegendMoment.play(self, _renderer.cards.get(made_it.uid if made_it != null else -1) as Control, legend, _hero_tier(legend["hero"]))
+	await _moment.finished
 
 
 ## باخت روی راه: چند جان مانده، یا شب در منزل‌گاه.
@@ -942,6 +973,9 @@ func again_scene() -> String:
 ## وسط بازی پنجره‌ی عقب‌نشینی باز/بسته می‌شود؛ بعد از پایان بازی خروج.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and BackGuard.fresh(self):
+		if is_instance_valid(_moment) and not _moment.is_queued_for_deletion():
+			_moment.close()
+			return
 		if CardZoom.close_open(get_tree()) or LocationZoom.close_open(get_tree()) or (is_instance_valid(_result_screen) and _result_screen.close_card()):
 			return
 		if _renderer.is_dragging():
