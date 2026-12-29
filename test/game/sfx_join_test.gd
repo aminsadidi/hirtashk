@@ -4,12 +4,12 @@ extends GdUnitTestSuite
 
 func test_node_freed_before_the_end_of_the_frame_never_joins() -> void:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
-	var before: int = tree.root.get_child_count()
 	var node: Node = Node.new()
+	node.name = "NeverJoins"
 	Sfx.join_later(tree, node)
 	node.free()
 	await await_idle_frame()
-	assert_int(tree.root.get_child_count()).is_equal(before)
+	assert_object(tree.root.get_node_or_null("NeverJoins")).is_null() # نه شمار فرزندها: گره‌های تست‌های دیگر هم می‌آیند و می‌روند
 
 
 func test_node_queued_for_deletion_never_joins() -> void:

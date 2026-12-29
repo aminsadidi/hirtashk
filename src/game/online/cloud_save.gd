@@ -5,8 +5,8 @@ extends Node
 
 ## سقف پشتیبان (بایت UTF-8) طبق docs/online-protocol.md.
 const MAX_BYTES: int = 65536
-## کمترین فاصله‌ی دو تلاش خودکار (میلی‌ثانیه).
-const EVERY_MSEC: int = 2 * 60 * 1000
+## کمترین فاصله‌ی دو تلاش خودکار (میلی‌ثانیه)؛ پیشرفت روی خود گوشی همیشه همان لحظه ذخیره است و خرید منتظر نمی‌ماند.
+const EVERY_MSEC: int = 10 * 60 * 1000
 ## خانه هر چند ثانیه می‌پرسد آیا چیزی برای ذخیره مانده است.
 const CHECK_SECONDS: float = 20.0
 const GIVE_UP_SECONDS: float = 15.0

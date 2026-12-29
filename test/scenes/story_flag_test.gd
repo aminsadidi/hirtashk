@@ -126,3 +126,18 @@ func test_every_khan_has_its_own_opponent_face() -> void:
 		StoryRun.current_khan = khan
 		assert_object(StoryRun.opponent_face()).is_not_null()
 	StoryRun.reset()
+
+
+func test_warriors_on_the_way_have_their_own_faces() -> void:
+	StoryRun.reset()
+	StoryRun.current_khan = 1
+	var main_foe: Texture2D = StoryRun.opponent_face()
+	StoryRun.current_last = false
+	var seen: Array[Texture2D] = [main_foe]
+	for stage: int in 3:
+		StoryRun.current_stage = stage
+		var face: Texture2D = StoryRun.opponent_face()
+		assert_object(face).is_not_null()
+		assert_bool(seen.has(face)).is_false()
+		seen.append(face)
+	StoryRun.reset()

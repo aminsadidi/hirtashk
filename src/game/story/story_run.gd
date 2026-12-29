@@ -26,13 +26,19 @@ static var just_stage: int = 0
 static var current_last: bool = true
 static var current_stages: int = 1
 static var current_gold: bool = false
+## میدان جاری (از ۰) در همین خوان.
+static var current_stage: int = 0
 
 
-## چهره‌ی حریف خوان جاری (assets/art/faces/c<فصل>_<خوان>.webp)؛ null بیرون از داستان.
+## چهره‌ی حریف خوان جاری: حریف اصلی c<فصل>_<خوان>.webp، جنگجویان سر راه foe_<میدان>.webp؛ null بیرون از داستان.
 static func opponent_face() -> Texture2D:
-	if not active() or not current_last:
+	if not active():
 		return null
-	var path: String = "res://assets/art/faces/c%d_%d.webp" % [StoryData.chapter_of(current_khan) + 1, StoryData.local_khan(current_khan)]
+	var path: String = "res://assets/art/faces/"
+	if current_last:
+		path += "c%d_%d.webp" % [StoryData.chapter_of(current_khan) + 1, StoryData.local_khan(current_khan)]
+	else:
+		path += "foe_%d.webp" % (current_stage + 1)
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
@@ -48,6 +54,7 @@ static func reset() -> void:
 	current_boss = false
 	opponent_title = ""
 	current_last = true
+	current_stage = 0
 	current_stages = 1
 	current_gold = false
 
@@ -83,6 +90,7 @@ static func make_session() -> MatchSession:
 	var stage: int = stage_of(save, current_khan, current_stages)
 	current_last = stage == current_stages - 1
 	current_gold = is_gold(save, current_khan)
+	current_stage = stage
 	var foe: Dictionary = story.foe(local, stage)
 	var seed_value: int = int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec()
 	var pool: Array[String] = []
