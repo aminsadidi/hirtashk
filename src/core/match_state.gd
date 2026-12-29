@@ -70,7 +70,25 @@ static func from_dict(d: Dictionary) -> MatchState:
 
 
 ## کپی عمیق (همراه با db)؛ موتور همیشه روی کپی کار می‌کند تا ورودی دست‌نخورده بماند.
+## ربات در هر نوبت صدها بار کپی می‌گیرد، پس مستقیم است و از to_dict رد نمی‌شود؛ هر فیلد تازه باید این‌جا هم بیاید.
 func copy() -> MatchState:
-	var c: MatchState = MatchState.from_dict(to_dict())
+	var c: MatchState = MatchState.new()
 	c.db = db
+	c.seed_value = seed_value
+	c.turn = turn
+	c.phase = phase
+	c.next_uid = next_uid
+	c.rng = Pcg32.new()
+	c.rng.state = rng.state
+	c.rng.inc = rng.inc
+	for p: PlayerState in players:
+		c.players.append(p.copy())
+	for l: LocationState in locations:
+		c.locations.append(l.copy())
+	c.stake = stake
+	c.stake_doubles = stake_doubles
+	c.rajaz_used = rajaz_used.duplicate()
+	c.winner = winner
+	c.end_reason = end_reason
+	c.pending = pending.duplicate(true)
 	return c

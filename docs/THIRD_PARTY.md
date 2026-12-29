@@ -79,7 +79,7 @@
 
 - ضبط‌های Freesound «پیش‌نمایش hq» همان صفحه‌اند. لایسنس هرکدام از صفحه‌ی خودش خوانده شده است.
 - هر موسیقی یا صدای بیرونی دیگر باید لایسنس CC0 یا تجاری آزاد داشته باشد و اینجا ثبت شود (قرارداد مایکت، بند مالکیت معنوی).
-- خروجی پلن رایگان ElevenLabs مجوز تجاری روشن ندارد؛ در بازی نگذارید.
+- ElevenLabs: به گفته‌ی صاحب بازی (۲۹ دسامبر ۲۰۲۶)، پشتیبانی ElevenLabs به او اجازه داده خروجی همین حساب رایگان را تجاری به کار ببرد. شرایط عمومی سایت برای پلن رایگان چنین اجازه‌ای ندارد، پس متن پاسخ پشتیبانی باید نزد صاحب بازی بماند. هر صدای ElevenLabs که وارد بازی شود همین‌جا ثبت شود (فعلاً هیچ).
 - Game logo (`assets/brand/logo.webp`, outlines in `tools/brand/wordmark.json`): lettering shaped with Rubik Black, SIL OFL 1.1 (https://github.com/googlefonts/rubik). Launcher icon and launch screen pictures (`boot.png`, `splash_*.png`): our own Hirtashk paintings (project Drive, folder hirtashk-art: `hirtashk_angry_v02`, `hirtashk_young_hero_v02`, `hirtashk_victory_v02`, `big_all_heroes_v01`), also used for `launch.webp`, `clash_enter.webp`, `clash_leave.webp` and `home_hirtashk.webp`; recipes in `tools/brand/` (`key_hero.py`, `make_brand.cjs`, `make_splash.cjs`, `make_launch.cjs`).
 - Shahnameh verses in `data/story/tales.json`: Ferdowsi (public domain), text as published by Ganjoor (https://ganjoor.net/ferdousi/shahname). The prose retelling is ours.
 - `assets/art/festival/weather_*.webp` (petal, leaf, snow, drop): drawn by us. The occasion stories in `assets/story/occasions.json` are our own prose, retelling history and the Shahnameh.

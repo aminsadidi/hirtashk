@@ -43,6 +43,9 @@ func _game(db: ContentDb, game: int) -> void:
 			return
 		if JSON.stringify(s.to_dict()) != before:
 			_fail(game, s, "input changed")
+		var twin: MatchState = s.copy()
+		if JSON.stringify(twin.to_dict()) != before:
+			_fail(game, s, "a copy differs from the match")
 		var loaded: MatchState = MatchState.from_dict(JSON.parse_string(before))
 		loaded.db = db
 		var again: TurnResult = RulesEngine.resolve_turn(loaded, acts[0], acts[1])

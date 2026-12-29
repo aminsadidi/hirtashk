@@ -31,3 +31,14 @@ static func from_dict(d: Dictionary) -> LocationState:
 	for b: Variant in d["next_card_buffs"]:
 		l.next_card_buffs.append({"owner": int(b["owner"]), "amount": int(b["amount"])})
 	return l
+
+
+func copy() -> LocationState:
+	var l: LocationState = LocationState.new()
+	l.def_id = def_id
+	l.revealed = revealed
+	l.cards = [CardInstance.copy_list(cards[0]), CardInstance.copy_list(cards[1])]
+	l.extra_slots = extra_slots.duplicate()
+	l.next_card_buffs = next_card_buffs.duplicate(true)
+	l.played = played.duplicate()
+	return l

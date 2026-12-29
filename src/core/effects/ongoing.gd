@@ -77,9 +77,8 @@ static func _abilities(ctx: EffectContext) -> Array[Array]:
 			for c: CardInstance in ctx.state.locations[loc].cards[p]:
 				if ctx.unrevealed.has(c.uid) or c.is_hidden(ctx.state.turn):
 					continue
-				for ab: Dictionary in _passive(ctx.state, c):
-					if POWER_EFFECTS.has(ab["effect"]):
-						out.append([_sub(ctx, c, loc), ab, times if ab["trigger"] == "ongoing" else 1])
+				for ab: Dictionary in (ctx.state.db.cards[c.def_id] as CardDef).passive_power:
+					out.append([_sub(ctx, c, loc), ab, times if ab["trigger"] == "ongoing" else 1])
 	return out
 
 
@@ -91,14 +90,6 @@ static func _cards(ctx: EffectContext) -> Array[CardInstance]:
 			for c: CardInstance in ctx.state.locations[loc].cards[p]:
 				if not ctx.unrevealed.has(c.uid) and not c.is_hidden(ctx.state.turn):
 					out.append(c)
-	return out
-
-
-static func _passive(s: MatchState, c: CardInstance) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for ab: Dictionary in (s.db.cards[c.def_id] as CardDef).abilities:
-		if ab["trigger"] == "ongoing" or ab["trigger"] == "bond":
-			out.append(ab)
 	return out
 
 

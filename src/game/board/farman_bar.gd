@@ -69,7 +69,7 @@ func refresh(session: MatchSession, busy: bool, targeting: FarmanTargeting) -> v
 			text = tr("FARMAN_USED") if used else tr("FARMAN_BTN_FMT") % commander_name(session)
 		_:
 			text = tr("FARMAN_CANCEL")
-	var startable: bool = session.can_farman() and (session.farman_target_kind().is_empty() or not session.farman_candidates().is_empty())
+	var startable: bool = session.farman_startable()
 	disabled = busy or (targeting.mode == FarmanTargeting.Mode.IDLE and not startable)
 	_medallion.set_commander(session.farman_commander())
 	_medallion.set_state(not disabled and targeting.mode == FarmanTargeting.Mode.IDLE, used)

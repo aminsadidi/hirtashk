@@ -202,11 +202,8 @@ static func _slots_added(s: MatchState, c: CardInstance) -> int:
 
 
 static func _on_reveal_abilities(s: MatchState, c: CardInstance) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
 	var def: CardDef = s.db.cards.get(c.def_id) as CardDef
-	if def != null:
-		out.assign(def.abilities.filter(func(ab: Dictionary) -> bool: return ab["trigger"] == "on_reveal"))
-	return out
+	return def.on_reveal if def != null else ([] as Array[Dictionary])
 
 
 ## حل نوبت: اعتبارسنجی هر دو، گذاشتن کارت‌ها، رو کردن به ترتیب و اجرای on_reveal. ترتیب دقیق: docs/engine-spec.md.
@@ -347,9 +344,8 @@ static func _reveal(ctx: EffectContext, p: int, a: PlayAction) -> void:
 	var rule: Dictionary = active_rule(ctx.state, a.location)
 	if rule.get("target", "") == "first_card_each_side" and ctx.first_here.has(c.uid):
 		AddPowerEffect.change(ctx, c, int(rule.get("amount", 0)))
-	for ab: Dictionary in (ctx.state.db.cards[c.def_id] as CardDef).abilities:
-		if ab["trigger"] == "on_reveal":
-			EffectRegistry.apply(ctx, ab)
+	for ab: Dictionary in _on_reveal_abilities(ctx.state, c):
+		EffectRegistry.apply(ctx, ab)
 
 
 ## قانون‌های end_of_turn سنگرهای رو‌شده، سنگر ۰..۲ (مثل خلیج فارس).

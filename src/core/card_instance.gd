@@ -55,3 +55,24 @@ static func list_from_dicts(items: Array) -> Array[CardInstance]:
 	for d: Variant in items:
 		out.append(CardInstance.from_dict(d))
 	return out
+
+
+func copy() -> CardInstance:
+	var c: CardInstance = CardInstance.new()
+	c.uid = uid
+	c.def_id = def_id
+	c.owner = owner
+	c.power_base = power_base
+	c.power_mods = power_mods
+	c.cost_mod = cost_mod
+	c.power_ongoing = power_ongoing
+	c.hidden_until = hidden_until
+	c.used = used
+	return c
+
+
+static func copy_list(cards: Array[CardInstance]) -> Array[CardInstance]:
+	var out: Array[CardInstance] = []
+	for c: CardInstance in cards:
+		out.append(c.copy())
+	return out
