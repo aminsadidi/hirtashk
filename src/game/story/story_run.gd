@@ -28,6 +28,8 @@ static var current_stages: int = 1
 static var current_gold: bool = false
 ## میدان جاری (از ۰) در همین خوان.
 static var current_stage: int = 0
+## نتیجه‌ی آخرین باختِ روی راه برای صفحه‌ی نتیجه و نقشه: ""، "feather"، "life" یا "fall" (Journey.lost).
+static var last_loss: String = ""
 
 
 ## چهره‌ی حریف خوان جاری: حریف اصلی c<فصل>_<خوان>.webp، جنگجویان سر راه foe_<میدان>.webp؛ null بیرون از داستان.
@@ -61,7 +63,7 @@ static func reset() -> void:
 
 ## میدانی (از ۰) که اگر خوان khan همین حالا بازی شود به آن می‌رسیم؛ خوان گذشته دوباره فقط حریف اصلی را دارد.
 static func stage_of(save: SaveData, khan: int, stages: int) -> int:
-	return mini(save.story_stage, stages - 1) if khan == save.story_khan + 1 else stages - 1
+	return mini(save.story_stage, stages - 1) if khan == Journey.front(save) else stages - 1
 
 
 ## دورِ زرین: داستان تمام شده و نوبت همین خوان است.
@@ -106,6 +108,15 @@ static func make_session() -> MatchSession:
 	if session != null:
 		session.story = true
 		session.foe_edge = story.edge_for(local, current_khan, save, current_last, current_gold)
+		session.join_journey(Journey.ops_for(save, current_khan))
+		var rule: Dictionary = Journey.rule(current_khan)
+		session.khan_note = str(rule.get("short_fa", ""))
+		for o: Dictionary in rule.get("ops", []):
+			for t: Variant in o.get("turns", [1]):
+				session.khan_turns.append(int(t))
+		if Journey.on_road(save, current_khan):
+			Journey.open_battle(save, current_khan)
+			SaveStore.save(save, save_path)
 	return session
 
 
@@ -115,23 +126,32 @@ static func make_session() -> MatchSession:
 ## played_level > 0 یعنی مهارت پنهان، رشته و شمارنده‌ی باخت باس هم به‌روز شود.
 static func apply_result(save: SaveData, khan: int, won: bool, played_level: int = 0, boss: bool = false, stages: int = 1) -> int:
 	var gems: int = 0
+	var road: bool = Journey.on_road(save, khan)
+	last_loss = ""
+	if road:
+		Journey.close_battle(save)
 	if won:
 		save.wins += 1
 		if is_gold(save, khan):
 			save.story_gold = khan
 			gems = BOSS_GEMS if boss else GOLD_GEMS
 			_add_gems(save, gems)
-		elif khan == save.story_khan + 1 and save.story_stage + 1 < stages:
+		elif road and save.story_stage + 1 < stages:
 			save.story_stage += 1
 			just_stage = khan
-		elif khan == save.story_khan + 1:
+		elif road:
+			var first_time: bool = khan > save.story_khan
 			save.story_stage = 0
-			save.story_khan = mini(khan, SaveData.MAX_KHAN)
-			just_won = khan
-			gems = BOSS_GEMS if boss else 0
-			_add_gems(save, gems)
+			Journey.khan_won(save, khan, first_time)
+			if first_time:
+				just_won = khan
+				save.story_khan = mini(khan, SaveData.MAX_KHAN)
+				gems = BOSS_GEMS if boss else 0
+				_add_gems(save, gems)
 	else:
 		save.losses += 1
+		if road:
+			last_loss = Journey.lost(save, khan)
 	if played_level > 0:
 		_adapt(save, khan, won, played_level, boss)
 	return gems
@@ -160,9 +180,15 @@ static func _adapt(save: SaveData, khan: int, won: bool, played_level: int, boss
 
 ## نتیجه‌ی مسابقه‌ی داستانی جاری را در فایل ذخیره می‌نویسد.
 static func record(winner: int) -> int:
-	if not active() or winner == MatchState.DRAW or winner < 0: # مساوی یا بدون نتیجه: برد و باختی ثبت نمی‌شود
+	last_loss = ""
+	if not active():
 		return 0
 	var save: SaveData = SaveStore.load_from(save_path)
+	if winner == MatchState.DRAW or winner < 0: # مساوی یا بدون نتیجه: برد و باختی ثبت نمی‌شود، جانی هم نمی‌رود
+		if Journey.on_road(save, current_khan):
+			Journey.close_battle(save)
+			SaveStore.save(save, save_path)
+		return 0
 	var gems: int = apply_result(save, current_khan, winner == 0, current_level, current_boss, current_stages)
 	SaveStore.save(save, save_path)
 	return gems

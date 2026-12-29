@@ -292,7 +292,7 @@ func test_intro_shows_the_stage_and_its_foe() -> void:
 	await await_idle_frame()
 	assert_bool((runner.find_child("Overlay") as Control).visible).is_true() # پس از بردِ یک میدان، میدان بعد خودش باز می‌شود
 	assert_int(StoryRun.just_stage).is_equal(0)
-	assert_str((runner.find_child("StageText") as Label).text).is_equal("میدان ۲ از ۳\nحریف: نگهبانانِ راه")
+	assert_str((runner.find_child("StageText") as Label).text).is_equal("میدان ۲ از ۳، حریف: نگهبانانِ راه")
 	assert_float((runner.find_child("Panel") as Control).get_combined_minimum_size().y).is_less_equal(1280.0)
 	screen.call("_open_intro", 2) # هنوز نوبتش نشده
 	assert_bool((runner.find_child("StageText") as Label).visible).is_false()

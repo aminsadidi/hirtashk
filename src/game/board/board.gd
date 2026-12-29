@@ -30,6 +30,7 @@ const TICK_FROM_SECONDS: int = 5
 const WORD_SECONDS: float = 5.0
 const REPLAY_LOOK_SECONDS: float = 1.1 # بازپخش: نگاه به دست پیش از حرکت، و به حرکت پیش از رو شدن
 const REPLAY_MOVE_SECONDS: float = 0.9
+const NOTE_AFTER_SPLASH: float = 1.5 # قانون خوان پس از کنار رفتن «در برابر»
 
 @onready var card_manager: CardManager = %CardManager
 @onready var hand: PlayerHand = %Hand
@@ -135,6 +136,10 @@ func _ready() -> void:
 		attach(story_session if story_session != null else MatchSession.start_default(), StoryRun.taunts if story_session != null else {})
 		if story_session != null and not StoryRun.opponent_title.is_empty():
 			VersusSplash.play(self, tr("RESULT_YOU"), StoryRun.opponent_title, medallion_for(0), medallion_for(1)) # خوان هم مثل آنلاین با «در برابر» شروع می‌شود
+		if story_session != null and not story_session.khan_note.is_empty():
+			get_tree().create_timer(NOTE_AFTER_SPLASH).timeout.connect(func() -> void:
+				if is_instance_valid(self) and not _left:
+					_say(story_session.khan_note))
 
 
 ## معمای روز: بی‌زمان، بی‌گرو و بی‌فرمان؛ سیمرغ معما را می‌گوید.
@@ -367,6 +372,8 @@ func set_turn(turn: int) -> void:
 	if turn > _shown_turn and _shown_turn > 0 and is_inside_tree():
 		Sfx.play("climax" if turn == MAX_TURNS else "turn_start")
 		Juice.sweep_banner(self, tr("BOARD_FINAL_TURN") if turn == MAX_TURNS else tr("BOARD_TURN_BANNER_FMT") % Fa.digits(turn))
+		if session != null and session.khan_turns.has(turn): # قانون خوان همین نوبت دست به کار شد
+			_say(session.khan_note)
 	_shown_turn = turn
 	_heat_music()
 
@@ -819,6 +826,8 @@ func _show_result(verdicts: bool = true) -> void:
 		screen.set_menu_label(tr("BOARD_MAP"))
 		if session.state.winner == 0:
 			screen.offer_story_next()
+		elif not StoryRun.last_loss.is_empty():
+			_show_journey_loss(screen)
 	elif not continue_to.is_empty():
 		screen.offer_story_next("RESULT_STORY_START")
 	elif not puzzle.is_empty():
@@ -834,6 +843,20 @@ func _show_result(verdicts: bool = true) -> void:
 	screen.menu_pressed.connect(_leave.bind(continue_to))
 	screen.chest_pressed.connect(_leave.bind(CHESTS_SCENE))
 	match_finished.emit(session.state.winner)
+
+
+## باخت روی راه: چند جان مانده، یا شب در منزل‌گاه.
+func _show_journey_loss(screen: ResultScreen) -> void:
+	var save: SaveData = SaveStore.load_from(StoryRun.save_path)
+	var left: String = Fa.digits(Journey.lives(save))
+	match StoryRun.last_loss:
+		"feather":
+			screen.show_note(tr("JOURNEY_BAR_TITLE"), tr("JOURNEY_LOSS_FEATHER_FMT") % left)
+		"life":
+			screen.show_note(tr("JOURNEY_BAR_TITLE"), tr("JOURNEY_LOSS_LIFE_FMT") % left)
+		"fall":
+			screen.show_note(tr("JOURNEY_FALL_TITLE"), tr("JOURNEY_LOSS_FALL"))
+			screen.offer_story_next("JOURNEY_TO_REST")
 
 
 ## نبرد ضبط‌شده ذخیره می‌شود و دکمه‌ی «بازپخش» می‌آید.

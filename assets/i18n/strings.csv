@@ -927,3 +927,25 @@ PART_ALL_READ,داستان این قهرمان را تا پایان خواندی
 SHOP_NAME_EVENT_PACK,توشه‌ی %s
 SHOP_NAME_EVENT_PACK_BIG,گنج %s
 SHOP_STATUS_ENDED,زمان این بسته تمام شده است
+JOURNEY_BAR_TITLE,هفت‌خوان
+JOURNEY_PACK_EMPTY,کوله‌ات خالی است
+JOURNEY_PACK_TITLE,کوله‌پشتی
+JOURNEY_PACK_TEXT,هر باخت یک چراغ را خاموش می‌کند. به منزل تازه که برسی همه روشن می‌شوند؛ اگر همه خاموش شوند به آخرین منزل برمی‌گردی. توشه‌ها تا پایان همین فصل با تو می‌مانند.
+JOURNEY_OFFER_TITLE,توشه‌ی راه
+JOURNEY_OFFER_TEXT,یکی را بردار. تا پایان این فصل در همه‌ی نبردهایش با توست.
+JOURNEY_FALL_TITLE,شب در منزل‌گاه
+JOURNEY_FALL_TEXT,چراغ‌ها خاموش شد، اما راه تمام نشده. کنار آتش یک توشه‌ی تازه بردار؛ این بار یک جان هم بیشتر داری.
+JOURNEY_TAKE,برمی‌دارم
+JOURNEY_KIND_JOIN,همراه تازه
+JOURNEY_KIND_MIGHT,نیروی بیشتر
+JOURNEY_KIND_CHARM,طلسم
+JOURNEY_MIGHT_FMT,این کارت در همه‌ی نبردهای این فصل %s قدرت بیشتر دارد.
+JOURNEY_JOIN_FMT,کارت سیزدهمِ دسته‌ات می‌شود و زود به دستت می‌رسد. فرّ %s، قدرت %s
+JOURNEY_RULE_FMT,قانون خوان: %s
+JOURNEY_LEFT_PARDON,نبردِ نیمه‌کاره این بار بخشیده شد؛ دفعه‌ی بعد باخت است.
+JOURNEY_LEFT_LIFE,نبرد نیمه‌کاره ماند و یک چراغ خاموش شد.
+JOURNEY_LOSS_FEATHER_FMT,پرِ سیمرغ سوخت و چراغت روشن ماند. جان‌ها: %s
+JOURNEY_LOSS_LIFE_FMT,یک چراغ خاموش شد. جان‌های مانده: %s
+JOURNEY_LOSS_FALL,همه‌ی چراغ‌ها خاموش شد. به آخرین منزل برمی‌گردی؛ با یک توشه‌ی تازه و یک جان بیشتر.
+JOURNEY_TO_REST,برو به منزل‌گاه
+JOURNEY_REST,منزل

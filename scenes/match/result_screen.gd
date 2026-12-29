@@ -118,6 +118,7 @@ func _add_tip() -> void:
 	box.add_theme_constant_override("separation", 4)
 	var head: Label = Label.new()
 	head.text = "RESULT_TIP_TITLE"
+	head.name = "TipHead"
 	head.theme_type_variation = &"AccentLabel"
 	head.add_theme_font_size_override("font_size", 28)
 	_tip_text = Label.new()
@@ -157,6 +158,13 @@ func show_puzzle(text: String, hint: String) -> void:
 	_reason.text = text
 	_tip.visible = not hint.is_empty()
 	_tip_text.text = hint
+
+
+## خبری که جای نکته‌ی تصادفی می‌نشیند (جان‌های هفت‌خان).
+func show_note(title: String, text: String) -> void:
+	(_tip_text.get_parent().get_node("TipHead") as Label).text = title
+	_tip_text.text = text
+	_tip.show()
 
 
 ## بردِ داستان: دکمه‌ی بزرگ به ادامه‌ی داستان می‌رود و «دوباره» دوم می‌شود.
