@@ -151,6 +151,31 @@ static func pay_gift(save_path: String, gift: Dictionary) -> void:
 	store()
 
 
+# --- حدس رمز ------------------------------------------------------------------
+
+## سرور می‌گوید در یک روز چند رمز غلط روی این حساب زده شده؛ at نام همان روز است تا هر بار فقط یک بار گفته شود.
+static func keep_guesses(msg: Dictionary) -> void:
+	var at: int = Lenient.int_or(msg.get("at"), 0)
+	var n: int = Lenient.int_or(msg.get("n"), 0)
+	if at > 0 and n > 0 and at != Lenient.int_or(data().get("guess_seen"), 0):
+		data()["guess"] = {"n": mini(n, 999), "at": at}
+		store()
+
+
+## شمار رمزهای غلطی که هنوز به بازیکن گفته نشده؛ ۰ = هیچ.
+static func fresh_guesses() -> int:
+	var g: Variant = data().get("guess")
+	return Lenient.int_or(g.get("n"), 0) if g is Dictionary else 0
+
+
+static func guesses_told() -> void:
+	var g: Variant = data().get("guess")
+	if g is Dictionary:
+		data()["guess_seen"] = g.get("at")
+		data().erase("guess")
+		store()
+
+
 static func _array(key: String) -> Array:
 	var v: Variant = data().get(key)
 	return v if v is Array else []

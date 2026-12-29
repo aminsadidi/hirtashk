@@ -91,3 +91,16 @@ func test_full_pack_slots_pay_coins_and_broken_state_is_healed() -> void:
 	assert_dict(Festival.win(m, p, now)).is_equal({"coins": Festival.FULL_SLOTS_COINS})
 	m[Festival.KEY] = 5
 	assert_int(Festival.state(m, now)["wins"]).is_equal(0)
+
+
+func test_the_seventh_nowruz_win_also_gives_its_card_back_once() -> void:
+	var p: Profile = Profile.new_profile(1, PlayerData.content())
+	var m: Dictionary = {}
+	for i: int in 6:
+		Festival.win(m, p, at(1406, 1, 2))
+	assert_array(p.looks).is_empty()
+	assert_dict(Festival.win(m, p, at(1406, 1, 2))).is_equal({"gems": 5, "look": "back_nowruz"})
+	assert_array(p.looks).is_equal(["back_nowruz"])
+	for i: int in 6:
+		Festival.win(m, p, at(1407, 1, 2))
+	assert_dict(Festival.win(m, p, at(1407, 1, 2))).is_equal({"gems": 5}) # سال بعد دیگر دارد

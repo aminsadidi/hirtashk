@@ -6,7 +6,11 @@ extends SceneTree
 ## GreedyBot پیدایش نمی‌کند و بُرد و باخت هیچ نقشه‌ای به شانس بند نیست.
 
 const HAND: int = 5
-const HANDS_PER_MATCH: int = 8
+const HANDS_PER_MATCH: int = 6
+## کفه‌ی حریف در هر سنگر این‌قدر سبک یا سنگین می‌شود تا فقط یک یا دو راه برد بماند.
+const LIGHTER: int = -2
+const HEAVIER: int = 6
+const TUNES_TRIED: int = 4
 const MAX_LAYOUTS: int = 2
 const MIN_PLANS: int = 60
 const MAX_PLANS: int = 900
@@ -36,7 +40,11 @@ func _init() -> void:
 		for i: int in HANDS_PER_MATCH: # از یک زمین چند دست؛ فقط یک معما از هر زمین
 			rng.shuffle(pool)
 			s.players[0].hand = pool.slice(0, HAND)
-			var puzzle: Dictionary = _examine(s)
+			var puzzle: Dictionary = {}
+			for tuned: MatchState in _tunes(s, rng):
+				puzzle = _examine(tuned)
+				if not puzzle.is_empty():
+					break
 			if not puzzle.is_empty():
 				found.append(puzzle)
 				break
@@ -75,6 +83,60 @@ func _turn_six(db: ContentDb, ids: Array[String], rng: Pcg32) -> MatchState:
 
 static func _no_farman(actions: Array[PlayAction]) -> Array[PlayAction]:
 	return actions.filter(func(a: PlayAction) -> bool: return not a.farman)
+
+
+## همین زمین و دست با کفه‌ی تنظیم‌شده‌ی حریف؛ بهترین‌ها اول. حساب اینجا سرانگشتی است و داور نهایی _examine با موتور واقعی است.
+func _tunes(s: MatchState, rng: Pcg32) -> Array[MatchState]:
+	var out: Array[MatchState] = []
+	var plans: Array = PuzzleSolver.plans(s)
+	if plans.size() < MIN_PLANS or plans.size() > MAX_PLANS:
+		return out
+	var ends: Array[PackedInt32Array] = [] # برتری بازیکن در هر سنگر پس از هر نقشه
+	var layouts: PackedStringArray = []
+	var sizes: PackedInt32Array = []
+	for plan: Array[PlayAction] in plans:
+		var r: TurnResult = RulesEngine.resolve_turn(s, plan, [])
+		if not r.ok():
+			return out
+		var lead: PackedInt32Array = []
+		for i: int in 3:
+			lead.append(RulesEngine.location_power(r.state, i, 0) - RulesEngine.location_power(r.state, i, 1))
+		ends.append(lead)
+		layouts.append(PuzzleSolver.layout(plan))
+		sizes.append(plan.size())
+	var ranked: Array[Array] = []
+	for a: int in range(LIGHTER, HEAVIER + 1):
+		for b: int in range(LIGHTER, HEAVIER + 1):
+			for c: int in range(LIGHTER, HEAVIER + 1):
+				var ways: Dictionary = {}
+				var shortest: int = 9
+				for i: int in ends.size():
+					var x: int = ends[i][0] - a
+					var y: int = ends[i][1] - b
+					var z: int = ends[i][2] - c
+					var net: int = signi(x) + signi(y) + signi(z)
+					if net > 0 or (net == 0 and x + y + z > 0):
+						shortest = mini(shortest, sizes[i])
+						ways[layouts[i]] = true
+						if shortest < 2 or ways.size() > MAX_LAYOUTS:
+							break
+				if shortest >= 2 and shortest < 9 and ways.size() <= MAX_LAYOUTS:
+					# سه‌کارتی و تک‌راه بهتر است؛ دست‌کاری کم هم بهتر
+					ranked.append([shortest * 10 - ways.size() * 3 - absi(a) - absi(b) - absi(c) + rng.range_int(0, 4), [a, b, c]])
+	ranked.sort_custom(func(m: Array, n: Array) -> bool: return m[0] > n[0])
+	for pick: Array in ranked.slice(0, TUNES_TRIED):
+		var t: MatchState = s.copy()
+		var fits: bool = true
+		for i: int in 3:
+			var need: int = pick[1][i]
+			var theirs: Array = t.locations[i].cards[1].filter(func(c: CardInstance) -> bool: return c.power() + need >= 1)
+			if need != 0 and theirs.is_empty():
+				fits = false
+			elif need != 0:
+				(theirs[rng.range_int(0, theirs.size() - 1)] as CardInstance).power_mods += need
+		if fits:
+			out.append(t)
+	return out
 
 
 func _examine(s: MatchState) -> Dictionary:

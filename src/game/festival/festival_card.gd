@@ -25,14 +25,17 @@ func _ready() -> void:
 	name = "FestivalCard"
 	var box: VBoxContainer = yes.get_parent() as VBoxContainer
 	(box.get_child(0) as Label).theme_type_variation = &"HeadingLabel"
-	var art: TextureRect = TextureRect.new()
-	art.texture = load(FestivalRun.PICTURES[festival["id"]])
-	art.custom_minimum_size = Vector2(0, PICTURE_HEIGHT)
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	art.clip_contents = true
-	box.add_child(art)
-	box.move_child(art, 0)
+	if festival["id"] == "nowruz":
+		_lay_table(box)
+	else:
+		var art: TextureRect = TextureRect.new()
+		art.texture = load(FestivalRun.PICTURES[festival["id"]])
+		art.custom_minimum_size = Vector2(0, PICTURE_HEIGHT)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.clip_contents = true
+		box.add_child(art)
+		box.move_child(art, 0)
 	var at: int = yes.get_index()
 	for step: Dictionary in Festival.STEPS:
 		var done: bool = wins >= int(step["wins"])
@@ -41,10 +44,36 @@ func _ready() -> void:
 		box.move_child(row, at)
 		at += 1
 		_cell(tr("FESTIVAL_STEP_FMT") % Fa.digits(step["wins"]), TEAL if done else Color.WHITE, row, HORIZONTAL_ALIGNMENT_LEFT)
-		_cell(tr("FESTIVAL_TAKEN") if done else FestivalRun.reward_text(step), TEAL if done else GOLD, row, HORIZONTAL_ALIGNMENT_RIGHT)
+		_cell(tr("FESTIVAL_TAKEN") if done else FestivalRun.reward_text(_with_look(step)), TEAL if done else GOLD, row, HORIZONTAL_ALIGNMENT_RIGHT)
 	var status: Label = _cell(tr("FESTIVAL_STATUS_FMT") % [Fa.digits(wins), Fa.digits(festival["left"])], TEAL, box, HORIZONTAL_ALIGNMENT_CENTER)
 	status.name = "FestivalStatus"
 	box.move_child(status, at)
+
+
+## پله‌ی آخر بعضی جشن‌ها پشت کارت هم دارد.
+func _with_look(step: Dictionary) -> Dictionary:
+	var shown: Dictionary = step.duplicate()
+	if step == Festival.STEPS[-1] and Festival.LOOKS.has(festival["id"]):
+		shown["look"] = Festival.LOOKS[festival["id"]]
+	return shown
+
+
+## نوروز نقاشی ساده ندارد؛ سفره‌ای دارد که با بردها چیده می‌شود، و سخن آخرین چیز زیر آن است.
+func _lay_table(box: VBoxContainer) -> void:
+	var table: NowruzTable = NowruzTable.make(wins)
+	var keep: AspectRatioContainer = AspectRatioContainer.new()
+	keep.ratio = NowruzTable.PAINTING.x / NowruzTable.PAINTING.y
+	keep.custom_minimum_size = Vector2(0, PICTURE_HEIGHT)
+	keep.add_child(table)
+	box.add_child(keep)
+	box.move_child(keep, 0)
+	var word: Label = _cell(NowruzTable.word(table.count - 1) if table.count > 0 else tr("NOWRUZ_EMPTY"), GOLD, box, HORIZONTAL_ALIGNMENT_CENTER)
+	word.name = "NowruzWord"
+	word.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	word.custom_minimum_size = Vector2(0, 118) # سخن کوتاه و بلند پنجره را بالا و پایین نمی‌برد
+	word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	box.move_child(word, 2) # نقاشی، نام جشن، سخن
+	table.spoke.connect(func(i: int) -> void: word.text = NowruzTable.word(i))
 
 
 func _cell(text: String, color: Color, parent: Node, side: HorizontalAlignment) -> Label:

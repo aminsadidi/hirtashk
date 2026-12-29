@@ -9,6 +9,10 @@ const PROFILE_KEYS: Array[String] = ["collection", "chests", "cycle_pos", "pity"
 ## با هر ذخیره یکی بالا می‌رود؛ صفحه‌ای که نسخه‌ای در دست دارد از همین می‌فهمد کهنه شده است.
 static var writes: int = 0
 
+## مهرهای تازه‌ی آخرین نبرد (Mastery.record)، برای خبرش در صفحه‌ی نتیجه.
+static var new_seals: Array[Dictionary] = []
+
+
 
 static func content() -> ContentDb:
 	return ContentDb.shared()
@@ -126,6 +130,7 @@ static func record_missions(summary: Dictionary, path: String = "", now: int = -
 	var done: int = Tales.done_count(data.missions)
 	Missions.record(data.missions, summary, t)
 	MonthPath.earn(MonthPath.state(data.missions, data.player, t), bool(summary.get("won", false)), Tales.done_count(data.missions) - done)
+	new_seals = Mastery.record(data.missions, bool(summary.get("won", false)), summary.get("cards", []))
 	HeroBook.record(HeroBook.state(data.missions), bool(summary.get("won", false)), summary.get("cards", []))
 	Tales.earn(data.missions, TaleBook.total())
 	if bool(summary.get("won", false)):

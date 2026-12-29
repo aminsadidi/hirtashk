@@ -61,7 +61,10 @@ func test_hint_comes_only_after_two_fails() -> void:
 	PuzzleRun.record(1)
 	assert_str(PuzzleRun.hint()).is_empty()
 	PuzzleRun.record(1)
-	assert_str(PuzzleRun.hint()).contains("سیمرغ")
+	var puzzle: Dictionary = PuzzleRun.today()
+	var first: int = PuzzleRun.solution_of(puzzle)[0].card_uid
+	var named: Array = PuzzleRun.make_session().state.players[0].hand.filter(func(c: CardInstance) -> bool: return c.uid == first)
+	assert_str(PuzzleRun.hint()).contains((PlayerData.content().cards[named[0].def_id] as CardDef).name_fa)
 
 
 func test_preview_does_not_give_the_answer_away() -> void:
