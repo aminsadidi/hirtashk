@@ -187,6 +187,8 @@ func test_hold_still_opens_zoom_without_stuck_card_and_next_drag_works() -> void
 	tap.button_index = MOUSE_BUTTON_LEFT
 	tap.pressed = true
 	(get_tree().get_first_node_in_group(CardZoom.GROUP) as CardZoom).gui_input.emit(tap)
+	tap.pressed = false
+	(get_tree().get_first_node_in_group(CardZoom.GROUP) as CardZoom).gui_input.emit(tap)
 	await await_millis(900)
 	assert_bool(CardZoom.is_open(get_tree())).is_false()
 	assert_bool(board.hand.has_card(first)).is_true()

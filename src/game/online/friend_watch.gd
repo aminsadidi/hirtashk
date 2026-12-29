@@ -29,7 +29,7 @@ static func watch(host: Node, account_path: String, news: Callable) -> void:
 		return
 	var look: Callable = func() -> void:
 		var now: int = Time.get_ticks_msec()
-		if not host.is_visible_in_tree() or not due(AccountStore.load_from(account_path), now):
+		if not host.is_visible_in_tree() or now - _last_try < EVERY_MSEC or not due(AccountStore.load_from(account_path), now):
 			return
 		_last_try = now
 		var w: FriendWatch = FriendWatch.new()

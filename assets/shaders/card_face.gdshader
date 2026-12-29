@@ -22,6 +22,9 @@ uniform vec4 art_rect = vec4(0.0, 0.0, 1.0, 1.0); // برش cover: offset.xy, sc
 uniform float time_offset = 0.0;
 uniform float dim : hint_range(0.0, 1.0) = 0.0; // کارتی که فرّش نمی‌رسد: کدر و کم‌رنگ
 uniform vec2 tilt = vec2(0.0); // کج شدن زیر انگشت: جابه‌جایی تصویر و برق (عمق)
+// چرخش خود کارت در فضا (رادیان: دور محور عمودی، دور محور افقی) با پرسپکتیو؛ BoardCard از tilt حسابش می‌کند.
+uniform vec2 turn = vec2(0.0);
+const float EYE = 420.0; // فاصله‌ی چشم از کارت به پیکسل کارت؛ همان عدد BoardCard.EYE
 // لایه‌ی جلو: پهلوان جدا از پس‌زمینه که از طاق و قاب بیرون می‌زند (کارت چندلایه).
 uniform bool has_figure = false;
 uniform sampler2D figure_texture : filter_linear_mipmap, repeat_disable;
@@ -159,8 +162,20 @@ vec4 card_back(vec2 p) {
 
 void fragment() {
 	vec2 full = card_size + 2.0 * margin;
-	vec2 p = UV * full - margin;
-	vec2 c = p - card_size * 0.5;
+	vec2 c = UV * full - margin - card_size * 0.5;
+	float rim_edge = 1e5; // ضخامت کارت که هنگام چرخش از پهلو پیداست
+	if (turn != vec2(0.0)) {
+		// پرتو چشم با صفحه‌ی چرخیده‌ی کارت: right و down محورهای کارت در فضا هستند
+		vec3 right = vec3(cos(turn.x), 0.0, sin(turn.x));
+		vec3 down = vec3(-sin(turn.x) * sin(turn.y), cos(turn.y), cos(turn.x) * sin(turn.y));
+		vec3 normal = cross(right, down);
+		vec3 ray = vec3(c, EYE);
+		vec3 hit = ray * (normal.z * EYE / dot(normal, ray)) - vec3(0.0, 0.0, EYE);
+		c = vec2(dot(hit, right), dot(hit, down));
+		float thick = 2.0 + 0.9 * float(tier);
+		rim_edge = sd_round_box(c + normal.xy / normal.z * thick, card_size * 0.5, 9.0);
+	}
+	vec2 p = c + card_size * 0.5;
 	float t = TIME + time_offset;
 	// عمق سه‌بعدی با رده بیشتر می‌شود: لایه‌ها دورتر از هم‌اند و از رده‌ی ۲ کارت آرام زیر نور می‌چرخد.
 	float depth = 1.0 + 0.55 * float(tier - 1);
@@ -188,6 +203,11 @@ void fragment() {
 		col = vec4(mix(col.rgb, mix(glow_color.rgb, GOLD.rgb, 0.5), r / max(r + col.a, 0.001)), max(col.a, r));
 	}
 
+	if (rim_edge < 1e4) {
+		// لبه‌ی برش کارت: فلز تیره با خط روشن، زیر چهره
+		col = over(col, vec4(mix(metal_dark.rgb * 0.55, metal_mid.rgb, 0.35 + 0.35 * sin((p.x + p.y) * 0.12)), 1.0), fill(rim_edge));
+	}
+
 	vec4 card = vec4(0.0);
 	vec4 pop = vec4(0.0); // بخشی از پهلوان که از قاب بیرون زده
 	// کارایی گوشی: بیرون از قاب (حاشیه‌ی سایه و هاله) چیزی از چهره دیده نمی‌شود، فقط سر پهلوانِ بیرون‌زده بالای قاب؛
@@ -209,7 +229,9 @@ void fragment() {
 		float win = sd_arch(p, 9.0, 91.0, 40.0, 10.0, 122.0);
 		vec3 scene_rgb;
 		vec2 par = p - lean * 5.0 * depth;
-		vec2 wuv = vec2((par.x - 9.0) / 82.0, (par.y - 10.0) / 112.0);
+		// هر قدر پس‌زمینه جابه‌جا شود همان قدر نزدیک‌تر می‌آید تا لبه‌ی تصویر هیچ‌وقت پیدا یا کشیده نشود
+		vec2 slide = lean * 5.0 * depth / vec2(82.0, 112.0);
+		vec2 wuv = 0.5 + (vec2((p.x - 9.0) / 82.0, (p.y - 10.0) / 112.0) - 0.5) * (1.0 - 2.0 * abs(slide)) - slide;
 		if (has_art) {
 			scene_rgb = texture(art_texture, art_rect.xy + clamp(wuv, 0.0, 1.0) * art_rect.zw).rgb;
 		} else if (has_figure) {
@@ -236,6 +258,7 @@ void fragment() {
 
 		// لایه‌ی جلو با عمق بیشتر از پس‌زمینه؛ پایینش در طاق می‌ماند، بالایش از قاب بیرون می‌زند.
 		vec2 fp = p + lean * 4.0 * min(depth, 1.8);
+		fp.y = mix(fp.y, min(fp.y, p.y), smoothstep(60.0, 118.0, p.y)); // پایین پهلوان از کف طاق جدا نمی‌شود
 		float breathe = sin(t * 1.7);
 		vec4 fig = vec4(0.0);
 		if (has_figure) {
