@@ -177,8 +177,11 @@ class Game:
 
 	def ready(self, name, secs=15):
 		"""The button when it can be touched and has stopped moving."""
-		last = [None]
+		last, seen = [None], [None]
 		def still(s):
+			if s["n"] == seen[0]:
+				return False  # the same look twice says nothing about moving
+			seen[0] = s["n"]
 			b = self.find(s, name)
 			same = b and last[0] and abs(b["x"] - last[0]["x"]) + abs(b["y"] - last[0]["y"]) < 4
 			last[0] = b
@@ -186,11 +189,18 @@ class Game:
 		s = self.until(still, secs)
 		return self.find(s, name) if s else None
 
+	def fresh(self, looks=2, secs=5):
+		"""Waits until the game has looked at itself again. A slow phone draws 1 or 2 frames a second: without this the
+		next step would trust the page from before the touch, and touch what lies under a window that just closed."""
+		n = self.state()["n"]
+		self.until(lambda s: s["n"] >= n + looks or s["n"] < n, secs)
+
 	# --- touching
 	def press(self, name, secs=15, must=True):
 		b = self.ready(name, secs)
 		if b:
 			self.p.tap(b["x"], b["y"])
+			self.fresh()
 		elif must:
 			self.fail(f"no button {name} on {self.state()['scene']}")
 		return bool(b)
@@ -198,6 +208,7 @@ class Game:
 	def back(self, wait=1.0):
 		self.p.back()
 		time.sleep(wait * SLOW)
+		self.fresh()
 
 	# --- things every scenario needs
 	def start(self, secs=60):
@@ -221,9 +232,13 @@ class Game:
 
 	def home(self, secs=60):
 		"""The home page with nothing open on it; takes the daily gift on the way."""
-		end, idle = time.time() + secs * SLOW, 0
+		end, idle, last_n = time.time() + secs * SLOW, 0, None
 		while time.time() < end:
 			s = self.state()
+			if s["n"] == last_n and self.p.alive():  # nothing new was drawn: patience counts looks, not seconds
+				time.sleep(0.2)
+				continue
+			last_n = s["n"]
 			if not self.p.alive() and not self.p.crashed():
 				self.start()  # one "back" too many closed it
 			elif s["scene"] == "MainMenu":
