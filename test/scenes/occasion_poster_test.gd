@@ -22,7 +22,7 @@ func test_reading_pays_and_a_win_opens_the_next_part() -> void:
 	var now: int = OccasionTest.at(1405, 10, 15)
 	var picked: Array = []
 	var p: OccasionPoster = _open(now, picked)
-	assert_str((p.find_child("PosterTitle", true, false) as Label).text).is_equal("یاد جهان‌پهلوان تختی")
+	assert_str((p.find_child("Front", true, false) as TextureRect).texture.resource_path).contains("takhti_front")
 	p.medals[2].pressed.emit()
 	assert_object(p.reader).is_null()
 	var coins: int = PlayerData.load(SAVE).player.collection.coins

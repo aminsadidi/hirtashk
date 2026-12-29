@@ -136,9 +136,11 @@ func _dress() -> void:
 	if sky == null:
 		return
 	SkyLook.refresh(sky)
-	if sky.has_node("OccasionAir"):
-		sky.get_node("OccasionAir").free()
+	for old: String in ["OccasionAir", "OccasionScene"]:
+		if sky.has_node(old):
+			sky.get_node(old).free()
 	if SkyLook.feast != "":
+		OccasionLook.scene(sky, SkyLook.feast, get_viewport_rect().size)
 		OccasionLook.rain(sky, SkyLook.feast, get_viewport_rect().size)
 
 

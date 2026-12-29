@@ -6,30 +6,30 @@ const ART: String = "res://assets/art/"
 const STORY: String = "res://assets/story/occasions.json"
 ## sky به ترتیب SkyLook.PARAMS؛ همه تیره تا نوشته خوانا بماند. art: نقش قهرمان (پسوند نقاشی کارت).
 const ALL: Dictionary = {
-	"nowruz": {"sky": "spring", "air": "petal", "art": "_t2"},
-	"farvardingan": {"sky": "spring", "air": "petal", "art": "_t2"},
-	"saadi": {"sky": "rose", "air": "petal", "art": "_t2"},
-	"gulf": {"sky": "sea", "air": "dot", "art": "_t3"},
-	"shahnameh": {"sky": "epic", "air": "spark", "art": "_t4"},
-	"khordadgan": {"sky": "sea", "air": "drop", "art": "_t2"},
-	"tirgan": {"sky": "sea", "air": "drop", "art": "_t4"},
-	"amordadgan": {"sky": "forest", "air": "green", "art": "_t2"},
-	"mashruteh": {"sky": "epic", "air": "spark", "art": "_t3"},
-	"shahrivargan": {"sky": "royal", "air": "dot", "art": "_t2"},
-	"delvari": {"sky": "sea", "air": "dot", "art": "_t2"},
-	"mehr": {"sky": "autumn", "air": "leaf", "art": "_t3"},
-	"mehregan": {"sky": "autumn", "air": "leaf", "art": "_t4"},
-	"kourosh": {"sky": "royal", "air": "dot", "art": "_t3"},
-	"sardaran": {"sky": "autumn", "air": "leaf", "art": "_t2"},
-	"azargan": {"sky": "fire", "air": "spark", "art": "_t2"},
-	"jangal": {"sky": "forest", "air": "snow", "art": "_t2"},
-	"yalda": {"sky": "yalda", "air": "snow", "art": "_t4"},
-	"takhti": {"sky": "royal", "air": "snow", "art": "_t3"},
-	"bahmangan": {"sky": "winter", "air": "snow", "art": "_t2"},
-	"sadeh": {"sky": "fire", "air": "spark", "art": "_t2"},
-	"esfandgan": {"sky": "rose", "air": "petal", "art": "_t2"},
-	"nader": {"sky": "royal", "air": "dot", "art": "_t3"},
-	"suri": {"sky": "fire", "air": "spark", "art": "_t2"},
+	"nowruz": {"sky": "spring", "air": "petal", "art": "_t2", "ground": "#071d20"},
+	"farvardingan": {"sky": "spring", "air": "petal", "art": "_t2", "ground": "#170a12"},
+	"saadi": {"sky": "rose", "air": "petal", "art": "_t4", "ground": "#2a0c18"},
+	"gulf": {"sky": "sea", "air": "dot", "art": "", "ground": "#021a2c"},
+	"shahnameh": {"sky": "epic", "air": "spark", "art": "_t4", "ground": "#12040e"},
+	"khordadgan": {"sky": "sea", "air": "drop", "art": "", "ground": "#021a2a"},
+	"tirgan": {"sky": "sea", "air": "drop", "art": "_t4", "ground": "#040b22"},
+	"amordadgan": {"sky": "forest", "air": "green", "art": "_t2", "ground": "#03171a"},
+	"mashruteh": {"sky": "epic", "air": "spark", "art": "_t4", "ground": "#150b0a"},
+	"shahrivargan": {"sky": "royal", "air": "dot", "art": "_t3", "ground": "#12071f"},
+	"delvari": {"sky": "sea", "air": "dot", "art": "", "ground": "#14061a"},
+	"mehr": {"sky": "autumn", "air": "leaf", "art": "_t3", "ground": "#0c1b18"},
+	"mehregan": {"sky": "autumn", "air": "leaf", "art": "", "ground": "#1a0506"},
+	"kourosh": {"sky": "royal", "air": "dot", "art": "_t3", "ground": "#05071c"},
+	"sardaran": {"sky": "autumn", "air": "leaf", "art": "", "ground": "#140b08"},
+	"azargan": {"sky": "fire", "air": "spark", "art": "", "ground": "#0a0202"},
+	"jangal": {"sky": "forest", "air": "snow", "art": "_t3", "ground": "#04100f"},
+	"yalda": {"sky": "yalda", "air": "snow", "art": "_t4", "ground": "#1a030e"},
+	"takhti": {"sky": "royal", "air": "snow", "art": "_t3", "ground": "#121a2c"},
+	"bahmangan": {"sky": "winter", "air": "snow", "art": "_t3", "ground": "#071430"},
+	"sadeh": {"sky": "fire", "air": "spark", "art": "_t4", "ground": "#0f0405"},
+	"esfandgan": {"sky": "rose", "air": "petal", "art": "_t4", "ground": "#1f0714"},
+	"nader": {"sky": "royal", "air": "dot", "art": "_t2", "ground": "#140408"},
+	"suri": {"sky": "fire", "air": "spark", "art": "", "ground": "#0c0414"},
 }
 const SKIES: Dictionary = {
 	"spring": [Color(0.02, 0.08, 0.14), Color(0.05, 0.24, 0.27), Color(1.0, 0.62, 0.66), Color(0.1, 0.42, 0.4), Color(1.0, 0.86, 0.62)],
@@ -43,6 +43,7 @@ const SKIES: Dictionary = {
 	"yalda": [Color(0.09, 0.01, 0.05), Color(0.3, 0.03, 0.13), Color(0.85, 0.16, 0.24), Color(0.5, 0.04, 0.2), Color(1.0, 0.7, 0.45)],
 	"winter": [Color(0.03, 0.05, 0.13), Color(0.12, 0.2, 0.36), Color(0.72, 0.84, 1.0), Color(0.2, 0.34, 0.62), Color(0.92, 0.95, 1.0)],
 }
+const SCENE_DIM: Color = Color(0.62, 0.62, 0.66)
 ## هر بارش: نقاشی، تعداد، رو به بالا؟، اندازه، تندی، رنگ.
 const AIR: Dictionary = {
 	"petal": {"art": "petal", "amount": 22, "up": false, "scale": Vector2(0.3, 0.75), "speed": Vector2(60, 110), "tint": Color(1, 1, 1, 0.9)},
@@ -63,9 +64,31 @@ static func figure(id: String, card: String) -> Texture2D:
 	return load("%scards/%s%s_fg.webp" % [ART, card, ALL[id]["art"]]) as Texture2D
 
 
-static func back(id: String, card: String) -> Texture2D:
-	var own: String = "%scards/%s%s_bg.jpg" % [ART, card, ALL[id]["art"]]
-	return load(own if ResourceLoader.exists(own) else "%scards/%s_bg.jpg" % [ART, card]) as Texture2D
+## لایه‌های پوستر اختصاصی (tools/posters): "back" صحنه، "front" قهرمان و نام با زمینه‌ی شفاف، "token" نشان بخش‌ها.
+static func layer(id: String, part: String) -> Texture2D:
+	return load("%soccasion/%s_%s.webp" % [ART, id, part]) as Texture2D
+
+
+## رنگ پایین پوستر، تا صفحه بی‌مرز ادامه پیدا کند.
+static func ground(id: String) -> Color:
+	return Color(String(ALL[id]["ground"]))
+
+
+## صحنه‌ی پوستر، پشت خانه: کم‌نورتر تا نوشته‌ها خوانا بمانند، و پایینش در آسمان محو می‌شود.
+static func scene(host: Node, id: String, area: Vector2) -> void:
+	var r: TextureRect = TextureRect.new()
+	r.name = "OccasionScene"
+	r.texture = layer(id, "back")
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.modulate = SCENE_DIM
+	var fade: ShaderMaterial = ShaderMaterial.new()
+	fade.shader = CinemaLayer.SHADER
+	fade.set_shader_parameter("smoke", CinemaLayer.SMOKE)
+	fade.set_shader_parameter("fade_bottom", 1.0)
+	r.material = fade
+	host.add_child(r)
+	r.size = Vector2(area.x, area.x * 1.6)
 
 
 ## پنج بخش داستان قهرمان: [{"title", "pages"}] به شکل شب‌های TaleReader.
