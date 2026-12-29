@@ -29,7 +29,7 @@ else
 	target=(platform=android arch="$arch" generate_android_binaries=no swappy=no) # Swappy only paces Vulkan; the game draws with OpenGL
 fi
 scons "${target[@]}" target=template_release production=yes \
-	vulkan=no forward_plus_renderer=no forward_mobile_renderer=no accesskit=no \
+	rendering_device=no vulkan=no forward_plus_renderer=no forward_mobile_renderer=no accesskit=no \
 	disable_3d=yes disable_physics_3d=yes disable_navigation_2d=yes disable_navigation_3d=yes disable_xr=yes \
 	progress=no warnings=no "${flags[@]}" -j"$(nproc)"
 

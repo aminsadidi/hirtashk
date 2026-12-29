@@ -33,6 +33,7 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           pipx install scons==4.8.1
+          pipx inject scons zstandard==0.23.0
           bash tools/engine/build.sh ${{ matrix.arch }} engine
       - uses: actions/upload-artifact@v4
         with:
