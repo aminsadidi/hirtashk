@@ -1,7 +1,7 @@
 class_name MonthPath
 extends RefCounted
 ## «راه هفت‌خوان»: هر ماه شمسی هفت خوان و در هر خوان سه جایزه که با امتیاز بازی باز می‌شوند.
-## حالت کنار مأموریت‌هاست: missions["path"] = {"month": سال×۱۲+ماه، "points": امتیاز، "claimed": پله‌های گرفته‌شده، "gold": پله‌های گرفته‌شده‌ی گذرنامه (SeasonPass)}.
+## حالت کنار مأموریت‌هاست: missions["path"] = {"month": سال×۱۲+ماه، "points": امتیاز، "claimed": پله‌های گرفته‌شده، "gold": پله‌های گرفته‌شده‌ی بازوبند (SeasonPass)}.
 
 const KEY: String = "path"
 const WIN: int = 3

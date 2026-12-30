@@ -1,7 +1,7 @@
 class_name SeasonPass
 extends RefCounted
-## «گذرنامه‌ی زرین»: ردیف دوم جایزه‌ها روی همان راه هفت‌خوانِ ماه (MonthPath)، با همان امتیاز. هر ماه یک پهلوان دارد.
-## داستان پهلوان برای همه باز است؛ گذرنامه ظاهر، زمرد، سکه و نسخه‌ی کارت همان پهلوان می‌دهد و هیچ برتری دیگری ندارد.
+## «بازوبند پهلوانی»: ردیف دوم جایزه‌ها روی همان راه هفت‌خوانِ ماه (MonthPath)، با همان امتیاز. هر ماه یک پهلوان دارد.
+## داستان پهلوان برای همه باز است؛ بازوبند ظاهر، زمرد، سکه و نسخه‌ی کارت همان پهلوان می‌دهد و هیچ برتری دیگری ندارد.
 ## p.pass_months ماه‌هایی است که خریده شده (سال×۱۲+ماه). جایزه‌های پله‌هایی که پیش از خرید رد شده‌اند هم همان لحظه آماده‌اند.
 
 const SKU: String = "season_pass"
@@ -43,7 +43,7 @@ static func add(p: Profile, now: int) -> void:
 		p.pass_months.remove_at(0)
 
 
-## گذرنامه‌ای که با ساعتِ جلو خریده شده به همین ماه می‌آید. true = باید ذخیره شود.
+## بازوبندی که با ساعتِ جلو خریده شده به همین ماه می‌آید. true = باید ذخیره شود.
 static func sync_month(p: Profile, now: int) -> bool:
 	var month: int = MonthPath.month_of(now)
 	if p.pass_months.is_empty() or active(p, month) or int(p.pass_months.max()) < month:
@@ -56,7 +56,7 @@ static func sync_month(p: Profile, now: int) -> bool:
 	return true
 
 
-## "none" (گذرنامه ندارد) | "claimed" | "ready" | "later"
+## "none" (بازوبند ندارد) | "claimed" | "ready" | "later"
 static func status(p: Profile, s: Dictionary, step: int) -> String:
 	if not active(p, int(s["month"])):
 		return "none"

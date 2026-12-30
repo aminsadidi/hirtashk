@@ -468,6 +468,90 @@ def emerald(loc=(0, 0, 0), rot=(0, 0, 0), size=1.0):
         put(o, loc, rot, size)
 
 
+def armband():
+    """بازوبند پهلوانی: نوار مخمل با لبه‌ی زر، نگین بزرگ فیروزه با حلقه‌ی مروارید، دو لوح یاقوت و بندهای ابریشمی."""
+    R = 1.0
+    g, pale = gold(0.2), mat((1.0, 0.75, 0.32), 0.16, 1.0)
+    hammered = mat((1.0, 0.7, 0.25), 0.26, 1.0, bump=0.35, bump_scale=14)
+    velvet = mat((0.16, 0.002, 0.012), 0.65, sheen=0.15, bump=0.12, bump_scale=60)
+    pearl = mat((0.95, 0.9, 0.82), 0.14, coat=1.0)
+    span = math.radians(86)
+    half = lambda t: 0.36 - 0.12 * abs(t) ** 1.6  # رو به بندها باریک می‌شود
+
+    def on(th, z, out):
+        return ((R + out) * math.sin(th), -(R + out) * math.cos(th), z)
+
+    grid(97, 9, lambda u, v: on((2 * u - 1) * span, (2 * v - 1) * half(2 * u - 1), 0.03 * (1 - (2 * v - 1) ** 4)), velvet)
+    grid(97, 5, lambda u, v: on((2 * u - 1) * span, (2 * v - 1) * half(2 * u - 1), -0.05), mat((0.35, 0.2, 0.08), 0.6))
+    for side in (-1, 1):  # لبه‌ی تابیده‌ی زرین و رشته‌ی دانه‌ها
+        def rim(u, v, side=side):
+            t, a = 2 * u - 1, v * math.tau
+            r = 0.052 + 0.008 * math.sin(u * 150 + a)
+            return on(t * span, side * half(t) + r * math.sin(a), 0.02 + r * math.cos(a))
+        grid(480, 13, rim, g)
+        for i in range(37):
+            t = -0.94 + 1.88 * i / 36
+            ball(0.02, on(t * span, side * (half(t) - 0.092), 0.035), pale)
+
+    def at(th, build):
+        before = set(bpy.context.scene.collection.objects)
+        build()
+        for o in set(bpy.context.scene.collection.objects) - before:
+            x, y, z = o.location
+            o.location = (x * math.cos(th) - y * math.sin(th) + R * math.sin(th), x * math.sin(th) + y * math.cos(th) - R * math.cos(th), z)
+            o.rotation_mode = "XYZ"
+            from mathutils import Matrix
+            o.rotation_euler = (Matrix.Rotation(th, 3, "Z") @ o.rotation_euler.to_matrix()).to_euler()
+
+    def heart():  # شمسه‌ی میانی
+        facet_star(16, 0.52, 0.42, -0.02, 0.2, pale)
+        torus(0.4, 0.03, (0, -0.11, 0), pale, (90, 0, 0))
+        for i in range(20):
+            a = math.tau * i / 20
+            ball(0.036, (0.335 * math.sin(a), -0.12, 0.335 * math.cos(a)), pearl)
+        torus(0.27, 0.035, (0, -0.13, 0), g, (90, 0, 0))
+        stone = ball(0.255, (0, -0.12, 0), mat((0.0, 0.5, 0.52), 0.1, coat=1.0, bump=0.06, bump_scale=9, emit=0.12))
+        stone.scale = (1, 0.5, 1)
+        for i in range(8):
+            a = math.tau * (i + 0.5) / 8
+            ball(0.03, (0.455 * math.sin(a), -0.1, 0.455 * math.cos(a)), pale)
+
+    def ruby():
+        relief([(0.0, 0.25), (0.13, 0.15), (0.19, 0.0), (0.13, -0.15), (0.0, -0.25), (-0.13, -0.15), (-0.19, 0.0), (-0.13, 0.15)], -0.03, 0.05, hammered)
+        gem(0.115, -0.09, (0.42, 0.0, 0.02))
+        torus(0.125, 0.018, (0, -0.09, 0), pale, (90, 0, 0))
+        for z in (-0.18, 0.18):
+            ball(0.028, (0, -0.09, z), pearl)
+
+    def small():
+        facet_star(8, 0.14, 0.09, -0.02, 0.07, pale)
+        gem(0.06, -0.07, (0.0, 0.42, 0.45))
+
+    at(0, heart)
+    for side in (-1, 1):
+        at(side * math.radians(41), ruby)
+        at(side * math.radians(62), small)
+        # گیره‌ی زرین و دو بند ابریشمی با منگوله
+        th = side * span
+        box((0.07, 0.12, 0.56), on(th, 0, 0.0), g, 0.02, (0, 0, math.degrees(th)))
+        silk = mat((0.55, 0.012, 0.03), 0.45, sheen=0.4)
+        for k, (dx, drop) in enumerate(((0.16, 0.66), (0.36, 0.5))):
+            x0, y0, _ = on(th, 0, 0.0)
+            path = lambda t, dx=dx, drop=drop: (x0 + side * (dx * math.sin(t * 2.2) / 0.81), y0 - 0.1 * t, 0.02 + 0.1 * math.sin(t * math.pi) - drop * t * t)
+            def cord(u, v, path=path):
+                x, y, z = path(u)
+                a = v * math.tau
+                r = 0.026 + 0.006 * math.sin(u * 90 + a)
+                return (x + r * math.cos(a), y + r * math.sin(a), z + 0.3 * r * math.cos(a))
+            grid(160, 11, cord, silk)
+            ex, ey, ez = path(1.0)
+            ball(0.05, (ex, ey, ez), g)
+            for i in range(11):
+                a = math.tau * i / 11
+                grid(5, 7, lambda u, v, a=a: (ex + (0.03 + 0.045 * v) * math.cos(a) + 0.011 * math.cos(u * math.tau), ey + (0.03 + 0.045 * v) * math.sin(a) + 0.011 * math.sin(u * math.tau), ez - 0.03 - 0.24 * v), silk, wrap=True)
+            torus(0.043, 0.013, (ex, ey, ez - 0.06), g)
+
+
 def league(name):
     """مدال رده‌های لیگ؛ هر رده پرآرایه‌تر از رده‌ی پیش."""
     metal, dark, stone = {
@@ -539,6 +623,11 @@ for name in NAMES:
         s = reset(0, 1.55, 0)
         s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.8
         emerald()
+    elif kind == "armband":
+        s = reset(-0.2, 3.3, 5, 1.8)
+        s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.7
+        light((-1.4, -5, 2.6), 170, (1, 0.96, 0.9), 1.6)
+        armband()
     s.render.filepath = f"{OUT}/{name}.png"
     bpy.ops.render.render(write_still=True)
     print("rendered", name)

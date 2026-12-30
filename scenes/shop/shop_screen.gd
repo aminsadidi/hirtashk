@@ -85,7 +85,7 @@ func _build_cards() -> void:
 	_build_occasion()
 	var pair: HBoxContainer = null
 	for sku: String in store.skus():
-		if Store.PRODUCTS[sku].get("occasion", false) or sku == SeasonPass.SKU: # گذرنامه در صفحه‌ی راه هفت‌خوان است
+		if Store.PRODUCTS[sku].get("occasion", false) or sku == SeasonPass.SKU: # بازوبند در صفحه‌ی راه هفت‌خوان است
 			continue
 		if BANNERS.has(sku):
 			_products.add_child(_banner(sku))
@@ -441,7 +441,7 @@ func _build_skies() -> void:
 		sky_buttons[id] = button
 
 
-## پشت کارت‌ها و فرش‌های بازیکن؛ تازه‌ها با گذرنامه‌ی زرین می‌رسند.
+## پشت کارت‌ها و فرش‌های بازیکن؛ تازه‌ها با بازوبند پهلوانی می‌رسند.
 func _build_looks() -> void:
 	var data: SaveData = PlayerData.load(save_path)
 	for kind: String in Looks.KINDS:
