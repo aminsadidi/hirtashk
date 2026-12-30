@@ -1,6 +1,6 @@
 class_name PathScreen
 extends SubScreen
-## «راه هفت‌خوان»: هر ماه یک پهلوان؛ هفت خوان، هر کدام یک بخش از داستان او، سه جایزه‌ی رایگان و سه جایزه‌ی گذرنامه‌ی زرین (SeasonPass).
+## «راه هفت‌خوان»: هر ماه یک پهلوان؛ هفت خوان، هر کدام یک بخش از داستان او، سه جایزه‌ی رایگان و سه جایزه‌ی بازوبند پهلوانی (SeasonPass).
 
 const PATH: String = "res://scenes/path/path_screen.tscn"
 const PLACES: Array[String] = ["gilan_forest", "kavir_lut", "persian_gulf", "arg_bam", "tange_pars", "white_div_cave", "damavand"]
@@ -11,6 +11,8 @@ const GOLD_ROW: Color = Color(1.0, 0.8, 0.36)
 ## از این تعداد روز مانده به پایین، پیش از خرید گفته می‌شود که ماه رو به پایان است.
 const LAST_DAYS: int = 7
 const HERO_HEIGHT: float = 300.0
+const SHORT_HERO: float = 210.0
+const ARMBAND: Texture2D = preload("res://assets/ui/rewards/armband.webp")
 const FILL: Color = Color(0.98, 0.76, 0.3)
 
 var save: SaveData
@@ -21,6 +23,7 @@ var gold_tiles: Array[PanelContainer] = []
 var store: Store
 var reader: TaleReader
 var buy_button: Button
+var armband: TextureRect
 var _season: Array = []
 
 @onready var _list: VBoxContainer = %List
@@ -122,12 +125,12 @@ func _khan(khan: int, s: Dictionary) -> Control:
 	return panel
 
 
-## گذرنامه‌ای که نه خریده شده و نه در مایکت قیمت دارد، نشان داده نمی‌شود.
+## بازوبندی که نه خریده شده و نه در مایکت قیمت دارد، نشان داده نمی‌شود.
 func _gold_shown(s: Dictionary) -> bool:
 	return SeasonPass.active(save.player, int(s["month"])) or store.price_of(SeasonPass.SKU) != ""
 
 
-## پهلوان ماه با نقاشی خودش، و زیرش گذرنامه: پشت کارت، فرش میدان و دکمه‌ی خرید.
+## پهلوان ماه با نقاشی خودش، و زیرش بازوبند: پشت کارت، فرش میدان و دکمه‌ی خرید.
 func _hero_banner(s: Dictionary) -> Control:
 	var month: int = int(s["month"])
 	var hero: String = SeasonPass.hero(month)
@@ -137,7 +140,8 @@ func _hero_banner(s: Dictionary) -> Control:
 	box.add_theme_constant_override("separation", 14)
 	panel.add_child(box)
 	var frame: Control = Control.new()
-	frame.custom_minimum_size = Vector2(0, HERO_HEIGHT)
+	var tall: float = SHORT_HERO if _short() else HERO_HEIGHT
+	frame.custom_minimum_size = Vector2(0, tall)
 	frame.clip_contents = true
 	frame.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	box.add_child(frame)
@@ -152,7 +156,7 @@ func _hero_banner(s: Dictionary) -> Control:
 		if layer == "fg": # پهلوان سمت چپ، بزرگ‌تر از قاب؛ نوشته سمت راست
 			art.anchor_right = 0.56
 			art.offset_top = 6.0
-			art.offset_bottom = HERO_HEIGHT * 0.42
+			art.offset_bottom = tall * 0.42
 	var shade: TextureRect = TextureRect.new()
 	var g: GradientTexture2D = GradientTexture2D.new()
 	g.gradient = Gradient.new()
@@ -184,10 +188,35 @@ func _hero_banner(s: Dictionary) -> Control:
 	return panel
 
 
+## گوشی کوتاه: پهلوان و بازوبند کوچک‌تر می‌شوند تا دکمه‌ی خرید بی اسکرول دیده شود.
+func _short() -> bool:
+	return get_viewport_rect().size.y < 1400.0
+
+
 func _pass_offer(month: int) -> Control:
 	var number: int = SeasonPass.month_number(month)
+	var whole: VBoxContainer = VBoxContainer.new()
+	whole.name = "Pass"
+	whole.add_theme_constant_override("separation", 8)
+	armband = TextureRect.new()
+	armband.name = "Armband"
+	armband.texture = ARMBAND
+	armband.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	armband.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	armband.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	armband.custom_minimum_size = Vector2(0, 118 if _short() else 176)
+	armband.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	whole.add_child(armband)
+	var title: Label = StoryDialogue.label(46, StoryDialogue.GOLD)
+	title.text = tr("PASS_TITLE")
+	whole.add_child(title)
+	var about: Label = StoryDialogue.label(24, Color(1.0, 0.93, 0.78))
+	about.text = tr("PASS_ABOUT_FMT") % save.player.db.cards[SeasonPass.hero(month)].name_fa
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	about.visible = not _short()
+	whole.add_child(about)
 	var row: HBoxContainer = HBoxContainer.new()
-	row.name = "Pass"
+	whole.add_child(row)
 	row.add_theme_constant_override("separation", 16)
 	for kind: String in Looks.KINDS:
 		var look: Control = LookArt.picture(Looks.of_month(kind, number), Vector2(104, 146))
@@ -198,15 +227,12 @@ func _pass_offer(month: int) -> Control:
 	side.alignment = BoxContainer.ALIGNMENT_CENTER
 	side.add_theme_constant_override("separation", 8)
 	row.add_child(side)
-	var title: Label = StoryDialogue.label(34, StoryDialogue.GOLD)
-	title.text = tr("PASS_TITLE")
-	side.add_child(title)
 	var text: Label = StoryDialogue.label(22, Color(0.94, 0.94, 1.0))
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	side.add_child(text)
 	if SeasonPass.active(save.player, month):
 		text.text = tr("PASS_ACTIVE")
-		return row
+		return whole
 	var left: int = MonthPath.days_left(_now())
 	text.text = tr("PASS_TEXT") if left > LAST_DAYS else tr("PASS_LATE_FMT") % Fa.digits(left)
 	buy_button = Button.new()
@@ -219,7 +245,24 @@ func _pass_offer(month: int) -> Control:
 	buy_button.pressed.connect(_buy)
 	UiMotion.add_press_bounce(buy_button)
 	side.add_child(buy_button)
-	return row
+	return whole
+
+
+## لحظه‌ی خرید: بازوبند بزرگ می‌آید و روی جایش بسته می‌شود.
+func _fasten() -> void:
+	if armband == null or not is_instance_valid(armband):
+		return
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(armband):
+		return
+	Haptics.buzz(45)
+	Juice.burst(self, armband, RewardTile.GOLD)
+	if SettingsStore.light():
+		return
+	armband.pivot_offset = armband.size * 0.5
+	armband.scale = Vector2.ONE * 1.7
+	armband.create_tween().tween_property(armband, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _buy() -> void:
@@ -248,6 +291,7 @@ func _on_store(code: String) -> void:
 				Sfx.play("coins")
 				Juice.toast(self, tr("PASS_BOUGHT"))
 				_scroll.scroll_vertical = 0
+				_fasten()
 		"failed", "rejected", "owned":
 			_build()
 			_say({"failed": "SHOP_STATUS_FAILED", "rejected": "SHOP_STATUS_REJECTED", "owned": "PASS_ACTIVE"}[code])

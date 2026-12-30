@@ -34,7 +34,7 @@ var sky: String = Skies.DEFAULT
 var looks: Array[String] = []
 var card_back: String = ""
 var board: String = ""
-## ماه‌هایی که گذرنامه‌ی زرین دارد (SeasonPass).
+## ماه‌هایی که بازوبند پهلوانی دارد (SeasonPass).
 var pass_months: Array[int] = []
 ## محصول‌هایی که هدیه‌ی خرید اولشان گرفته شده (Store.FIRST_BUY).
 var first_buys: Array[String] = []

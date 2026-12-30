@@ -4,7 +4,7 @@ import sys
 from PIL import Image, ImageEnhance
 
 REPO, SRC = sys.argv[1], sys.argv[2]
-for folder, height, names in [("rewards", 600, ["pack_s", "pack_m", "pack_l", "pouch_s", "pouch_m", "pouch_s_open", "pouch_m_open", "pouch_s_gems", "pouch_m_gems"]), ("nav", 208, ["home", "shop", "cards", "missions", "gem"]), ("league", 256, ["league_clay", "league_copper", "league_silver", "league_gold", "league_lapis", "league_simorgh"])]:
+for folder, height, names in [("rewards", 600, ["pack_s", "pack_m", "pack_l", "pouch_s", "pouch_m", "pouch_s_open", "pouch_m_open", "pouch_s_gems", "pouch_m_gems"]), ("rewards", 340, ["armband"]), ("nav", 208, ["home", "shop", "cards", "missions", "gem"]), ("league", 256, ["league_clay", "league_copper", "league_silver", "league_gold", "league_lapis", "league_simorgh"])]:
     os.makedirs(f"{REPO}/assets/ui/{folder}", exist_ok=True)
     for name in names:
         path = f"{SRC}/{name}.png"
@@ -12,6 +12,8 @@ for folder, height, names in [("rewards", 600, ["pack_s", "pack_m", "pack_l", "p
             print("missing", name)
             continue
         im = Image.open(path).convert("RGBA")
+        if name == "armband":
+            im = im.crop(im.getbbox())
         if folder in ("nav", "league"):  # قاب تنگ مربعی تا نمادها هم‌اندازه دیده شوند
             im = im.crop(im.getbbox())
             side = max(im.size)
