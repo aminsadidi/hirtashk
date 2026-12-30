@@ -954,14 +954,13 @@ NEWS_UPDATE_TEXT,هیرتاشک در مایکت تازه شده است. پیشر
 NEWS_UPDATE_MUST,هیرتاشک در مایکت تازه شده است. برای نبرد آنلاین باید به‌روزش کنی؛ داستان همین حالا هم باز است. پیشرفتت سر جایش می‌ماند.
 NEWS_UPDATE_YES,به‌روز کن
 NEWS_LATER,بعداً
-NEWS_SEEN,باشه
+NEWS_SEEN,خواندم
 NEWS_ONLINE_CLOSED,نبرد آنلاین برای مدت کوتاهی بسته است؛ داستان و معماها بازند.
 NEWS_SHOP_CLOSED,خرید برای مدت کوتاهی بسته است.
-NEWS_GIFT_TITLE,هدیه‌ای از پشتیبانی
+NEWS_GIFT_TITLE,هدیه‌ای برای تو رسید
 NEWS_GIFT_COINS_FMT,%s سکه
 NEWS_GIFT_GEMS_FMT,%s زمرد
-NEWS_GIFT_AND," و "
-NEWS_GIFT_YES,می‌گیرم
+NEWS_GIFT_YES,هدیه را بگیر
 RATE_TITLE,از هیرتاشک راضی هستی؟
 RATE_TEXT,نظرت در مایکت به ساختن ادامه‌ی این داستان کمک می‌کند. این را فقط همین یک بار می‌پرسیم.
 RATE_YES,نظر می‌دهم
@@ -1088,3 +1087,12 @@ NEWS_GUESS_TEXT_FMT,"کسی %s بار رمز حسابت را اشتباه زد �
 NEWS_GUESS_ME,خودم بودم
 NOWRUZ_LAID_FMT,%s روی سفره‌ی نوروز نشست
 NOWRUZ_MIRROR,آینه
+NEWS_GIFT_TEXT,این هدیه از طرف ماست. ممنون که کنار هیرتاشک هستی.
+NEWS_TAG_GIFT,نامه‌ی پشتیبانی
+NEWS_TAG_NOTE,نامه‌ی سازندگان بازی
+NEWS_TAG_UPDATE,خبر تازه از راه رسید
+NEWS_TAG_GUESS,گزارش نگهبان دروازه
+NEWS_TAG_RATE,یک پرسش کوتاه
+NEWS_HELLO_FMT,درود بر تو، %s!
+NEWS_HELLO,درود بر تو، پهلوان!
+NEWS_SIGN,دوستدار تو، تیم هیرتاشک

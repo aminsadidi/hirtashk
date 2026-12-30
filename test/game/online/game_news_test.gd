@@ -178,3 +178,20 @@ func test_counts_go_out_the_day_after_and_only_once() -> void:
 func test_the_address_is_the_plain_page_of_the_same_server() -> void:
 	assert_str(GameNews.address("wss://play.example.ir/ws")).is_equal("https://play.example.ir/news")
 	assert_str(GameNews.address("ws://127.0.0.1:8787")).is_equal("http://127.0.0.1:8787/news")
+
+
+func test_the_letter_shows_each_prize_and_never_covers_the_messenger() -> void:
+	var prizes: Dictionary = {"id": "p", "coins": 500, "gems": 0, "note": "یادداشت"}
+	var card: NewsCard = auto_free(NewsCard._gift_card(prizes))
+	card.settings_path = SETTINGS
+	add_child(card)
+	assert_int(card._prizes.size()).is_equal(1)
+	assert_str((card.find_child("NewsText", true, false) as Label).text).is_equal("یادداشت")
+	_news("", "", {"id": "long", "title": "عنوان", "text": "متن بلند ".repeat(44)})
+	var long: NewsCard = auto_free(NewsCard.due(SettingsStore.new(), SaveData.new()))
+	long.settings_path = SETTINGS
+	add_child(long)
+	long.size = Vector2(720, 1280)
+	await await_millis(300)
+	assert_float(long._column.position.y).is_greater(200.0)
+	assert_float(long.yes.get_global_rect().end.y).is_less_equal(1280.0)
