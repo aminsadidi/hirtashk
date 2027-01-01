@@ -354,6 +354,9 @@ func _on_match(msg: Dictionary) -> void:
 
 
 func _on_error(code: String, _text: String) -> void:
+	if code == ServerRest.SERVER_MARK:
+		_rest()
+		return
 	Sfx.play("error")
 	match state:
 		State.CONNECTING, State.SEARCHING:
@@ -394,7 +397,7 @@ func _diagnose() -> void:
 ## ظرفیت امروز پر است؛ تلاش‌های بی‌صدا هم می‌ایستند.
 func _rest() -> void:
 	ServerRest.remember(GameClock.now())
-	if state in [State.CONNECTING, State.ERROR] and not _leaving:
+	if state != State.FOUND and not _leaving:
 		_fail(ServerRest.KEY)
 
 

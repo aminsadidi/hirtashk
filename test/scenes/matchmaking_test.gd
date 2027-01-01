@@ -408,3 +408,12 @@ func test_only_the_daily_limit_counts_as_rest() -> void:
 	assert_bool(ServerRest.active(ServerRest.DAY - 1)).is_true()
 	assert_bool(ServerRest.active(ServerRest.DAY)).is_false()
 	ServerRest.forget()
+
+
+func test_the_server_says_the_day_is_full() -> void:
+	ServerRest.forget()
+	_welcome()
+	_screen._on_error("daily_rest", "")
+	assert_int(_screen.state).is_equal(Matchmaking.State.ERROR)
+	assert_str(_status()).is_equal(tr("MM_REST"))
+	ServerRest.forget()
