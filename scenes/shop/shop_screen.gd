@@ -535,6 +535,8 @@ func _pick_sky(id: String) -> void:
 	Sfx.play("select")
 	SkyLook.set_current(id)
 	SkyLook.refresh($Background)
+	if Music.instance() != null:
+		Music.instance().play(Music.home_track())
 	_refresh()
 
 

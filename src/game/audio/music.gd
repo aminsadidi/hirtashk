@@ -1,7 +1,8 @@
 class_name Music
 extends Node
-## موسیقی پس‌زمینه (autoload با نام MusicPlayer): در منوها «menu»، روی تخته و آموزش «battle» و برای باس‌ها «boss»؛ با تغییر صحنه کم‌کم جایگزین می‌شود.
-## آهنگ نبرد دو لایه‌ی هم‌زمان دارد: پایه همیشه می‌زند و لایه‌ی دوم (درخشش سازها) با set_intensity رویش می‌آید؛ هر دو آرام‌اند.
+## موسیقی پس‌زمینه (autoload با نام MusicPlayer): در منوها «menu» (شب یلدا «yalda»)، در صفحه‌های داستان «story»، روی تخته
+## یکی‌درمیان «battle» و «battle_b» و برای غول‌ها «boss»؛ با تغییر صحنه کم‌کم جایگزین می‌شود.
+## آهنگ‌های نبرد دو لایه‌ی هم‌زمان دارند: پایه همیشه می‌زند و لایه‌ی دوم (درخشش سازها) با set_intensity رویش می‌آید؛ هر دو آرام‌اند.
 ## روی باس Music پخش می‌شود (بلندی همان اسلایدر تنظیمات است) و وقتی برنامه به پس‌زمینه برود می‌ایستد.
 
 const DIR: String = "res://assets/audio/music/"
@@ -9,7 +10,7 @@ const BUS: StringName = &"Music"
 const FADE_SECONDS: float = 1.2
 const SILENT_DB: float = -60.0
 ## لایه‌ی اوج آهنگ‌های چندلایه.
-const HIGH_LAYER: Dictionary = {"battle": "battle_high"}
+const HIGH_LAYER: Dictionary = {"battle": "battle_high", "battle_b": "battle_b_high"}
 ## آهنگ‌هایی که مقدمه‌ی آرامشان فقط بار اول زده می‌شود؛ تکرار از این ثانیه است.
 const LOOP_FROM: Dictionary = {"menu": 12.507392, "battle": 20.645102, "battle_high": 20.645102}
 const INTENSITY_SECONDS: float = 1.8
@@ -20,8 +21,14 @@ const DUCK_RELEASE_DB: float = 7.0
 const AFTER_FINALE_SECONDS: float = 7.0
 ## صحنه‌هایی که موسیقی نبرد دارند (بخشی از مسیر فایل صحنه).
 const BATTLE_SCENES: Array[String] = ["/scenes/board/", "/scenes/tutorial/"]
+const STORY_SCENES: String = "/scenes/story/"
+## آهنگ‌های نبرد عادی؛ هر نبرد بعدی را می‌زند. آهنگ غول جداست.
+const BATTLES: Array[String] = ["battle", "battle_b"]
+const BOSS: String = "boss"
+## آسمان یا جشنی که آهنگ خانه را هم عوض می‌کند.
+const YALDA: String = "yalda"
 
-## شناسه‌ی آهنگی که الان باید بزند ("menu"، "battle"، "boss" یا "" برای هیچ).
+## شناسه‌ی آهنگی که الان باید بزند، یا "" برای هیچ.
 var current: String = ""
 ## ۰ = فقط لایه‌ی پایه، ۱ = اوج کامل.
 var intensity: float = 0.0
@@ -34,6 +41,9 @@ var _shown_intensity: float = 0.0
 var _duck: float = 0.0
 var _duck_hold: float = 0.0
 var _return_in: float = -1.0
+var _return_to: String = "menu"
+## شمارنده‌ی نبردها؛ اولین نبرد هر بار باز کردن بازی هم یکسان نیست.
+static var _battles: int = randi() % 2
 
 
 func _ready() -> void:
@@ -58,13 +68,20 @@ func _process(delta: float) -> void:
 	if _return_in > 0.0:
 		_return_in -= delta
 		if _return_in <= 0.0:
-			play("menu")
+			play(_return_to)
 	var scene: Node = get_tree().current_scene
 	if scene == _scene:
 		return
 	_scene = scene
 	if scene != null:
-		play(track_for_scene(scene.scene_file_path))
+		_enter(track_for_scene(scene.scene_file_path))
+
+
+## تخته آهنگ خودش را (غول یا نبرد دوم) پیش از رسیدن این فریم انتخاب کرده؛ روی آن نمی‌نشیند.
+func _enter(track: String) -> void:
+	if track in BATTLES and (current in BATTLES or current == BOSS):
+		return
+	play(track)
 
 
 ## محو شدن نرم میان آهنگ‌ها، لایه‌ی دوم و کنار رفتن زیر صداهای بزرگ.
@@ -95,7 +112,22 @@ static func track_for_scene(scene_path: String) -> String:
 	for part: String in BATTLE_SCENES:
 		if scene_path.contains(part):
 			return "battle"
+	return "story" if scene_path.contains(STORY_SCENES) else home_track()
+
+
+## آهنگ خانه و منوها: در روزهای جشن یلدا، یا با آسمان «شب یلدا»، آهنگ یلدا.
+static func home_track() -> String:
+	if SkyLook.current() == YALDA or Festival.today(GameClock.now()).get("id", "") == YALDA:
+		return YALDA
 	return "menu"
+
+
+## آهنگ نبرد تازه: غول آهنگ خودش را دارد و نبردهای دیگر یکی‌درمیان عوض می‌شوند.
+static func next_battle(boss: bool) -> String:
+	if boss:
+		return BOSS
+	_battles += 1
+	return BATTLES[_battles % BATTLES.size()]
 
 
 ## مسیر فایل آهنگ id یا "" اگر نیست.
@@ -164,9 +196,10 @@ func duck(seconds: float) -> void:
 	_duck_hold = maxf(_duck_hold, seconds)
 
 
-## پایان مسابقه: موسیقی نبرد محو می‌شود تا آهنگ برد یا باخت تنها شنیده شود، بعد موسیقی منو برمی‌گردد.
-func finale() -> void:
+## پایان مسابقه: موسیقی نبرد محو می‌شود تا آهنگ برد یا باخت تنها شنیده شود، بعد موسیقی خانه یا داستان برمی‌گردد.
+func finale(story: bool = false) -> void:
 	play("")
+	_return_to = "story" if story else home_track()
 	_return_in = AFTER_FINALE_SECONDS
 
 
