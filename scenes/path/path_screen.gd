@@ -147,7 +147,7 @@ func _hero_banner(s: Dictionary) -> Control:
 	box.add_child(frame)
 	for layer: String in ["bg", "fg"]:
 		var art: TextureRect = TextureRect.new()
-		art.texture = CardLook.art_for(hero + "_t3", "_" + layer)
+		art.texture = CardLook.tier_art(hero, 3, layer)
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if layer == "bg" else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE

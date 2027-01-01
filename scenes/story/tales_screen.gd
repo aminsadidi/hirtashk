@@ -47,6 +47,8 @@ func _build() -> void:
 	var opened: int = int(Tales.state(save.missions)["open"])
 	var read: int = int(Tales.state(save.missions)["read"])
 	_status.text = "TALES_ALL_READ" if read >= TaleBook.total() else ("TALES_READY" if Tales.has_unread(save.missions, TaleBook.total()) else unlock_text(save.missions))
+	if opened > 0:
+		_list.add_child(ArtRow.new()) # قصه‌ها با نقاشی خودشان
 	var first: int = 0
 	for tale: Dictionary in TaleBook.tales():
 		var nights: Array = tale["nights"]
@@ -66,7 +68,7 @@ func _cover(tale: Dictionary, started: bool) -> Control:
 	frame.custom_minimum_size = Vector2(0, COVER_HEIGHT)
 	frame.clip_contents = true
 	var art: TextureRect = TextureRect.new()
-	art.texture = load(TaleReader.ART_DIR + str(tale["cover"])) as Texture2D
+	art.texture = ArtPacks.texture(TaleReader.ART_DIR + str(tale["cover"]))
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.modulate = Color(0.72, 0.7, 0.8) if started else Color(0.26, 0.25, 0.36)

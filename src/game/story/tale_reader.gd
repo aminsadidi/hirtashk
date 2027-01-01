@@ -242,7 +242,7 @@ func _set_scene(back: String, who: String) -> void:
 	if back != _back_path:
 		_back_path = back
 		_shot_clock = 0.0
-		var l: CinemaLayer = _make_back(load(ART_DIR + back) as Texture2D)
+		var l: CinemaLayer = _make_back(ArtPacks.texture(ART_DIR + back))
 		_stage.move_child(l, _backs.size())
 		_swap_in(l, 0.7)
 		for old: CinemaLayer in _backs:
@@ -254,7 +254,7 @@ func _set_scene(back: String, who: String) -> void:
 			_drop(_figure, 0.3)
 			_figure = null
 		if who != "":
-			_figure = CinemaLayer.make(_stage, load(ART_DIR + who) as Texture2D, 0.9, Vector2(0.5, 0.43), 1.08)
+			_figure = CinemaLayer.make(_stage, ArtPacks.texture(ART_DIR + who), 0.9, Vector2(0.5, 0.43), 1.08)
 			_figure.fx("fade_bottom", 1.0)
 			_figure.fx("sway", 0.006)
 			_swap_in(_figure, 0.45)

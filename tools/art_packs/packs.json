@@ -1,0 +1,12 @@
+{
+	"part_bytes": 3200000,
+	"keep": ["assets/art/tales/skin_sleepless.webp", "assets/art/tales/chess_board.webp"],
+	"groups": [
+		{"name": "story", "files": ["assets/art/story/c3_*", "assets/art/story/c4_*", "assets/art/story/c5_*", "assets/art/story/c6_*"]},
+		{"name": "tales", "files": ["assets/art/tales/skin_*", "assets/art/tales/chess_*", "assets/art/tales/worm_ardashir_shocked.*", "assets/art/tales/worm_arrow.*", "assets/art/tales/worm_beast.*", "assets/art/tales/worm_brothers.*", "assets/art/tales/worm_caravan.*", "assets/art/tales/worm_end_girl.*", "assets/art/tales/worm_guards_asleep.*", "assets/art/tales/worm_lake_camp.*", "assets/art/tales/worm_molten_lead.*", "assets/art/tales/worm_retreat.*", "assets/art/tales/worm_smoke.*", "assets/art/tales/worm_whisper.*"]},
+		{"name": "cards2", "files": ["assets/art/cards/*_t2_*"]},
+		{"name": "days", "files": ["assets/art/occasion/*_back.webp", "assets/art/occasion/*_front.webp"]},
+		{"name": "cards3", "files": ["assets/art/cards/*_t3_*"]},
+		{"name": "cards4", "files": ["assets/art/cards/*_t4_*"]}
+	]
+}

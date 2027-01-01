@@ -156,6 +156,8 @@ func _due_offer(settings: SettingsStore) -> LightOffer:
 		_open(ACCOUNT_SCENE))
 	if news != null:
 		return news
+	if ArtOffer.due(settings, save, DayClock.day_of(_now())):
+		return ArtOffer.new()
 	if AccountOffer.due(settings, AccountStore.load_from(account_path), save, DayClock.day_of(_now())):
 		var offer: AccountOffer = AccountOffer.new()
 		offer.open_account = _open.bind(ACCOUNT_SCENE)

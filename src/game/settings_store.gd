@@ -24,6 +24,9 @@ var light_offered: bool = false
 var occasion_seen: String = ""
 ## روزی (وقت تهران) که آخرین بار ساختن حساب پیشنهاد شد (AccountOffer)؛ ۱- = هنوز نه.
 var account_asked_day: int = -1
+## بازیکن دانلود بقیه‌ی نقاشی‌ها (ArtDownload) را خواسته است؛ و روزی که آخرین بار پرسیده شد.
+var art_wanted: bool = false
+var art_asked_day: int = -1
 ## رو شدن کارت‌ها در نبرد آفلاین با سرعت دو برابر.
 var fast_battle: bool = false
 ## جمله‌های آماده‌ی حریف در نبرد آنلاین نشان داده شود.
@@ -67,6 +70,9 @@ static func load_from(path: String = DEFAULT_PATH) -> SettingsStore:
 		var seen_day: Variant = file.get_value(_GAME, "occasion_seen", "")
 		store.occasion_seen = seen_day if typeof(seen_day) == TYPE_STRING else ""
 		store.account_asked_day = Lenient.int_or(file.get_value(_GAME, "account_asked_day", -1), -1)
+		var pictures: Variant = file.get_value(_GAME, "art_wanted", false)
+		store.art_wanted = pictures if typeof(pictures) == TYPE_BOOL else false
+		store.art_asked_day = Lenient.int_or(file.get_value(_GAME, "art_asked_day", -1), -1)
 		var quick: Variant = file.get_value(_GAME, "fast_battle", false)
 		store.fast_battle = quick if typeof(quick) == TYPE_BOOL else false
 		var talk: Variant = file.get_value(_GAME, "emotes", true)
@@ -112,6 +118,8 @@ func save_to(path: String = DEFAULT_PATH) -> Error:
 	file.set_value(_GAME, "light_offered", light_offered)
 	file.set_value(_GAME, "occasion_seen", occasion_seen)
 	file.set_value(_GAME, "account_asked_day", account_asked_day)
+	file.set_value(_GAME, "art_wanted", art_wanted)
+	file.set_value(_GAME, "art_asked_day", art_asked_day)
 	file.set_value(_GAME, "fast_battle", fast_battle)
 	file.set_value(_GAME, "emotes", emotes)
 	file.set_value(_GAME, "error_reports", error_reports)

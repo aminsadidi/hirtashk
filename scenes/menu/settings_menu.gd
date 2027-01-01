@@ -59,6 +59,7 @@ func _ready() -> void:
 		Sfx.play(PREVIEW_SFX))
 	_back_button.pressed.connect(go_back)
 	_add_tutorial_button()
+	_add_art_row()
 	_let_rows_scroll()
 	UiMotion.add_press_bounce(_back_button)
 	for row: Control in [_music_slider.get_parent(), _sfx_slider.get_parent()]:
@@ -81,6 +82,20 @@ func _add_tutorial_button() -> void:
 	_panel.add_sibling(replay)
 
 
+## بقیه‌ی نقاشی‌ها (ArtPacks): دانلود یا پیشرفتش؛ وقتی همه هست دیده نمی‌شود.
+func _add_art_row() -> void:
+	var row: ArtRow = ArtRow.new()
+	row.settings_path = settings_path
+	row.picked.connect(_keep_art_wish)
+	_panel.add_sibling(row)
+
+
+## ردیف خودش در فایل می‌نویسد؛ این صفحه هم باید بداند، وگرنه ذخیره‌ی بعدی‌اش آن را پاک می‌کند.
+func _keep_art_wish() -> void:
+	_store.art_wanted = true
+	flush()
+
+
 ## روی گوشی کوتاه ردیف‌ها می‌لغزند تا «بازگشت» همیشه دیده شود؛ روی گوشی بلند هیچ چیز عوض نمی‌شود.
 func _let_rows_scroll() -> void:
 	var column: Node = _panel.get_parent()
@@ -93,7 +108,7 @@ func _let_rows_scroll() -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 22)
 	scroll.add_child(rows)
-	for part: Node in [_panel, column.get_node("TutorialButton")]:
+	for part: Node in [_panel, column.get_node("ArtRow"), column.get_node("TutorialButton")]:
 		part.reparent(rows, false)
 	for gap: String in ["Fill", "Spacer"]:
 		(column.get_node(gap) as Control).hide()
