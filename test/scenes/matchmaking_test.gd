@@ -381,3 +381,30 @@ func test_a_server_error_stays_on_the_message() -> void:
 	_screen._process(60.0)
 	assert_int(_screen.state).is_equal(Matchmaking.State.ERROR)
 	assert_str(_status()).is_equal(tr("MM_ERR_DECK"))
+
+
+func test_a_full_day_tells_when_online_opens_again() -> void:
+	ServerRest.forget()
+	_screen._rest()
+	assert_int(_screen.state).is_equal(Matchmaking.State.ERROR)
+	assert_str(_status()).contains("۳:۳۰")
+	assert_bool(_screen._hint.visible).is_true()
+	assert_bool(_button("RetryButton").visible).is_false()
+	_screen._retry() # تا چند دقیقه سرور دوباره صدا زده نمی‌شود
+	assert_int(_screen.state).is_equal(Matchmaking.State.ERROR)
+	ServerRest.forget()
+	_screen._retry()
+	assert_int(_screen.state).is_equal(Matchmaking.State.CONNECTING)
+
+
+func test_only_the_daily_limit_counts_as_rest() -> void:
+	assert_bool(ServerRest.says(429, "error code: 1027")).is_true()
+	assert_bool(ServerRest.says(503, "{\"error\":\"daily_rest\"}")).is_true()
+	assert_bool(ServerRest.says(403, "Error 1027")).is_true()
+	assert_bool(ServerRest.says(429, "slow down")).is_false()
+	assert_bool(ServerRest.says(200, "{\"ok\":true,\"n\":1027}")).is_false()
+	assert_bool(ServerRest.says(500, "")).is_false()
+	ServerRest.remember(ServerRest.DAY - 100) # نزدیک باز شدن: درست همان ساعت دوباره می‌پرسد
+	assert_bool(ServerRest.active(ServerRest.DAY - 1)).is_true()
+	assert_bool(ServerRest.active(ServerRest.DAY)).is_false()
+	ServerRest.forget()

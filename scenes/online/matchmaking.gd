@@ -150,6 +150,9 @@ func _connect() -> void:
 	if not GameNews.online_block().is_empty():
 		_fail(GameNews.online_block())
 		return
+	if ServerRest.active(GameClock.now()):
+		_fail(ServerRest.KEY)
+		return
 	waited = 0.0
 	_retry_in = 0.0
 	_cut_for = 0.0
@@ -378,11 +381,21 @@ func _diagnose() -> void:
 	var probe: HTTPRequest = HTTPRequest.new()
 	probe.timeout = PROBE_SECONDS
 	add_child(probe)
-	probe.request_completed.connect(func(result: int, _status_code: int, _headers: PackedStringArray, _body: PackedByteArray) -> void:
+	probe.request_completed.connect(func(result: int, status_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 		probe.queue_free()
-		_show_code(result))
+		if result == HTTPRequest.RESULT_SUCCESS and ServerRest.says(status_code, body.get_string_from_utf8()):
+			_rest()
+		else:
+			_show_code(result))
 	if probe.request("https://" + client.url.trim_prefix("wss://").trim_suffix("/") + "/health") != OK:
 		probe.queue_free()
+
+
+## ظرفیت امروز پر است؛ تلاش‌های بی‌صدا هم می‌ایستند.
+func _rest() -> void:
+	ServerRest.remember(GameClock.now())
+	if state in [State.CONNECTING, State.ERROR] and not _leaving:
+		_fail(ServerRest.KEY)
 
 
 func _show_code(result: int) -> void:
@@ -419,6 +432,11 @@ func _show(new_state: State, status_key: String, button_key: String) -> void:
 	else:
 		_status.remove_theme_color_override("font_color")
 	_retry_button.visible = failed
+	if status_key == ServerRest.KEY:
+		_status.remove_theme_color_override("font_color") # خبر آرام، نه خطا؛ تلاش دوباره هم کمکی نمی‌کند
+		_retry_button.visible = false
+		_hint.text = tr("MM_REST_HINT")
+		_hint.visible = true
 	_style_seeker()
 
 
