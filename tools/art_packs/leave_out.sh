@@ -5,10 +5,14 @@
 set -eu
 list="$(sed -n 's/^\t\t"\(assets\/art\/[^"]*\)": .*/\1/p' assets/art_packs.json | tr '\n' ',' | sed 's/,$//; s/,/, /g')"
 [ -n "$list" ] || { echo "leave_out: no files in assets/art_packs.json" >&2; exit 1; }
+# The release container has wget but no curl.
+is_there() {
+	if command -v curl > /dev/null; then curl -sfI --retry 3 -o /dev/null "$1"; else wget -q --spider --tries=3 --timeout=20 "$1"; fi
+}
 if [ -z "${SKIP_SERVER_CHECK:-}" ]; then
 	host="$(echo "$SERVER_URL" | sed 's/^ws/http/; s/\/ws$//; s/\/$//')"
 	for part in $(sed -n 's/.*"file": "\([^"]*\)".*/\1/p' assets/art_packs.json); do
-		curl -sfI --retry 3 -o /dev/null "$host/art/$part" || { echo "leave_out: $part is not on the server" >&2; exit 1; }
+		is_there "$host/art/$part" || { echo "leave_out: $part is not on the server" >&2; exit 1; }
 	done
 fi
 sed -i "s#^exclude_filter=\"#exclude_filter=\"$list, #" export_presets.cfg

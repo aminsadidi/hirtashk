@@ -718,7 +718,49 @@ def bounce(g):
 	g.check(not frozen, f"the picture never freezes ({len(frozen)} of {times} times out and back)")
 
 
-SCENARIOS = {f.__name__: f for f in (first_steps, pages, offline, online, interrupted, bounce, days, monkey)}
+def art(g):
+	"""The small APK: the other paintings are downloaded while playing, with the net cut and the game closed half way."""
+	folder = f"/data/data/{PKG}/files/art"
+	whole = json.load(open(os.path.join(os.path.dirname(__file__), "../../assets/art_packs.json"), encoding="utf8"))["parts"]
+	def here():
+		rows = [l.split() for l in g.p.sh(f"stat -c '%s %n' {folder}/*.pck").splitlines() if l.strip()]
+		return {os.path.basename(r[1]): int(r[0]) for r in rows if len(r) == 2}
+	def settings():
+		g.home()
+		g.press("MenuButton")
+		time.sleep(0.8 * SLOW)
+		g.press("MenuSettings")
+		time.sleep(1.5 * SLOW)
+	g.start()
+	g.skip_intro()
+	g.check(not here(), "nothing is downloaded before the player asks")
+	settings()
+	g.look("settings_before")
+	g.press("ArtRow")
+	g.check(g.until(lambda s: len(here()) >= 1, 60), "the first part arrives")
+	g.look("settings_busy")
+	g.p.net(False)
+	time.sleep(5)
+	g.say(f"net cut with {len(here())} parts here")
+	g.home()
+	g.open_battle("Offline")
+	g.battle("offline_half_way")
+	g.p.net(True)
+	g.restart()
+	g.home()
+	def done(): return here() == {p["file"]: p["bytes"] for p in whole}
+	g.check(g.until(lambda s: done(), 240), f"all {len(whole)} parts are here after the net came back and a restart")
+	g.say(f"{len(here())} parts, {sum(here().values())} bytes")
+	g.restart()
+	settings()
+	g.check(not g.find(g.state(), "ArtRow"), "the download row is gone")
+	g.look("settings_after")
+	g.home()
+	g.press("CardsTab")
+	g.look("cards_after")
+
+
+SCENARIOS = {f.__name__: f for f in (first_steps, pages, offline, online, interrupted, bounce, days, monkey, art)}
 
 
 def main():
