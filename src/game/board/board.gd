@@ -228,7 +228,7 @@ func attach(new_session: MatchSession, taunts: Dictionary = {}) -> void:
 	_warmup.want_match(session.state, _renderer.levels)
 	_warmup.want_sounds()
 	if Music.instance() != null:
-		Music.instance().play("boss" if session.story and StoryRun.current_boss else "battle")
+		Music.instance().play(Music.next_battle(session.story and StoryRun.current_boss))
 	_render()
 	_taunts = TauntTracker.new(taunts) if not taunts.is_empty() else null
 	_opponent_says(_taunts.start_line() if _taunts != null else "")
@@ -832,7 +832,7 @@ func _show_result(verdicts: bool = true) -> void:
 	if not feast.is_empty():
 		Juice.toast(screen, feast, Color(1.0, 0.84, 0.45), 0.1 if gems == 0 else 0.055)
 	if Music.instance() != null:
-		Music.instance().finale()
+		Music.instance().finale(session.story)
 	Sfx.play("win" if session.state.winner == 0 else "lose")
 	Haptics.buzz(MATCH_END_BUZZ_MS)
 	screen.again_pressed.connect(_play_again)
