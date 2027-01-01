@@ -200,7 +200,7 @@ gets a fresh anonymous profile on each connection.
 ## Error codes
 
 `bad_message`, `bad_version`, `bad_deck`, `not_in_match`, `bad_turn`, `bad_actions`,
-`already_submitted`, `bad_token`, `server_full`, `too_many_connections`, `rate_limited` (socket is then closed, except for `recover` attempts),
+`daily_rest` (the free daily capacity is used up; online opens again at 00:00 UTC), `already_submitted`, `bad_token`, `server_full`, `too_many_connections`, `rate_limited` (socket is then closed, except for `recover` attempts),
 `idle_timeout` (closed), `queue_full`, `bad_code`, `too_large`, `room_not_found` (also `cancel_room` without a room), `room_full`, `room_expired`.
 
 `bad_turn` with an older turn than the server's is sent right after a fresh `match_start` (same fields as after `resume`), so a phone that missed a turn catches up.
