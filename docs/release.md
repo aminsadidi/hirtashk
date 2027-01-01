@@ -83,3 +83,11 @@ Our own editor plugin `tools/android_privacy/` (enabled in `project.godot`) adds
 `<uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />` to the manifest at
 export, so Gradle drops it. Both workflows then run `tools/check_no_ad_id.sh <apk>` (`aapt2 dump permissions`) and
 fail if AD_ID is still in the APK.
+
+## Art the game downloads later
+
+343 paintings (upgraded cards, most tales, story chapters 3-6, occasion posters; 38 MB) are not in the APK. The list with sizes and
+hashes is `assets/art_packs.json`; `src/game/art/` downloads the parts after the player agrees and falls back to simpler art until then.
+The release workflow leaves them out (`tools/art_packs/leave_out.sh`) and stops if a part is not on the server.
+When one of these paintings changes, a test fails: commit the painting, run `sh tools/art_packs/build.sh OUT`, copy `OUT/art_packs.json`
+to `assets/`, add `OUT/*.pck` to `public/art/` of the server repo (keep the old files for older versions), publish the server, then release.

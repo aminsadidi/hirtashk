@@ -81,6 +81,9 @@ jobs:
         run: sh tools/compress_textures.sh
       - name: Import project
         run: godot --headless --import || true
+      # این نقاشی‌ها در APK نیستند؛ بازی آن‌ها را از سرور می‌گیرد (tools/art_packs).
+      - name: Leave out the downloadable art
+        run: sh tools/art_packs/leave_out.sh
       - name: Export signed APK
         env:
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/release.keystore

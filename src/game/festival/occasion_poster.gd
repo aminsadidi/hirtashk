@@ -83,6 +83,8 @@ func _build_picture(id: String) -> void:
 		behind.modulate = Color(0.8, 0.8, 0.85, 0.8)
 	_front = _layer(id, "front")
 	_front.name = "Front"
+	if _front.texture == null:
+		_show_plain(id)
 	OccasionLook.rain(_picture, id, _picture.size, 0.4)
 	var sink: TextureRect = TextureRect.new() # پایین پوستر در رنگ صفحه گم می‌شود
 	var g: GradientTexture2D = GradientTexture2D.new()
@@ -97,6 +99,22 @@ func _build_picture(id: String) -> void:
 	_picture.add_child(sink)
 	sink.size = Vector2(_wide_now, _picture.size.y * 0.12)
 	sink.position.y = _picture.size.y - sink.size.y
+
+
+## تا پوستر خودِ مناسبت دانلود شود (ArtPacks): همان قهرمان از نقاشی کارتش، و نام مناسبت با نوشته.
+func _show_plain(id: String) -> void:
+	_back.texture = CardLook.tier_art(occasion["card"], 4, "bg")
+	_back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_front.texture = OccasionLook.figure(id, occasion["card"])
+	_front.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var title: Label = _line(tr("OCCASION_" + id.to_upper()), 70, GOLD)
+	title.name = "PlainTitle"
+	title.theme_type_variation = &"HeadingLabel"
+	title.add_theme_color_override("font_outline_color", Color(0.04, 0.02, 0.08))
+	title.add_theme_constant_override("outline_size", 22)
+	_picture.add_child(title)
+	title.position = Vector2(0.0, _wide_now * 1.2)
+	title.size = Vector2(_wide_now, _wide_now * 0.25)
 
 
 func _layer(id: String, part: String) -> TextureRect:

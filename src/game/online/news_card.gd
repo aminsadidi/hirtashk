@@ -123,7 +123,7 @@ func _build_scene() -> void:
 
 func _picture(path: String) -> TextureRect:
 	var r: TextureRect = TextureRect.new()
-	r.texture = load(path) if not path.is_empty() else null
+	r.texture = ArtPacks.texture(path) if not path.is_empty() else null
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_scene.add_child(r)

@@ -90,8 +90,8 @@ func _build(khan: int) -> void:
 	add_child(ink)
 	ink.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var art: String = ART_DIR + str((table()["khans"][str(khan)] as Dictionary).get("back", "")) # منظره‌ی بی‌آدم
-	if ResourceLoader.exists(art):
-		_back = CinemaLayer.make(self, load(art) as Texture2D, 0.2)
+	if art.get_extension() != "":
+		_back = CinemaLayer.make(self, ArtPacks.texture(art), 0.2)
 		_back.fx("grade", Color(0.42, 0.38, 0.62)) # پس‌زمینه تاریک، تا چهره‌ها جلو بیایند
 	for line: Array in _lines:
 		if line.size() > 2:
@@ -123,7 +123,7 @@ func _seat(id: String) -> void:
 	if id == HERO or id in _right or (not with_hero and _figures.size() % 2 == 1):
 		side = 1
 	var info: Dictionary = _characters[id]
-	var l: CinemaLayer = CinemaLayer.make(self, load(ART_DIR + str(info["art"])) as Texture2D, 0.6, Vector2(SIDE_X[side], 0.45), 1.12)
+	var l: CinemaLayer = CinemaLayer.make(self, ArtPacks.texture(ART_DIR + str(info["art"])), 0.6, Vector2(SIDE_X[side], 0.45), 1.12)
 	l.fx("fade_bottom", 1.0)
 	l.fx("sway", 0.006)
 	l.fx("grey", 1.0 if info.get("grey", false) else 0.0)
@@ -136,7 +136,7 @@ func _seat(id: String) -> void:
 func _hang(art: String) -> void:
 	if _scenes.has(art) or not ResourceLoader.exists(ART_DIR + art):
 		return
-	var tex: Texture2D = load(ART_DIR + art) as Texture2D
+	var tex: Texture2D = ArtPacks.texture(ART_DIR + art)
 	var aspect: float = float(tex.get_width()) / tex.get_height()
 	var width: float = maxf(SCENE_WIDTH, SCENE_MIN_HEIGHT * size.y * aspect / size.x)
 	var l: CinemaLayer = CinemaLayer.make(self, tex, 0.4, Vector2(0.5, 0.5), width)

@@ -61,12 +61,13 @@ static func colors(id: String) -> Array:
 
 
 static func figure(id: String, card: String) -> Texture2D:
-	return load("%scards/%s%s_fg.webp" % [ART, card, ALL[id]["art"]]) as Texture2D
+	return ArtPacks.texture("%scards/%s%s_fg.webp" % [ART, card, ALL[id]["art"]])
 
 
 ## لایه‌های پوستر اختصاصی (tools/posters): "back" صحنه، "front" قهرمان و نام با زمینه‌ی شفاف، "token" نشان بخش‌ها.
+## دو لایه‌ی بزرگ دانلودی‌اند (ArtPacks): تا نیامده‌اند null.
 static func layer(id: String, part: String) -> Texture2D:
-	return load("%soccasion/%s_%s.webp" % [ART, id, part]) as Texture2D
+	return ArtPacks.texture("%soccasion/%s_%s.webp" % [ART, id, part])
 
 
 ## رنگ پایین پوستر، تا صفحه بی‌مرز ادامه پیدا کند.
@@ -76,9 +77,12 @@ static func ground(id: String) -> Color:
 
 ## صحنه‌ی پوستر، پشت خانه: کم‌نورتر تا نوشته‌ها خوانا بمانند، و پایینش در آسمان محو می‌شود.
 static func scene(host: Node, id: String, area: Vector2) -> void:
+	var art: Texture2D = layer(id, "back")
+	if art == null:
+		return
 	var r: TextureRect = TextureRect.new()
 	r.name = "OccasionScene"
-	r.texture = layer(id, "back")
+	r.texture = art
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.modulate = SCENE_DIM

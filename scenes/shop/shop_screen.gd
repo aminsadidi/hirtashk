@@ -259,7 +259,7 @@ func _tile(sku: String) -> Control:
 ## نقاشی در قاب نسبی box (کسر قاب بنر)، پوشاننده و بدون کشیدگی.
 func _art(path: String, box: Rect2, tint: Color) -> TextureRect:
 	var t: TextureRect = TextureRect.new()
-	t.texture = load(TaleReader.ART_DIR + path) as Texture2D
+	t.texture = ArtPacks.texture(TaleReader.ART_DIR + path)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	t.modulate = tint
